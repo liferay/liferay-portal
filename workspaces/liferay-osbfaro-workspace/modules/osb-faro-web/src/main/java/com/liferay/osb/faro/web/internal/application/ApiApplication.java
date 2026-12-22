@@ -72,6 +72,9 @@ public class ApiApplication extends Application {
 		public static final String REPORTS_EVERYTHING =
 			"Liferay.Analytics.Cloud.REST.reports.everything";
 
+		public static final String STARREDACCOUNTS_WRITE =
+			"Liferay.Analytics.Cloud.REST.starredaccounts.write";
+
 	}
 
 	@Reference

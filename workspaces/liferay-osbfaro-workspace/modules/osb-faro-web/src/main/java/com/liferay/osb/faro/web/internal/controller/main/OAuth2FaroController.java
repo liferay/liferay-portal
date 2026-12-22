@@ -380,6 +380,10 @@ public class OAuth2FaroController extends BaseFaroController {
 		).put(
 			"marketo",
 			Arrays.asList(ApiApplication.OAuth2ScopeAliases.MARKETO_WRITE)
+		).put(
+			"starred_accounts",
+			Arrays.asList(
+				ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE)
 		).build();
 
 }

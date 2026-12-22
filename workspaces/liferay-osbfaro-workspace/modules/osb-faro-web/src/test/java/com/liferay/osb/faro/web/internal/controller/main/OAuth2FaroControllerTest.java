@@ -14,6 +14,7 @@ import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
 import com.liferay.osb.faro.web.internal.application.ApiApplication;
 import com.liferay.osb.faro.web.internal.model.display.main.TokenDisplay;
 import com.liferay.portal.json.JSONFactoryImpl;
+import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -26,6 +27,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -212,6 +214,76 @@ public class OAuth2FaroControllerTest {
 		);
 
 		_oAuth2FaroController.newToken(1, null, "demandbase", null);
+	}
+
+	@Test
+	public void testNewTokenWithStarredAccountsType() throws Exception {
+		_mockAddOAuth2Application();
+
+		TokenDisplay tokenDisplay = _newToken("starred_accounts");
+
+		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
+
+		_verifyAddOAuth2Application(
+			"STARRED_ACCOUNTS",
+			Arrays.asList(
+				ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE));
+	}
+
+	@Test
+	public void testNewTokenWithStarredAccountsTypeAndExistingToken()
+		throws Exception {
+
+		OAuth2Application oAuth2Application = Mockito.mock(
+			OAuth2Application.class);
+
+		long oAuth2ApplicationId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.fetchOAuth2Application(
+				Mockito.anyLong(), Mockito.eq("STARRED_ACCOUNTS"))
+		).thenReturn(
+			oAuth2Application
+		);
+
+		Mockito.when(
+			oAuth2Application.getOAuth2ApplicationId()
+		).thenReturn(
+			oAuth2ApplicationId
+		);
+
+		OAuth2Authorization oAuth2Authorization = _mockOAuth2Authorization();
+
+		ExpandoBridge expandoBridge = oAuth2Authorization.getExpandoBridge();
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_oAuth2AuthorizationLocalService.getOAuth2Authorizations(
+				Mockito.eq(oAuth2ApplicationId), Mockito.eq(QueryUtil.ALL_POS),
+				Mockito.eq(QueryUtil.ALL_POS), Mockito.isNull())
+		).thenReturn(
+			Collections.singletonList(oAuth2Authorization)
+		);
+
+		Mockito.when(
+			expandoBridge.getAttribute("groupId", false)
+		).thenReturn(
+			groupId
+		);
+
+		Mockito.when(
+			expandoBridge.getAttribute("type", false)
+		).thenReturn(
+			"starred_accounts"
+		);
+
+		TokenDisplay tokenDisplay = _oAuth2FaroController.newToken(
+			groupId, null, "starred_accounts", null);
+
+		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
+
+		Mockito.verifyNoInteractions(_localOAuthClient);
 	}
 
 	@Test
