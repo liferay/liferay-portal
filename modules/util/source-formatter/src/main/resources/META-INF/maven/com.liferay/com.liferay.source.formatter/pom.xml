@@ -15,7 +15,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>com.liferay</groupId>
 	<artifactId>com.liferay.source.formatter</artifactId>
-	<version>1.0.1678</version>
+	<version>1.0.1680</version>
 	<packaging>pom</packaging>
 	<description>Liferay Source Formatter</description>
 	<licenses>
