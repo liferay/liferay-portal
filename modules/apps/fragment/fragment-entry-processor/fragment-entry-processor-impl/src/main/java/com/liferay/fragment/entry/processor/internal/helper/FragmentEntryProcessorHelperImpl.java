@@ -311,30 +311,14 @@ public class FragmentEntryProcessorHelperImpl
 				InfoItemFieldValuesProvider.class,
 				infoItemReference.getClassName());
 
-		InfoItemIdentifier infoItemIdentifier =
-			infoItemReference.getInfoItemIdentifier();
-
-		InfoItemObjectProvider<Object> infoItemObjectProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemObjectProvider.class, infoItemReference.getClassName(),
-				infoItemIdentifier.getInfoItemServiceFilter());
-
-		if ((infoItemFieldValuesProvider == null) ||
-			(infoItemObjectProvider == null)) {
-
+		if (infoItemFieldValuesProvider == null) {
 			return StringPool.BLANK;
 		}
 
-		Object infoItem = null;
+		Object infoItem = _getInfoItem(
+			ScopeUtil.getScopeGroupId(0), infoItemReference);
 
-		try {
-			infoItem = infoItemObjectProvider.getInfoItem(infoItemIdentifier);
-		}
-		catch (NoSuchInfoItemException noSuchInfoItemException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(noSuchInfoItemException);
-			}
-
+		if (infoItem == null) {
 			return StringPool.BLANK;
 		}
 
