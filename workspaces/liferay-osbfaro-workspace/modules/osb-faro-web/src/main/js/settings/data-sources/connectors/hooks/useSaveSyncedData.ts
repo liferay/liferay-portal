@@ -8,10 +8,12 @@ export const useSaveSyncedData = ({groupId}: {groupId: string}) => {
 	const [isSavingSyncedData, setIsSavingSyncedData] = useState(false);
 
 	const saveSyncedData = async ({
+		fieldSelectionEnabled,
 		filterValues,
 		id,
 		selection,
 	}: {
+		fieldSelectionEnabled: boolean;
 		filterValues: SyncedDataFilterValues;
 		id: string;
 		selection: SyncedDataSelection;
@@ -28,11 +30,14 @@ export const useSaveSyncedData = ({groupId}: {groupId: string}) => {
 				groupId,
 				id,
 			});
-			await updateDataSourceFieldSelection({
-				fieldSelection: selection,
-				groupId,
-				id,
-			});
+
+			if (fieldSelectionEnabled) {
+				await updateDataSourceFieldSelection({
+					fieldSelection: selection,
+					groupId,
+					id,
+				});
+			}
 
 			return true;
 		}

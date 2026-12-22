@@ -79,6 +79,7 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 		if (
 			createdDataSourceId &&
 			(await saveSyncedData({
+				fieldSelectionEnabled: connector.fieldSelectionEnabled,
 				filterValues,
 				id: createdDataSourceId,
 				selection,
