@@ -16,10 +16,7 @@ import {IAssetObjectEntry} from '../../../common/types/AssetType';
 import {AI_ASSISTANT_TOOLBAR_TRIGGER_ID} from '../../../common/utils/constants';
 import {EntryCategorizationDTO} from '../services/ObjectEntryService';
 import {CategorizationInputSize} from './AssetCategorization';
-import {
-	CATEGORIZE_EVENT,
-	GENERATE_TAGS_AGENT,
-} from './categorizationAgentEvents';
+import {startTagContent} from './categorizationAgentEvents';
 
 type TKeyword = {
 	name: string;
@@ -145,20 +142,25 @@ const AssetTags = ({
 	);
 
 	const handleGenerateTags = useCallback(async () => {
-		Liferay.fire(CATEGORIZE_EVENT, {
-			agent: GENERATE_TAGS_AGENT,
-			cmsGroupId,
+		const assetObjectEntry = objectEntry as IAssetObjectEntry;
+
+		const objectDefinitionBrief =
+			assetObjectEntry.systemProperties?.objectDefinitionBrief;
+
+		startTagContent({
+			appliedTagNames: [...(objectEntry?.keywords || [])],
+			classNameId: objectDefinitionBrief?.classNameId ?? -1,
 			content:
 				(await getContent?.(
-					(objectEntry as IAssetObjectEntry).systemProperties
-						?.objectDefinitionBrief?.externalReferenceCode
+					objectDefinitionBrief?.externalReferenceCode
 				)) ||
-				(objectEntry as IAssetObjectEntry).contentRawText ||
+				assetObjectEntry.contentRawText ||
 				'',
-			currentTagNames: [...(objectEntry?.keywords || [])],
-			scopeId,
+			id: assetObjectEntry.id,
+			message: Liferay.Language.get('add-tags'),
+			spaceId: scopeId,
 		});
-	}, [cmsGroupId, getContent, objectEntry, scopeId]);
+	}, [getContent, objectEntry, scopeId]);
 
 	return (
 		<ClayPanel

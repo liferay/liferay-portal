@@ -23,6 +23,7 @@ import {
 	CategorizationCommitPayload,
 	CategorizationCommitSuggestion,
 	GENERATE_TAGS_AGENT,
+	TAG_CONTENT_AGENT,
 } from './categorizationAgentEvents';
 
 type Categorization = Pick<
@@ -247,7 +248,10 @@ export default function AssetCategorization({
 			) {
 				addCategorySuggestions(suggestions);
 			}
-			else if (agent === GENERATE_TAGS_AGENT) {
+			else if (
+				agent === GENERATE_TAGS_AGENT ||
+				agent === TAG_CONTENT_AGENT
+			) {
 				addTagSuggestions(suggestions);
 			}
 		};

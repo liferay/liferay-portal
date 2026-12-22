@@ -19,6 +19,7 @@ import {
 	GENERATE_TAGS_AGENT,
 	REQUEST_CATEGORIZE_EVENT,
 	RequestCategorizePayload,
+	TAG_CONTENT_AGENT,
 	startCategorizeContent,
 } from '../../main_view/info_panel/components/categorizationAgentEvents';
 import ObjectEntryService from '../../main_view/info_panel/services/ObjectEntryService';
@@ -189,7 +190,10 @@ export default function useAssistantCategorization({
 					type: 'success',
 				});
 			}
-			else if (agent === GENERATE_TAGS_AGENT) {
+			else if (
+				agent === GENERATE_TAGS_AGENT ||
+				agent === TAG_CONTENT_AGENT
+			) {
 				const names =
 					await CategorizationSuggestionService.createTagNames(
 						suggestions,
