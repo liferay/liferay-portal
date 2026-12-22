@@ -478,7 +478,9 @@ describe('ConnectorCreatePage synced data', () => {
 			groupId: '23',
 			id: '42',
 		});
-		expect(modal.getByText('User opened an email')).toBeInTheDocument();
+		expect(
+			await modal.findByText('User opened an email')
+		).toBeInTheDocument();
 
 		fireEvent.click(
 			await modal.findByRole('checkbox', {name: 'Open Email'})
