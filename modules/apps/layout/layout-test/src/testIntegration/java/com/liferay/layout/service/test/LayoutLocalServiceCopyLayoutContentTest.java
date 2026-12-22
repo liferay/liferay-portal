@@ -604,21 +604,20 @@ public class LayoutLocalServiceCopyLayoutContentTest {
 				draftFragmentEntryLink.getExternalReferenceCode(),
 				layout.getPlid());
 
-		Assert.assertNotNull(fragmentEntryLink);
-
 		JSONObject editableValuesJSONObject =
 			fragmentEntryLink.getEditableValuesJSONObject();
 
-		JSONObject editableProcessorJSONObject =
+		JSONObject editableFragmentEntryProcessorJSONObject =
 			editableValuesJSONObject.getJSONObject(
 				FragmentEntryProcessorConstants.
 					KEY_EDITABLE_FRAGMENT_ENTRY_PROCESSOR);
 
-		JSONObject configJSONObject = editableProcessorJSONObject.getJSONObject(
-			"image-square"
-		).getJSONObject(
-			"config"
-		);
+		JSONObject imageSquareJSONObject =
+			editableFragmentEntryProcessorJSONObject.getJSONObject(
+				"image-square");
+
+		JSONObject configJSONObject = imageSquareJSONObject.getJSONObject(
+			"config");
 
 		Assert.assertEquals("title", configJSONObject.getString("altFieldId"));
 	}
