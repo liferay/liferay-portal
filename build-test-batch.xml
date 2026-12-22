@@ -10453,6 +10453,7 @@ ${output.content}</echo>
 
 				<ant dir="${project.dir}" inheritAll="false" target="all">
 					<property name="build.profile" value="portal" />
+					<property name="database.types" value="hypersonic,mariadb,mysql,postgresql" />
 				</ant>
 			</test-action>
 		</run-batch-test>
