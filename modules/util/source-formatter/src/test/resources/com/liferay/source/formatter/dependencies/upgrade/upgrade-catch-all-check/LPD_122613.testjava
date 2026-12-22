@@ -1,0 +1,31 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies.upgrade;
+
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Rafael Sampaio
+ */
+public class LPD_122613 {
+
+	public void method(long companyId, long workflowTaskId) {
+		WorkflowTaskManagerUtil.fetchWorkflowTask(123, workflowTaskId);
+		WorkflowTaskManagerUtil.fetchWorkflowTask(companyId, workflowTaskId);
+		_workflowTaskManager.fetchWorkflowTask(companyId, workflowTaskId);
+	}
+
+	public void method(long companyId, long userId, long workflowTaskId) {
+		_workflowTaskManager.getNextTransitionNames(
+			123, userId, workflowTaskId);
+		_workflowTaskManager.getNextTransitionNames(
+			companyId, userId, workflowTaskId);
+	}
+
+	@Reference
+	private WorkflowTaskManager _workflowTaskManager;
+
+}
