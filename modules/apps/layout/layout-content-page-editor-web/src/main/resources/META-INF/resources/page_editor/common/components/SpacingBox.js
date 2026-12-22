@@ -487,54 +487,114 @@ function SpacingSelectorBackground() {
 			width="240"
 			xmlns="http://www.w3.org/2000/svg"
 		>
-			<path d="M0 1H240L199.331 31H41.6736L0 1Z" fill="#FFEDE0" />
-
-			<path d="M0 160H240L198.5 130H41L0 160Z" fill="#FFEDE0" />
-
-			<path d="M42 32.475L0 0V160L42 129V32.475Z" fill="#FFF4EC" />
-
-			<path d="M198 32.475L240 0V160L198 129V32.475Z" fill="#FFF4EC" />
+			<path
+				className="page-editor__spacing-selector__margin-horizontal"
+				d="M0 1H240L199.331 31H41.6736L0 1Z"
+			/>
 
 			<path
+				className="page-editor__spacing-selector__margin-horizontal"
+				d="M0 160H240L198.5 130H41L0 160Z"
+			/>
+
+			<path
+				className="page-editor__spacing-selector__margin-vertical"
+				d="M42 32.475L0 0V160L42 129V32.475Z"
+			/>
+
+			<path
+				className="page-editor__spacing-selector__margin-vertical"
+				d="M198 32.475L240 0V160L198 129V32.475Z"
+			/>
+
+			<path
+				className="page-editor__spacing-selector__padding-vertical"
 				d="M151 69.5471L193 37V124L151 91.0029V69.5471Z"
-				fill="#EDF9F0"
 			/>
 
 			<path
+				className="page-editor__spacing-selector__padding-vertical"
 				d="M89 69.5471L47 37V124L89 91.0029V69.5471Z"
-				fill="#EDF9F0"
 			/>
-
-			<path d="M46 36.5L194 36L151.222 70H89.5L46 36.5Z" fill="#E4F6E9" />
 
 			<path
-				d="M46 124.5L194 125L151.222 91H89.5L46 124.5Z"
-				fill="#E4F6E9"
+				className="page-editor__spacing-selector__padding-horizontal"
+				d="M46 36.5L194 36L151.222 70H89.5L46 36.5Z"
 			/>
 
-			<rect height="88" stroke="#CBEBD3" width="147" x="46.5" y="36.5" />
+			<path
+				className="page-editor__spacing-selector__padding-horizontal"
+				d="M46 124.5L194 125L151.222 91H89.5L46 124.5Z"
+			/>
 
-			<rect height="22" stroke="#CBEBD3" width="63" x="88.5" y="69.5" />
+			<rect
+				className="page-editor__spacing-selector__padding-line"
+				height="88"
+				width="147"
+				x="46.5"
+				y="36.5"
+			/>
 
-			<path d="M41.5 31.5H198.5V129.5H41.5V31.5Z" stroke="#FFDCC2" />
+			<rect
+				className="page-editor__spacing-selector__padding-line"
+				height="22"
+				width="63"
+				x="88.5"
+				y="69.5"
+			/>
 
-			<path d="M41.5 31.5L0.5 0.5" stroke="#FFDCC2" />
+			<path
+				className="page-editor__spacing-selector__margin-line"
+				d="M41.5 31.5H198.5V129.5H41.5V31.5Z"
+			/>
 
-			<path d="M198.5 31.5L239.5 0.5" stroke="#FFDCC2" />
+			<path
+				className="page-editor__spacing-selector__margin-line"
+				d="M41.5 31.5L0.5 0.5"
+			/>
 
-			<path d="M198.5 129.5L239.5 159" stroke="#FFDCC2" />
+			<path
+				className="page-editor__spacing-selector__margin-line"
+				d="M198.5 31.5L239.5 0.5"
+			/>
 
-			<path d="M41.5 129.5L0.5 159.5" stroke="#FFDCC2" />
+			<path
+				className="page-editor__spacing-selector__margin-line"
+				d="M198.5 129.5L239.5 159"
+			/>
 
-			<path d="M151.5 69.5L193.5 36.5" stroke="#CBEBD3" />
+			<path
+				className="page-editor__spacing-selector__margin-line"
+				d="M41.5 129.5L0.5 159.5"
+			/>
 
-			<path d="M88.5 69.5L46.5 36.5" stroke="#CBEBD3" />
+			<path
+				className="page-editor__spacing-selector__padding-line"
+				d="M151.5 69.5L193.5 36.5"
+			/>
 
-			<path d="M88.5 91.5L46.5 124" stroke="#CBEBD3" />
+			<path
+				className="page-editor__spacing-selector__padding-line"
+				d="M88.5 69.5L46.5 36.5"
+			/>
 
-			<path d="M151.5 91.5L193.5 124" stroke="#CBEBD3" />
+			<path
+				className="page-editor__spacing-selector__padding-line"
+				d="M88.5 91.5L46.5 124"
+			/>
 
-			<rect height="159" stroke="#FFDCC2" width="239" x="0.5" y="0.5" />
+			<path
+				className="page-editor__spacing-selector__padding-line"
+				d="M151.5 91.5L193.5 124"
+			/>
+
+			<rect
+				className="page-editor__spacing-selector__margin-line"
+				height="159"
+				width="239"
+				x="0.5"
+				y="0.5"
+			/>
 		</svg>
 	);
 }

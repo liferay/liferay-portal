@@ -14,7 +14,16 @@ html#{$cadmin-selector} {
 			$paddingHorizonalDropdownButton: 1px;
 			$paddingVerticalDropdownButton: 28px;
 
-			color-scheme: light;
+			--spacing-selector-background: light-dark(#ffffff, #2b2d38);
+			--spacing-selector-margin-horizontal: light-dark(#ffede0, #4a3428);
+			--spacing-selector-margin-hover: light-dark(#ffe4d1, #5c3f2e);
+			--spacing-selector-margin-line: light-dark(#ffdcc2, #6b4a35);
+			--spacing-selector-margin-vertical: light-dark(#fff4ec, #3d2c22);
+			--spacing-selector-padding-horizontal: light-dark(#e4f6e9, #2a4232);
+			--spacing-selector-padding-hover: light-dark(#c9edd2, #34513d);
+			--spacing-selector-padding-line: light-dark(#cbebd3, #3f6049);
+			--spacing-selector-padding-vertical: light-dark(#edf9f0, #23382a);
+
 			display: grid;
 			grid:
 				#{$marginButtonHeight} #{$verticalSpacing} #{$paddingButtonHeight} auto #{$paddingButtonHeight} #{$verticalSpacing} #{$marginButtonHeight} /
@@ -23,8 +32,33 @@ html#{$cadmin-selector} {
 			width: $selectorWidth;
 
 			svg {
+				background-color: var(--spacing-selector-background);
 				grid-area: 1 / 1 / -1 / -1;
 				width: $selectorWidth;
+			}
+
+			&__margin-horizontal {
+				fill: var(--spacing-selector-margin-horizontal);
+			}
+
+			&__margin-line {
+				stroke: var(--spacing-selector-margin-line);
+			}
+
+			&__margin-vertical {
+				fill: var(--spacing-selector-margin-vertical);
+			}
+
+			&__padding-horizontal {
+				fill: var(--spacing-selector-padding-horizontal);
+			}
+
+			&__padding-line {
+				stroke: var(--spacing-selector-padding-line);
+			}
+
+			&__padding-vertical {
+				fill: var(--spacing-selector-padding-vertical);
 			}
 
 			&__dropdown {
@@ -42,7 +76,7 @@ html#{$cadmin-selector} {
 				&--margin {
 					&:not(.disabled):hover,
 					&:not(.disabled):focus-within {
-						background-color: #ffe4d1;
+						background-color: var(--spacing-selector-margin-hover);
 					}
 
 					&-bottom {
@@ -99,7 +133,7 @@ html#{$cadmin-selector} {
 				&--padding {
 					&:hover,
 					&:focus-within {
-						background-color: #c9edd2;
+						background-color: var(--spacing-selector-padding-hover);
 					}
 
 					&-bottom {
