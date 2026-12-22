@@ -103,12 +103,15 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 		ServiceContextThreadLocal.pushServiceContext(
 			ServiceContextTestUtil.getServiceContext());
 
-		_testAddSegmentsExperienceWithNamespaceInEditableId();
-		_testAddSegmentsExperienceWithNamespaceInFragmentDropZoneId();
-		_testAddSegmentsExperienceWithPortlet();
-		_testAddSegmentsExperienceWithSegmentsEntry();
-
-		ServiceContextThreadLocal.popServiceContext();
+		try {
+			_testAddSegmentsExperienceWithNamespaceInEditableId();
+			_testAddSegmentsExperienceWithNamespaceInFragmentDropZoneId();
+			_testAddSegmentsExperienceWithPortlet();
+			_testAddSegmentsExperienceWithSegmentsEntry();
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
 	}
 
 	private Layout _addLayout() throws Exception {
@@ -288,10 +291,10 @@ public class AddSegmentsExperienceMVCActionCommandTest {
 			Layout draftLayout, String portletId)
 		throws Exception {
 
-		Group group = draftLayout.getGroup();
-
 		PortletPreferences portletPreferences =
 			LayoutTestUtil.getPortletPreferences(draftLayout, portletId);
+
+		Group group = draftLayout.getGroup();
 
 		portletPreferences.setValue(
 			"allAssetVocabularies", Boolean.FALSE.toString());
