@@ -3649,11 +3649,11 @@ public class CalendarBookingLocalServiceTest {
 	private CalendarBooking _addCalendarBooking(String description)
 		throws Exception {
 
+		long startTime = System.currentTimeMillis();
+
 		ServiceContext serviceContext = createServiceContext();
 
 		Calendar calendar = CalendarTestUtil.addCalendar(_user, serviceContext);
-
-		long startTime = System.currentTimeMillis();
 
 		return CalendarBookingTestUtil.
 			addRegularCalendarBookingWithTitleAndDescription(
