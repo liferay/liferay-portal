@@ -15,7 +15,7 @@ function main {
 		then
 			last_activation_request="${liferay_environment_status%%|*}"
 
-			if [[ ${last_activation_request} == ${WORKFLOW_NAME} ]]
+			if [[ "${last_activation_request}" == "${WORKFLOW_NAME}" ]]
 			then
 				break
 			fi
@@ -34,14 +34,14 @@ function main {
 	local activated_message="${liferay_environment_status#*|}"
 	local activated_reason="${liferay_environment_status%%|*}"
 
-	if [[ ${activated_reason} == Activated ]]
+	if [[ "${activated_reason}" == Activated ]]
 	then
 		echo "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} was activated from the offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE}."
 
 		return
 	fi
 
-	if [[ ${activated_reason} == AwaitingOfflineActivationBundle ]]
+	if [[ "${activated_reason}" == AwaitingOfflineActivationBundle ]]
 	then
 		_revert_and_fail "The offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE} does not exist in the marketplace directory of this namespace."
 	fi
@@ -79,8 +79,8 @@ function _get_revert_patch {
 }
 
 function _revert_and_fail {
-	if [[ -z ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE} ]] ||
-	   [[ ${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE} == "${OFFLINE_ACTIVATION_BUNDLE}" ]]
+	if [[ -z "${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE}" ]] ||
+	   [[ "${PREVIOUS_OFFLINE_ACTIVATION_BUNDLE}" == "${OFFLINE_ACTIVATION_BUNDLE}" ]]
 	then
 		_fail "${1}"
 	fi
