@@ -5,7 +5,9 @@
 
 package com.liferay.osb.faro.web.internal.controller.api;
 
+import com.liferay.osb.faro.engine.client.ContactsEngineClient;
 import com.liferay.osb.faro.engine.client.constants.OSBAsahHeaderConstants;
+import com.liferay.osb.faro.engine.client.exception.FaroEngineClientException;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.engine.client.util.TokenUtil;
 import com.liferay.osb.faro.model.FaroProject;
@@ -17,9 +19,13 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
 import java.nio.charset.StandardCharsets;
+
+import java.util.Collections;
+import java.util.Map;
 
 import org.apache.http.Header;
 import org.apache.http.HttpStatus;
@@ -48,6 +54,9 @@ public class StarredAccountsFaroControllerTest {
 
 	@Before
 	public void setUp() throws Exception {
+		ReflectionTestUtil.setFieldValue(
+			_starredAccountsFaroController, "contactsEngineClient",
+			_contactsEngineClient);
 		ReflectionTestUtil.setFieldValue(
 			_starredAccountsFaroController, "faroProjectLocalService",
 			_faroProjectLocalService);
@@ -91,6 +100,69 @@ public class StarredAccountsFaroControllerTest {
 	@After
 	public void tearDown() {
 		PermissionThreadLocal.setPermissionChecker(null);
+	}
+
+	@Test
+	public void testGetStarredAccountsRequest() throws Exception {
+		String requestId = RandomTestUtil.randomString();
+
+		Map<String, Object> starredAccountsRequest = Collections.singletonMap(
+			"requestId", requestId);
+
+		Mockito.when(
+			_contactsEngineClient.getStarredAccountsRequest(
+				_faroProject, _DATA_SOURCE_ID, requestId)
+		).thenReturn(
+			starredAccountsRequest
+		);
+
+		Assert.assertSame(
+			starredAccountsRequest,
+			_starredAccountsFaroController.getStarredAccountsRequest(
+				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId));
+
+		String message = RandomTestUtil.randomString();
+
+		Mockito.when(
+			_contactsEngineClient.getStarredAccountsRequest(
+				_faroProject, _DATA_SOURCE_ID, requestId)
+		).thenThrow(
+			new FaroEngineClientException(
+				message, HttpStatus.SC_INTERNAL_SERVER_ERROR)
+		);
+
+		try {
+			_starredAccountsFaroController.getStarredAccountsRequest(
+				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId);
+
+			Assert.fail();
+		}
+		catch (FaroEngineClientException faroEngineClientException) {
+			Assert.assertEquals(
+				message, faroEngineClientException.getMessage());
+		}
+
+		Mockito.reset(_contactsEngineClient);
+
+		Mockito.when(
+			_contactsEngineClient.getStarredAccountsRequest(
+				_faroProject, _DATA_SOURCE_ID, requestId)
+		).thenThrow(
+			new FaroEngineClientException(message, HttpStatus.SC_NOT_FOUND)
+		);
+
+		try {
+			_starredAccountsFaroController.getStarredAccountsRequest(
+				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId);
+
+			Assert.fail();
+		}
+		catch (WebApplicationException webApplicationException) {
+			Response response = webApplicationException.getResponse();
+
+			Assert.assertEquals(message, response.getEntity());
+			Assert.assertEquals(HttpStatus.SC_NOT_FOUND, response.getStatus());
+		}
 	}
 
 	@Test
@@ -164,9 +236,7 @@ public class StarredAccountsFaroControllerTest {
 
 			Response response =
 				_starredAccountsFaroController.postStarredAccounts(
-					_DATA_SOURCE_ID,
-					new GroupInfo(_GROUP_ID),
-					requestBody);
+					_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestBody);
 
 			Assert.assertEquals(responseBody, response.getEntity());
 			Assert.assertEquals(
@@ -216,6 +286,8 @@ public class StarredAccountsFaroControllerTest {
 
 	private static final long _GROUP_ID = RandomTestUtil.randomLong();
 
+	private final ContactsEngineClient _contactsEngineClient = Mockito.mock(
+		ContactsEngineClient.class);
 	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private final FaroProjectLocalService _faroProjectLocalService =
 		Mockito.mock(FaroProjectLocalService.class);

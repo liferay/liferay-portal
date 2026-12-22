@@ -211,8 +211,12 @@ public class OAuth2AuthorizationExpandoPortalInstanceLifecycleListener
 		},
 		{
 			"OAUTH2_" + ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE,
-			StarredAccountsFaroController.class.getName() +
-				"#postStarredAccounts"
+			String.join(
+				StringPool.NEW_LINE,
+				StarredAccountsFaroController.class.getName() +
+					"#getStarredAccountsRequest",
+				StarredAccountsFaroController.class.getName() +
+					"#postStarredAccounts")
 		}
 	};
 
