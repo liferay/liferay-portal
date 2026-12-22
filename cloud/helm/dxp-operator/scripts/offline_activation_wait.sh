@@ -85,7 +85,8 @@ function _revert_and_fail {
 		_fail "${1}"
 	fi
 
-	if ! timeout 10 \
+	if ! timeout \
+			10 \
 			kubectl \
 			patch \
 			liferayenvironment \

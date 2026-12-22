@@ -26,7 +26,9 @@ function main {
 
 	printf "%s" "${liferay_environment}" | jq --join-output '.metadata.annotations["licensing.liferay.com/activation-requested-by"] // ""' > /tmp/previous-activation-requested-by
 
-	local previous_offline_activation_bundle=$(printf "%s" "${liferay_environment}" | jq --join-output '.spec.offlineActivationBundle // ""')
+	local previous_offline_activation_bundle
+
+	previous_offline_activation_bundle=$(printf "%s" "${liferay_environment}" | jq --join-output '.spec.offlineActivationBundle // ""')
 
 	if ! _is_file_name "${previous_offline_activation_bundle}"
 	then
