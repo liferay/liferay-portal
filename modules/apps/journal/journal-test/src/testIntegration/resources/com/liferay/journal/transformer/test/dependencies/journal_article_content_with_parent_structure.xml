@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+
+<root available-locales="en_US" default-locale="en_US" version="1.0">
+	<dynamic-element field-reference="[$FIELD_SET_NAME$]" index-type="none" instance-id="wm0vg2mz" name="[$FIELD_SET_NAME$]" type="fieldset">
+		<dynamic-element index-type="keyword" instance-id="Sn2o1hx9" name="Text1" type="text">
+			<dynamic-content language-id="en_US"><![CDATA[Joe]]></dynamic-content>
+		</dynamic-element>
+	</dynamic-element>
+	<dynamic-element index-type="keyword" instance-id="MVxfNhaE" name="Text2" type="text">
+		<dynamic-content language-id="en_US"><![CDATA[Bloggs]]></dynamic-content>
+	</dynamic-element>
+</root>

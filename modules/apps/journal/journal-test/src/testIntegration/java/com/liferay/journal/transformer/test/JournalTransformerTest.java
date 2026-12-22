@@ -12,11 +12,13 @@ import com.liferay.data.engine.rest.test.util.DataDefinitionTestUtil;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.document.library.test.util.DLAppTestUtil;
 import com.liferay.dynamic.data.mapping.form.field.type.constants.DDMFormFieldTypeConstants;
+import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
+import com.liferay.dynamic.data.mapping.util.DDMDataDefinitionConverter;
 import com.liferay.journal.constants.JournalArticleConstants;
 import com.liferay.journal.constants.JournalFolderConstants;
 import com.liferay.journal.constants.JournalPortletKeys;
@@ -786,6 +788,39 @@ public class JournalTransformerTest {
 	}
 
 	@Test
+	public void testTransformWithParentStructure() throws Exception {
+		DDMStructure parentDDMStructure = DDMStructureTestUtil.addStructure(
+			_group.getGroupId(), JournalArticle.class.getName(),
+			DDMStructureTestUtil.getSampleDDMForm("Text1"));
+
+		DDMForm ddmForm =
+			_ddmDataDefinitionConverter.convertDDMFormDataDefinition(
+				DDMStructureTestUtil.getSampleDDMForm("Text2"),
+				parentDDMStructure.getStructureId(),
+				parentDDMStructure.getDefaultDDMStructureLayoutId());
+
+		List<DDMFormField> ddmFormFields = ddmForm.getDDMFormFields();
+
+		DDMFormField ddmFormField = ddmFormFields.get(0);
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			_group.getGroupId(), JournalArticle.class.getName(), ddmForm);
+
+		JournalArticle journalArticle =
+			JournalTestUtil.addArticleWithXMLContent(
+				_group.getGroupId(),
+				StringUtil.replace(
+					_read("journal_article_content_with_parent_structure.xml"),
+					"[$FIELD_SET_NAME$]", ddmFormField.getName()),
+				ddmStructure.getStructureKey(), null);
+
+		Assert.assertEquals(
+			"Joe Bloggs",
+			_transform(
+				journalArticle, null, "${Text1.getData()} ${Text2.getData()}"));
+	}
+
+	@Test
 	public void testViewCounterTransformerListener() throws Exception {
 		Assert.assertEquals(
 			StringBundler.concat(
@@ -1372,6 +1407,9 @@ public class JournalTransformerTest {
 
 	@Inject
 	private DataDefinitionResource.Factory _dataDefinitionResourceFactory;
+
+	@Inject
+	private DDMDataDefinitionConverter _ddmDataDefinitionConverter;
 
 	@DeleteAfterTestRun
 	private Group _group;

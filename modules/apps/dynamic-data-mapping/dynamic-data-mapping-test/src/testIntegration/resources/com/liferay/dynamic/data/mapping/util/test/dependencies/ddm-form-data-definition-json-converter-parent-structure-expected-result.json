@@ -9,14 +9,14 @@
 			"collapsible": false,
 			"ddmStructureId": "1",
 			"ddmStructureLayoutId": "2",
-			"fieldReference": "parentStructureFieldSet1",
+			"fieldReference": "parentStructure1FieldSet",
 			"indexType": "none",
 			"label": {
 				"en_US": "Fields Group"
 			},
 			"labelAtStructureLevel": true,
 			"localizable": true,
-			"name": "parentStructureFieldSet1",
+			"name": "parentStructure1FieldSet",
 			"predefinedValue": {
 			},
 			"readOnly": false,
