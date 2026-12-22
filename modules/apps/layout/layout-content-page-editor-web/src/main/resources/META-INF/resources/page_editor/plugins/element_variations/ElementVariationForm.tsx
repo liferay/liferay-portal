@@ -36,6 +36,7 @@ interface Props {
 	editableElementOptions: EditableElementOption[];
 	elementVariation: ElementVariationFormData;
 	elementVariations: ElementVariation[];
+	experienceAudiencesEntryERC?: string | null;
 	languageId: string;
 	locales: Array<{id: string; label: string; symbol: string}>;
 	onCancel: () => void;
@@ -52,6 +53,7 @@ export default function ElementVariationForm({
 	editableElementOptions,
 	elementVariation,
 	elementVariations,
+	experienceAudiencesEntryERC,
 	languageId,
 	locales,
 	onCancel,
@@ -80,7 +82,8 @@ export default function ElementVariationForm({
 	const availableAudiences = getAvailableAudiences(
 		audiences,
 		elementVariations,
-		elementVariation
+		elementVariation,
+		experienceAudiencesEntryERC
 	);
 
 	const editing = elementVariations.some(

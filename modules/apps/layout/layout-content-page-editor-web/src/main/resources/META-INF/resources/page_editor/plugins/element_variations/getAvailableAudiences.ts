@@ -8,7 +8,8 @@ import {ElementVariation} from './elementVariationsReducer';
 export default function getAvailableAudiences(
 	audiences: Array<{label: string; value: string}>,
 	elementVariations: ElementVariation[],
-	elementVariation: Pick<ElementVariation, 'key' | 'targetElement'>
+	elementVariation: Pick<ElementVariation, 'key' | 'targetElement'>,
+	experienceAudiencesEntryERC?: string | null
 ): Array<{label: string; value: string}> {
 	const unavailableAudienceEntryERCs = new Set(
 		elementVariations
@@ -23,6 +24,10 @@ export default function getAvailableAudiences(
 					siblingElementVariation.audienceEntryERCs
 			)
 	);
+
+	if (experienceAudiencesEntryERC) {
+		unavailableAudienceEntryERCs.add(experienceAudiencesEntryERC);
+	}
 
 	return audiences.filter(
 		(audience) => !unavailableAudienceEntryERCs.has(audience.value)

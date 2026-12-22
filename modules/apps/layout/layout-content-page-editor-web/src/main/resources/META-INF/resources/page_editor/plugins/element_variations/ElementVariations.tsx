@@ -57,6 +57,7 @@ interface Props {
 	elementVariations: Array<LoadedElementVariation>;
 	experiences: Array<{
 		audienceEntryERCs: Array<string>;
+		audiencesEntryERC: string | null;
 		label: string;
 		segmentsExperienceERC: string;
 		segmentsExperienceId: number;
@@ -251,6 +252,9 @@ function ElementVariations({
 						editableElementOptions={editableElementOptions ?? []}
 						elementVariation={draftElementVariation}
 						elementVariations={experienceElementVariations}
+						experienceAudiencesEntryERC={
+							selectedExperience?.audiencesEntryERC
+						}
 						key={draftElementVariation.key}
 						languageId={languageId}
 						locales={locales}

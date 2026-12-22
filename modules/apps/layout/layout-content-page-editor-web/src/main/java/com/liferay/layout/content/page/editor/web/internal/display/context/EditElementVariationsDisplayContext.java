@@ -43,7 +43,11 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.vulcan.util.LocalizedMapUtil;
+import com.liferay.segments.constants.SegmentsEntryConstants;
+import com.liferay.segments.model.SegmentsEntry;
+import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.model.SegmentsExperienceAudienceEntryRel;
+import com.liferay.segments.service.SegmentsEntryLocalServiceUtil;
 import com.liferay.segments.service.SegmentsExperienceAudienceEntryRelLocalService;
 import com.liferay.segments.service.SegmentsExperienceService;
 
@@ -62,6 +66,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author Víctor Galán
@@ -216,6 +221,24 @@ public class EditElementVariationsDisplayContext {
 
 			return Collections.emptyList();
 		}
+	}
+
+	private String _getAudiencesEntryERC(
+		SegmentsExperience segmentsExperience) {
+
+		SegmentsEntry segmentsEntry =
+			SegmentsEntryLocalServiceUtil.fetchSegmentsEntry(
+				segmentsExperience.getSegmentsEntryId());
+
+		if ((segmentsEntry == null) ||
+			!Objects.equals(
+				segmentsEntry.getSource(),
+				SegmentsEntryConstants.SOURCE_AUDIENCES_ENTRY)) {
+
+			return null;
+		}
+
+		return segmentsEntry.getExternalReferenceCode();
 	}
 
 	private JSONArray _getAvailableLocalesJSONArray() {
@@ -452,6 +475,9 @@ public class EditElementVariationsDisplayContext {
 								_themeDisplay.getScopeGroupId(),
 								segmentsExperience.getExternalReferenceCode()),
 						SegmentsExperienceAudienceEntryRel::getAudienceEntryERC)
+				).put(
+					"audiencesEntryERC",
+					_getAudiencesEntryERC(segmentsExperience)
 				).put(
 					"label",
 					segmentsExperience.getName(_themeDisplay.getLocale())
