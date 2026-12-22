@@ -2543,6 +2543,8 @@ export const mockAccountUserSessionsReq = ({
 		data: {
 			eventsByUserSessions: {
 				__typename: 'EventsByUserSession',
+				individualActivities: [],
+				totalIndividualActivities: 0,
 				totalPageGroupsMetric: {
 					__typename: 'Metric',
 					value: totalPageGroups,

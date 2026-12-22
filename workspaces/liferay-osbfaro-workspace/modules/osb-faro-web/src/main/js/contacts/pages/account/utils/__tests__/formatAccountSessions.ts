@@ -1,6 +1,10 @@
 import formatAccountSessions from '../formatAccountSessions';
-import {AccountUserSession} from 'shared/queries/AccountUserSessionQuery';
 import {
+	AccountIndividualActivity,
+	AccountUserSession,
+} from 'shared/queries/AccountUserSessionQuery';
+import {
+	SessionEvent,
 	TimelineDay,
 	VerticalTimelineHeader,
 	VerticalTimelineIndividual,
@@ -12,13 +16,16 @@ const config = mockPageConfig();
 
 const ANONYMOUS_USER = Liferay.Language.get('anonymous-user');
 
-type Item = VerticalTimelineIndividual | VerticalTimelineSession;
+type Item = SessionEvent | VerticalTimelineIndividual | VerticalTimelineSession;
 
 const isIndividual = (item: Item): item is VerticalTimelineIndividual =>
 	'individual' in item;
 
 const isSession = (item: Item): item is VerticalTimelineSession =>
 	'session' in item;
+
+const isActivity = (item: Item): item is SessionEvent =>
+	!isIndividual(item) && !isSession(item);
 
 const headersOf = (days: TimelineDay[]): VerticalTimelineHeader[] =>
 	days.map(({header}) => header);
@@ -28,6 +35,37 @@ const individualsOf = (days: TimelineDay[]): VerticalTimelineIndividual[] =>
 
 const sessionsOf = (days: TimelineDay[]): VerticalTimelineSession[] =>
 	days.flatMap(({items}) => items as Item[]).filter(isSession);
+
+const kindOf = (item: Item): string => {
+	if (isIndividual(item)) {
+		return 'individual';
+	}
+
+	if (isSession(item)) {
+		return 'session';
+	}
+
+	return item.title;
+};
+
+const activitiesOf = (days: TimelineDay[]): SessionEvent[] =>
+	days.flatMap(({items}) => items as Item[]).filter(isActivity);
+
+const buildActivity = (
+	overrides: Partial<AccountIndividualActivity> = {}
+): AccountIndividualActivity => ({
+	activityDate: '2026-07-16T11:00:00.000Z',
+	activityType: 'marketo#1#10',
+	activityTypeName: 'Open Email',
+	commonActivityType: 'emailOpened',
+	individualId: 'ind-1',
+	individualName: 'Ada Lovelace',
+	primaryAttributeName: 'Mailing ID',
+	primaryAttributeValue: 'Newsletter',
+	properties: [],
+	recordSource: 'data-sources/1',
+	...overrides,
+});
 
 const buildSession = (
 	overrides: Record<string, unknown> = {}
@@ -433,5 +471,74 @@ describe('formatAccountSessions', () => {
 				utm_source: 'google-net',
 			},
 		});
+	});
+	it('shows a day with only activities under the individual each activity belongs to', () => {
+		const days = formatAccountSessions(config, [], {}, [
+			buildActivity({
+				activityDate: '2026-07-17T09:00:00.000Z',
+				individualId: 'ind-2',
+				individualName: 'Alan Turing',
+			}),
+		]);
+
+		expect(days).toHaveLength(1);
+		expect(
+			individualsOf(days).map((individual) => individual.individualName)
+		).toEqual(['Alan Turing']);
+		expect(activitiesOf(days).map(({title}) => title)).toEqual([
+			'Open Email',
+		]);
+		expect(headersOf(days)[0].totalEvents).toBe(1);
+	});
+
+	it("merges an individual's activities with their sessions of the same day, newest first", () => {
+		const days = formatAccountSessions(
+			config,
+			[
+				buildSession({
+					createDate: '2026-07-16T10:00:00.000Z',
+					individualId: 'ind-1',
+					userName: 'Ada Lovelace',
+				}),
+			],
+			{},
+			[
+				buildActivity({activityDate: '2026-07-16T11:00:00.000Z'}),
+				buildActivity({
+					activityDate: '2026-07-16T09:00:00.000Z',
+					activityTypeName: 'Click Email',
+				}),
+			]
+		);
+
+		const items = days[0].items as Item[];
+
+		expect(items.filter(isIndividual)).toHaveLength(1);
+		expect(items.map(kindOf)).toEqual([
+			'individual',
+			'Open Email',
+			'session',
+			'Click Email',
+		]);
+		expect(headersOf(days)[0].totalEvents).toBe(3);
+	});
+
+	it('links the individual of an activity to their profile', () => {
+		const days = formatAccountSessions(
+			config,
+			[],
+			{channelId: '1', groupId: '2'},
+			[buildActivity({individualId: 'ind-9'})]
+		);
+
+		expect(individualsOf(days)[0].individualUrl).toContain('ind-9');
+	});
+
+	it('leaves out activities without a date', () => {
+		expect(
+			formatAccountSessions(config, [], {}, [
+				buildActivity({activityDate: null}),
+			])
+		).toEqual([]);
 	});
 });
