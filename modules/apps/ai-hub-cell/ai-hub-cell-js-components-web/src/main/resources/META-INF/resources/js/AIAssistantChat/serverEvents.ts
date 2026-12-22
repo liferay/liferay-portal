@@ -5,16 +5,42 @@
 
 import {EventSource} from 'eventsource';
 
+import {COMMIT_EVENT} from '../Categorization/events';
+
 export const CONTENT_CHANGED_EVENT = 'cms:aiAssistant:contentChanged';
 
 const CONTENT_CHANGED_DELAY = 2000;
 
 const SERVER_EVENT_NAMES = ['Content Created', 'Content Updated'];
 
+const VALUES_CONFIRMED_SERVER_EVENT_NAME = 'Values Confirmed';
+
 export function fireContentChanged(data?: string) {
 	setTimeout(() => {
 		Liferay.fire(CONTENT_CHANGED_EVENT, {data});
 	}, CONTENT_CHANGED_DELAY);
+}
+
+function fireValuesConfirmed(data: string) {
+	try {
+		const {agentDefinitionExternalReferenceCodes = [], data: valuesData} =
+			JSON.parse(data);
+
+		const {spaceId, values = []} = JSON.parse(valuesData);
+
+		if (!agentDefinitionExternalReferenceCodes.length || !values.length) {
+			return;
+		}
+
+		Liferay.fire(COMMIT_EVENT, {
+			agent: agentDefinitionExternalReferenceCodes[0],
+			scopeId: spaceId,
+			suggestions: values,
+		});
+	}
+	catch (error) {
+		console.error(error);
+	}
 }
 
 export function subscribeToServerEvents(eventSource: EventSource): () => void {
@@ -26,6 +52,21 @@ export function subscribeToServerEvents(eventSource: EventSource): () => void {
 
 		return () => eventSource.removeEventListener(serverEventName, listener);
 	});
+
+	const valuesConfirmedListener = (event: MessageEvent) =>
+		fireValuesConfirmed(event.data);
+
+	eventSource.addEventListener(
+		VALUES_CONFIRMED_SERVER_EVENT_NAME,
+		valuesConfirmedListener
+	);
+
+	unsubscribes.push(() =>
+		eventSource.removeEventListener(
+			VALUES_CONFIRMED_SERVER_EVENT_NAME,
+			valuesConfirmedListener
+		)
+	);
 
 	return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
 }

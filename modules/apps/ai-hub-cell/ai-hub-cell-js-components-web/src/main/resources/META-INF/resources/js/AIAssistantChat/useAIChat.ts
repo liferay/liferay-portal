@@ -6,6 +6,7 @@
 import {EventSource} from 'eventsource';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
+import {postCategorizationAgentInstance} from '../Categorization/api';
 import {
 	CATEGORIZE_EVENT,
 	CategorizeEventPayload,
@@ -379,6 +380,51 @@ export default function useAIChat({
 		[reportSendFailure]
 	);
 
+	const startAgent = useCallback(
+		async ({
+			agentContext,
+			agentDefinitionExternalReferenceCode,
+			text,
+		}: {
+			agentContext: Record<string, unknown>;
+			agentDefinitionExternalReferenceCode: string;
+			text: string;
+		}) => {
+			if (text) {
+				setMessages((previousMessages) => [
+					...previousMessages,
+					{sender: 'user', text},
+				]);
+			}
+
+			if (!eventSourceReference.current) {
+				reportSendFailure();
+
+				return;
+			}
+
+			setIsGenerating(true);
+
+			chatMessageSentRef.current = true;
+
+			try {
+				await postCategorizationAgentInstance({
+					agent: agentDefinitionExternalReferenceCode,
+					context: agentContext,
+					sseEventSinkKey: eventSourceReference.current,
+				});
+			}
+			catch (error) {
+				reportSendFailure(
+					error instanceof RequestTooLargeError
+						? error.message
+						: undefined
+				);
+			}
+		},
+		[reportSendFailure]
+	);
+
 	useEffect(() => {
 		initialMessageRef.current = initialMessage;
 
@@ -601,6 +647,8 @@ export default function useAIChat({
 
 	useEffect(() => {
 		const handleOpen = (payload: {
+			agentContext?: Record<string, unknown>;
+			agentDefinitionExternalReferenceCode?: string;
 			context?: ChatContext;
 			expanded?: boolean;
 			message?: string;
@@ -618,7 +666,15 @@ export default function useAIChat({
 				};
 			}
 
-			if (payload?.message) {
+			if (payload?.agentDefinitionExternalReferenceCode) {
+				startAgent({
+					agentContext: payload.agentContext ?? {},
+					agentDefinitionExternalReferenceCode:
+						payload.agentDefinitionExternalReferenceCode,
+					text: payload.message ?? '',
+				});
+			}
+			else if (payload?.message) {
 				sendMessage(payload.message);
 			}
 		};
@@ -628,7 +684,7 @@ export default function useAIChat({
 		return () => {
 			Liferay.detach('openAIAssistantChat', handleOpen);
 		};
-	}, [sendMessage]);
+	}, [sendMessage, startAgent]);
 
 	useEffect(() => {
 		const handleCategorize = (payload: CategorizeEventPayload) => {

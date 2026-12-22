@@ -8,7 +8,6 @@ import {fetch} from 'frontend-js-web';
 
 import postAuthorizationToken from '../utils/postAuthorizationToken';
 import throwIfRequestTooLarge from '../utils/throwIfRequestTooLarge';
-import {CATEGORIZATION_INTENT_AGENT, ECategorizationAgent} from './types';
 
 const AI_HUB_ENDPOINT = '/o/ai-hub/v1.0';
 
@@ -46,7 +45,7 @@ export async function postCategorizationAgentInstance({
 	context,
 	sseEventSinkKey,
 }: {
-	agent: ECategorizationAgent | typeof CATEGORIZATION_INTENT_AGENT;
+	agent: string;
 	context: Record<string, unknown>;
 	sseEventSinkKey: string;
 }): Promise<void> {
