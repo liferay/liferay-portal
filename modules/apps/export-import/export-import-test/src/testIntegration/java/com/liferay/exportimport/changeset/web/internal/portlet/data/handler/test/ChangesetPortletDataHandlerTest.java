@@ -13,6 +13,7 @@ import com.liferay.exportimport.kernel.lar.PortletDataContextFactoryUtil;
 import com.liferay.exportimport.kernel.lar.PortletDataHandler;
 import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -39,6 +40,11 @@ public class ChangesetPortletDataHandlerTest {
 
 	@Test
 	public void testExportData() throws Exception {
+		ReflectionTestUtil.invoke(
+			_portletDataHandler, "setDeletionSystemEventStagedModelTypes",
+			new Class<?>[] {StagedModelType[].class},
+			(Object)new StagedModelType[] {new StagedModelType(User.class)});
+
 		StagedModelType stagedModelType = new StagedModelType(BlogsEntry.class);
 
 		PortletDataContext portletDataContext =
