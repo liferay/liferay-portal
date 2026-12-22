@@ -74,7 +74,7 @@ public class AnalyticsCloudClientTest {
 		String dataSourceId = String.valueOf(RandomTestUtil.randomLong());
 		String filter = RandomTestUtil.randomString();
 		String id = RandomTestUtil.randomString();
-		long individualCount = RandomTestUtil.randomLong();
+		long individualsCount = RandomTestUtil.randomLong();
 		String name = RandomTestUtil.randomString();
 		long totalCount = RandomTestUtil.randomLong();
 
@@ -93,7 +93,7 @@ public class AnalyticsCloudClientTest {
 								).put(
 									"id", id
 								).put(
-									"individualCount", individualCount
+									"individualCount", individualsCount
 								).put(
 									"name", name
 								).put(
@@ -153,8 +153,8 @@ public class AnalyticsCloudClientTest {
 			Assert.assertEquals(filter, individualSegment.getFilter());
 			Assert.assertEquals(id, individualSegment.getId());
 			Assert.assertEquals(
-				Long.valueOf(individualCount),
-				individualSegment.getIndividualCount());
+				Long.valueOf(individualsCount),
+				individualSegment.getIndividualsCount());
 			Assert.assertEquals(name, individualSegment.getName());
 			Assert.assertEquals(
 				"INDIVIDUAL", individualSegment.getSegmentCategory());

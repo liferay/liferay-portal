@@ -137,6 +137,10 @@ public class AnalyticsCloudClientImpl implements AnalyticsCloudClient {
 				"/_embedded/individual-segments");
 
 			if (individualSegmentsJsonNode.isArray()) {
+				_renameKey(
+					individualSegmentsJsonNode, "individualsCount",
+					"individualCount");
+
 				TypeFactory typeFactory = TypeFactory.defaultInstance();
 
 				ObjectReader objectReader = objectMapper.readerFor(
