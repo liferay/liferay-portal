@@ -156,4 +156,27 @@ public class StaticBlock {
 
 	}
 
+	public static class Class12 {
+
+		public static Object create() {
+
+			// The qualified type gives the anonymous class no simple name,
+			// which must not break the check
+
+			return new Class12.Base() {
+
+				private static final List<String> _list;
+
+				static {
+					_list = Arrays.asList("a", "b");
+				}
+
+			};
+		}
+
+		public static class Base {
+		}
+
+	}
+
 }

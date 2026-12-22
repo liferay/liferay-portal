@@ -348,7 +348,9 @@ public class StaticBlockCheck extends BaseCheck {
 
 				DetailAST firstChildDetailAST = parentDetailAST.getFirstChild();
 
-				if (!className.equals(firstChildDetailAST.getText())) {
+				String name = firstChildDetailAST.getText();
+
+				if (!name.equals(className)) {
 					continue;
 				}
 
