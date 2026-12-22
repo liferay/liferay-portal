@@ -20,25 +20,16 @@ export function useUnifiedSidebarFocusReturn({
 
 	const trackFocus = useCallback(
 		(visible: boolean) => {
-			shouldFocusRef.current =
-				!visible &&
-				!!document
-					.getElementById(navigationId)
-					?.contains(document.activeElement);
+			shouldFocusRef.current = visible
+				? document.activeElement === buttonRef.current
+				: !!document
+						.getElementById(navigationId)
+						?.contains(document.activeElement);
 		},
-		[navigationId]
+		[buttonRef, navigationId]
 	);
 
 	useEffect(() => {
-		if (visible) {
-			return;
-		}
-
-		// Keep keyboard users in place when the navigation hides with focus
-		// inside it. The side panel may also return focus to the toggler
-		// while it still moves, so wait for it to settle and focus it again,
-		// which aligns its tooltip with where it ends up.
-
 		const button = buttonRef.current;
 
 		if (!button) {
@@ -50,6 +41,20 @@ export function useUnifiedSidebarFocusReturn({
 		let stableFrames = 0;
 
 		const start = performance.now();
+
+		const cancelFocus = () => {
+			shouldFocusRef.current = false;
+		};
+
+		const removeInputListeners = () => {
+			document.removeEventListener('keydown', cancelFocus, true);
+			document.removeEventListener('pointerdown', cancelFocus, true);
+		};
+
+		if (visible) {
+			document.addEventListener('keydown', cancelFocus, true);
+			document.addEventListener('pointerdown', cancelFocus, true);
+		}
 
 		const focusWhenSettled = () => {
 			const currentLeft = button.getBoundingClientRect().left;
@@ -68,6 +73,8 @@ export function useUnifiedSidebarFocusReturn({
 				stableFrames >= 2 ||
 				performance.now() - start > SETTLE_TIMEOUT
 			) {
+				removeInputListeners();
+
 				if (
 					shouldFocusRef.current ||
 					document.activeElement === button
@@ -87,7 +94,11 @@ export function useUnifiedSidebarFocusReturn({
 
 		frameId = requestAnimationFrame(focusWhenSettled);
 
-		return () => cancelAnimationFrame(frameId);
+		return () => {
+			cancelAnimationFrame(frameId);
+
+			removeInputListeners();
+		};
 	}, [buttonRef, navigationId, visible]);
 
 	return trackFocus;

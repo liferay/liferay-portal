@@ -514,19 +514,25 @@ async function expectSkipLinksAboveToggler(page: Page) {
 
 test(
 	'The toggle comes first in tab order, right before the pinned side navigation',
-	{tag: '@LPD-118568'},
+	{tag: ['@LPD-118568', '@LPD-122982']},
 	async ({globalMenuPage, page}) => {
 		await globalMenuPage.goToControlPanel();
 
 		await closeProductMenu(page);
 
-		await openProductMenu(page);
-
-		await expectFocusWithin(page.getByTestId('sideNavigation'));
-
 		const toggler = page.getByTestId('sideNavigationToggler');
 
 		await toggler.focus();
+
+		await page.keyboard.press('Enter');
+
+		const sideNavigation = page.getByTestId('sideNavigation');
+
+		await expect(sideNavigation).toHaveClass(/c-slideout-show/);
+
+		await expect(sideNavigation).not.toHaveClass(/c-slideout-transition/);
+
+		await expect(toggler).toBeFocused();
 
 		await page.keyboard.press('Shift+Tab');
 

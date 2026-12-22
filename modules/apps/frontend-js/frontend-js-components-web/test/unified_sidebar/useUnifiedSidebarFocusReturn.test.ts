@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {act, renderHook} from '@testing-library/react';
+import {act, fireEvent, renderHook} from '@testing-library/react';
 
 import '@testing-library/jest-dom';
 
@@ -17,11 +17,12 @@ function advanceFrames(milliseconds: number) {
 	});
 }
 
-function renderFocusReturn() {
+function renderFocusReturn(visible: boolean) {
 	const navigation = document.createElement('aside');
 
 	navigation.classList.add('c-slideout-transition');
 	navigation.id = NAVIGATION_ID;
+	navigation.tabIndex = -1;
 
 	const item = document.createElement('a');
 
@@ -40,20 +41,33 @@ function renderFocusReturn() {
 				navigationId: NAVIGATION_ID,
 				visible,
 			}),
-		{initialProps: {visible: true}}
+		{initialProps: {visible: !visible}}
 	);
 
-	item.focus();
+	if (visible) {
+		toggler.focus();
+
+		advanceFrames(600);
+	}
+	else {
+		item.focus();
+	}
 
 	act(() => {
-		result.current(false);
+		result.current(visible);
 	});
 
-	rerender({visible: false});
+	rerender({visible});
 
-	// Hiding the closed panel drops the focus to the body
+	if (visible) {
+		navigation.focus();
+	}
+	else {
 
-	item.blur();
+		// Hiding the closed panel drops the focus to the body
+
+		item.blur();
+	}
 
 	return {navigation, toggler};
 }
@@ -70,7 +84,7 @@ describe('useUnifiedSidebarFocusReturn', () => {
 	});
 
 	it('focuses the toggler once the navigation stops sliding', () => {
-		const {navigation, toggler} = renderFocusReturn();
+		const {navigation, toggler} = renderFocusReturn(false);
 
 		advanceFrames(100);
 
@@ -84,10 +98,32 @@ describe('useUnifiedSidebarFocusReturn', () => {
 	});
 
 	it('focuses the toggler when the navigation never stops sliding', () => {
-		const {toggler} = renderFocusReturn();
+		const {toggler} = renderFocusReturn(false);
 
 		advanceFrames(600);
 
 		expect(toggler).toHaveFocus();
+	});
+
+	it('keeps the focus on the toggler after pinning', () => {
+		const {navigation, toggler} = renderFocusReturn(true);
+
+		navigation.classList.remove('c-slideout-transition');
+
+		advanceFrames(100);
+
+		expect(toggler).toHaveFocus();
+	});
+
+	it('leaves the focus where the user moves it while pinning', () => {
+		const {navigation} = renderFocusReturn(true);
+
+		fireEvent.pointerDown(navigation);
+
+		navigation.classList.remove('c-slideout-transition');
+
+		advanceFrames(100);
+
+		expect(navigation).toHaveFocus();
 	});
 });
