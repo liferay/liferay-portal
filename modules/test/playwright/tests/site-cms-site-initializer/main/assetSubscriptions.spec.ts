@@ -241,7 +241,7 @@ test(
 			await page.keyboard.press('Escape');
 		});
 
-		await test.step('The child folder cannot be unsubscribed from while the parent folder is subscribed', async () => {
+		await test.step('The child folder shows the subscription inherited from the parent folder', async () => {
 			await assetsPage.gotoFolder(
 				String(parentFolder.id),
 				parentFolderTitle
@@ -252,6 +252,21 @@ test(
 			await page
 				.getByRole('button', {name: `${childFolderTitle} Actions`})
 				.click();
+
+			const inheritedSubscriptionText = `This folder is subscribed through ${parentFolderTitle} folder. Manage subscription from there.`;
+
+			const inheritedSubscriptionAlert = page
+				.getByRole('alert')
+				.filter({hasText: inheritedSubscriptionText});
+
+			await expect(inheritedSubscriptionAlert).toBeVisible();
+
+			await expect(
+				inheritedSubscriptionAlert.getByRole('link', {
+					exact: true,
+					name: parentFolderTitle,
+				})
+			).toBeVisible();
 
 			await expect(
 				page.getByRole('menuitem', {exact: true, name: 'Unsubscribe'})
@@ -264,6 +279,15 @@ test(
 			await expect(
 				page.getByRole('button', {exact: true, name: 'Unsubscribe'})
 			).toBeDisabled();
+
+			await page.getByRole('button', {exact: true, name: 'Help'}).click();
+
+			await expect(
+				page
+					.getByText(inheritedSubscriptionText)
+					.filter({visible: true})
+					.getByRole('link', {exact: true, name: parentFolderTitle})
+			).toBeVisible();
 		});
 
 		await test.step('Unsubscribe from the parent folder in the info panel', async () => {
