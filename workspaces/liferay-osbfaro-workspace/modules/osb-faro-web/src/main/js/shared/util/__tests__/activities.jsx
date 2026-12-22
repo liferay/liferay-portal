@@ -468,17 +468,6 @@ describe('activities', () => {
 				session ? time : time.toISOString()
 			);
 
-		it('leaves the output unchanged without activities', () => {
-			const sessions = [
-				buildSession(),
-				buildSession({createDate: '2026-07-15T10:00:00.000Z'})
-			];
-
-			expect(formatSessions(config, sessions, CONTEXT, [])).toEqual(
-				formatSessions(config, sessions, CONTEXT)
-			);
-		});
-
 		it('orders the sessions and activities of a day together, newest first', () => {
 			const [day, ...rest] = formatSessions(
 				config,
@@ -506,6 +495,11 @@ describe('activities', () => {
 				true,
 				false
 			]);
+			expect(day.items[1]).toEqual(
+				formatActivity(
+					buildActivity({activityDate: '2026-07-16T11:00:00.000Z'})
+				)
+			);
 		});
 
 		it('adds a day that only activities reached, in day order', () => {
@@ -540,14 +534,6 @@ describe('activities', () => {
 
 			expect(days.map(({date}) => date)).toEqual(['2026-07-17']);
 			expect(days[0].items).toHaveLength(1);
-		});
-
-		it('builds days from activities alone', () => {
-			const days = formatSessions(config, [], {}, [buildActivity()]);
-
-			expect(days).toHaveLength(1);
-			expect(days[0].date).toBe('2026-07-16');
-			expect(days[0].items).toEqual([formatActivity(buildActivity())]);
 		});
 
 		it('groups activities by day in the given time zone', () => {

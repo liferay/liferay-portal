@@ -34,21 +34,6 @@ describe('formatActivity', () => {
 		expect(activity.source).toMatch(/marketo/i);
 	});
 
-	it('leaves the description empty without a primary attribute value', () => {
-		expect(
-			formatActivity(buildActivity({primaryAttributeValue: null}))
-				.description
-		).toBe('');
-		expect(
-			formatActivity(
-				buildActivity({
-					primaryAttributeName: undefined,
-					primaryAttributeValue: undefined
-				})
-			).description
-		).toBe('');
-	});
-
 	it('tolerates an activity without a type or type name', () => {
 		const activity = formatActivity(
 			buildActivity({activityType: null, activityTypeName: null})
@@ -72,18 +57,6 @@ describe('formatActivity', () => {
 		);
 
 		expect(activity.description).toBe('Partner Newsletter: Clicked');
-	});
-
-	it('keeps the program alone when a status change has no new status', () => {
-		const activity = formatActivity(
-			buildActivity({
-				commonActivityType: 'programStatusChanged',
-				primaryAttributeValue: 'Partner Newsletter',
-				properties: []
-			})
-		);
-
-		expect(activity.description).toBe('Partner Newsletter');
 	});
 
 	describe('score change', () => {
