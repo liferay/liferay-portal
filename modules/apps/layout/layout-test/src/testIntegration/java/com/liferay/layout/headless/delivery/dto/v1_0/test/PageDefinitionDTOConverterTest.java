@@ -791,6 +791,17 @@ public class PageDefinitionDTOConverterTest {
 				"es_ES", "My example description"
 			).build(),
 			valuesMap);
+
+		_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id.json",
+			HashMapBuilder.put(
+				"en_US", StringPool.BLANK
+			).put(
+				"es_ES", "Mi descripción de ejemplo"
+			).build(),
+			valuesMap);
 	}
 
 	private void _validateDescriptionI18nMap(
