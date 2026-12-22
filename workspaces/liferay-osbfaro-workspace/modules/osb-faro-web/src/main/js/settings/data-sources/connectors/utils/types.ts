@@ -6,6 +6,11 @@ export enum ConnectionErrorCategory {
 	Unknown = 'UNKNOWN',
 }
 
+export interface ConnectionTestResult {
+	connectionErrorCategory?: ConnectionErrorCategory;
+	success: boolean;
+}
+
 export enum AuthSchemeType {
 	Credentials = 'CREDENTIALS',
 	OAuthAuthorizationCode = 'OAUTH_AUTHORIZATION_CODE',

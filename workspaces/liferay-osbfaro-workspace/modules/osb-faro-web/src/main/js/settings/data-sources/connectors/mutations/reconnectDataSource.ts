@@ -1,7 +1,9 @@
 import sendRequest from 'shared/util/request';
+import {ConnectionTestResult} from '../utils/types';
 
 export interface ReconnectDataSourceResponse {
 	authScheme: string;
+	connectionTestResult: ConnectionTestResult | null;
 	id: string;
 	name: string;
 	providerType: string;

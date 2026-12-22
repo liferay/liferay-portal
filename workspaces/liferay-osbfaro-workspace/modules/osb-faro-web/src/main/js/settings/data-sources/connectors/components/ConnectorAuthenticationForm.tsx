@@ -4,6 +4,7 @@ import Form from 'shared/components/form';
 import React, {useState} from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
+import {ConnectionTestResult} from '../utils/types';
 import {DataSource} from 'shared/util/records';
 import {DataSourceStates, DataSourceStatuses} from 'shared/util/constants';
 import {
@@ -42,8 +43,7 @@ export const ConnectorAuthenticationForm: React.FC<
 	const [errorMessage, setErrorMessage] = useState<string>();
 	const {id: dataSourceId = '', name = ''} = dataSource;
 
-	const {reconnectConnectorDataSource, testConnectorDataSourceConnection} =
-		useDataSource({groupId});
+	const {reconnectConnectorDataSource} = useDataSource({groupId});
 
 	const {disconnectModal, handleDisconnect} = useDisconnectDataSource({
 		groupId,
@@ -61,20 +61,6 @@ export const ConnectorAuthenticationForm: React.FC<
 		name,
 	});
 
-	const getConnectionTestErrorMessage = async () => {
-		try {
-			const {connectionErrorCategory, success} =
-				await testConnectorDataSourceConnection(dataSourceId);
-
-			return success
-				? undefined
-				: getConnectionErrorMessage(connectionErrorCategory);
-		}
-		catch {
-			return getConnectionErrorMessage();
-		}
-	};
-
 	const handleSubmit = async (values: IConnectorFormValues) => {
 		const authScheme = findAuthScheme({
 			authSchemeKey: values.authScheme,
@@ -83,8 +69,10 @@ export const ConnectorAuthenticationForm: React.FC<
 
 		setErrorMessage(undefined);
 
+		let connectionTestResult: ConnectionTestResult | null;
+
 		try {
-			await reconnectConnectorDataSource({
+			({connectionTestResult} = await reconnectConnectorDataSource({
 				id: dataSourceId,
 				inputs: getChangedInputs({
 					initialInputValues: initialValues.inputs[authScheme.key],
@@ -94,7 +82,7 @@ export const ConnectorAuthenticationForm: React.FC<
 				...(values.authScheme !== initialValues.authScheme && {
 					authScheme: values.authScheme,
 				}),
-			});
+			}));
 		}
 		catch {
 			setErrorMessage(
@@ -106,13 +94,17 @@ export const ConnectorAuthenticationForm: React.FC<
 			return;
 		}
 
-		const connectionErrorMessage = await getConnectionTestErrorMessage();
-
 		onRefresh();
 		onRefreshInputs();
 
-		if (connectionErrorMessage) {
-			setErrorMessage(connectionErrorMessage);
+		// Tools without a connection test, such as G2, return no result
+
+		if (connectionTestResult && !connectionTestResult.success) {
+			setErrorMessage(
+				getConnectionErrorMessage(
+					connectionTestResult.connectionErrorCategory
+				)
+			);
 
 			return;
 		}
