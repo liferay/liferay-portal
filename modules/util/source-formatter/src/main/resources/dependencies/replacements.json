@@ -6779,6 +6779,23 @@
 	},
 	{
 		"classNames": [
+			"WorkflowTaskManager",
+			"WorkflowTaskManagerUtil"
+		],
+		"from": "fetchWorkflowTask(long paramName, long paramName)",
+		"issueKey": "LPD-122613",
+		"to": "fetchWorkflowTask(param#1#)"
+	},
+	{
+		"classNames": [
+			"WorkflowTaskManager"
+		],
+		"from": "getNextTransitionNames(long paramName, long paramName, long paramName)",
+		"issueKey": "LPD-122613",
+		"to": "getNextTransitionNames(param#1#, param#2#)"
+	},
+	{
+		"classNames": [
 			"DLStore",
 			"DLStoreUtil"
 		],
