@@ -286,15 +286,15 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_testContributeCDNCacheControlHeader(null);
 
 		Mockito.when(
-			_cdnConfiguration.emitCacheTags()
-		).thenReturn(
-			true
-		);
-
-		Mockito.when(
 			_cdnConfiguration.cacheControlMaxAge()
 		).thenReturn(
 			0
+		);
+
+		Mockito.when(
+			_cdnConfiguration.emitCacheTags()
+		).thenReturn(
+			true
 		);
 
 		_testContributeCDNCacheControlHeader(null);
@@ -387,15 +387,15 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		_testContribute(null);
 
 		Mockito.when(
-			_layout.isPrivateLayout()
-		).thenReturn(
-			false
-		);
-
-		Mockito.when(
 			_layout.isDraftLayout()
 		).thenReturn(
 			true
+		);
+
+		Mockito.when(
+			_layout.isPrivateLayout()
+		).thenReturn(
+			false
 		);
 
 		_testContribute(null);
@@ -504,6 +504,12 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 		);
 
 		Mockito.when(
+			_cdnProvider.getCDNCacheControlHeaderName()
+		).thenReturn(
+			_CDN_CACHE_CONTROL_HEADER_NAME
+		);
+
+		Mockito.when(
 			_cdnProvider.getCacheTagHeaderName()
 		).thenReturn(
 			_CACHE_TAG_HEADER_NAME
@@ -513,12 +519,6 @@ public class CDNCacheTagLayoutResponseHeaderContributorTest {
 			_cdnProvider.getCacheTagHeaderSeparator()
 		).thenReturn(
 			" "
-		);
-
-		Mockito.when(
-			_cdnProvider.getCDNCacheControlHeaderName()
-		).thenReturn(
-			_CDN_CACHE_CONTROL_HEADER_NAME
 		);
 
 		Mockito.when(
