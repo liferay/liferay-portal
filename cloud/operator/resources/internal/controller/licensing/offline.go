@@ -129,7 +129,7 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) handleOfflineA
 		return nil, stepOutcome, error
 	}
 
-	liferayEnvironment.Status.LastActivationRequest = liferayEnvironment.Annotations[activationRequestedByAnnotation]
+	liferayEnvironment.Status.LastActivationWorkflowName = liferayEnvironment.Annotations[activationRequestedByAnnotation]
 
 	offlineActivationBundlePath := liferayEnvironmentReconciler.offlineActivationBundlePath(
 		liferayEnvironment,

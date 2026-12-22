@@ -162,7 +162,7 @@ type LiferayEnvironmentStatus struct {
 	EnvironmentID string `json:"environmentId,omitempty"`
 
 	// +optional
-	LastActivationRequest string `json:"lastActivationRequest,omitempty"`
+	LastActivationWorkflowName string `json:"lastActivationWorkflowName,omitempty"`
 
 	// +optional
 	LastHeartbeatTime *metav1.Time `json:"lastHeartbeatTime,omitempty"`

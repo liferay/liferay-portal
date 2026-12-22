@@ -719,15 +719,15 @@ func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
 	)
 
 	testCases := map[string]struct {
-		bundleFiles                   map[string]string
-		expectedLastActivationRequest string
-		expectedPhase                 string
-		offlineActivationBundle       string
+		bundleFiles                        map[string]string
+		expectedLastActivationWorkflowName string
+		expectedPhase                      string
+		offlineActivationBundle            string
 	}{
 		"a bundle that does not exist": {
-			expectedLastActivationRequest: "offline-activation-abc12",
-			expectedPhase:                 "Pending",
-			offlineActivationBundle:       "bundle.zip",
+			expectedLastActivationWorkflowName: "offline-activation-abc12",
+			expectedPhase:                      "Pending",
+			offlineActivationBundle:            "bundle.zip",
 		},
 		"a valid bundle": {
 			bundleFiles: map[string]string{
@@ -740,21 +740,21 @@ func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
 					base64.StdEncoding.EncodeToString([]byte(licenseXML)),
 				),
 			},
-			expectedLastActivationRequest: "offline-activation-abc12",
-			expectedPhase:                 "Ready",
-			offlineActivationBundle:       "bundle.zip",
+			expectedLastActivationWorkflowName: "offline-activation-abc12",
+			expectedPhase:                      "Ready",
+			offlineActivationBundle:            "bundle.zip",
 		},
 		"an invalid bundle": {
 			bundleFiles: map[string]string{
 				"add-ons/app.lpkg": "PK-fake-lpkg",
 			},
-			expectedLastActivationRequest: "offline-activation-abc12",
-			expectedPhase:                 "Degraded",
-			offlineActivationBundle:       "bundle.zip",
+			expectedLastActivationWorkflowName: "offline-activation-abc12",
+			expectedPhase:                      "Degraded",
+			offlineActivationBundle:            "bundle.zip",
 		},
 		"no bundle": {
-			expectedLastActivationRequest: "",
-			expectedPhase:                 "Pending",
+			expectedLastActivationWorkflowName: "",
+			expectedPhase:                      "Pending",
 		},
 	}
 
@@ -801,11 +801,11 @@ func TestReconcileOfflineReportsActivationRequestForBundle(t *testing.T) {
 
 			liferayEnvironment = getEnvironment(liferayEnvironmentReconciler, t)
 
-			if liferayEnvironment.Status.LastActivationRequest != testCase.expectedLastActivationRequest {
+			if liferayEnvironment.Status.LastActivationWorkflowName != testCase.expectedLastActivationWorkflowName {
 				t.Errorf(
-					"Status.LastActivationRequest = %q, want %q",
-					liferayEnvironment.Status.LastActivationRequest,
-					testCase.expectedLastActivationRequest,
+					"Status.LastActivationWorkflowName = %q, want %q",
+					liferayEnvironment.Status.LastActivationWorkflowName,
+					testCase.expectedLastActivationWorkflowName,
 				)
 			}
 

@@ -145,7 +145,7 @@ func TestReconcileBacksOffWhenActivationRejected(t *testing.T) {
 	}
 }
 
-func TestReconcilePublishesLastActivationRequest(t *testing.T) {
+func TestReconcilePublishesLastActivationWorkflowName(t *testing.T) {
 	setUpClient, _ := createEnvironment(
 		startTestEnvironment(t), pendingEnvironment(), t,
 		&corev1.Secret{
@@ -193,10 +193,10 @@ func TestReconcilePublishesLastActivationRequest(t *testing.T) {
 			)
 		}
 
-		if liferayEnvironment.Status.LastActivationRequest != workflowName {
+		if liferayEnvironment.Status.LastActivationWorkflowName != workflowName {
 			t.Errorf(
-				"Status.LastActivationRequest = %q, want %q",
-				liferayEnvironment.Status.LastActivationRequest, workflowName,
+				"Status.LastActivationWorkflowName = %q, want %q",
+				liferayEnvironment.Status.LastActivationWorkflowName, workflowName,
 			)
 		}
 	}

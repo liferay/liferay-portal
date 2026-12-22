@@ -238,7 +238,7 @@ spec:
                                 type: integer
                             environmentId:
                                 type: string
-                            lastActivationRequest:
+                            lastActivationWorkflowName:
                                 type: string
                             lastHeartbeatTime:
                                 format: date-time

@@ -88,7 +88,7 @@ func (liferayEnvironmentReconciler *LiferayEnvironmentReconciler) handleOnlineAc
 			return nil, stepOutcome{}, error
 		}
 
-		liferayEnvironment.Status.LastActivationRequest = liferayEnvironment.Annotations[activationRequestedByAnnotation]
+		liferayEnvironment.Status.LastActivationWorkflowName = liferayEnvironment.Annotations[activationRequestedByAnnotation]
 
 		if error := liferayEnvironmentReconciler.Provisioning.Activate(
 			provisioning.ActivationRequest{

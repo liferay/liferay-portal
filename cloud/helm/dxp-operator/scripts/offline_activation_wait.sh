@@ -5,17 +5,17 @@ set -o nounset
 set -o pipefail
 
 function main {
-	local last_activation_request
+	local last_activation_workflow_name
 	local liferay_environment_status
 	local timeout=$(($(date +%s) + WAIT_TIMEOUT_SECONDS))
 
 	while true
 	do
-		if liferay_environment_status=$(timeout 10 kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath='{.status.lastActivationRequest}|{.status.conditions[?(@.type=="Activated")].reason}|{.status.conditions[?(@.type=="Activated")].message}')
+		if liferay_environment_status=$(timeout 10 kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output jsonpath='{.status.lastActivationWorkflowName}|{.status.conditions[?(@.type=="Activated")].reason}|{.status.conditions[?(@.type=="Activated")].message}')
 		then
-			last_activation_request="${liferay_environment_status%%|*}"
+			last_activation_workflow_name="${liferay_environment_status%%|*}"
 
-			if [[ "${last_activation_request}" == "${WORKFLOW_NAME}" ]]
+			if [[ "${last_activation_workflow_name}" == "${WORKFLOW_NAME}" ]]
 			then
 				break
 			fi
