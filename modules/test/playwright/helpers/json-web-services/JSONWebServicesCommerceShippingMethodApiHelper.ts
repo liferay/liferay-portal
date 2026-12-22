@@ -62,6 +62,7 @@ export class JSONWebServicesCommerceShippingMethodApiHelper {
 	): Promise<CommerceShippingMethod> {
 		const urlSearchParams = new URLSearchParams();
 
+		urlSearchParams.append('externalReferenceCode', getRandomString());
 		urlSearchParams.append('groupId', String(groupId));
 		urlSearchParams.append('nameMap', JSON.stringify({en_US: name}));
 		urlSearchParams.append('-descriptionMap', '');
