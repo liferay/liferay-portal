@@ -814,6 +814,13 @@ public class PageFragmentInstanceDefinitionMapper {
 				localizedValues.put(key, localizedJSONObject.getString(key));
 			}
 		}
+		else if (Validator.isNotNull(alt)) {
+			for (String languageId :
+					LocalizedValueUtil.getAvailableLanguageIds()) {
+
+				localizedValues.put(languageId, alt);
+			}
+		}
 
 		localizedValues.putAll(imageFieldValues);
 
