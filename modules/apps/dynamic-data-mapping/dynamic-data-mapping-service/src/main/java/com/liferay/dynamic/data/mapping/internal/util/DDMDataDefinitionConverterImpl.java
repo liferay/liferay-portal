@@ -660,7 +660,7 @@ public class DDMDataDefinitionConverterImpl
 				ddmForm.getAvailableLocales(),
 				String.valueOf(parentStructureId),
 				String.valueOf(parentStructureLayoutId),
-				"parentStructureFieldSet" + parentStructureId,
+				"parentStructure" + parentStructureId + "FieldSet",
 				Collections.emptyList(), false, true));
 
 		ddmForm.setDDMFormFields(ddmFormFields);
