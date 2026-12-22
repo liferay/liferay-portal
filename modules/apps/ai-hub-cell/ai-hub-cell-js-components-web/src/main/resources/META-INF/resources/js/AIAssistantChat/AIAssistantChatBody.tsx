@@ -15,6 +15,8 @@ import AIAssistantMessageBalloon from './components/AIAssistantMessageBalloon';
 import {renderMessageBalloon} from './components/messageBalloonRenderers';
 import {MESSAGE_LENGTH_MAX} from './constants';
 import {AIChat} from './useAIChat';
+import {closeMarkdown} from './useReveal';
+import parseContentDraftsMessage from './utils/parseContentDraftsMessage';
 import resolveMessage from './utils/resolveMessage';
 
 type AIState = 'focused' | 'result' | 'result-readonly' | 'working';
@@ -41,6 +43,8 @@ const AIAssistantChatBody: React.FC<AIAssistantChatBodyProps> = ({
 		messages,
 		messagesContainerRef,
 		progressMessage,
+		revealingAnswer,
+		revealingAnswerRef,
 		scrollToBottom,
 		sendMessage,
 		setMessage,
@@ -105,7 +109,26 @@ const AIAssistantChatBody: React.FC<AIAssistantChatBodyProps> = ({
 					</div>
 				))}
 
-				{isGenerating && (
+				{revealingAnswer && (
+					<div
+						className="ai-assistant-chat__message"
+						ref={revealingAnswerRef}
+					>
+						<AIAssistantMessageBalloon
+							error={false}
+							message={closeMarkdown(
+								parseContentDraftsMessage(revealingAnswer.text)
+									.text
+							)}
+							status={
+								progressMessage ??
+								Liferay.Language.get('generating')
+							}
+						/>
+					</div>
+				)}
+
+				{isGenerating && !revealingAnswer && (
 					<div className="ai-assistant-chat__generating-balloon">
 						<div className="ai-assistant-chat__generating-balloon-indicator">
 							<ClayLoadingIndicator />

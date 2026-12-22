@@ -34,6 +34,7 @@ export interface Message {
 	component?: AgentComponent;
 	error?: boolean;
 	images?: string[];
+	revealedCharacters?: number;
 	sender: string;
 	text: string;
 }

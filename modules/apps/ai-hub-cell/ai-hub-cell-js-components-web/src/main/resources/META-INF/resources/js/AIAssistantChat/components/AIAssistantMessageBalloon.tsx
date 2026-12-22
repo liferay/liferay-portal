@@ -17,6 +17,7 @@ interface AssistantMessageBalloonProps {
 	message: string;
 	onReport?: () => void;
 	onThumbsUp?: () => void;
+	status?: string;
 }
 
 const AssistantMessageBalloon: React.FC<AssistantMessageBalloonProps> = ({
@@ -25,6 +26,7 @@ const AssistantMessageBalloon: React.FC<AssistantMessageBalloonProps> = ({
 	message,
 	onReport,
 	onThumbsUp,
+	status,
 }) => {
 	return (
 		<div
@@ -39,12 +41,25 @@ const AssistantMessageBalloon: React.FC<AssistantMessageBalloonProps> = ({
 							Liferay.Language.get('generating-content-failed')}
 					</span>
 				) : (
-					<div
-						className="flex-grow-1 m-2"
-						dangerouslySetInnerHTML={{
-							__html: renderAIAssistantMessageMarkdown(message),
-						}}
-					/>
+					<div className="flex-grow-1">
+						{status && (
+							<span
+								className="ai-assistant-chat__generating-loading-text d-inline-block mb-0"
+								role="status"
+							>
+								{status}
+							</span>
+						)}
+
+						<div
+							className="m-2"
+							dangerouslySetInnerHTML={{
+								__html: renderAIAssistantMessageMarkdown(
+									message
+								),
+							}}
+						/>
+					</div>
 				)}
 			</div>
 
