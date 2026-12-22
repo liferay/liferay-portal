@@ -41,13 +41,15 @@ public class StaticBlockCheck extends BaseCheck {
 
 		while (childDetailAST != null) {
 			if (childDetailAST.getType() == TokenTypes.EXPR) {
-				DetailAST assignDetailAST = childDetailAST.getFirstChild();
+				DetailAST firstChildDetailAST = childDetailAST.getFirstChild();
 
-				if (assignDetailAST.getType() != TokenTypes.ASSIGN) {
+				if (firstChildDetailAST.getType() != TokenTypes.ASSIGN) {
 					return;
 				}
 
-				DetailAST firstChildDetailAST = assignDetailAST.getFirstChild();
+				DetailAST assignDetailAST = firstChildDetailAST;
+
+				firstChildDetailAST = assignDetailAST.getFirstChild();
 
 				if (firstChildDetailAST.getType() != TokenTypes.IDENT) {
 					return;
@@ -69,28 +71,29 @@ public class StaticBlockCheck extends BaseCheck {
 		}
 
 		for (DetailAST assignDetailAST : assignDetailASTs) {
-			DetailAST identDetailAST = assignDetailAST.getFirstChild();
+			DetailAST firstChildDetailAST = assignDetailAST.getFirstChild();
 
 			DetailAST variableDefinitionDetailAST =
 				_getStaticFinalVariableDefinitionDetailAST(
-					staticInitDetailAST, identDetailAST.getText());
+					staticInitDetailAST, firstChildDetailAST.getText());
 
 			if ((variableDefinitionDetailAST == null) ||
 				!_isMovable(
 					assignDetailAST.getLastChild(),
 					variableDefinitionDetailAST) ||
-				!_isReferenced(identDetailAST, variableDefinitionDetailAST)) {
+				!_isReferenced(
+					firstChildDetailAST, variableDefinitionDetailAST)) {
 
 				return;
 			}
 		}
 
 		for (DetailAST assignDetailAST : assignDetailASTs) {
-			DetailAST identDetailAST = assignDetailAST.getFirstChild();
+			DetailAST firstChildDetailAST = assignDetailAST.getFirstChild();
 
 			log(
 				assignDetailAST, _MSG_UNNEEDED_STATIC_BLOCK_ASSIGNMENT,
-				identDetailAST.getText());
+				firstChildDetailAST.getText());
 		}
 	}
 
