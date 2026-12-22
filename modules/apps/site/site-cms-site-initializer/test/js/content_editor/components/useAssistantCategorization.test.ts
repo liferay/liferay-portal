@@ -49,6 +49,7 @@ const DRAFT_FIELDS = {
 const PERSISTED_ENTRY = {
 	data: {
 		contentRawText: 'persisted content',
+		id: 30,
 		keywords: ['persisted-tag'],
 		scopeId: 555,
 		systemProperties: {
@@ -168,11 +169,11 @@ describe('useAssistantCategorization', () => {
 		);
 	});
 
-	it('sends the unsaved categories from the side panel as the current categories', async () => {
+	it('sends a request that names categories to Auto Categorize', async () => {
 		const {fire, handlers} = renderAssistantCategorization(DRAFT_FIELDS);
 
 		handlers[REQUEST_CATEGORIZE_EVENT]({
-			actions: [{agent: 'categorize', count: 3, targets: []}],
+			actions: [{agent: 'categorize', count: 3, targets: ['Travel']}],
 		});
 
 		await waitFor(() =>
@@ -181,8 +182,43 @@ describe('useAssistantCategorization', () => {
 				expect.objectContaining({
 					agent: 'L_AUTO_CATEGORIZE',
 					currentCategoryIds: [39001],
+					targets: ['Travel'],
 				})
 			)
+		);
+		expect(fire).not.toHaveBeenCalledWith(
+			'openAIAssistantChat',
+			expect.anything()
+		);
+	});
+
+	it('starts Categorize Content with the unsaved categories for a request that names no category', async () => {
+		const {fire, handlers} = renderAssistantCategorization(DRAFT_FIELDS);
+
+		handlers[REQUEST_CATEGORIZE_EVENT]({
+			actions: [{agent: 'categorize', count: 5, targets: []}],
+		});
+
+		await waitFor(() =>
+			expect(fire).toHaveBeenCalledWith('openAIAssistantChat', {
+				agentContext: {
+					count: 5,
+					entries: JSON.stringify([
+						{
+							appliedCategories: [39001],
+							classNameId: 30982,
+							content: 'persisted content',
+							id: 30,
+							spaceId: 555,
+						},
+					]),
+				},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			})
+		);
+		expect(fire).not.toHaveBeenCalledWith(
+			CATEGORIZE_EVENT,
+			expect.anything()
 		);
 	});
 

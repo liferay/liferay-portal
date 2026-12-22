@@ -310,7 +310,7 @@ describe('ContentEditorSidePanel', () => {
 
 		await act(async () => {
 			handlers['cms:aiAssistant:requestCategorize']({
-				actions: [{agent: 'categorize'}],
+				actions: [{agent: 'categorize', targets: ['Travel']}],
 			});
 		});
 
@@ -326,6 +326,7 @@ describe('ContentEditorSidePanel', () => {
 					content: 'Japan',
 					scopeId: 555,
 					suppressUserMessage: true,
+					targets: ['Travel'],
 				})
 			);
 		});
