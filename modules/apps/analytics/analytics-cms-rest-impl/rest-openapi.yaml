@@ -53,7 +53,7 @@ components:
                     type: string
                 id:
                     type: string
-                individualCount:
+                individualsCount:
                     format: int64
                     type: integer
                 name:
