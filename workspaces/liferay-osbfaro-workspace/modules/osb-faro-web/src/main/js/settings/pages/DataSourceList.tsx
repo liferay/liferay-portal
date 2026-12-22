@@ -22,7 +22,7 @@ import {
 } from 'shared/util/pagination';
 import {DataSource} from 'shared/util/records';
 import {DataSourceStates, DataSourceTypes, Sizes} from 'shared/util/constants';
-import {fetchWorkspaceFeatures} from 'shared/api/connector';
+import {fetchEnabledProviderTypes} from 'shared/api/connector';
 import {formatDateToTimeZone, getCustomDateFormat} from 'shared/util/date';
 import {fromJS} from 'immutable';
 import {get} from 'lodash';
@@ -251,8 +251,8 @@ const DataSourceList: React.FC<IDataSourceListProps> = ({className}) => {
 		},
 	});
 
-	const {data: features} = useRequest({
-		dataSourceFn: fetchWorkspaceFeatures,
+	const {data: enabledProviderTypes} = useRequest({
+		dataSourceFn: fetchEnabledProviderTypes,
 		variables: {groupId},
 	});
 
@@ -265,7 +265,7 @@ const DataSourceList: React.FC<IDataSourceListProps> = ({className}) => {
 	const connectorItems = listAvailableConnectors(
 		existingConnectorTypes,
 		ldpEnabled,
-		features ?? {}
+		enabledProviderTypes ?? []
 	).map((config) => ({
 		label: config.displayName,
 		onClick: () => {

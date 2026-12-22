@@ -52,7 +52,7 @@ const starredAccountsConfig: ConnectorConfig = {
 	],
 	integrationType: IntegrationType.Webhook,
 	languages: buildLanguages(displayName),
-	requiresFeature: 'starredAccountsEnabled',
+	requiresFeature: true,
 	requiresLDP: true,
 	showActiveEntityStatus: true,
 	singleton: false,

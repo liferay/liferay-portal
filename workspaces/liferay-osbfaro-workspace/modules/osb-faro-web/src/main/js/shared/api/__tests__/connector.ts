@@ -5,6 +5,7 @@ import {
 	createConnector,
 	fetchConnectorEntityCount,
 	fetchDataSourceTokens,
+	fetchEnabledProviderTypes,
 	fetchStarredAccountsCounts,
 	generateConnectorToken,
 	generateDataSourceToken,
@@ -105,6 +106,17 @@ describe('Connector API', () => {
 					path: 'contacts/23/data-source-metrics/7/events_count',
 				})
 			);
+		});
+	});
+
+	describe('fetchEnabledProviderTypes', () => {
+		it('builds the provider types path from the group id', () => {
+			fetchEnabledProviderTypes({groupId: '23'});
+
+			expect(sendRequest).toHaveBeenCalledWith({
+				method: 'GET',
+				path: 'contacts/23/data_source/provider_types',
+			});
 		});
 	});
 

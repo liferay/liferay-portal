@@ -4,7 +4,7 @@ jest.mock('settings/data-sources/connectors/queries/fetchConnectors', () => ({
 
 jest.mock('shared/api/connector', () => ({
 	...jest.requireActual('shared/api/connector'),
-	fetchWorkspaceFeatures: jest.fn(() => Promise.resolve({})),
+	fetchEnabledProviderTypes: jest.fn(() => Promise.resolve([])),
 }));
 
 import * as API from 'shared/api';
@@ -20,7 +20,7 @@ import mockStore, {mockStoreData} from 'test/mock-store';
 import React from 'react';
 import {DataSourceStates, DataSourceTypes} from 'shared/util/constants';
 import {fetchConnectors} from 'settings/data-sources/connectors/queries/fetchConnectors';
-import {fetchWorkspaceFeatures} from 'shared/api/connector';
+import {fetchEnabledProviderTypes} from 'shared/api/connector';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {TimeZone} from 'shared/util/records';
@@ -416,28 +416,66 @@ describe('DataSourceList', () => {
 		});
 
 		afterEach(() => {
-			fetchWorkspaceFeatures.mockReset();
-			fetchWorkspaceFeatures.mockResolvedValue({});
+			fetchEnabledProviderTypes.mockReset();
+			fetchEnabledProviderTypes.mockResolvedValue([]);
 		});
 
-		it('offers it when the workspace feature is on', async () => {
-			fetchWorkspaceFeatures.mockResolvedValue({
-				starredAccountsEnabled: true,
-			});
-
+		const openMenu = async () => {
 			render(<List />);
 
 			fireEvent.click(
 				await screen.findByRole('button', {name: /add data source/i})
 			);
 
+			await screen.findByRole('menuitem', {name: /^salesforce$/i});
+		};
+
+		it('offers it when the workspace can create its provider type', async () => {
+			fetchEnabledProviderTypes.mockResolvedValue([
+				DataSourceTypes.StarredAccounts,
+			]);
+
+			await openMenu();
+
 			expect(
 				await screen.findByRole('menuitem', {name: /^starred accounts$/i})
 			).toBeInTheDocument();
-			expect(fetchWorkspaceFeatures).toHaveBeenCalledWith(
+			expect(fetchEnabledProviderTypes).toHaveBeenCalledWith(
 				expect.objectContaining({groupId: '23'})
 			);
 		});
+
+		it.each([
+			[
+				'the workspace cannot create its provider type',
+				() => Promise.resolve([DataSourceTypes.Salesforce]),
+			],
+			[
+				'the provider types cannot be fetched',
+				() => Promise.reject(new Error('Request failed')),
+			],
+		])(
+			'offers only the default data sources when %s',
+			async (_, fetchProviderTypes) => {
+				fetchEnabledProviderTypes.mockImplementation(fetchProviderTypes);
+
+				await openMenu();
+
+				expect(
+					screen
+						.getAllByRole('menuitem')
+						.map(({textContent}) => textContent)
+						.sort()
+				).toEqual([
+					'Demandbase',
+					'HubSpot',
+					'Liferay DXP',
+					'Marketo Campaign',
+					'Marketo Event Stream',
+					'Salesforce',
+				]);
+			}
+		);
 	});
 
 	it('lists Marketo from the backend connectors, so new connections use the connector flow', async () => {

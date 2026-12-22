@@ -32,7 +32,7 @@ export function listConnectors(): ConnectorConfig[] {
 export function listAvailableConnectors(
 	existingTypes: ReadonlySet<string>,
 	ldpEnabled = false,
-	features: {[feature: string]: boolean | undefined} = {}
+	enabledProviderTypes: string[] = []
 ): ConnectorConfig[] {
 	return listConnectors().filter((config) => {
 		if (config.singleton && existingTypes.has(config.type)) {
@@ -43,7 +43,10 @@ export function listAvailableConnectors(
 			return false;
 		}
 
-		if (config.requiresFeature && !features[config.requiresFeature]) {
+		if (
+			config.requiresFeature &&
+			!enabledProviderTypes.includes(config.type)
+		) {
 			return false;
 		}
 

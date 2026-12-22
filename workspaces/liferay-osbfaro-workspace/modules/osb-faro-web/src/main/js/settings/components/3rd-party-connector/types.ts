@@ -76,7 +76,7 @@ export interface ConnectorConfig {
 	integrationType: IntegrationType;
 	languages: Languages;
 
-	requiresFeature?: string;
+	requiresFeature?: boolean;
 
 	requiresLDP?: boolean;
 	showActiveEntityStatus?: boolean;
