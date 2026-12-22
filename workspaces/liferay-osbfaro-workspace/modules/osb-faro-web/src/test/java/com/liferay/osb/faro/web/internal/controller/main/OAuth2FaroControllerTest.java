@@ -62,10 +62,10 @@ public class OAuth2FaroControllerTest {
 
 	@Test
 	public void testNewToken() throws Exception {
-		_testNewTokenCreatesOAuth2ApplicationWithDefaultScopes();
-		_testNewTokenCreatesOAuth2ApplicationWithTypeScopes();
+		_testNewTokenWithDefaultScopes();
 		_testNewTokenWithStarredAccountsType();
 		_testNewTokenWithStarredAccountsTypeAndExistingToken();
+		_testNewTokenWithTypeScopes();
 
 		Mockito.when(
 			_localOAuthClient.requestTokens(_mockOAuth2Application(), 100L)
@@ -380,9 +380,7 @@ public class OAuth2FaroControllerTest {
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
 	}
 
-	private void _testNewTokenCreatesOAuth2ApplicationWithDefaultScopes()
-		throws Exception {
-
+	private void _testNewTokenWithDefaultScopes() throws Exception {
 		String emailAddress = RandomTestUtil.randomString();
 
 		Mockito.when(
@@ -404,9 +402,7 @@ public class OAuth2FaroControllerTest {
 				ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING));
 	}
 
-	private void _testNewTokenCreatesOAuth2ApplicationWithTypeScopes()
-		throws Exception {
-
+	private void _testNewTokenWithTypeScopes() throws Exception {
 		_mockAddOAuth2Application();
 
 		TokenDisplay tokenDisplay = _newToken("demandbase");
