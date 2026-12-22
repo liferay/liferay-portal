@@ -66,10 +66,6 @@ public class StaticBlockCheck extends BaseCheck {
 			childDetailAST = childDetailAST.getNextSibling();
 		}
 
-		if (assignDetailASTs.isEmpty()) {
-			return;
-		}
-
 		for (DetailAST assignDetailAST : assignDetailASTs) {
 			DetailAST firstChildDetailAST = assignDetailAST.getFirstChild();
 
