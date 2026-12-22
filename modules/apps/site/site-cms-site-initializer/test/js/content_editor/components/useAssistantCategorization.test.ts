@@ -162,7 +162,7 @@ describe('useAssistantCategorization', () => {
 		const {fire, handlers} = renderAssistantCategorization(DRAFT_FIELDS);
 
 		handlers[REQUEST_CATEGORIZE_EVENT]({
-			actions: [{agent: 'tag', count: 3, targets: []}],
+			actions: [{agent: 'tag', count: 3, targets: ['Hiking']}],
 		});
 
 		await waitFor(() =>
@@ -185,7 +185,7 @@ describe('useAssistantCategorization', () => {
 		} as TCategorizationFields);
 
 		handlers[REQUEST_CATEGORIZE_EVENT]({
-			actions: [{agent: 'tag', count: 3, targets: []}],
+			actions: [{agent: 'tag', count: 3, targets: ['Hiking']}],
 		});
 
 		await waitFor(() => expect(fire).toHaveBeenCalled());
@@ -251,11 +251,41 @@ describe('useAssistantCategorization', () => {
 		);
 	});
 
+	it('starts Tag Content with the unsaved tags for a request that names no tag', async () => {
+		const {fire, handlers} = renderAssistantCategorization(DRAFT_FIELDS);
+
+		handlers[REQUEST_CATEGORIZE_EVENT]({
+			actions: [{agent: 'tag', count: 5, targets: []}],
+		});
+
+		await waitFor(() =>
+			expect(fire).toHaveBeenCalledWith('openAIAssistantChat', {
+				agentContext: {
+					count: 5,
+					entries: JSON.stringify([
+						{
+							appliedTags: ['draft-tag'],
+							classNameId: 30982,
+							content: 'persisted content',
+							id: 30,
+							spaceId: 555,
+						},
+					]),
+				},
+				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
+			})
+		);
+		expect(fire).not.toHaveBeenCalledWith(
+			CATEGORIZE_EVENT,
+			expect.anything()
+		);
+	});
+
 	it('falls back to the persisted entry when the side panel fields are not loaded', async () => {
 		const {fire, handlers} = renderAssistantCategorization(null);
 
 		handlers[REQUEST_CATEGORIZE_EVENT]({
-			actions: [{agent: 'tag', count: 3, targets: []}],
+			actions: [{agent: 'tag', count: 3, targets: ['Hiking']}],
 		});
 
 		await waitFor(() =>
