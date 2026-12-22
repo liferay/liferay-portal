@@ -6,11 +6,18 @@
 package com.liferay.osb.faro.web.internal.application;
 
 import com.liferay.oauth2.provider.scope.RequiresScope;
-
-import jakarta.ws.rs.Path;
+import com.liferay.osb.faro.web.internal.controller.api.DemandbaseAccountFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.GraphQLFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.HubSpotWebhookFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.MarketoWebhookFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.RecommendationFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.ReportFaroController;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+
+import java.util.Set;
+import java.util.stream.Stream;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -24,23 +31,24 @@ public class ApiApplicationTest {
 
 	@Test
 	public void testGetSingletons() throws Exception {
-		int count = 0;
-
 		ApiApplication apiApplication = _createApiApplication();
 
-		for (Object singleton : apiApplication.getSingletons()) {
-			Class<?> clazz = singleton.getClass();
+		Set<Object> singletons = apiApplication.getSingletons();
 
-			if (!clazz.isAnnotationPresent(Path.class)) {
-				continue;
-			}
+		_assertRequiresScope(DemandbaseAccountFaroController.class, singletons);
+		_assertRequiresScope(GraphQLFaroController.class, singletons);
+		_assertRequiresScope(HubSpotWebhookFaroController.class, singletons);
+		_assertRequiresScope(MarketoWebhookFaroController.class, singletons);
+		_assertRequiresScope(RecommendationFaroController.class, singletons);
+		_assertRequiresScope(ReportFaroController.class, singletons);
+	}
 
-			Assert.assertTrue(clazz.isAnnotationPresent(RequiresScope.class));
+	private void _assertRequiresScope(Class<?> clazz, Set<Object> singletons) {
+		Stream<Object> stream = singletons.stream();
 
-			count++;
-		}
+		Assert.assertTrue(stream.anyMatch(clazz::isInstance));
 
-		Assert.assertNotEquals(0, count);
+		Assert.assertTrue(clazz.isAnnotationPresent(RequiresScope.class));
 	}
 
 	private ApiApplication _createApiApplication() throws Exception {
