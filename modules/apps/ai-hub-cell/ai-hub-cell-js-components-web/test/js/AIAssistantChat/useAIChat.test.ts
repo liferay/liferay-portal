@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {act, renderHook} from '@testing-library/react';
+import {act, renderHook, waitFor} from '@testing-library/react';
 
 import {
 	createEventSource,
@@ -249,7 +249,9 @@ describe('useAIChat', () => {
 			);
 		});
 
-		expect(result.current.isGenerating).toBe(false);
+		await waitFor(() => {
+			expect(result.current.isGenerating).toBe(false);
+		});
 	});
 
 	function createFakeEventSource() {
@@ -340,7 +342,9 @@ describe('useAIChat', () => {
 			);
 		});
 
-		expect(result.current.isGenerating).toBe(false);
+		await waitFor(() => {
+			expect(result.current.isGenerating).toBe(false);
+		});
 	});
 
 	it('keeps the subscription when the chatbot changes after a message is sent', async () => {
@@ -398,6 +402,161 @@ describe('useAIChat', () => {
 		expect(result.current.messages).toEqual([
 			{sender: 'user', text: 'Tag this article'},
 		]);
+	});
+
+	describe('revealed answers', () => {
+		beforeEach(() => {
+			jest.useFakeTimers();
+		});
+
+		afterEach(() => {
+			jest.restoreAllMocks();
+			jest.useRealTimers();
+		});
+
+		function emitAnswer(
+			fakeEventSource: {emit: (type: string, data: string) => void},
+			data: object
+		) {
+			act(() => {
+				fakeEventSource.emit('Chat Message Sent', JSON.stringify(data));
+			});
+		}
+
+		function reveal() {
+			act(() => {
+				jest.advanceTimersByTime(5000);
+			});
+		}
+
+		function tick() {
+			act(() => {
+				jest.advanceTimersByTime(67);
+			});
+		}
+
+		it('replaces the revealed text with the error when the request fails', async () => {
+			const {fakeEventSource, result} = await renderSubscribed();
+
+			emitAnswer(fakeEventSource, {data: 'Here are your blogs'});
+
+			tick();
+
+			act(() => {
+				fakeEventSource.emit(
+					'Agent Invocation Failed',
+					JSON.stringify({data: 'Something went wrong'})
+				);
+			});
+
+			expect(result.current.messages).toEqual([
+				{
+					error: true,
+					sender: 'assistant',
+					text: 'Something went wrong',
+				},
+			]);
+			expect(result.current.revealingAnswer).toBeNull();
+		});
+
+		it('reveals an answer gradually and completes it when the reveal ends', async () => {
+			const {fakeEventSource, result} = await renderSubscribed();
+
+			await act(async () => {
+				await result.current.sendMessage('Generate two blogs');
+			});
+
+			emitAnswer(fakeEventSource, {data: 'Here are your blogs'});
+
+			expect(result.current.isGenerating).toBe(true);
+			expect(result.current.messages).toHaveLength(1);
+			expect(result.current.revealingAnswer).toEqual({text: ''});
+
+			tick();
+
+			expect(result.current.isGenerating).toBe(true);
+			expect(result.current.messages).toHaveLength(1);
+			expect(result.current.revealingAnswer).not.toBeNull();
+
+			reveal();
+
+			expect(result.current.isGenerating).toBe(false);
+			expect(result.current.messages.at(-1)?.text).toBe(
+				'Here are your blogs'
+			);
+			expect(result.current.revealingAnswer).toBeNull();
+		});
+
+		it('shows a component answer whole', async () => {
+			const {fakeEventSource, result} = await renderSubscribed();
+
+			emitAnswer(fakeEventSource, {
+				component: {options: [], type: 'select'},
+				type: 'component',
+			});
+
+			expect(result.current.messages).toHaveLength(1);
+			expect(result.current.revealingAnswer).toBeNull();
+		});
+
+		it.each([
+			'L_EDIT_FRAGMENT',
+			'L_GENERATE_FIELD_VALUE',
+			'L_PAGE_BUILDER',
+			'L_SITE_BUILDER',
+			'L_TRANSLATE_CONTENT',
+		])(
+			'shows the answer of %s whole, because it is structured',
+			async (agentDefinitionExternalReferenceCode) => {
+				const {fakeEventSource, result} = await renderSubscribed();
+
+				emitAnswer(fakeEventSource, {
+					agentDefinitionExternalReferenceCodes: [
+						agentDefinitionExternalReferenceCode,
+					],
+					data: '{"title": "A title"}',
+				});
+
+				expect(result.current.messages).toHaveLength(1);
+				expect(result.current.revealingAnswer).toBeNull();
+			}
+		);
+
+		it('shows the answer whole when another answer arrives', async () => {
+			const {fakeEventSource, result} = await renderSubscribed();
+
+			emitAnswer(fakeEventSource, {data: 'The first answer'});
+
+			tick();
+
+			emitAnswer(fakeEventSource, {data: 'The second answer'});
+
+			expect(
+				result.current.messages.map((message) => message.text)
+			).toEqual(['The first answer']);
+			expect(result.current.revealingAnswer).toEqual({text: ''});
+
+			reveal();
+
+			expect(
+				result.current.messages.map((message) => message.text)
+			).toEqual(['The first answer', 'The second answer']);
+		});
+
+		it('shows the answer whole while the tab is hidden', async () => {
+			const {fakeEventSource, result} = await renderSubscribed();
+
+			jest.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+
+			emitAnswer(fakeEventSource, {data: 'Here are your blogs'});
+
+			tick();
+
+			expect(result.current.messages.at(-1)?.text).toBe(
+				'Here are your blogs'
+			);
+			expect(result.current.revealingAnswer).toBeNull();
+		});
 	});
 
 	it('shows no progress message when the event cannot be read', async () => {
@@ -510,7 +669,9 @@ describe('useAIChat', () => {
 			);
 		});
 
-		expect(result.current.isGenerating).toBe(false);
+		await waitFor(() => {
+			expect(result.current.isGenerating).toBe(false);
+		});
 	});
 
 	it('stops the generating indicator at the answer of an agent started after a failed one', async () => {
@@ -546,7 +707,9 @@ describe('useAIChat', () => {
 			);
 		});
 
-		expect(result.current.isGenerating).toBe(false);
+		await waitFor(() => {
+			expect(result.current.isGenerating).toBe(false);
+		});
 	});
 
 	it('subscribes again when the chatbot changes before a message is sent', async () => {

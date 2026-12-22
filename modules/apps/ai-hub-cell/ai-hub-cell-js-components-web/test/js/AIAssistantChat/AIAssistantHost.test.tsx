@@ -438,6 +438,8 @@ describe('AIAssistantHost', () => {
 			);
 		});
 
+		await screen.findByText('Here is your answer');
+
 		expect(
 			screen.getByRole('button', {
 				name: 'send-negative-feedback-or-report-legal-concern',
@@ -721,6 +723,8 @@ describe('AIAssistantHost', () => {
 			);
 		});
 
+		await screen.findByText('Here is your answer');
+
 		await act(async () => {
 			fireEvent.click(screen.getByRole('button', {name: 'maximize'}));
 		});
@@ -771,7 +775,9 @@ describe('AIAssistantHost', () => {
 				);
 			});
 
-			expect(screen.getByText('First response')).toBeInTheDocument();
+			expect(
+				await screen.findByText('First response')
+			).toBeInTheDocument();
 			expect(mockPostChat).toHaveBeenCalledTimes(1);
 
 			await act(async () => {
@@ -854,7 +860,9 @@ describe('AIAssistantHost', () => {
 				);
 			});
 
-			expect(screen.getByText('First response')).toBeInTheDocument();
+			expect(
+				await screen.findByText('First response')
+			).toBeInTheDocument();
 
 			await act(async () => {
 				open({
@@ -1314,6 +1322,41 @@ describe('AIAssistantHost', () => {
 				.closest('.ai-assistant-chat__message');
 		}
 
+		it('keeps the start of a revealed answer in view until the user scrolls', async () => {
+			const fakeEventSource = createFakeEventSource();
+
+			mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
+
+			await renderAndOpen();
+
+			scrollTo.mockClear();
+
+			await act(async () => {
+				fakeEventSource.emit(
+					'Chat Message Sent',
+					JSON.stringify({
+						data: 'Here are your tags for the blog you wrote',
+					})
+				);
+			});
+
+			await screen.findByText(/^Here/);
+
+			const messagesContainer = document.querySelector(
+				'.ai-assistant-chat__messages-container'
+			)!;
+
+			expect(scrollTo).toHaveBeenLastCalledWith({top: MESSAGE_HEIGHT});
+
+			fireEvent.wheel(messagesContainer);
+
+			scrollTo.mockClear();
+
+			await screen.findByRole('button', {name: 'give-positive-feedback'});
+
+			expect(scrollTo).not.toHaveBeenCalled();
+		});
+
 		it('scrolls the conversation to the bottom when an image arrives without text', async () => {
 			const fakeEventSource = createFakeEventSource();
 
@@ -1378,7 +1421,7 @@ describe('AIAssistantHost', () => {
 			});
 		});
 
-		it('scrolls the conversation to the start of the reply when a message arrives', async () => {
+		it('scrolls the conversation to the start of the reply when a whole answer arrives', async () => {
 			const fakeEventSource = createFakeEventSource();
 
 			mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
@@ -1390,7 +1433,12 @@ describe('AIAssistantHost', () => {
 			await act(async () => {
 				fakeEventSource.emit(
 					'Chat Message Sent',
-					JSON.stringify({data: 'Here are your tags'})
+					JSON.stringify({
+						agentDefinitionExternalReferenceCodes: [
+							'L_TRANSLATE_CONTENT',
+						],
+						data: 'Here are your tags',
+					})
 				);
 			});
 
@@ -1413,6 +1461,8 @@ describe('AIAssistantHost', () => {
 					JSON.stringify({data: 'Here is your image'})
 				);
 			});
+
+			await screen.findByText('Here is your image');
 
 			scrollTo.mockClear();
 
@@ -1617,5 +1667,47 @@ describe('AIAssistantHost', () => {
 		expect(
 			screen.getByText('ai-generated-responses-may-be-inaccurate')
 		).toBeInTheDocument();
+	});
+
+	it('shows the status above a revealed answer and the feedback buttons only when the answer is complete', async () => {
+		const fakeEventSource = createFakeEventSource();
+
+		mockCreateEventSource.mockResolvedValue(fakeEventSource as never);
+
+		await renderAndOpen();
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Agent Node Started',
+				JSON.stringify({data: 'Write the Answer'})
+			);
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({
+					data: 'Here are **your tags and categories** for the blog you wrote about the new release',
+				})
+			);
+		});
+
+		expect((await screen.findByText(/^your/)).tagName).toBe('STRONG');
+		expect(
+			screen.queryByRole('button', {name: 'give-positive-feedback'})
+		).not.toBeInTheDocument();
+		expect(screen.getByPlaceholderText('ask-me-anything')).toHaveAttribute(
+			'readonly'
+		);
+		expect(screen.getByRole('status')).toHaveTextContent('generating');
+
+		expect(
+			await screen.findByRole(
+				'button',
+				{name: 'give-positive-feedback'},
+				{timeout: 3000}
+			)
+		).toBeInTheDocument();
+		expect(
+			screen.getByPlaceholderText('ask-me-anything')
+		).not.toHaveAttribute('readonly');
+		expect(screen.queryByRole('status')).not.toBeInTheDocument();
 	});
 });
