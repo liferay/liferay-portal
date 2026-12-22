@@ -55,6 +55,7 @@ import {
 	makeSyncedDataField,
 } from '../__fixtures__/syncedData';
 import {disconnect} from 'shared/api/data-source';
+import {fetchConnector} from '../queries/fetchConnector';
 import {fetchDataSourceEntities} from '../queries/fetchDataSourceEntities';
 import {fetchDataSourceEntityFilterValues} from '../queries/fetchDataSourceEntityFilterValues';
 import {fetchDataSourceFieldCatalog} from '../queries/fetchDataSourceFieldCatalog';
@@ -373,6 +374,56 @@ describe('ConnectorCreatePage synced data', () => {
 			groupId: '23',
 			id: '42',
 		});
+	});
+
+	it('the user saves only the entities of a connector without field selection', async () => {
+		(fetchConnector as jest.Mock).mockImplementationOnce(() =>
+			Promise.resolve({
+				authSchemes: [
+					{
+						inputs: [],
+						key: 'BASIC',
+						label: 'Basic',
+						type: 'CREDENTIALS',
+					},
+				],
+				entities: [],
+				fieldSelectionEnabled: false,
+				name: 'Marketo Campaign',
+				providerType: 'MARKETO_CAMPAIGN',
+			})
+		);
+
+		render(
+			<ConnectorCreatePage
+				groupId="23"
+				providerType="MARKETO_CAMPAIGN"
+			/>,
+			{wrapper: WorkspacePage}
+		);
+
+		await connect();
+
+		const modal = await openModal();
+
+		fireEvent.click(modal.getByRole('checkbox', {name: 'Accounts'}));
+		fireEvent.click(modal.getByRole('button', {name: /^select$/i}));
+
+		await screen.findByText('3 Items Selected');
+
+		fireEvent.click(screen.getByRole('button', {name: /^save$/i}));
+
+		await waitFor(() =>
+			expect(Liferay.Util.navigate).toHaveBeenCalledWith(
+				expect.any(String)
+			)
+		);
+		expect(updateDataSourceEntities).toHaveBeenCalledWith({
+			entities: [{enabled: true, entityType: 'ACCOUNT'}],
+			groupId: '23',
+			id: '42',
+		});
+		expect(updateDataSourceFieldSelection).not.toHaveBeenCalled();
 	});
 
 	it('the user saves the activity types they selected to sync', async () => {
