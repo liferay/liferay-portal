@@ -368,13 +368,12 @@ public class FIPSOSGiCommandsTest {
 		}
 
 		_assertPassword(password3, user3);
-		_assertUnchangedPassword(guestUser);
-		_assertUnchangedPassword(user1);
-		_assertUnchangedPassword(user2);
-
 		_assertPasswordRehash(user1);
 		_assertPasswordRehash(user2);
 		_assertPasswordRehash(user3);
+		_assertUnchangedPassword(guestUser);
+		_assertUnchangedPassword(user1);
+		_assertUnchangedPassword(user2);
 
 		jsonObjects = FIPSModeTestUtil.getAuditLogFieldsJSONObjects(
 			TestPropsValues.getCompanyId(), "plaintext-passwords-hashed");
