@@ -339,6 +339,10 @@ public class StaticBlockCheck extends BaseCheck {
 			nextSiblingDetailAST = nextSiblingDetailAST.getNextSibling();
 		}
 
+		DetailAST objBlockDetailAST = variableDefinitionDetailAST.getParent();
+
+		String className = getName(objBlockDetailAST.getParent());
+
 		List<DetailAST> identDetailASTs = getAllChildTokens(
 			expressionDetailAST, true, TokenTypes.IDENT);
 
@@ -348,7 +352,13 @@ public class StaticBlockCheck extends BaseCheck {
 			if ((parentDetailAST.getType() == TokenTypes.DOT) &&
 				!equals(parentDetailAST.getFirstChild(), identDetailAST)) {
 
-				continue;
+				DetailAST firstChildDetailAST = parentDetailAST.getFirstChild();
+
+				if (!className.equals(firstChildDetailAST.getText())) {
+					continue;
+				}
+
+				parentDetailAST = parentDetailAST.getParent();
 			}
 
 			if ((parentDetailAST.getType() == TokenTypes.METHOD_CALL) ||

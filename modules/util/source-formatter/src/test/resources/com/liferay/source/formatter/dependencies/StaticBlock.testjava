@@ -171,4 +171,19 @@ public class StaticBlock {
 
 	}
 
+	public static class Class12 {
+
+		public static List<String> getList1() {
+			return _list1;
+		}
+
+		private static final List<String> _list1;
+		private static final List<String> _list2 = Arrays.asList("a", "b");
+
+		static {
+			_list1 = Class12._list2;
+		}
+
+	}
+
 }
