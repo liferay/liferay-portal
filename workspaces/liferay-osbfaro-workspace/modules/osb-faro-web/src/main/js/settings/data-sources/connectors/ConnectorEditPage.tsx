@@ -80,11 +80,13 @@ export const ConnectorEditPage: React.FC<IConnectorEditPageProps> = ({
 						onRefresh={refetchDataSource}
 					/>
 
-					<ConnectorSyncedData
-						connector={connector}
-						dataSource={dataSource}
-						groupId={groupId}
-					/>
+					{connector.entities.length > 0 && (
+						<ConnectorSyncedData
+							connector={connector}
+							dataSource={dataSource}
+							groupId={groupId}
+						/>
+					)}
 				</>
 			)}
 		</BasePage>

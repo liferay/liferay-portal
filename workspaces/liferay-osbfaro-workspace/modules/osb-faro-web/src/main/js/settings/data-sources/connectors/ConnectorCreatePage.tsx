@@ -174,7 +174,7 @@ export const ConnectorCreatePage: React.FC<IConnectorCreatePageProps> = ({
 					/>
 				)}
 
-				{createdDataSourceId && (
+				{createdDataSourceId && connector.entities.length > 0 && (
 					<SyncedDataCard
 						dataSourceId={createdDataSourceId}
 						filterValues={filterValues}

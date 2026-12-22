@@ -110,7 +110,12 @@ export const SALESFORCE: GetConnectorResponse = {
 	authSchemes: [
 		{...makeAuthScheme({key: 'BASIC', label: 'Basic'}), inputs: []},
 	],
-	entities: [],
+	entities: [
+		{entityType: 'ACCOUNT', label: 'Accounts'},
+		{entityType: 'CAMPAIGN', label: 'Campaigns'},
+		{entityType: 'CAMPAIGNMEMBER', label: 'Campaign Members'},
+		{entityType: 'CONTACT', label: 'Contacts'},
+	],
 	fieldSelectionEnabled: true,
 	name: 'Salesforce',
 	providerType: 'SALESFORCE',

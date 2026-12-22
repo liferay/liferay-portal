@@ -101,6 +101,29 @@ describe('ConnectorCreatePage synced data', () => {
 		expect(screen.getByRole('button', {name: /^save$/i})).toBeEnabled();
 	});
 
+	it('the user is not offered data to sync when the source has none', async () => {
+		(fetchConnector as jest.Mock).mockResolvedValue({
+			...SALESFORCE,
+			entities: [],
+		});
+
+		render(<ConnectorCreatePage groupId="23" providerType="SALESFORCE" />, {
+			wrapper: WorkspacePage,
+		});
+
+		await connect();
+		await screen.findByText('Active');
+
+		fireEvent.click(screen.getByRole('button', {name: /^save$/i}));
+
+		await waitFor(() =>
+			expect(Liferay.Util.navigate).toHaveBeenCalledWith(
+				expect.any(String)
+			)
+		);
+		expect(screen.queryByText('Synced Data')).not.toBeInTheDocument();
+	});
+
 	it('the user sees the data source is active once they connect', async () => {
 		render(<ConnectorCreatePage groupId="23" providerType="SALESFORCE" />, {
 			wrapper: WorkspacePage,

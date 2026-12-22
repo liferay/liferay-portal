@@ -247,6 +247,25 @@ describe('ConnectorEditPage', () => {
 
 			expect(screen.getByLabelText(/^Product IDs/)).toBeDisabled();
 		});
+
+		it('the user is not offered data to sync when the source has none', async () => {
+			(fetchConnector as jest.Mock).mockResolvedValue(G2);
+			(fetchConnectorInputOptions as jest.Mock).mockResolvedValue(
+				G2_PRODUCT_IDS_OPTIONS
+			);
+			(fetchDataSourceInputs as jest.Mock).mockResolvedValue(
+				G2_DATA_SOURCE_INPUTS
+			);
+
+			render(
+				<ConnectorEditPage dataSource={G2_DATA_SOURCE} groupId="23" />,
+				{wrapper: WorkspacePage}
+			);
+
+			await screen.findByText('Analytics Cloud');
+
+			expect(screen.queryByText('Synced Data')).not.toBeInTheDocument();
+		});
 	});
 
 	describe('after the sign-in expires', () => {
