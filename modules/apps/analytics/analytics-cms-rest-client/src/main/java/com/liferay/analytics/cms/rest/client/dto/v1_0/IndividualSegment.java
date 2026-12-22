@@ -129,26 +129,26 @@ public class IndividualSegment implements Cloneable, Serializable {
 
 	protected String id;
 
-	public Long getIndividualCount() {
-		return individualCount;
+	public Long getIndividualsCount() {
+		return individualsCount;
 	}
 
-	public void setIndividualCount(Long individualCount) {
-		this.individualCount = individualCount;
+	public void setIndividualsCount(Long individualsCount) {
+		this.individualsCount = individualsCount;
 	}
 
-	public void setIndividualCount(
-		UnsafeSupplier<Long, Exception> individualCountUnsafeSupplier) {
+	public void setIndividualsCount(
+		UnsafeSupplier<Long, Exception> individualsCountUnsafeSupplier) {
 
 		try {
-			individualCount = individualCountUnsafeSupplier.get();
+			individualsCount = individualsCountUnsafeSupplier.get();
 		}
 		catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
-	protected Long individualCount;
+	protected Long individualsCount;
 
 	public String getName() {
 		return name;
@@ -264,4 +264,4 @@ public class IndividualSegment implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1110451223
+// LIFERAY-REST-BUILDER-HASH:220657468

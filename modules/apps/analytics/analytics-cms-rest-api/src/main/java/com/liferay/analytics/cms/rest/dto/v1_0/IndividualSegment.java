@@ -257,29 +257,29 @@ public class IndividualSegment implements Serializable {
 	private Supplier<String> _idSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema
-	public Long getIndividualCount() {
-		if (_individualCountSupplier != null) {
-			individualCount = _individualCountSupplier.get();
+	public Long getIndividualsCount() {
+		if (_individualsCountSupplier != null) {
+			individualsCount = _individualsCountSupplier.get();
 
-			_individualCountSupplier = null;
+			_individualsCountSupplier = null;
 		}
 
-		return individualCount;
+		return individualsCount;
 	}
 
-	public void setIndividualCount(Long individualCount) {
-		this.individualCount = individualCount;
+	public void setIndividualsCount(Long individualsCount) {
+		this.individualsCount = individualsCount;
 
-		_individualCountSupplier = null;
+		_individualsCountSupplier = null;
 	}
 
 	@JsonIgnore
-	public void setIndividualCount(
-		UnsafeSupplier<Long, Exception> individualCountUnsafeSupplier) {
+	public void setIndividualsCount(
+		UnsafeSupplier<Long, Exception> individualsCountUnsafeSupplier) {
 
-		_individualCountSupplier = () -> {
+		_individualsCountSupplier = () -> {
 			try {
-				return individualCountUnsafeSupplier.get();
+				return individualsCountUnsafeSupplier.get();
 			}
 			catch (RuntimeException runtimeException) {
 				throw runtimeException;
@@ -292,10 +292,10 @@ public class IndividualSegment implements Serializable {
 
 	@GraphQLField
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
-	protected Long individualCount;
+	protected Long individualsCount;
 
 	@JsonIgnore
-	private Supplier<Long> _individualCountSupplier;
+	private Supplier<Long> _individualsCountSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema
 	public String getName() {
@@ -569,16 +569,16 @@ public class IndividualSegment implements Serializable {
 			sb.append("\"");
 		}
 
-		Long individualCount = getIndividualCount();
+		Long individualsCount = getIndividualsCount();
 
-		if (individualCount != null) {
+		if (individualsCount != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"individualCount\": ");
+			sb.append("\"individualsCount\": ");
 
-			sb.append(individualCount);
+			sb.append(individualsCount);
 		}
 
 		String name = getName();
@@ -767,4 +767,4 @@ public class IndividualSegment implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1781569964
+// LIFERAY-REST-BUILDER-HASH:-1600449408

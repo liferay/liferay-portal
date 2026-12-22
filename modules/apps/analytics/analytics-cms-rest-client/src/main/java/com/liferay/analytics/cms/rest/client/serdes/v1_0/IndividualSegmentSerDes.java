@@ -127,14 +127,14 @@ public class IndividualSegmentSerDes {
 			sb.append("\"");
 		}
 
-		if (individualSegment.getIndividualCount() != null) {
+		if (individualSegment.getIndividualsCount() != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"individualCount\": ");
+			sb.append("\"individualsCount\": ");
 
-			sb.append(individualSegment.getIndividualCount());
+			sb.append(individualSegment.getIndividualsCount());
 		}
 
 		if (individualSegment.getName() != null) {
@@ -259,13 +259,13 @@ public class IndividualSegmentSerDes {
 			map.put("id", String.valueOf(individualSegment.getId()));
 		}
 
-		if (individualSegment.getIndividualCount() == null) {
-			map.put("individualCount", null);
+		if (individualSegment.getIndividualsCount() == null) {
+			map.put("individualsCount", null);
 		}
 		else {
 			map.put(
-				"individualCount",
-				String.valueOf(individualSegment.getIndividualCount()));
+				"individualsCount",
+				String.valueOf(individualSegment.getIndividualsCount()));
 		}
 
 		if (individualSegment.getName() == null) {
@@ -333,7 +333,7 @@ public class IndividualSegmentSerDes {
 			else if (Objects.equals(jsonParserFieldName, "id")) {
 				return false;
 			}
-			else if (Objects.equals(jsonParserFieldName, "individualCount")) {
+			else if (Objects.equals(jsonParserFieldName, "individualsCount")) {
 				return false;
 			}
 			else if (Objects.equals(jsonParserFieldName, "name")) {
@@ -385,9 +385,9 @@ public class IndividualSegmentSerDes {
 					individualSegment.setId((String)jsonParserFieldValue);
 				}
 			}
-			else if (Objects.equals(jsonParserFieldName, "individualCount")) {
+			else if (Objects.equals(jsonParserFieldName, "individualsCount")) {
 				if (jsonParserFieldValue != null) {
-					individualSegment.setIndividualCount(
+					individualSegment.setIndividualsCount(
 						Long.valueOf((String)jsonParserFieldValue));
 				}
 			}
@@ -500,4 +500,4 @@ public class IndividualSegmentSerDes {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1284223147
+// LIFERAY-REST-BUILDER-HASH:-509240143
