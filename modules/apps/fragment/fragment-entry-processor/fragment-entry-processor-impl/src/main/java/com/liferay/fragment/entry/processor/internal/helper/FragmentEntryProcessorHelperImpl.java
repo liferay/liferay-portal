@@ -131,11 +131,9 @@ public class FragmentEntryProcessorHelperImpl
 		InfoItemFieldMapped infoItemFieldMapped = getInfoItemFieldMapped(
 			editableValueJSONObject, fragmentEntryProcessorContext);
 
-		if (infoItemFieldMapped == null) {
-			return null;
-		}
+		if ((infoItemFieldMapped == null) ||
+			_isInTrash(infoItemFieldMapped.getInfoItemReference())) {
 
-		if (_isInTrash(infoItemFieldMapped.getInfoItemReference())) {
 			return null;
 		}
 
@@ -337,8 +335,7 @@ public class FragmentEntryProcessorHelperImpl
 			return null;
 		}
 
-		return StringUtil.trim(
-			HtmlUtil.unescape(GetterUtil.getString(value)));
+		return StringUtil.trim(HtmlUtil.unescape(GetterUtil.getString(value)));
 	}
 
 	@Override
@@ -982,8 +979,8 @@ public class FragmentEntryProcessorHelperImpl
 						DateInfoFieldType.TIME_ZONE_INDEPENDENT))) {
 
 				return _getDateValue(
-					editableValueJSONObject, date,
-					_getDefaultPattern(locale), locale, null);
+					editableValueJSONObject, date, _getDefaultPattern(locale),
+					locale, null);
 			}
 
 			return _getDateValue(
