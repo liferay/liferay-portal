@@ -168,33 +168,37 @@ const AccountActivityStreamCard: React.FC<IActivityStreamCardProps> = ({
 		() =>
 			mapListResultsToProps(
 				sessionsResponse,
-				({eventsByUserSessions}) => ({
-					items: mergeCampaignDays(
-						formatAccountSessions(
-							config,
-							eventsByUserSessions?.userSessions ?? [],
+				({eventsByUserSessions}) => {
+					const total =
+						(eventsByUserSessions?.totalPageGroupsMetric?.value ??
+							0) +
+						(eventsByUserSessions?.totalIndividualActivities ?? 0);
+
+					return {
+						items: mergeCampaignDays(
+							formatAccountSessions(
+								config,
+								eventsByUserSessions?.userSessions ?? [],
+								{
+									accountId,
+									accountName,
+									channelId,
+									groupId,
+									rangeSelectors,
+									timeZoneId,
+								},
+								eventsByUserSessions?.individualActivities ?? []
+							),
+							campaignTouches.days,
 							{
-								accountId,
-								accountName,
-								channelId,
-								groupId,
-								rangeSelectors,
+								isFirstPage: page === 1,
+								isLastPage: page * delta >= total,
 								timeZoneId,
 							}
 						),
-						campaignTouches.days,
-						{
-							isFirstPage: page === 1,
-							isLastPage:
-								page * delta >=
-								(eventsByUserSessions?.totalPageGroupsMetric
-									?.value ?? 0),
-							timeZoneId,
-						}
-					),
-					total:
-						eventsByUserSessions?.totalPageGroupsMetric?.value ?? 0,
-				})
+						total,
+					};
+				}
 			),
 		[
 			sessionsResponse.data,

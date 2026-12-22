@@ -1,17 +1,25 @@
-import {AccountUserSession} from 'shared/queries/AccountUserSessionQuery';
+import moment from 'moment';
+import {
+	AccountIndividualActivity,
+	AccountUserSession,
+} from 'shared/queries/AccountUserSessionQuery';
 import {EventDashboardContext} from 'shared/util/getEventDashboardUrl';
 import {
+	formatGroupingTime,
 	getDisplayableFields,
 	groupBy,
 	groupEventsByPage,
 	groupSessionsByDay,
 	isWebhookUserAgent,
+	SessionEvent,
 	TimelineDay,
+	toDayKey,
 	VerticalTimelineIndividual,
 	VerticalTimelineSession,
 } from 'shared/util/activities';
 import {UserSessionEvent} from 'shared/queries/UserSessionQuery';
 import {Config} from 'shared/util/config';
+import {formatActivity} from 'shared/util/marketoActivities';
 import {setUriQueryValues} from 'shared/util/url';
 
 const ANONYMOUS_KEY = '__anonymous__';
@@ -92,46 +100,132 @@ const toSessionItem = (
 };
 
 /**
- * Formats account user sessions for the shared VerticalTimeline. The sessions
- * are grouped by day and then by individual: a plain, unexpandable individual
- * row comes first, followed by that individual's sessions for the day. Inside
- * each session the events are grouped by the page they happened on (see
- * `groupEventsByPage`), so the stream reads as a list of visited pages rather
- * than a list of raw events.
+ * Resolves the individual shown ahead of an activity from an external source,
+ * such as Marketo. These activities always belong to a known individual, so
+ * the row links to the individual's profile page.
+ */
+const getActivityIndividual = (
+	{individualId, individualName}: AccountIndividualActivity,
+	{channelId, groupId}: EventDashboardContext,
+	config: Config
+): VerticalTimelineIndividual => ({
+	individual: true,
+	individualName: individualName || individualId || '',
+	...(individualId &&
+		channelId &&
+		groupId && {
+			individualUrl: setUriQueryValues(
+				{id: individualId},
+				config.individualURL
+			),
+		}),
+	isAnonymous: false,
+});
+
+type DayEntry = {
+	getIndividual: () => VerticalTimelineIndividual;
+	item: SessionEvent | VerticalTimelineSession;
+	key: string;
+	time: number;
+};
+
+/**
+ * Formats account user sessions and the account members' activities from
+ * external sources for the shared VerticalTimeline. Both are grouped by day
+ * and then by individual: a plain, unexpandable individual row comes first,
+ * followed by that individual's sessions and activities for the day, newest
+ * first. Inside each session the events are grouped by the page they happened
+ * on (see `groupEventsByPage`), so the stream reads as a list of visited pages
+ * rather than a list of raw events.
  */
 export const formatAccountSessions = (
 	config: Config,
 	sessions: AccountUserSession[] = [],
-	context: EventDashboardContext = {}
-): TimelineDay[] =>
-	groupSessionsByDay(sessions, context.timeZoneId).map(
-		({date, daySessions, header}) => {
+	context: EventDashboardContext = {},
+	activities: AccountIndividualActivity[] = []
+): TimelineDay[] => {
+	const {timeZoneId} = context;
+
+	const datedActivities = activities.filter(
+		(
+			activity
+		): activity is AccountIndividualActivity & {activityDate: string} =>
+			!!activity.activityDate
+	);
+
+	const activitiesByDay = groupBy(datedActivities, ({activityDate}) =>
+		toDayKey(activityDate, timeZoneId)
+	);
+
+	const sessionDays = groupSessionsByDay(sessions, timeZoneId);
+
+	const sessionDayKeys = new Set(sessionDays.map(({date}) => date));
+
+	const activityOnlyDays = Array.from(activitiesByDay.keys())
+		.filter((dayKey) => !sessionDayKeys.has(dayKey))
+		.map((dayKey) => ({
+			date: dayKey,
+			daySessions: [] as AccountUserSession[],
+			header: {
+				header: true as const,
+				title: formatGroupingTime(dayKey, timeZoneId),
+				totalEvents: 0,
+			},
+		}));
+
+	return [...sessionDays, ...activityOnlyDays]
+		.sort((a, b) => b.date.localeCompare(a.date))
+		.map(({date, daySessions, header}) => {
+			const dayActivities = activitiesByDay.get(date) ?? [];
+
+			const dayEntries: DayEntry[] = [
+				...daySessions.map((session) => ({
+					getIndividual: () =>
+						getIndividual(session, context, config),
+					item: toSessionItem(session, context, config),
+					key:
+						session.individualId ??
+						session.userId ??
+						session.userName ??
+						ANONYMOUS_KEY,
+					time: moment(session.createDate).valueOf(),
+				})),
+				...dayActivities.map((activity) => ({
+					getIndividual: () =>
+						getActivityIndividual(activity, context, config),
+					item: formatActivity(activity),
+					key: activity.individualId ?? ANONYMOUS_KEY,
+					time: moment.utc(activity.activityDate).valueOf(),
+				})),
+			];
+
+			const entriesByIndividual = groupBy(
+				dayEntries.sort((a, b) => b.time - a.time),
+				({key}) => key
+			);
+
 			const items: (
+				| SessionEvent
 				| VerticalTimelineIndividual
 				| VerticalTimelineSession
 			)[] = [];
 
-			const sessionsByIndividual = groupBy(
-				daySessions,
-				(session) =>
-					session.individualId ??
-					session.userId ??
-					session.userName ??
-					ANONYMOUS_KEY
-			);
+			entriesByIndividual.forEach((individualEntries) => {
+				items.push(individualEntries[0].getIndividual());
 
-			sessionsByIndividual.forEach((individualSessions) => {
-				items.push(
-					getIndividual(individualSessions[0], context, config)
-				);
-
-				individualSessions.forEach((session) =>
-					items.push(toSessionItem(session, context, config))
-				);
+				individualEntries.forEach(({item}) => items.push(item));
 			});
 
-			return {date, header, items};
-		}
-	);
+			return {
+				date,
+				header: {
+					...header,
+					totalEvents:
+						(header.totalEvents ?? 0) + dayActivities.length,
+				},
+				items,
+			};
+		});
+};
 
 export default formatAccountSessions;
