@@ -16,6 +16,8 @@ import com.liferay.osb.faro.web.internal.model.display.main.TokenDisplay;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.json.JSONFactoryUtil;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -46,6 +48,10 @@ public class OAuth2FaroControllerTest {
 
 	@Before
 	public void setUp() {
+		JSONFactoryUtil jsonFactoryUtil = new JSONFactoryUtil();
+
+		jsonFactoryUtil.setJSONFactory(new JSONFactoryImpl());
+
 		ReflectionTestUtil.setFieldValue(
 			_oAuth2FaroController, "_jsonFactory", new JSONFactoryImpl());
 		ReflectionTestUtil.setFieldValue(
@@ -404,18 +410,6 @@ public class OAuth2FaroControllerTest {
 				ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING));
 	}
 
-	private void _testNewTokenWithTypeScopes() throws Exception {
-		_setUpAddOAuth2Application();
-
-		TokenDisplay tokenDisplay = _newToken("demandbase");
-
-		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
-
-		_verifyAddOAuth2Application(
-			"DEMANDBASE",
-			Arrays.asList(ApiApplication.OAuth2ScopeAliases.ACCOUNTS_WRITE));
-	}
-
 	private void _testNewTokenWithStarredAccountsType() throws Exception {
 		_setUpAddOAuth2Application();
 
@@ -484,6 +478,18 @@ public class OAuth2FaroControllerTest {
 		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
 
 		Mockito.verifyNoInteractions(_localOAuthClient);
+	}
+
+	private void _testNewTokenWithTypeScopes() throws Exception {
+		_setUpAddOAuth2Application();
+
+		TokenDisplay tokenDisplay = _newToken("demandbase");
+
+		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
+
+		_verifyAddOAuth2Application(
+			"DEMANDBASE",
+			Arrays.asList(ApiApplication.OAuth2ScopeAliases.ACCOUNTS_WRITE));
 	}
 
 	private void _verifyAddOAuth2Application(

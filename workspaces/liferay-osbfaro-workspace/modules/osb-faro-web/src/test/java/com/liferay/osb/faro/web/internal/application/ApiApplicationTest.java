@@ -17,7 +17,6 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 
 import java.util.Set;
-import java.util.stream.Stream;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -44,11 +43,8 @@ public class ApiApplicationTest {
 	}
 
 	private void _assertRequiresScope(Class<?> clazz, Set<Object> singletons) {
-		Stream<Object> stream = singletons.stream();
-
-		Assert.assertTrue(stream.anyMatch(clazz::isInstance));
-
 		Assert.assertTrue(clazz.isAnnotationPresent(RequiresScope.class));
+		Assert.assertTrue(clazz.getName(), _isSingleton(clazz, singletons));
 	}
 
 	private ApiApplication _createApiApplication() throws Exception {
@@ -70,6 +66,16 @@ public class ApiApplicationTest {
 		}
 
 		return apiApplication;
+	}
+
+	private boolean _isSingleton(Class<?> clazz, Set<Object> singletons) {
+		for (Object singleton : singletons) {
+			if (clazz.isInstance(singleton)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 }
