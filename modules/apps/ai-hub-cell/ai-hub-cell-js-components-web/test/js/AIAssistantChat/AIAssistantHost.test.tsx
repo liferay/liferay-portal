@@ -253,6 +253,7 @@ describe('AIAssistantHost', () => {
 			fireCategorizeEvent({
 				agent: ECategorizationAgent.GENERATE_TAGS,
 				content: 'Body',
+				targets: ['kayaking'],
 			});
 		});
 
@@ -945,6 +946,7 @@ describe('AIAssistantHost', () => {
 			fireCategorizeEvent({
 				agent: ECategorizationAgent.GENERATE_TAGS,
 				content: 'Body',
+				targets: ['kayaking'],
 			});
 		});
 

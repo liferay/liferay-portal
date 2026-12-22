@@ -4,7 +4,6 @@
  */
 
 import ClayButton from '@clayui/button';
-import ClayIcon from '@clayui/icon';
 import {sub} from 'frontend-js-web';
 import React from 'react';
 
@@ -15,11 +14,9 @@ import '../categorization.scss';
 
 interface CategorizationSuggestionsProps {
 	committed?: boolean;
-	error?: string;
 	kind: 'categories' | 'tags';
 	onCommit: (suggestions: Suggestion[]) => void;
 	onDismiss: (suggestion: Suggestion) => void;
-	onRegenerate: () => void;
 	status: CategorizationStatus;
 	suggestions: Suggestion[];
 }
@@ -59,34 +56,14 @@ function getIntroText(
 
 export default function CategorizationSuggestions({
 	committed = false,
-	error,
 	kind,
 	onCommit,
 	onDismiss,
-	onRegenerate,
 	status,
 	suggestions,
 }: CategorizationSuggestionsProps) {
 	if (status === 'idle') {
 		return null;
-	}
-
-	if (status === 'loading') {
-		return (
-			<span className="categorization-suggestions categorization-suggestions__loading-text font-weight-semi-bold">
-				{kind === 'categories'
-					? Liferay.Language.get('searching-for-categories')
-					: Liferay.Language.get('generating-tags')}
-			</span>
-		);
-	}
-
-	if (status === 'error') {
-		return (
-			<span className="categorization-suggestions text-danger">
-				{error || Liferay.Language.get('an-unexpected-error-occurred')}
-			</span>
-		);
 	}
 
 	if (status === 'stopped') {
@@ -129,22 +106,6 @@ export default function CategorizationSuggestions({
 			</div>
 
 			<div className="d-flex justify-content-end">
-				<ClayButton
-					className="mr-2"
-					disabled={committed}
-					displayType="secondary"
-					onClick={onRegenerate}
-					size="sm"
-				>
-					<ClayIcon
-						className="mr-2"
-						spritemap={Liferay.Icons.spritemap}
-						symbol="reload"
-					/>
-
-					{Liferay.Language.get('try-again')}
-				</ClayButton>
-
 				<ClayButton
 					disabled={committed || !suggestions.length}
 					displayType="primary"

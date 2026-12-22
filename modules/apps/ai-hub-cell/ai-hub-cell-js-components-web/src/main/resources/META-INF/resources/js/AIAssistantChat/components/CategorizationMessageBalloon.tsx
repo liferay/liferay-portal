@@ -15,7 +15,7 @@ import {
 import {getCandidateCategories} from '../../Categorization/services/getCandidateCategories';
 import {getExistingTags} from '../../Categorization/services/getExistingTags';
 import {ECategorizationAgent, Suggestion} from '../../Categorization/types';
-import useCategorizationAgent from '../../Categorization/useCategorizationAgent';
+import useCategorizationTargets from '../../Categorization/useCategorizationTargets';
 import AIAssistantMessageBalloonIcon from './AIAssistantMessageBalloonIcon';
 
 interface CategorizationMessageBalloonProps extends CategorizeEventPayload {
@@ -30,8 +30,6 @@ export default function CategorizationMessageBalloon({
 	agent,
 	classNameId,
 	cmsGroupId,
-	content,
-	count,
 	currentCategoryIds,
 	currentTagNames,
 	scopeId,
@@ -42,10 +40,9 @@ export default function CategorizationMessageBalloon({
 
 	const [committedCount, setCommittedCount] = useState(0);
 	const [dismissed, setDismissed] = useState<string[]>([]);
-	const [regenerated, setRegenerated] = useState(false);
 
-	const {error, regenerate, resolveTargets, run, status, stop, suggestions} =
-		useCategorizationAgent(agent);
+	const {resolveTargets, status, stop, suggestions} =
+		useCategorizationTargets(agent);
 
 	useEffect(() => {
 		let active = true;
@@ -80,30 +77,23 @@ export default function CategorizationMessageBalloon({
 			}
 		};
 
-		const context = {
-			appliedCategoryIds: currentCategoryIds,
-			appliedTags: currentTagNames,
-			classNameId,
-			content,
-			count,
-			scopeId,
-		};
+		(async () => {
+			const data =
+				agent === ECategorizationAgent.AUTO_CATEGORIZE
+					? await fetchCandidateCategories()
+					: await fetchExistingTags();
 
-		if (targets?.length) {
-			(async () => {
-				const data =
-					agent === ECategorizationAgent.AUTO_CATEGORIZE
-						? await fetchCandidateCategories()
-						: await fetchExistingTags();
-
-				if (active) {
-					resolveTargets({...context, ...data}, targets);
-				}
-			})();
-		}
-		else {
-			run(context);
-		}
+			if (active) {
+				resolveTargets(
+					{
+						appliedCategoryIds: currentCategoryIds,
+						appliedTags: currentTagNames,
+						...data,
+					},
+					targets
+				);
+			}
+		})();
 
 		return () => {
 			active = false;
@@ -112,12 +102,9 @@ export default function CategorizationMessageBalloon({
 		agent,
 		classNameId,
 		cmsGroupId,
-		content,
-		count,
 		currentCategoryIds,
 		currentTagNames,
 		resolveTargets,
-		run,
 		scopeId,
 		targets,
 	]);
@@ -139,19 +126,17 @@ export default function CategorizationMessageBalloon({
 		`${committedCount}`
 	);
 
-	const isLoading = status === 'idle' || status === 'loading';
-
-	const isInitialLoading = !regenerated && isLoading;
+	const isLoading = status === 'idle';
 
 	useEffect(() => {
-		if (!isInitialLoading) {
+		if (!isLoading) {
 			return;
 		}
 
 		setBalloonGenerating(balloonId, true);
 
 		return () => setBalloonGenerating(balloonId, false);
-	}, [balloonId, isInitialLoading, setBalloonGenerating]);
+	}, [balloonId, isLoading, setBalloonGenerating]);
 
 	useEffect(() => {
 		if (!isLoading) {
@@ -159,7 +144,7 @@ export default function CategorizationMessageBalloon({
 		}
 
 		const onCategorize = (payload: CategorizeEventPayload) => {
-			if (payload.agent === agent) {
+			if (payload.agent === agent && payload.targets?.length) {
 				stop();
 			}
 		};
@@ -171,7 +156,7 @@ export default function CategorizationMessageBalloon({
 		};
 	}, [agent, isLoading, stop]);
 
-	if (isInitialLoading) {
+	if (isLoading) {
 		return null;
 	}
 
@@ -184,7 +169,6 @@ export default function CategorizationMessageBalloon({
 					<div className="flex-grow-1 m-2">
 						<CategorizationSuggestions
 							committed={committed}
-							error={error}
 							kind={isCategories ? 'categories' : 'tags'}
 							onCommit={(committedSuggestions) => {
 								Liferay.fire(COMMIT_EVENT, {
@@ -201,13 +185,6 @@ export default function CategorizationMessageBalloon({
 									getKey(suggestion),
 								])
 							}
-							onRegenerate={() => {
-								setCommittedCount(0);
-								setDismissed([]);
-								setRegenerated(true);
-
-								regenerate(suggestions);
-							}}
 							status={status}
 							suggestions={visibleSuggestions}
 						/>

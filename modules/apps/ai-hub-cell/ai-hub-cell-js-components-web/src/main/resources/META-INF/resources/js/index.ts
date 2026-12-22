@@ -35,7 +35,6 @@ export type {
 	CategorizationStatus,
 	Suggestion,
 } from './Categorization/types';
-export {default as useCategorizationAgent} from './Categorization/useCategorizationAgent';
 export {default as RegisterAgentDefinition} from './RegisterAgentDefinition/RegisterAgentDefinition';
 export {default as ReportFeedbackModal} from './ReportFeedback/ReportFeedbackModal';
 export type {

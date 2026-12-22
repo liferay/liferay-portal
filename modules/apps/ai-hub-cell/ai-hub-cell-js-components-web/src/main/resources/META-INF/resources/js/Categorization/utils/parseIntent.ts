@@ -4,7 +4,6 @@
  */
 
 import {IntentAction, IntentVerdict} from '../types';
-import {stripCodeFences} from './parseSuggestions';
 
 const DEFAULT_COUNT = 3;
 const MAX_COUNT = 10;
@@ -56,6 +55,14 @@ function parseTargets(targets: unknown): string[] {
 	});
 
 	return parsed;
+}
+
+function stripCodeFences(text: string): string {
+	const trimmed = text.trim();
+
+	const match = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+
+	return match ? match[1].trim() : trimmed;
 }
 
 export function parseIntent(data: string): IntentVerdict {

@@ -282,7 +282,6 @@ describe('ContentEditorSidePanel', () => {
 		expect(fireCalls[0].payload).toEqual(
 			expect.objectContaining({
 				agent: 'L_AUTO_CATEGORIZE',
-				count: 5,
 				suppressUserMessage: true,
 				targets: ['Travel'],
 			})
@@ -323,7 +322,6 @@ describe('ContentEditorSidePanel', () => {
 					agent: 'L_AUTO_CATEGORIZE',
 					classNameId: 30982,
 					cmsGroupId: '21000',
-					content: 'Japan',
 					scopeId: 555,
 					suppressUserMessage: true,
 					targets: ['Travel'],

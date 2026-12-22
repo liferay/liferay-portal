@@ -34,6 +34,11 @@ describe('parseIntent', () => {
 		expect(verdict.actions).toEqual([
 			{agent: 'tag', count: 2, targets: ['kayaking']},
 		]);
+		expect(
+			parseIntent(
+				'```\n{"actions":[{"agent":"categorize","count":1,"targets":[]}],"passthrough":false}\n```'
+			).actions
+		).toEqual([{agent: 'categorize', count: 1, targets: []}]);
 	});
 
 	it('clamps a zero count to one and defaults a missing count to three', () => {

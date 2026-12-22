@@ -10,13 +10,7 @@ export enum ECategorizationAgent {
 
 export const CATEGORIZATION_INTENT_AGENT = 'L_CATEGORIZATION_INTENT';
 
-export type CategorizationStatus =
-	| 'empty'
-	| 'error'
-	| 'idle'
-	| 'loading'
-	| 'ready'
-	| 'stopped';
+export type CategorizationStatus = 'empty' | 'idle' | 'ready' | 'stopped';
 
 export interface CandidateCategory {
 	id: number;
@@ -28,11 +22,7 @@ export interface CategorizationContext {
 	appliedCategoryIds?: number[];
 	appliedTags?: string[];
 	candidateCategories?: CandidateCategory[];
-	classNameId?: number;
-	content: string;
-	count?: number;
 	existingTags?: string[];
-	scopeId?: number;
 }
 
 export interface IntentAction {

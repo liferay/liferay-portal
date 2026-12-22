@@ -166,13 +166,14 @@ describe('useAssistantCategorization', () => {
 		});
 
 		await waitFor(() =>
-			expect(fire).toHaveBeenCalledWith(
-				CATEGORIZE_EVENT,
-				expect.objectContaining({
-					agent: 'L_GENERATE_TAGS',
-					currentTagNames: ['draft-tag'],
-				})
-			)
+			expect(fire).toHaveBeenCalledWith(CATEGORIZE_EVENT, {
+				agent: 'L_GENERATE_TAGS',
+				cmsGroupId: '456',
+				currentTagNames: ['draft-tag'],
+				scopeId: 555,
+				suppressUserMessage: true,
+				targets: ['Hiking'],
+			})
 		);
 	});
 
@@ -206,14 +207,15 @@ describe('useAssistantCategorization', () => {
 		});
 
 		await waitFor(() =>
-			expect(fire).toHaveBeenCalledWith(
-				CATEGORIZE_EVENT,
-				expect.objectContaining({
-					agent: 'L_AUTO_CATEGORIZE',
-					currentCategoryIds: [39001],
-					targets: ['Travel'],
-				})
-			)
+			expect(fire).toHaveBeenCalledWith(CATEGORIZE_EVENT, {
+				agent: 'L_AUTO_CATEGORIZE',
+				classNameId: 30982,
+				cmsGroupId: '456',
+				currentCategoryIds: [39001],
+				scopeId: 555,
+				suppressUserMessage: true,
+				targets: ['Travel'],
+			})
 		);
 		expect(fire).not.toHaveBeenCalledWith(
 			'openAIAssistantChat',

@@ -15,7 +15,6 @@ const noop = () => {};
 const baseProps = {
 	onCommit: noop,
 	onDismiss: noop,
-	onRegenerate: noop,
 	suggestions: [],
 };
 
@@ -34,7 +33,7 @@ describe('CategorizationSuggestions', () => {
 		expect(
 			screen.getByRole('button', {name: 'add-categories'})
 		).toBeDisabled();
-		expect(screen.getByRole('button', {name: 'try-again'})).toBeDisabled();
+		expect(screen.getByRole('button', {name: 'remove'})).toBeDisabled();
 	});
 
 	it('fires dismiss when a label close button is clicked', () => {
@@ -54,24 +53,6 @@ describe('CategorizationSuggestions', () => {
 		fireEvent.click(screen.getByRole('button', {name: 'remove'}));
 
 		expect(onDismiss).toHaveBeenCalledWith(suggestion);
-	});
-
-	it('fires try again', () => {
-		const onRegenerate = jest.fn();
-
-		render(
-			<CategorizationSuggestions
-				{...baseProps}
-				kind="tags"
-				onRegenerate={onRegenerate}
-				status="ready"
-				suggestions={[{isNew: false, name: 'Japan'}]}
-			/>
-		);
-
-		fireEvent.click(screen.getByRole('button', {name: 'try-again'}));
-
-		expect(onRegenerate).toHaveBeenCalled();
 	});
 
 	it('flags new tags with the new class', () => {
@@ -126,20 +107,6 @@ describe('CategorizationSuggestions', () => {
 		expect(container).toBeEmptyDOMElement();
 	});
 
-	it('shows the categories loading text', () => {
-		render(
-			<CategorizationSuggestions
-				{...baseProps}
-				kind="categories"
-				status="loading"
-			/>
-		);
-
-		expect(
-			screen.getByText('searching-for-categories')
-		).toBeInTheDocument();
-	});
-
 	it('shows the no-match text when empty', () => {
 		render(
 			<CategorizationSuggestions
@@ -154,17 +121,5 @@ describe('CategorizationSuggestions', () => {
 				'i-have-not-found-any-matching-categories-what-would-you-like-to-do'
 			)
 		).toBeInTheDocument();
-	});
-
-	it('shows the tags loading text', () => {
-		render(
-			<CategorizationSuggestions
-				{...baseProps}
-				kind="tags"
-				status="loading"
-			/>
-		);
-
-		expect(screen.getByText('generating-tags')).toBeInTheDocument();
 	});
 });

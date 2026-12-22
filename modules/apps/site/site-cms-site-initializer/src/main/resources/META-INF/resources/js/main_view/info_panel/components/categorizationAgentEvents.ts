@@ -45,8 +45,6 @@ export interface CategorizeEventPayload {
 	agent: typeof AUTO_CATEGORIZE_AGENT | typeof GENERATE_TAGS_AGENT;
 	classNameId?: number;
 	cmsGroupId: number | string;
-	content: string;
-	count?: number;
 	currentCategoryIds?: number[];
 	currentTagNames?: string[];
 	scopeId: number | string;

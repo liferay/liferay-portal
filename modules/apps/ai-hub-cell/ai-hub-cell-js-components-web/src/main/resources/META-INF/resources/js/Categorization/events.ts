@@ -15,13 +15,11 @@ export interface CategorizeEventPayload {
 	agent: ECategorizationAgent;
 	classNameId?: number;
 	cmsGroupId: number | string;
-	content: string;
-	count?: number;
 	currentCategoryIds?: number[];
 	currentTagNames?: string[];
 	scopeId: number;
 	suppressUserMessage?: boolean;
-	targets?: string[];
+	targets: string[];
 }
 
 export interface CommitEventPayload {
