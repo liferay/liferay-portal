@@ -100,7 +100,16 @@ function buildCategoryBrief({
 			},
 			taxonomyVocabularyId,
 		},
+		taxonomyCategoryId: id,
 	};
+}
+
+function getAgentEntries(fire: jest.Mock) {
+	const [, {agentContext}] = fire.mock.calls.find(
+		([eventName]) => eventName === 'openAIAssistantChat'
+	);
+
+	return JSON.parse(agentContext.entries);
 }
 
 function renderComponent({
@@ -110,6 +119,7 @@ function renderComponent({
 	contentRawText,
 	externalReferenceCode,
 	getContent,
+	id = 789,
 	placeholder,
 	scopeId = 123,
 	systemVocabularyIds,
@@ -125,6 +135,7 @@ function renderComponent({
 	getContent?: (
 		objectDefinitionExternalReferenceCode?: string
 	) => Promise<string>;
+	id?: number;
 	placeholder?: string;
 	scopeId?: number | null;
 	systemVocabularyIds?: number[];
@@ -142,6 +153,7 @@ function renderComponent({
 				{
 					...(scopeId !== null ? {scopeId} : {}),
 					contentRawText,
+					id,
 					systemProperties: {
 						objectDefinitionBrief: {
 							classNameId,
@@ -257,10 +269,14 @@ describe('AssetCategories', () => {
 
 		await waitFor(() =>
 			expect(fire).toHaveBeenCalledWith(
-				'cms:aiAssistant:categorize',
-				expect.objectContaining({content: 'persisted content'})
+				'openAIAssistantChat',
+				expect.anything()
 			)
 		);
+
+		expect(getAgentEntries(fire)).toEqual([
+			expect.objectContaining({content: 'persisted content'}),
+		]);
 	});
 
 	it('filters system vocabulary categories out of the generic dropdown', () => {
@@ -271,36 +287,6 @@ describe('AssetCategories', () => {
 				.getByTestId('item-selector')
 				.getAttribute('data-filtered-vocabulary-ids')
 		).toBe('10');
-	});
-
-	it('fires the categorize event when the generate categories button is clicked', async () => {
-		const fire = jest.fn();
-
-		(global as any).Liferay.FeatureFlags = {'LPD-62272': true};
-		(global as any).Liferay.fire = fire;
-
-		renderComponent({
-			classNameId: 1,
-			cmsGroupId: 456,
-			contentRawText: 'persisted content',
-			scopeId: 123,
-		});
-
-		fireEvent.click(
-			screen.getByRole('button', {name: 'add-categories-with-ai'})
-		);
-
-		await waitFor(() =>
-			expect(fire).toHaveBeenCalledWith(
-				'cms:aiAssistant:categorize',
-				expect.objectContaining({
-					agent: 'L_AUTO_CATEGORIZE',
-					classNameId: 1,
-					cmsGroupId: 456,
-					scopeId: 123,
-				})
-			)
-		);
 	});
 
 	it('hides categories from system vocabularies', () => {
@@ -364,11 +350,14 @@ describe('AssetCategories', () => {
 
 		await waitFor(() =>
 			expect(fire).toHaveBeenCalledWith(
-				'cms:aiAssistant:categorize',
-				expect.objectContaining({content: 'edited content'})
+				'openAIAssistantChat',
+				expect.anything()
 			)
 		);
 
+		expect(getAgentEntries(fire)).toEqual([
+			expect.objectContaining({content: 'edited content'}),
+		]);
 		expect(getContent).toHaveBeenCalledWith('C_ARTICLE');
 	});
 
@@ -474,5 +463,53 @@ describe('AssetCategories', () => {
 		).not.toBeInTheDocument();
 
 		expect(screen.getByText('categories')).toBeInTheDocument();
+	});
+
+	it('starts Categorize Content when the generate categories button is clicked', async () => {
+		const fire = jest.fn();
+
+		(global as any).Liferay.FeatureFlags = {'LPD-62272': true};
+		(global as any).Liferay.fire = fire;
+
+		renderComponent({
+			classNameId: 1,
+			contentRawText: 'persisted content',
+			id: 789,
+			scopeId: 123,
+			taxonomyCategoryBriefs: [
+				buildCategoryBrief({
+					id: 7,
+					name: 'category-7',
+					taxonomyVocabularyId: 20,
+					vocabularyName: 'vocabulary-b',
+				}),
+			],
+		});
+
+		fireEvent.click(
+			screen.getByRole('button', {name: 'add-categories-with-ai'})
+		);
+
+		await waitFor(() =>
+			expect(fire).toHaveBeenCalledWith(
+				'openAIAssistantChat',
+				expect.objectContaining({
+					agentContext: expect.objectContaining({count: 3}),
+					agentDefinitionExternalReferenceCode:
+						'L_CATEGORIZE_CONTENT',
+					message: 'add-categories',
+				})
+			)
+		);
+
+		expect(getAgentEntries(fire)).toEqual([
+			{
+				appliedCategories: [7],
+				classNameId: 1,
+				content: 'persisted content',
+				id: 789,
+				spaceId: 123,
+			},
+		]);
 	});
 });
