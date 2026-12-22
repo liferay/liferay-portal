@@ -64,6 +64,8 @@ public class OAuth2FaroControllerTest {
 	public void testNewToken() throws Exception {
 		_testNewTokenCreatesOAuth2ApplicationWithDefaultScopes();
 		_testNewTokenCreatesOAuth2ApplicationWithTypeScopes();
+		_testNewTokenWithStarredAccountsType();
+		_testNewTokenWithStarredAccountsTypeAndExistingToken();
 
 		Mockito.when(
 			_localOAuthClient.requestTokens(_mockOAuth2Application(), 100L)
@@ -214,76 +216,6 @@ public class OAuth2FaroControllerTest {
 		);
 
 		_oAuth2FaroController.newToken(1, null, "demandbase", null);
-	}
-
-	@Test
-	public void testNewTokenWithStarredAccountsType() throws Exception {
-		_mockAddOAuth2Application();
-
-		TokenDisplay tokenDisplay = _newToken("starred_accounts");
-
-		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
-
-		_verifyAddOAuth2Application(
-			"STARRED_ACCOUNTS",
-			Arrays.asList(
-				ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE));
-	}
-
-	@Test
-	public void testNewTokenWithStarredAccountsTypeAndExistingToken()
-		throws Exception {
-
-		OAuth2Application oAuth2Application = Mockito.mock(
-			OAuth2Application.class);
-
-		long oAuth2ApplicationId = RandomTestUtil.randomLong();
-
-		Mockito.when(
-			_oAuth2ApplicationLocalService.fetchOAuth2Application(
-				Mockito.anyLong(), Mockito.eq("STARRED_ACCOUNTS"))
-		).thenReturn(
-			oAuth2Application
-		);
-
-		Mockito.when(
-			oAuth2Application.getOAuth2ApplicationId()
-		).thenReturn(
-			oAuth2ApplicationId
-		);
-
-		OAuth2Authorization oAuth2Authorization = _mockOAuth2Authorization();
-
-		ExpandoBridge expandoBridge = oAuth2Authorization.getExpandoBridge();
-
-		long groupId = RandomTestUtil.randomLong();
-
-		Mockito.when(
-			_oAuth2AuthorizationLocalService.getOAuth2Authorizations(
-				Mockito.eq(oAuth2ApplicationId), Mockito.eq(QueryUtil.ALL_POS),
-				Mockito.eq(QueryUtil.ALL_POS), Mockito.isNull())
-		).thenReturn(
-			Collections.singletonList(oAuth2Authorization)
-		);
-
-		Mockito.when(
-			expandoBridge.getAttribute("groupId", false)
-		).thenReturn(
-			groupId
-		);
-
-		Mockito.when(
-			expandoBridge.getAttribute("type", false)
-		).thenReturn(
-			"starred_accounts"
-		);
-
-		TokenDisplay tokenDisplay = _oAuth2FaroController.newToken(
-			groupId, null, "starred_accounts", null);
-
-		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
-
-		Mockito.verifyNoInteractions(_localOAuthClient);
 	}
 
 	@Test
@@ -484,6 +416,76 @@ public class OAuth2FaroControllerTest {
 		_verifyAddOAuth2Application(
 			"DEMANDBASE",
 			Arrays.asList(ApiApplication.OAuth2ScopeAliases.ACCOUNTS_WRITE));
+	}
+
+	private void _testNewTokenWithStarredAccountsType() throws Exception {
+		_mockAddOAuth2Application();
+
+		TokenDisplay tokenDisplay = _newToken("starred_accounts");
+
+		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
+
+		_verifyAddOAuth2Application(
+			"STARRED_ACCOUNTS",
+			Arrays.asList(
+				ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE));
+	}
+
+	private void _testNewTokenWithStarredAccountsTypeAndExistingToken()
+		throws Exception {
+
+		OAuth2Application oAuth2Application = Mockito.mock(
+			OAuth2Application.class);
+
+		OAuth2Authorization oAuth2Authorization = _mockOAuth2Authorization();
+
+		ExpandoBridge expandoBridge = oAuth2Authorization.getExpandoBridge();
+
+		long groupId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			expandoBridge.getAttribute("groupId", false)
+		).thenReturn(
+			groupId
+		);
+
+		Mockito.when(
+			expandoBridge.getAttribute("type", false)
+		).thenReturn(
+			"starred_accounts"
+		);
+
+		long oAuth2ApplicationId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_oAuth2AuthorizationLocalService.getOAuth2Authorizations(
+				Mockito.eq(oAuth2ApplicationId), Mockito.eq(QueryUtil.ALL_POS),
+				Mockito.eq(QueryUtil.ALL_POS), Mockito.isNull())
+		).thenReturn(
+			Collections.singletonList(oAuth2Authorization)
+		);
+
+		Mockito.when(
+			oAuth2Application.getOAuth2ApplicationId()
+		).thenReturn(
+			oAuth2ApplicationId
+		);
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.fetchOAuth2Application(
+				Mockito.anyLong(), Mockito.eq("STARRED_ACCOUNTS"))
+		).thenReturn(
+			oAuth2Application
+		);
+
+		Mockito.clearInvocations(_localOAuthClient);
+
+		TokenDisplay tokenDisplay = _oAuth2FaroController.newToken(
+			groupId, null, "starred_accounts", null);
+
+		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
+
+		Mockito.verifyNoInteractions(_localOAuthClient);
 	}
 
 	private void _verifyAddOAuth2Application(
