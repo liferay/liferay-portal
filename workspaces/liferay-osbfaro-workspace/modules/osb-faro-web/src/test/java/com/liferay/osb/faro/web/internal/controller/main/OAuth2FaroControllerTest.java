@@ -244,50 +244,6 @@ public class OAuth2FaroControllerTest {
 		_oAuth2FaroController.revokeToken(1, "nonexistent");
 	}
 
-	private void _mockAddOAuth2Application() throws Exception {
-		OAuth2Application oAuth2Application = Mockito.mock(
-			OAuth2Application.class);
-
-		long clientCredentialUserId = RandomTestUtil.randomLong();
-
-		Mockito.when(
-			_localOAuthClient.requestTokens(
-				oAuth2Application, clientCredentialUserId)
-		).thenReturn(
-			JSONUtil.put(
-				"access_token", _ACCESS_TOKEN
-			).toString()
-		);
-
-		Mockito.when(
-			oAuth2Application.getClientCredentialUserId()
-		).thenReturn(
-			clientCredentialUserId
-		);
-
-		Mockito.when(
-			_oAuth2ApplicationLocalService.addOAuth2Application(
-				Mockito.anyLong(), Mockito.anyLong(), Mockito.any(),
-				Mockito.anyList(), Mockito.anyString(), Mockito.anyLong(),
-				Mockito.any(), Mockito.anyInt(), Mockito.anyString(),
-				Mockito.anyString(), Mockito.anyList(), Mockito.anyString(),
-				Mockito.anyLong(), Mockito.anyString(), Mockito.anyString(),
-				Mockito.anyString(), Mockito.anyList(), Mockito.anyBoolean(),
-				Mockito.anyList(), Mockito.anyBoolean(), Mockito.any())
-		).thenReturn(
-			oAuth2Application
-		);
-
-		OAuth2Authorization oAuth2Authorization = _mockOAuth2Authorization();
-
-		Mockito.when(
-			_oAuth2AuthorizationLocalService.
-				fetchOAuth2AuthorizationByAccessTokenContent(_ACCESS_TOKEN)
-		).thenReturn(
-			oAuth2Authorization
-		);
-	}
-
 	private OAuth2Application _mockOAuth2Application() {
 		OAuth2Application oAuth2Application = Mockito.mock(
 			OAuth2Application.class);
@@ -369,6 +325,50 @@ public class OAuth2FaroControllerTest {
 		}
 	}
 
+	private void _setUpAddOAuth2Application() throws Exception {
+		OAuth2Application oAuth2Application = Mockito.mock(
+			OAuth2Application.class);
+
+		long clientCredentialUserId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_localOAuthClient.requestTokens(
+				oAuth2Application, clientCredentialUserId)
+		).thenReturn(
+			JSONUtil.put(
+				"access_token", _ACCESS_TOKEN
+			).toString()
+		);
+
+		Mockito.when(
+			oAuth2Application.getClientCredentialUserId()
+		).thenReturn(
+			clientCredentialUserId
+		);
+
+		Mockito.when(
+			_oAuth2ApplicationLocalService.addOAuth2Application(
+				Mockito.anyLong(), Mockito.anyLong(), Mockito.any(),
+				Mockito.anyList(), Mockito.anyString(), Mockito.anyLong(),
+				Mockito.any(), Mockito.anyInt(), Mockito.anyString(),
+				Mockito.anyString(), Mockito.anyList(), Mockito.anyString(),
+				Mockito.anyLong(), Mockito.anyString(), Mockito.anyString(),
+				Mockito.anyString(), Mockito.anyList(), Mockito.anyBoolean(),
+				Mockito.anyList(), Mockito.anyBoolean(), Mockito.any())
+		).thenReturn(
+			oAuth2Application
+		);
+
+		OAuth2Authorization oAuth2Authorization = _mockOAuth2Authorization();
+
+		Mockito.when(
+			_oAuth2AuthorizationLocalService.
+				fetchOAuth2AuthorizationByAccessTokenContent(_ACCESS_TOKEN)
+		).thenReturn(
+			oAuth2Authorization
+		);
+	}
+
 	private void _setUpPermissionChecker() {
 		PermissionChecker permissionChecker = Mockito.mock(
 			PermissionChecker.class);
@@ -391,7 +391,7 @@ public class OAuth2FaroControllerTest {
 			emailAddress
 		);
 
-		_mockAddOAuth2Application();
+		_setUpAddOAuth2Application();
 
 		TokenDisplay tokenDisplay = _newToken(null);
 
@@ -405,7 +405,7 @@ public class OAuth2FaroControllerTest {
 	}
 
 	private void _testNewTokenWithTypeScopes() throws Exception {
-		_mockAddOAuth2Application();
+		_setUpAddOAuth2Application();
 
 		TokenDisplay tokenDisplay = _newToken("demandbase");
 
@@ -417,7 +417,7 @@ public class OAuth2FaroControllerTest {
 	}
 
 	private void _testNewTokenWithStarredAccountsType() throws Exception {
-		_mockAddOAuth2Application();
+		_setUpAddOAuth2Application();
 
 		TokenDisplay tokenDisplay = _newToken("starred_accounts");
 
