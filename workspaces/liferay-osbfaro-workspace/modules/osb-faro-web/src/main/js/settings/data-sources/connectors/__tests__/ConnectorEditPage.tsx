@@ -14,6 +14,10 @@ jest.mock('../queries/fetchDataSourceEntities', () => ({
 	fetchDataSourceEntities: jest.fn(() => Promise.resolve([])),
 }));
 
+jest.mock('../queries/fetchDataSourceFieldCatalog', () => ({
+	fetchDataSourceFieldCatalog: jest.fn(() => Promise.resolve({})),
+}));
+
 jest.mock('../queries/fetchDataSourceInputs', () => ({
 	fetchDataSourceInputs: jest.fn(),
 }));

@@ -1,4 +1,5 @@
 import ClayList from '@clayui/list';
+import EditSyncedData from './EditSyncedData';
 import ErrorAlert from './ErrorAlert';
 import Loading from 'shared/components/Loading';
 import React from 'react';
@@ -8,6 +9,7 @@ import {DataSource} from 'shared/util/records';
 import {DataSourceStatuses} from 'shared/util/constants';
 import {GetConnectorResponse} from '../queries/fetchConnector';
 import {useDataSourceEntities} from '../hooks/useDataSourceEntities';
+import {usePageConfig} from 'shared/context/pageConfig';
 
 interface IConnectorSyncedDataProps {
 	connector: GetConnectorResponse;
@@ -20,10 +22,14 @@ export const ConnectorSyncedData: React.FC<IConnectorSyncedDataProps> = ({
 	dataSource,
 	groupId,
 }) => {
+	const {currentUser} = usePageConfig();
 	const {id = '', status} = dataSource;
 
-	const {dataSourceEntities, isLoadingDataSourceEntities} =
-		useDataSourceEntities({groupId, id});
+	const {
+		dataSourceEntities,
+		isLoadingDataSourceEntities,
+		refetchDataSourceEntities,
+	} = useDataSourceEntities({groupId, id});
 
 	if (isLoadingDataSourceEntities) {
 		return <Loading />;
@@ -48,7 +54,19 @@ export const ConnectorSyncedData: React.FC<IConnectorSyncedDataProps> = ({
 		.map(({entityType}) => entityType);
 
 	return (
-		<Card title={Liferay.Language.get('synced-data')}>
+		<Card
+			label={
+				currentUser.isAdmin() && (
+					<EditSyncedData
+						dataSourceId={id}
+						fieldSelectionEnabled={connector.fieldSelectionEnabled}
+						groupId={groupId}
+						onSave={refetchDataSourceEntities}
+					/>
+				)
+			}
+			title={Liferay.Language.get('synced-data')}
+		>
 			<Card.SubHeader title={Liferay.Language.get('available-data')} />
 
 			<ClayList className="mb-0">

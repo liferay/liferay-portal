@@ -1,6 +1,12 @@
 import {Key} from 'react';
 import {omit} from 'lodash';
-import {SyncedDataEntity, SyncedDataField, SyncedDataSelection} from './types';
+import {
+	DataSourceEntity,
+	SyncedDataEntity,
+	SyncedDataField,
+	SyncedDataFilterValues,
+	SyncedDataSelection,
+} from './types';
 
 export const getFieldKey = ({
 	entityType,
@@ -179,3 +185,38 @@ export const filterEntities = ({
 		})
 		.filter(({fields, label}) => isMatch(label) || fields.length > 0);
 };
+
+const getSavedEntities = (dataSourceEntities: DataSourceEntity[]) =>
+	dataSourceEntities.filter(
+		({enabled, parentEntityType}) => enabled && !parentEntityType
+	);
+
+export const getSavedSelection = ({
+	dataSourceEntities,
+	fieldCatalog,
+}: {
+	dataSourceEntities: DataSourceEntity[];
+	fieldCatalog: Record<string, SyncedDataField[]>;
+}): SyncedDataSelection =>
+	Object.fromEntries(
+		getSavedEntities(dataSourceEntities).map(({entityType}) => [
+			entityType,
+			getFieldNames(
+				(fieldCatalog[entityType] ?? []).filter(
+					({required, selected}) => required || selected
+				)
+			),
+		])
+	);
+
+export const getSavedFilterValues = (
+	dataSourceEntities: DataSourceEntity[]
+): SyncedDataFilterValues =>
+	Object.fromEntries(
+		getSavedEntities(dataSourceEntities)
+			.filter(({filterValues}) => Array.isArray(filterValues))
+			.map(({entityType, filterValues}) => [
+				entityType,
+				filterValues as string[],
+			])
+	);

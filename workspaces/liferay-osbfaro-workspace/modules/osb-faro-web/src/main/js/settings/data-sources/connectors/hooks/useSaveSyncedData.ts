@@ -11,22 +11,35 @@ export const useSaveSyncedData = ({groupId}: {groupId: string}) => {
 		fieldSelectionEnabled,
 		filterValues,
 		id,
+		savedSelection = {},
 		selection,
 	}: {
 		fieldSelectionEnabled: boolean;
 		filterValues: SyncedDataFilterValues;
 		id: string;
+		savedSelection?: SyncedDataSelection;
 		selection: SyncedDataSelection;
 	}) => {
+		setHasSaveSyncedDataError(false);
 		setIsSavingSyncedData(true);
+
+		const deselectedEntityTypes = Object.keys(savedSelection).filter(
+			(entityType) => !selection[entityType]
+		);
 
 		try {
 			await updateDataSourceEntities({
-				entities: Object.keys(selection).map((entityType) => ({
-					enabled: true,
-					entityType,
-					filterValues: filterValues[entityType],
-				})),
+				entities: [
+					...Object.keys(selection).map((entityType) => ({
+						enabled: true,
+						entityType,
+						filterValues: filterValues[entityType],
+					})),
+					...deselectedEntityTypes.map((entityType) => ({
+						enabled: false,
+						entityType,
+					})),
+				],
 				groupId,
 				id,
 			});
@@ -43,9 +56,11 @@ export const useSaveSyncedData = ({groupId}: {groupId: string}) => {
 		}
 		catch {
 			setHasSaveSyncedDataError(true);
-			setIsSavingSyncedData(false);
 
 			return false;
+		}
+		finally {
+			setIsSavingSyncedData(false);
 		}
 	};
 

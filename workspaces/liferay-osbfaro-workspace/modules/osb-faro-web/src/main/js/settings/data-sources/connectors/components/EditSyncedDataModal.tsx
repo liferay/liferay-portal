@@ -1,6 +1,7 @@
 import ClayButton from '@clayui/button';
 import ClayIcon from 'shared/components/Icon';
 import ClayModal from '@clayui/modal';
+import ErrorAlert from './ErrorAlert';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
 import React, {useState} from 'react';
 import SyncedDataFilterValues from './SyncedDataFilterValues';
@@ -17,9 +18,11 @@ import {
 interface IEditSyncedDataModalProps {
 	dataSourceId: string;
 	entities: SyncedDataEntity[];
+	errorMessage?: string;
 	groupId: string;
 	initialFilterValues: SyncedDataFilterValuesType;
 	initialSelection: SyncedDataSelection;
+	isSaving?: boolean;
 	observer: React.ComponentProps<typeof ClayModal>['observer'];
 	onCancel: () => void;
 	onSelect: (
@@ -31,9 +34,11 @@ interface IEditSyncedDataModalProps {
 export const EditSyncedDataModal: React.FC<IEditSyncedDataModalProps> = ({
 	dataSourceId,
 	entities,
+	errorMessage,
 	groupId,
 	initialFilterValues,
 	initialSelection,
+	isSaving = false,
 	observer,
 	onCancel,
 	onSelect,
@@ -55,6 +60,8 @@ export const EditSyncedDataModal: React.FC<IEditSyncedDataModalProps> = ({
 			</ClayModal.Header>
 
 			<ClayModal.Body scrollable>
+				{errorMessage && <ErrorAlert message={errorMessage} />}
+
 				<p className="text-secondary">
 					{Liferay.Language.get(
 						'select-the-entities-and-fields-you-would-like-to-sync-to-liferay-data-platform'
@@ -138,6 +145,7 @@ export const EditSyncedDataModal: React.FC<IEditSyncedDataModalProps> = ({
 						</ClayButton>
 
 						<ClayButton
+							disabled={isSaving}
 							onClick={() => onSelect(selection, filterValues)}
 						>
 							{Liferay.Language.get('select')}

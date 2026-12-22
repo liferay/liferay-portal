@@ -8,7 +8,7 @@ export const useDataSourceEntities = ({
 	groupId: string;
 	id: string;
 }) => {
-	const {data, loading} = useRequest({
+	const {data, loading, refetch} = useRequest({
 		dataSourceFn: fetchDataSourceEntities,
 		variables: {groupId, id},
 	});
@@ -16,5 +16,6 @@ export const useDataSourceEntities = ({
 	return {
 		dataSourceEntities: data,
 		isLoadingDataSourceEntities: loading,
+		refetchDataSourceEntities: refetch,
 	};
 };
