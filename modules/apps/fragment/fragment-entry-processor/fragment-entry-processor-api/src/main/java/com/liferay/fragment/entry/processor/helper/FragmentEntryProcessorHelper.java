@@ -44,7 +44,7 @@ public interface FragmentEntryProcessorHelper {
 	public long getFileEntryId(WebImage webImage);
 
 	public String getImageFieldValue(
-		String fieldKey, long fileEntryId, Locale locale);
+		String fieldName, long fileEntryId, Locale locale);
 
 	public InfoItemReference getImageFieldsInfoItemReference(long fileEntryId);
 

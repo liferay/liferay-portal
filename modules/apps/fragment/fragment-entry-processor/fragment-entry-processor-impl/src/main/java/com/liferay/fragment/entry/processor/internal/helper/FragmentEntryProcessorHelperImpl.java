@@ -301,7 +301,7 @@ public class FragmentEntryProcessorHelperImpl
 
 	@Override
 	public String getImageFieldValue(
-		String fieldKey, long fileEntryId, Locale locale) {
+		String fieldName, long fileEntryId, Locale locale) {
 
 		InfoItemReference infoItemReference = getImageFieldsInfoItemReference(
 			fileEntryId);
@@ -339,7 +339,7 @@ public class FragmentEntryProcessorHelperImpl
 		}
 
 		InfoFieldValue<Object> infoFieldValue =
-			infoItemFieldValuesProvider.getInfoFieldValue(infoItem, fieldKey);
+			infoItemFieldValuesProvider.getInfoFieldValue(infoItem, fieldName);
 
 		if (infoFieldValue == null) {
 			return null;
