@@ -51,7 +51,7 @@ public class IndividualResourceImpl extends BaseIndividualResourceImpl {
 			_contactsEngineClient.getIndividuals(
 				_faroProjectLocalService.getFaroProjectByGroupId(groupId),
 				accountId, null, activityStatus, null, channelId, null, null,
-				null, false, individualSegmentId,
+				null, null, false, individualSegmentId,
 				_getIndividualTypes(profileType), interestName, null, search,
 				rangeEnd, TimeRange.getRangeKey(rangeKey), rangeStart,
 				FaroPaginationUtil.getCur(pagination),

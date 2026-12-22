@@ -149,7 +149,7 @@ public class IndividualFaroController extends BaseFaroController {
 		throws Exception {
 
 		return search(
-			groupId, null, null, null, null, null, null, null, false,
+			groupId, null, null, null, null, null, null, null, null, false,
 			Collections.emptyList(), null, null, null, null,
 			faroSearchContext.getQuery(), null, null, null,
 			faroSearchContext.getCur(), faroSearchContext.getDelta(),
@@ -166,6 +166,8 @@ public class IndividualFaroController extends BaseFaroController {
 			@QueryParam("activityStatus") String activityStatus,
 			@QueryParam("campaignId") String campaignId,
 			@QueryParam("channelId") String channelId,
+			@DefaultValue(StringPool.BLANK) @QueryParam("countries") FaroParam
+				<List<String>> countriesFaroParam,
 			@QueryParam("dataSourceId") String dataSourceId,
 			@QueryParam("filter") String filterString,
 			@QueryParam("includeAnonymousUsers") boolean includeAnonymousUsers,
@@ -189,7 +191,8 @@ public class IndividualFaroController extends BaseFaroController {
 
 		return search(
 			groupId, accountId, accountTypesFaroParam.getValue(),
-			activityStatus, campaignId, channelId, dataSourceId, filterString,
+			activityStatus, campaignId, channelId,
+			countriesFaroParam.getValue(), dataSourceId, filterString,
 			includeAnonymousUsers, includePropertyNamesFaroParam.getValue(),
 			individualSegmentId, individualTypesFaroParam.getValue(),
 			interestName, notIndividualSegmentId, query, rangeEnd, rangeKey,
@@ -207,6 +210,8 @@ public class IndividualFaroController extends BaseFaroController {
 			@FormParam("activityStatus") String activityStatus,
 			@FormParam("campaignId") String campaignId,
 			@FormParam("channelId") String channelId,
+			@DefaultValue(StringPool.BLANK) @FormParam("countries") FaroParam
+				<List<String>> countriesFaroParam,
 			@FormParam("dataSourceId") String dataSourceId,
 			@FormParam("filter") String filterString,
 			@FormParam("includeAnonymousUsers") boolean includeAnonymousUsers,
@@ -230,7 +235,8 @@ public class IndividualFaroController extends BaseFaroController {
 
 		return search(
 			groupId, accountId, accountTypesFaroParam.getValue(),
-			activityStatus, campaignId, channelId, dataSourceId, filterString,
+			activityStatus, campaignId, channelId,
+			countriesFaroParam.getValue(), dataSourceId, filterString,
 			includeAnonymousUsers, includePropertyNamesFaroParam.getValue(),
 			individualSegmentId, individualTypesFaroParam.getValue(),
 			interestName, notIndividualSegmentId, query, rangeEnd, rangeKey,
@@ -260,7 +266,7 @@ public class IndividualFaroController extends BaseFaroController {
 	protected FaroResultsDisplay search(
 			long groupId, String accountId, List<String> accountTypes,
 			String activityStatus, String campaignId, String channelId,
-			String dataSourceId, String filterString,
+			List<String> countries, String dataSourceId, String filterString,
 			boolean includeAnonymousUsers, List<String> includePropertyNames,
 			String individualSegmentId, List<String> individualTypes,
 			String interestName, String notIndividualSegmentId, String query,
@@ -273,7 +279,7 @@ public class IndividualFaroController extends BaseFaroController {
 
 		Results<Individual> results = contactsEngineClient.getIndividuals(
 			faroProject, accountId, accountTypes, activityStatus, campaignId,
-			channelId, dataSourceId,
+			channelId, countries, dataSourceId,
 			FieldMappingConstants.getSearchFieldMappingNames(), filterString,
 			includeAnonymousUsers, individualSegmentId, individualTypes,
 			interestName, notIndividualSegmentId, query, rangeEnd, rangeKey,

@@ -17,9 +17,7 @@ import {
 } from 'shared/util/pagination';
 import {
 	AccountTypes,
-	Conjunctions,
 	IndividualTypes,
-	RelationalOperators,
 } from 'segment/segment-editor/dynamic/utils/constants';
 import {FilterByType, FilterInputType, FilterOptionType} from 'shared/types';
 import {IndividualsListCDPColumns} from 'shared/util/table-columns';
@@ -128,19 +126,6 @@ const DEFAULT_FILTER_BY_OPTIONS: FilterOptionType[] = [
 	},
 ];
 
-function transformCountriesInQueryString(countries: string[]) {
-	if (!countries || countries.length === 0) {
-		return;
-	}
-
-	return countries
-		.map(
-			(country) =>
-				`(demographics/country/value ${RelationalOperators.EQ} '${country}')`
-		)
-		.join(Conjunctions.Or);
-}
-
 interface IIndividualsListProps {
 	campaignId?: string;
 	onClearFilters?: () => void;
@@ -200,9 +185,7 @@ const IndividualsList: React.FC<IIndividualsListProps> = ({
 	const selectedFilters = {
 		accountTypes:
 			paginationParams.filterBy.get('accountTypes')?.toArray() || [],
-		filter: transformCountriesInQueryString(
-			paginationParams.filterBy.get('countries')?.toArray()
-		),
+		countries: paginationParams.filterBy.get('countries')?.toArray() || [],
 		individualTypes:
 			paginationParams.filterBy.get('individualTypes')?.toArray() || [],
 	};
@@ -289,7 +272,9 @@ const IndividualsList: React.FC<IIndividualsListProps> = ({
 								: undefined,
 							campaignId,
 							channelId,
-							filter: selectedFilters.filter,
+							countries: selectedFilters.countries.length
+								? selectedFilters.countries
+								: undefined,
 							groupId,
 							individualTypes: selectedFilters.individualTypes
 								.length
