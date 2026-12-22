@@ -72,8 +72,6 @@ const CONTENT_AGE_RANGES: ContentAgeRange[] = [
 
 const CONTRIBUTORS_AGGREGATION_NAME = 'contributors';
 
-const ASSET_CREATORS_URL = '/o/headless-cms/v1.0/asset-creators';
-
 export const LONG_STANDING_DRAFT_DAYS = 30;
 
 export const GOVERNANCE_ASSET_LIST_PAGE_SIZE = 8;
@@ -153,35 +151,27 @@ async function getContributors(
 
 	const buckets = data.searchFacets?.[CONTRIBUTORS_AGGREGATION_NAME] ?? [];
 
-	if (!buckets.length) {
-		return {
-			data: {contributors: [], totalCount: data.totalCount},
-			error: null,
-		};
-	}
-
-	const assetCreatorsSearchParams = new URLSearchParams({
-		filter: `id in (${buckets.map(({term}) => term).join(',')})`,
-	});
-
-	const {data: assetCreatorsData, error: assetCreatorsError} =
-		await ApiHelper.get<{
-			items: {id: number; name: string}[];
-		}>(`${ASSET_CREATORS_URL}?${assetCreatorsSearchParams}`);
-
-	if (!assetCreatorsData) {
-		return {data: null, error: assetCreatorsError};
-	}
-
-	const creatorNames = new Map(
-		assetCreatorsData.items.map(({id, name}) => [String(id), name])
+	const userAccounts = await Promise.all(
+		buckets.map(({term}) =>
+			ApiHelper.get<{name: string}>(
+				`/o/headless-admin-user/v1.0/user-accounts/${term}`
+			)
+		)
 	);
+
+	const failedUserAccount = userAccounts.find(
+		({error, status}) => error && status !== 'NOT_FOUND'
+	);
+
+	if (failedUserAccount?.error) {
+		return {data: null, error: failedUserAccount.error};
+	}
 
 	return {
 		data: {
-			contributors: buckets.map(({frequency, term}) => ({
+			contributors: buckets.map(({frequency}, index) => ({
 				frequency,
-				name: creatorNames.get(term) ?? null,
+				name: userAccounts[index].data?.name ?? null,
 			})),
 			totalCount: data.totalCount,
 		},
