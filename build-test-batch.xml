@@ -10451,6 +10451,8 @@ ${output.content}</echo>
 					</sequential>
 				</for>
 
+				<ant dir="${project.dir}" inheritAll="false" target="setup-profile-portal" />
+
 				<ant dir="${project.dir}" inheritAll="false" target="all">
 					<property name="build.profile" value="portal" />
 					<property name="database.types" value="hypersonic,mariadb,mysql,postgresql" />
