@@ -150,14 +150,13 @@ public class FragmentEntryLinkModelListener
 			fragmentEntryLink.getPlid());
 
 		Set<String> assetListEntryClassPKs = new HashSet<>();
+		Set<Locale> availableLocales = null;
 		Set<String> infoCollectionProviderKeys = new HashSet<>();
+		Locale layoutDefaultLocale = null;
 
 		List<FragmentConfigurationField> fragmentConfigurationFields =
 			_getCollectionSelectorFragmentConfigurationFields(
 				fragmentEntryLink);
-
-		Set<Locale> availableLocales = null;
-		Locale layoutDefaultLocale = null;
 
 		for (FragmentConfigurationField fragmentConfigurationField :
 				fragmentConfigurationFields) {
