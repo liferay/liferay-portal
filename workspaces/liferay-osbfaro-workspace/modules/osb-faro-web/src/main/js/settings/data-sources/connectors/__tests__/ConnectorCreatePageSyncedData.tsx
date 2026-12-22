@@ -3,22 +3,7 @@ jest.mock('../mutations/createDataSource', () => ({
 }));
 
 jest.mock('../queries/fetchConnector', () => ({
-	fetchConnector: jest.fn(() =>
-		Promise.resolve({
-			authSchemes: [
-				{
-					inputs: [],
-					key: 'BASIC',
-					label: 'Basic',
-					type: 'CREDENTIALS',
-				},
-			],
-			entities: [],
-			fieldSelectionEnabled: true,
-			name: 'Salesforce',
-			providerType: 'SALESFORCE',
-		})
-	),
+	fetchConnector: jest.fn(),
 }));
 
 jest.mock('../queries/fetchDataSourceEntities', () => ({
@@ -55,6 +40,7 @@ import {
 	makeSyncedDataField,
 } from '../__fixtures__/syncedData';
 import {disconnect} from 'shared/api/data-source';
+import {SALESFORCE} from '../__fixtures__/connectors';
 import {fetchConnector} from '../queries/fetchConnector';
 import {fetchDataSourceEntities} from '../queries/fetchDataSourceEntities';
 import {fetchDataSourceEntityFilterValues} from '../queries/fetchDataSourceEntityFilterValues';
@@ -78,6 +64,7 @@ const openModal = async () => {
 
 describe('ConnectorCreatePage synced data', () => {
 	beforeEach(() => {
+		(fetchConnector as jest.Mock).mockResolvedValue(SALESFORCE);
 		(fetchDataSourceEntities as jest.Mock).mockResolvedValue(
 			DATA_SOURCE_ENTITIES
 		);
@@ -377,22 +364,12 @@ describe('ConnectorCreatePage synced data', () => {
 	});
 
 	it('the user saves only the entities of a connector without field selection', async () => {
-		(fetchConnector as jest.Mock).mockImplementationOnce(() =>
-			Promise.resolve({
-				authSchemes: [
-					{
-						inputs: [],
-						key: 'BASIC',
-						label: 'Basic',
-						type: 'CREDENTIALS',
-					},
-				],
-				entities: [],
-				fieldSelectionEnabled: false,
-				name: 'Marketo Campaign',
-				providerType: 'MARKETO_CAMPAIGN',
-			})
-		);
+		(fetchConnector as jest.Mock).mockResolvedValue({
+			...SALESFORCE,
+			fieldSelectionEnabled: false,
+			name: 'Marketo Campaign',
+			providerType: 'MARKETO_CAMPAIGN',
+		});
 
 		render(
 			<ConnectorCreatePage

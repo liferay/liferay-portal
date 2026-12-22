@@ -106,6 +106,16 @@ export const G2: GetConnectorResponse = {
 	providerType: 'G2',
 };
 
+export const SALESFORCE: GetConnectorResponse = {
+	authSchemes: [
+		{...makeAuthScheme({key: 'BASIC', label: 'Basic'}), inputs: []},
+	],
+	entities: [],
+	fieldSelectionEnabled: true,
+	name: 'Salesforce',
+	providerType: 'SALESFORCE',
+};
+
 export const ORACLE_DATA_SOURCE_INPUTS: GetDataSourceInputsResponse = {
 	authScheme: makeAuthScheme({key: 'BASIC', label: 'Basic'}),
 	inputs: [
