@@ -350,6 +350,67 @@ describe('Individuals List', () => {
 		);
 	});
 
+	it('passes the selected countries to the search API', async () => {
+		(API.individuals.search as jest.Mock).mockReturnValue(
+			Promise.resolve({items: [], total: 0})
+		);
+
+		mockedUseStatefulPagination.mockReturnValue({
+			delta: 20,
+			filterBy: Map({
+				countries: Set(['Brazil', 'Germany']),
+			}) as any,
+			onDeltaChange: jest.fn(),
+			onFilterByChange: jest.fn(),
+			onOrderIOMapChange: jest.fn(),
+			onPageChange: jest.fn(),
+			onQueryChange: jest.fn(),
+			orderIOMap: createOrderIOMap(NAME),
+			page: 1,
+			query: '',
+			resetPage: jest.fn(),
+		});
+
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
+
+		await waitForLoadingToBeRemoved(document.body);
+
+		expect(API.individuals.search as jest.Mock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				countries: ['Brazil', 'Germany'],
+			})
+		);
+		expect(API.individuals.search as jest.Mock).not.toHaveBeenCalledWith(
+			expect.objectContaining({
+				filter: expect.anything(),
+			})
+		);
+	});
+
+	it('does not pass countries to the search API when no country is selected', async () => {
+		(API.individuals.search as jest.Mock).mockReturnValue(
+			Promise.resolve({items: [], total: 0})
+		);
+
+		render(
+			<WorkspacePage channelId="123" groupId="23">
+				<IndividualsList />
+			</WorkspacePage>
+		);
+
+		await waitForLoadingToBeRemoved(document.body);
+
+		expect(API.individuals.search as jest.Mock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				countries: undefined,
+			})
+		);
+	});
+
 	it('does not pass accountTypes to the search API when no account type is selected', async () => {
 		(API.individuals.search as jest.Mock).mockReturnValue(
 			Promise.resolve({items: [], total: 0})

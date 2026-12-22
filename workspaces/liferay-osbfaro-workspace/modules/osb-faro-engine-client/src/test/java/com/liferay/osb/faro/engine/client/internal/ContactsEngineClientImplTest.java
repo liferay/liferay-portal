@@ -290,22 +290,26 @@ public class ContactsEngineClientImplTest {
 	public void testGetIndividuals() {
 		String campaignId = RandomTestUtil.randomString();
 		String channelId = RandomTestUtil.randomString();
+		List<String> countries = Arrays.asList(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 		int cur = RandomTestUtil.randomInt();
 		int delta = RandomTestUtil.randomInt();
 
 		_contactsEngineClientImpl.getIndividuals(
-			_faroProject, null, null, null, campaignId, channelId, null, null,
-			null, false, null, null, null, null, null, null, null, null, cur,
-			delta, null);
+			_faroProject, null, null, null, campaignId, channelId, countries,
+			null, null, null, false, null, null, null, null, null, null, null,
+			null, cur, delta, null);
 
 		Assert.assertEquals(campaignId, _uriVariables.get("campaignId"));
+		Assert.assertEquals(countries, _uriVariables.get("countries"));
 
 		_contactsEngineClientImpl.getIndividuals(
 			_faroProject, null, null, null, null, channelId, null, null, null,
-			false, null, null, null, null, null, null, null, null, cur, delta,
-			null);
+			null, false, null, null, null, null, null, null, null, null, cur,
+			delta, null);
 
 		Assert.assertFalse(_uriVariables.containsKey("campaignId"));
+		Assert.assertFalse(_uriVariables.containsKey("countries"));
 	}
 
 	@Test
