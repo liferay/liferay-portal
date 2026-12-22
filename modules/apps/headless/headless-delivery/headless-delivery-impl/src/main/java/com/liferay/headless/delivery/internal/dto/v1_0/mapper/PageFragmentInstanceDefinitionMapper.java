@@ -219,6 +219,13 @@ public class PageFragmentInstanceDefinitionMapper {
 	}
 
 	private long _getFileEntryId(JSONObject jsonObject, Locale locale) {
+		String fieldId = jsonObject.getString("fieldId");
+
+		if (Validator.isNotNull(fieldId)) {
+			return _fragmentEntryProcessorHelper.getFileEntryId(
+				fieldId, 0, jsonObject, locale);
+		}
+
 		String editableValue = _fragmentEntryProcessorHelper.getEditableValue(
 			jsonObject, locale);
 
