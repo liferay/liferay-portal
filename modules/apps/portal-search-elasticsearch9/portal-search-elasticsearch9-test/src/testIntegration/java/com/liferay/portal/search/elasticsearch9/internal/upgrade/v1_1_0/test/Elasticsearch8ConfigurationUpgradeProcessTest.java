@@ -54,9 +54,9 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 		_originalProperties = configuration.getProperties();
 
 		_updateConfiguration(
-			_CLUSTER_NAME, _CLASS_NAME_ELASTICSEARCH8_CONFIGURATION);
+			_CLUSTER_NAME, _CLASS_NAME_ELASTICSEARCH_8_CONFIGURATION);
 		_updateConnectionConfiguration(
-			_CLASS_NAME_ELASTICSEARCH8_CONNECTION_CONFIGURATION,
+			_CLASS_NAME_ELASTICSEARCH_8_CONNECTION_CONFIGURATION,
 			_NETWORK_HOST_ADDRESS);
 	}
 
@@ -74,12 +74,12 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			StringBundler.concat(
-				"(|(service.pid=", _CLASS_NAME_ELASTICSEARCH7_CONFIGURATION,
+				"(|(service.pid=", _CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION,
 				")(service.pid=",
-				_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION, "~",
+				_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION, "~",
 				_CONNECTION_ID, ")(service.pid=",
-				_CLASS_NAME_ELASTICSEARCH8_CONFIGURATION, ")(service.pid=",
-				_CLASS_NAME_ELASTICSEARCH8_CONNECTION_CONFIGURATION, "~",
+				_CLASS_NAME_ELASTICSEARCH_8_CONFIGURATION, ")(service.pid=",
+				_CLASS_NAME_ELASTICSEARCH_8_CONNECTION_CONFIGURATION, "~",
 				_CONNECTION_ID, ")(service.pid=",
 				ElasticsearchConnectionConfiguration.class.getName(), "~",
 				_CONNECTION_ID, "))"));
@@ -95,7 +95,7 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 
 	@Test
 	public void testUpgrade() throws Exception {
-		_upgrade(_CLASS_NAME_ELASTICSEARCH8_UPGRADE_PROCESS);
+		_upgrade(_CLASS_NAME_ELASTICSEARCH_8_UPGRADE_PROCESS);
 
 		_assertConfigurations();
 	}
@@ -104,15 +104,15 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 	public void testUpgradeWithElasticsearch7Configuration() throws Exception {
 		_updateConfiguration(
 			RandomTestUtil.randomString(),
-			_CLASS_NAME_ELASTICSEARCH7_CONFIGURATION);
+			_CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION);
 		_updateConnectionConfiguration(
-			_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION,
+			_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION,
 			"http://localhost:9202");
 
 		_upgrade(
 			"com.liferay.portal.search.elasticsearch9.internal.upgrade." +
 				"v1_0_0.Elasticsearch7ConfigurationUpgradeProcess",
-			_CLASS_NAME_ELASTICSEARCH8_UPGRADE_PROCESS);
+			_CLASS_NAME_ELASTICSEARCH_8_UPGRADE_PROCESS);
 
 		_assertConfigurations();
 	}
@@ -143,11 +143,11 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			_configurationAdmin.listConfigurations(
 				StringBundler.concat(
 					"(|(service.factoryPid=",
-					_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION,
+					_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION,
 					")(service.factoryPid=",
-					_CLASS_NAME_ELASTICSEARCH8_CONNECTION_CONFIGURATION,
-					")(service.pid=", _CLASS_NAME_ELASTICSEARCH7_CONFIGURATION,
-					")(service.pid=", _CLASS_NAME_ELASTICSEARCH8_CONFIGURATION,
+					_CLASS_NAME_ELASTICSEARCH_8_CONNECTION_CONFIGURATION,
+					")(service.pid=", _CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION,
+					")(service.pid=", _CLASS_NAME_ELASTICSEARCH_8_CONFIGURATION,
 					"))")));
 	}
 
@@ -209,25 +209,25 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 		}
 	}
 
-	private static final String _CLASS_NAME_ELASTICSEARCH7_CONFIGURATION =
+	private static final String _CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION =
 		"com.liferay.portal.search.elasticsearch7.configuration." +
 			"ElasticsearchConfiguration";
 
 	private static final String
-		_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION =
+		_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION =
 			"com.liferay.portal.search.elasticsearch7.configuration." +
 				"ElasticsearchConnectionConfiguration";
 
-	private static final String _CLASS_NAME_ELASTICSEARCH8_CONFIGURATION =
+	private static final String _CLASS_NAME_ELASTICSEARCH_8_CONFIGURATION =
 		"com.liferay.portal.search.elasticsearch8.configuration." +
 			"ElasticsearchConfiguration";
 
 	private static final String
-		_CLASS_NAME_ELASTICSEARCH8_CONNECTION_CONFIGURATION =
+		_CLASS_NAME_ELASTICSEARCH_8_CONNECTION_CONFIGURATION =
 			"com.liferay.portal.search.elasticsearch8.configuration." +
 				"ElasticsearchConnectionConfiguration";
 
-	private static final String _CLASS_NAME_ELASTICSEARCH8_UPGRADE_PROCESS =
+	private static final String _CLASS_NAME_ELASTICSEARCH_8_UPGRADE_PROCESS =
 		"com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_1_0." +
 			"Elasticsearch8ConfigurationUpgradeProcess";
 

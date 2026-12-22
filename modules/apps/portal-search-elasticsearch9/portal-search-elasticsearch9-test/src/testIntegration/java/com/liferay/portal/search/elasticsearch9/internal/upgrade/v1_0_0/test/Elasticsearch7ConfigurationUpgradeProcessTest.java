@@ -76,7 +76,7 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 			).build());
 
 		configuration = _getConfiguration(
-			_CLASS_NAME_ELASTICSEARCH7_CONFIGURATION);
+			_CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION);
 
 		configuration.update(
 			HashMapDictionaryBuilder.putAll(
@@ -96,7 +96,7 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 			).build());
 
 		configuration = _configurationAdmin.getFactoryConfiguration(
-			_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION, _CONNECTION_ID,
+			_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION, _CONNECTION_ID,
 			StringPool.QUESTION);
 
 		configuration.update(
@@ -117,7 +117,7 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			StringBundler.concat(
 				"(|(service.pid=",
-				_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION, "~",
+				_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION, "~",
 				_CONNECTION_ID, ")(service.pid=",
 				ElasticsearchConnectionConfiguration.class.getName(), "~",
 				_CONNECTION_ID, "))"));
@@ -186,13 +186,13 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 		Assert.assertNull(
 			_configurationAdmin.listConfigurations(
 				"(service.factoryPid=" +
-					_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION + ")"));
+					_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION + ")"));
 
 		upgradeProcess.upgrade();
 
 		Assert.assertFalse(
 			_persistenceManager.exists(
-				_CLASS_NAME_ELASTICSEARCH7_CONFIGURATION));
+				_CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION));
 	}
 
 	private Configuration _getConfiguration(String className) throws Exception {
@@ -221,12 +221,12 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 		return upgradeProcesses[0];
 	}
 
-	private static final String _CLASS_NAME_ELASTICSEARCH7_CONFIGURATION =
+	private static final String _CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION =
 		"com.liferay.portal.search.elasticsearch7.configuration." +
 			"ElasticsearchConfiguration";
 
 	private static final String
-		_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION =
+		_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION =
 			"com.liferay.portal.search.elasticsearch7.configuration." +
 				"ElasticsearchConnectionConfiguration";
 
