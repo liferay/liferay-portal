@@ -434,9 +434,6 @@ public class OAuth2FaroControllerTest {
 	private void _testNewTokenWithStarredAccountsTypeAndExistingToken()
 		throws Exception {
 
-		OAuth2Application oAuth2Application = Mockito.mock(
-			OAuth2Application.class);
-
 		OAuth2Authorization oAuth2Authorization = _mockOAuth2Authorization();
 
 		ExpandoBridge expandoBridge = oAuth2Authorization.getExpandoBridge();
@@ -454,6 +451,9 @@ public class OAuth2FaroControllerTest {
 		).thenReturn(
 			"starred_accounts"
 		);
+
+		OAuth2Application oAuth2Application = Mockito.mock(
+			OAuth2Application.class);
 
 		long oAuth2ApplicationId = RandomTestUtil.randomLong();
 
