@@ -139,14 +139,14 @@ public class MarketplaceSettingsMVCResourceCommandTest {
 		AuthTokenUtil.getToken(
 			mockLiferayResourceRequest.getHttpServletRequest());
 
-		if (authToken != null) {
-			mockLiferayResourceRequest.setParameter("p_auth", authToken);
-		}
-
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.COMPANY_ID, TestPropsValues.getCompanyId());
 		mockLiferayResourceRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, _getThemeDisplay());
+
+		if (authToken != null) {
+			mockLiferayResourceRequest.setParameter("p_auth", authToken);
+		}
 
 		return mockLiferayResourceRequest;
 	}
