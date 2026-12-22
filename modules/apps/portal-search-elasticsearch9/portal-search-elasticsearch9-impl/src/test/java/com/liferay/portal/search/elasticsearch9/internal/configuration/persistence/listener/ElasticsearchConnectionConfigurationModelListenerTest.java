@@ -226,9 +226,8 @@ public class ElasticsearchConnectionConfigurationModelListenerTest {
 
 	private String _getFilterString(String connectionId) {
 		return StringBundler.concat(
-			"(&(service.factoryPid=",
-			ElasticsearchConnectionConfiguration.class.getName(),
-			")(connectionId=", connectionId, "))");
+			"(&(connectionId=", connectionId, ")(service.factoryPid=",
+			ElasticsearchConnectionConfiguration.class.getName(), "))");
 	}
 
 	private Configuration _mockConfiguration(String connectionId, String pid)

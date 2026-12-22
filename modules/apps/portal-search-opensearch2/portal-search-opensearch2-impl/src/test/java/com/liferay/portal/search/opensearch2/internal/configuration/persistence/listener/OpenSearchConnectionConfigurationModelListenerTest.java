@@ -230,9 +230,8 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 
 	private String _getFilterString(String connectionId) {
 		return StringBundler.concat(
-			"(&(service.factoryPid=",
-			OpenSearchConnectionConfiguration.class.getName(),
-			")(connectionId=", connectionId, "))");
+			"(&(connectionId=", connectionId, ")(service.factoryPid=",
+			OpenSearchConnectionConfiguration.class.getName(), "))");
 	}
 
 	private Configuration _mockConfiguration(String connectionId, String pid)

@@ -148,8 +148,8 @@ public class OpenSearchConnectionConfigurationModelListener
 		}
 
 		String filterString = String.format(
-			"(&(service.factoryPid=%s)(connectionId=%s))",
-			OpenSearchConnectionConfiguration.class.getName(), connectionId);
+			"(&(connectionId=%s)(service.factoryPid=%s))", connectionId,
+			OpenSearchConnectionConfiguration.class.getName());
 
 		Configuration[] configurations = configurationAdmin.listConfigurations(
 			filterString);

@@ -158,8 +158,8 @@ public class ElasticsearchConnectionConfigurationModelListener
 		}
 
 		String filterString = String.format(
-			"(&(service.factoryPid=%s)(connectionId=%s))",
-			ElasticsearchConnectionConfiguration.class.getName(), connectionId);
+			"(&(connectionId=%s)(service.factoryPid=%s))", connectionId,
+			ElasticsearchConnectionConfiguration.class.getName());
 
 		Configuration[] configurations = configurationAdmin.listConfigurations(
 			filterString);
