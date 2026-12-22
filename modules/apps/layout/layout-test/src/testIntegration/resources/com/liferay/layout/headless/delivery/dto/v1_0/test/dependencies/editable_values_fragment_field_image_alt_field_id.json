@@ -3,8 +3,8 @@
 		"my-image": {
 			"config": {
 				"alt": {
-					"en_US": "My example description",
-					"es_ES": "Mi descripción de ejemplo"
+					"en_US": "This is my example description.",
+					"es_ES": "Esta es mi descripción de ejemplo."
 				},
 				"altFieldId": "FileEntry_title"
 			},

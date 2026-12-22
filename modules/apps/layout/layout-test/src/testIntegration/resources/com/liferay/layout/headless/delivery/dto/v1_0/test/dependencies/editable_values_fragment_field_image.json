@@ -2,7 +2,7 @@
 	"com.liferay.fragment.entry.processor.editable.EditableFragmentEntryProcessor": {
 		"my-image": {
 			"config": {
-				"alt": "My example description",
+				"alt": "This is my example description.",
 				"imageTitle": "http://myexample.com/myexample.png"
 			},
 			"defaultValue": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAYAAAA7KqwyAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkSURBVHgB7cxBEQAACAIwtH8Pzw52kxD8OBZgNXsPQUOUwCIgAz0DHTyygaAAAAAASUVORK5CYII=",

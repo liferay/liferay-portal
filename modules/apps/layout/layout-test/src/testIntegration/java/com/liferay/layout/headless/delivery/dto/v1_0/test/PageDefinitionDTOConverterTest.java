@@ -773,7 +773,7 @@ public class PageDefinitionDTOConverterTest {
 			).put(
 				"en_US", title
 			).put(
-				"es_ES", "Mi descripción de ejemplo"
+				"es_ES", "Esta es mi descripción de ejemplo."
 			).build(),
 			valuesMap);
 		_validateDescriptionI18nMap(
@@ -789,7 +789,7 @@ public class PageDefinitionDTOConverterTest {
 			HashMapBuilder.put(
 				"en_US", title
 			).put(
-				"es_ES", "My example description"
+				"es_ES", "This is my example description."
 			).build(),
 			valuesMap);
 
@@ -800,7 +800,7 @@ public class PageDefinitionDTOConverterTest {
 				_fragmentEntryProcessorHelper.getImageFieldValue(
 					"createDate", fileEntry.getFileEntryId(), LocaleUtil.US)
 			).put(
-				"es_ES", "Mi descripción de ejemplo"
+				"es_ES", "Esta es mi descripción de ejemplo."
 			).build(),
 			valuesMap);
 
@@ -809,9 +809,9 @@ public class PageDefinitionDTOConverterTest {
 		_validateDescriptionI18nMap(
 			"editable_values_fragment_field_image_alt_field_id.json",
 			HashMapBuilder.put(
-				"en_US", "My example description"
+				"en_US", "This is my example description."
 			).put(
-				"es_ES", "Mi descripción de ejemplo"
+				"es_ES", "Esta es mi descripción de ejemplo."
 			).build(),
 			valuesMap);
 	}
@@ -936,7 +936,7 @@ public class PageDefinitionDTOConverterTest {
 			(FragmentInlineValue)fragmentImage.getDescription();
 
 		Assert.assertEquals(
-			"My example description",
+			"This is my example description.",
 			descriptionFragmentInlineValue.getValue());
 
 		FragmentInlineValue urlFragmentInlineValue =
