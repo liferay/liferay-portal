@@ -25,6 +25,7 @@ import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
@@ -32,6 +33,9 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.servlet.http.Cookie;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -163,6 +167,22 @@ public class CDNSignedInTest {
 				"http://localhost:", PortalUtil.getPortalServerPort(false),
 				"/web", _group.getFriendlyURL(), _layout.getFriendlyURL()));
 
+		List<String> setCookieHeaders = new ArrayList<>();
+
+		options.setResponse(
+			new Http.Response() {
+
+				@Override
+				public void addHeader(String name, String value) {
+					super.addHeader(name, value);
+
+					if (StringUtil.equalsIgnoreCase(name, "Set-Cookie")) {
+						setCookieHeaders.add(value);
+					}
+				}
+
+			});
+
 		if (signedIn) {
 			options.addHeader(
 				"Authorization",
@@ -176,15 +196,14 @@ public class CDNSignedInTest {
 
 		_http.URLtoString(options);
 
-		Http.Response response = options.getResponse();
+		String setCookieHeader = null;
 
-		String setCookieHeader = response.getHeader("Set-Cookie");
+		for (String header : setCookieHeaders) {
+			if (!header.startsWith(CookiesConstants.NAME_SIGNED_IN + "=")) {
+				continue;
+			}
 
-		if ((setCookieHeader != null) &&
-			!setCookieHeader.startsWith(
-				CookiesConstants.NAME_SIGNED_IN + "=")) {
-
-			setCookieHeader = null;
+			setCookieHeader = header;
 		}
 
 		unsafeConsumer.accept(setCookieHeader);
