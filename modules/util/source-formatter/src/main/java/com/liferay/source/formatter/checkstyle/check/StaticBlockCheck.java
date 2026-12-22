@@ -55,6 +55,18 @@ public class StaticBlockCheck extends BaseCheck {
 					return;
 				}
 
+				DetailAST variableDefinitionDetailAST =
+					_getStaticFinalVariableDefinitionDetailAST(
+						staticInitDetailAST, firstChildDetailAST.getText());
+
+				if ((variableDefinitionDetailAST == null) ||
+					!_isMovable(
+						assignDetailAST.getLastChild(),
+						variableDefinitionDetailAST)) {
+
+					return;
+				}
+
 				assignDetailASTs.add(assignDetailAST);
 			}
 			else if (!TokenUtil.isOfType(
@@ -64,22 +76,6 @@ public class StaticBlockCheck extends BaseCheck {
 			}
 
 			childDetailAST = childDetailAST.getNextSibling();
-		}
-
-		for (DetailAST assignDetailAST : assignDetailASTs) {
-			DetailAST firstChildDetailAST = assignDetailAST.getFirstChild();
-
-			DetailAST variableDefinitionDetailAST =
-				_getStaticFinalVariableDefinitionDetailAST(
-					staticInitDetailAST, firstChildDetailAST.getText());
-
-			if ((variableDefinitionDetailAST == null) ||
-				!_isMovable(
-					assignDetailAST.getLastChild(),
-					variableDefinitionDetailAST)) {
-
-				return;
-			}
 		}
 
 		for (DetailAST assignDetailAST : assignDetailASTs) {

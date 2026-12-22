@@ -179,11 +179,9 @@ public class BuilderChainingCheck extends BaseCheck {
 			TokenTypes.ENUM_DEF, TokenTypes.INTERFACE_DEF);
 
 		for (DetailAST childDetailAST : childDetailASTs) {
-			if (!Objects.equals(getName(childDetailAST), outerTypeName)) {
-				continue;
+			if (Objects.equals(getName(childDetailAST), outerTypeName)) {
+				return _getBuilderClassDefinitionDetailAST(childDetailAST);
 			}
-
-			return _getBuilderClassDefinitionDetailAST(childDetailAST);
 		}
 
 		return null;
