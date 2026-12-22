@@ -32,19 +32,19 @@ const OVERVIEW_METRIC_TEXT: Record<
 > = {
 	'new-accounts': {
 		description: Liferay.Language.get(
-			'accounts-that-entered-this-lifecycle-within-the-selected-timeframe'
+			'displays-the-accounts-that-entered-this-lifecycle-within-the-selected-timeframe'
 		),
 		name: Liferay.Language.get('new-accounts'),
 	},
 	'stalled-accounts': {
 		description: Liferay.Language.get(
-			'accounts-that-exceeded-the-max-time-in-stage-set-for-their-current-stage'
+			'displays-the-accounts-that-exceeded-the-max-time-in-stage-set-for-their-current-stage'
 		),
 		name: Liferay.Language.get('stalled-accounts'),
 	},
 	'total-accounts': {
 		description: Liferay.Language.get(
-			'all-accounts-in-this-lifecycle-within-the-selected-timeframe'
+			'displays-all-accounts-in-this-lifecycle-within-the-selected-timeframe'
 		),
 		name: Liferay.Language.get('total-accounts'),
 	},

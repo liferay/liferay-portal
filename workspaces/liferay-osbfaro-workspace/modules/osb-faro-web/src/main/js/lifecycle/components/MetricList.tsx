@@ -183,9 +183,7 @@ const MetricList: React.FC<IMetricListProps> = ({
 	if (!metrics.length) {
 		return (
 			<NoResultsDisplay
-				description={Liferay.Language.get(
-					'sorry,-there-are-no-results-found.'
-				)}
+				description={Liferay.Language.get('there-are-no-results-found')}
 				spacer
 				title={Liferay.Language.get('no-results-were-found')}
 			/>
