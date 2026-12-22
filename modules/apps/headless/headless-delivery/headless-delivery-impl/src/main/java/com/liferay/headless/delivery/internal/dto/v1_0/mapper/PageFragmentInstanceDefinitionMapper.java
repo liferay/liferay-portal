@@ -79,6 +79,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -215,6 +216,18 @@ public class PageFragmentInstanceDefinitionMapper {
 					}
 				};
 			});
+	}
+
+	private long _getFileEntryId(JSONObject jsonObject, Locale locale) {
+		String editableValue = _fragmentEntryProcessorHelper.getEditableValue(
+			jsonObject, locale);
+
+		if (!JSONUtil.isJSONObject(editableValue)) {
+			return 0;
+		}
+
+		return _fragmentEntryProcessorHelper.getFileEntryId(
+			0, _jsonFactory.safeCreateJSONObject(editableValue));
 	}
 
 	private Map<String, Object> _getFragmentConfig(
@@ -432,14 +445,10 @@ public class PageFragmentInstanceDefinitionMapper {
 			return imageFieldValues;
 		}
 
-		Map<String, JSONObject> localizedValueJSONObjects =
-			_toLocalizedValueJSONObjects(jsonObject);
+		for (String languageId : LocalizedValueUtil.getAvailableLanguageIds()) {
+			Locale locale = LocaleUtil.fromLanguageId(languageId);
 
-		for (Map.Entry<String, JSONObject> entry :
-				localizedValueJSONObjects.entrySet()) {
-
-			long fileEntryId = _fragmentEntryProcessorHelper.getFileEntryId(
-				0, entry.getValue());
+			long fileEntryId = _getFileEntryId(jsonObject, locale);
 
 			if (fileEntryId <= 0) {
 				continue;
@@ -447,14 +456,13 @@ public class PageFragmentInstanceDefinitionMapper {
 
 			String imageFieldValue =
 				_fragmentEntryProcessorHelper.getImageFieldValue(
-					altFieldId, fileEntryId,
-					LocaleUtil.fromLanguageId(entry.getKey()));
+					altFieldId, fileEntryId, locale);
 
 			if (imageFieldValue == null) {
 				continue;
 			}
 
-			imageFieldValues.put(entry.getKey(), imageFieldValue);
+			imageFieldValues.put(languageId, imageFieldValue);
 		}
 
 		return imageFieldValues;
