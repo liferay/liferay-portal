@@ -22,10 +22,6 @@ public class StaticBlock {
 
 	public static class Class1 {
 
-		public static List<String> getList1() {
-			return _list1;
-		}
-
 		private static final List<String> _list1;
 		private static final List<String> _list2 = Arrays.asList("a", "b");
 
@@ -36,10 +32,6 @@ public class StaticBlock {
 	}
 
 	public static class Class2 {
-
-		public static List<String> getList() {
-			return _list;
-		}
 
 		private static List<String> _createList() {
 			return new ArrayList<>(_values);
@@ -72,14 +64,6 @@ public class StaticBlock {
 
 	public static class Class4 {
 
-		public static List<String> getList1() {
-			return _list1;
-		}
-
-		public static List<String> getList2() {
-			return _list2;
-		}
-
 		private static final List<String> _list1;
 		private static final List<String> _list2;
 
@@ -106,16 +90,6 @@ public class StaticBlock {
 
 	public static class Class6 {
 
-		private static final List<String> _list;
-
-		static {
-			_list = Arrays.asList("a", "b");
-		}
-
-	}
-
-	public static class Class7 {
-
 		private static final Map<String, String> _map = new HashMap<>();
 
 		static {
@@ -124,7 +98,7 @@ public class StaticBlock {
 
 	}
 
-	public static class Class8 {
+	public static class Class7 {
 
 		private static final List<String> _list = new ArrayList<>();
 
@@ -136,7 +110,7 @@ public class StaticBlock {
 
 	}
 
-	public static class Class9 {
+	public static class Class8 {
 
 		private static final Map<String, String> _map = new HashMap<>();
 		private static final Map<String, String> _valuesMap = new HashMap<>();
@@ -147,7 +121,7 @@ public class StaticBlock {
 
 	}
 
-	public static class Class10 {
+	public static class Class9 {
 
 		private static final Map<String, String> _map = new HashMap<>();
 
@@ -161,9 +135,9 @@ public class StaticBlock {
 
 	}
 
-	public static class Class11 {
+	public static class Class10 {
 
-		private static final Log _log = LogFactoryUtil.getLog(Class11.class);
+		private static final Log _log = LogFactoryUtil.getLog(Class10.class);
 
 		static {
 			_log.error("message");
@@ -171,17 +145,13 @@ public class StaticBlock {
 
 	}
 
-	public static class Class12 {
-
-		public static List<String> getList1() {
-			return _list1;
-		}
+	public static class Class11 {
 
 		private static final List<String> _list1;
 		private static final List<String> _list2 = Arrays.asList("a", "b");
 
 		static {
-			_list1 = Class12._list2;
+			_list1 = Class11._list2;
 		}
 
 	}

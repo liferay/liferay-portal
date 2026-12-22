@@ -53,19 +53,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config method5() {
-		Config.Builder builder = new Config.Builder();
-
-		builder.setReadOnly(
-			true
-		).setTimeout(
-			100
-		);
-
-		return builder.build();
-	}
-
-	public Locale method6() {
+	public Locale method5() {
 		Locale.Builder builder = new Locale.Builder();
 
 		builder.setLanguage("en");
@@ -73,7 +61,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config method7() {
+	public Config method6() {
 		Config.Builder builder = new Config.Builder();
 
 		_count++;
@@ -83,7 +71,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config method8() {
+	public Config method7() {
 		Config.Builder builder = new Config.Builder();
 
 		builder.setName(builder.toString());
@@ -91,7 +79,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config method9() {
+	public Config method8() {
 		Config.Builder builder = new Config.Builder(
 		).setReadOnly(
 			true
@@ -100,7 +88,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config method10() {
+	public Config method9() {
 		Config.Builder builder = new Config.Builder();
 
 		return builder.setName(
@@ -108,7 +96,7 @@ public class BuilderChaining {
 		).build();
 	}
 
-	public Supplier<String> method11() {
+	public Supplier<String> method10() {
 		Config.Builder builder = new Config.Builder(
 		).setReadOnly(
 			true
@@ -117,7 +105,7 @@ public class BuilderChaining {
 		return () -> String.valueOf(builder.build());
 	}
 
-	public Config method12() {
+	public Config method11() {
 		Config.Builder builder = new Config.Builder(
 		).setReadOnly(
 			true
@@ -130,7 +118,7 @@ public class BuilderChaining {
 		return builder.build();
 	}
 
-	public Config method13() {
+	public Config method12() {
 		Config.Builder builder = new Config.Builder(
 		).setReadOnly(
 			true
@@ -141,7 +129,7 @@ public class BuilderChaining {
 
 	public static class Config {
 
-		public static Config method14() {
+		public static Config method13() {
 			Builder builder = new Builder();
 
 			builder.setName("name");

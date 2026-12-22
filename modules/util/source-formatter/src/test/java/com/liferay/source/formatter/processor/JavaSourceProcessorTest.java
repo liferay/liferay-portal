@@ -174,17 +174,17 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 					"\"Config.Builder\" (37)",
 				37
 			).addExpectedMessage(
-				"Inline variable definition \"builder\" (95) inside " +
-					"\"builder.build\" (100)",
-				95
+				"Inline variable definition \"builder\" (83) inside " +
+					"\"builder.build\" (88)",
+				83
 			).addExpectedMessage(
-				"Inline variable definition \"builder\" (104) inside " +
-					"\"builder.setName\" (106)",
-				104
+				"Inline variable definition \"builder\" (92) inside " +
+					"\"builder.setName\" (94)",
+				92
 			).addExpectedMessage(
-				"Include method call \"builder.setName\" (147) in " +
-					"\"Builder\" (145)",
-				145
+				"Include method call \"builder.setName\" (135) in " +
+					"\"Builder\" (133)",
+				133
 			));
 	}
 
@@ -1736,13 +1736,11 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 			SourceProcessorTestParameters.create(
 				"StaticBlock.testjava"
 			).addExpectedMessage(
-				"No need to use static block for assigning \"_list1\"", 87
+				"No need to use static block for assigning \"_list1\"", 71
 			).addExpectedMessage(
-				"No need to use static block for assigning \"_list2\"", 88
+				"No need to use static block for assigning \"_list2\"", 72
 			).addExpectedMessage(
-				"No need to use static block for assigning \"_list\"", 112
-			).addExpectedMessage(
-				"No need to use static block for method call \"_map.put\"", 122
+				"No need to use static block for method call \"_map.put\"", 96
 			));
 	}
 
