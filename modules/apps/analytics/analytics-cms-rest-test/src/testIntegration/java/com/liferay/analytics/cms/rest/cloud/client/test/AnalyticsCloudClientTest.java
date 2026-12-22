@@ -13,6 +13,7 @@ import com.liferay.analytics.settings.rest.manager.AnalyticsSettingsManager;
 import com.liferay.analytics.test.util.AnalyticsCloudHttpServer;
 import com.liferay.analytics.test.util.AnalyticsCompanyConfigurationTemporarySwapper;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -171,8 +172,8 @@ public class AnalyticsCloudClientTest {
 			_assertParameter("1", "page", location);
 			_assertParameter("2", "size", location);
 			_assertParameter(
-				String.join(
-					"", "channelId eq ", String.valueOf(channelId),
+				StringBundler.concat(
+					"channelId eq ", channelId,
 					" and (segmentCategory eq 'INDIVIDUAL') and (type eq ",
 					"'BATCH') and status eq 'ACTIVE'"),
 				"filter", location);

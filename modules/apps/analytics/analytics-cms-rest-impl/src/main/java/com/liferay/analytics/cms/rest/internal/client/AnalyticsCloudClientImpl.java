@@ -147,15 +147,12 @@ public class AnalyticsCloudClientImpl implements AnalyticsCloudClient {
 					individualSegmentsJsonNode);
 			}
 
-			long totalCount = individualSegments.size();
-
 			JsonNode totalElementsJsonNode = jsonNode.at("/page/totalElements");
 
-			if (totalElementsJsonNode.isNumber()) {
-				totalCount = totalElementsJsonNode.asLong();
-			}
-
-			return Page.of(individualSegments, pagination, totalCount);
+			return Page.of(
+				individualSegments, pagination,
+				totalElementsJsonNode.isNumber() ?
+					totalElementsJsonNode.asLong() : individualSegments.size());
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
