@@ -135,65 +135,13 @@ public class AIHubAgentNodeExecutorTest {
 
 	@Test
 	public void testDoExecute() throws Exception {
-		List<Object[]> argsList = new ArrayList<>();
-		List<Callable<?>> callables = new ArrayList<>();
-		List<String> methodNames = new ArrayList<>();
-
-		try (AutoCloseable autoCloseable1 =
-				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_nodeExecutor, "_aiHubClient",
-					_getAIHubClient(argsList, methodNames));
-			AutoCloseable autoCloseable2 =
-				ReflectionTestUtil.setFieldValueWithAutoCloseable(
-					_nodeExecutor, "_noticeableExecutorService",
-					_getNoticeableExecutorService(callables))) {
-
-			ServiceContext serviceContext = new ServiceContext();
-
-			serviceContext.setPortalURL(RandomTestUtil.randomString());
-
-			long classPK1 = RandomTestUtil.randomLong();
-			long classPK2 = RandomTestUtil.randomLong();
-
-			_testDoExecute(callables, classPK1, serviceContext);
-
-			Assert.assertEquals(
-				"postAIHubAgentInstanceAsServiceAccount", methodNames.get(0));
-
-			Object[] args = argsList.get(0);
-
-			_assertArgs(args);
-			Assert.assertEquals(serviceContext.getPortalURL(), args[4]);
-			Assert.assertEquals(120000, args[5]);
-			Assert.assertEquals(Arrays.toString(args), 6, args.length);
-
-			_aiHubCellConfigured = false;
-
-			_testDoExecute(callables, classPK2, serviceContext);
-
-			Assert.assertEquals(
-				"postAIHubAgentInstanceAsUser", methodNames.get(1));
-
-			args = argsList.get(1);
-
-			_assertArgs(args);
-			Assert.assertEquals(serviceContext.getPortalURL(), args[4]);
-			Assert.assertEquals(120000, args[5]);
-			Assert.assertEquals(TestPropsValues.getUserId(), args[6]);
-
-			Assert.assertEquals(argsList.toString(), 2, argsList.size());
-		}
-	}
-
-	private void _assertArgs(Object[] args) throws Exception {
-		Assert.assertEquals("L_FIX_SPELLING_AND_GRAMMAR", args[0]);
-		Assert.assertFalse((boolean)args[1]);
-		Assert.assertEquals(TestPropsValues.getCompanyId(), args[2]);
-		Assert.assertNotNull(args[3]);
+		_testDoExecuteWithAIHubCellConfigured();
+		_testDoExecuteWithoutAIHubCellConfigured();
 	}
 
 	private AIHubClient _getAIHubClient(
-		List<Object[]> argsList, List<String> methodNames) {
+		boolean aiHubCellConfigured, List<Object[]> argsList,
+		List<String> methodNames) {
 
 		return (AIHubClient)ProxyUtil.newProxyInstance(
 			AIHubClient.class.getClassLoader(),
@@ -202,7 +150,7 @@ public class AIHubAgentNodeExecutorTest {
 				String methodName = method.getName();
 
 				if (Objects.equals(methodName, "isAIHubCellConfigured")) {
-					return _aiHubCellConfigured;
+					return aiHubCellConfigured;
 				}
 
 				if (methodName.startsWith("postAIHubAgentInstanceAs")) {
@@ -231,51 +179,94 @@ public class AIHubAgentNodeExecutorTest {
 			});
 	}
 
-	private void _testDoExecute(
-			List<Callable<?>> callables, long classPK,
-			ServiceContext serviceContext)
+	private Object[] _testDoExecute(
+			boolean aiHubCellConfigured, String expectedMethodName)
 		throws Exception {
 
-		callables.clear();
+		List<Object[]> argsList = new ArrayList<>();
+		List<Callable<?>> callables = new ArrayList<>();
+		List<String> methodNames = new ArrayList<>();
 
-		Class<?> clazz = getClass();
+		try (AutoCloseable autoCloseable1 =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					_nodeExecutor, "_aiHubClient",
+					_getAIHubClient(
+						aiHubCellConfigured, argsList, methodNames));
+			AutoCloseable autoCloseable2 =
+				ReflectionTestUtil.setFieldValueWithAutoCloseable(
+					_nodeExecutor, "_noticeableExecutorService",
+					_getNoticeableExecutorService(callables))) {
 
-		WorkflowHandlerRegistryUtil.startWorkflowInstance(
-			TestPropsValues.getCompanyId(), 0, TestPropsValues.getUserId(),
-			clazz.getName(), classPK, null, serviceContext);
+			Class<?> clazz = getClass();
+			long classPK = RandomTestUtil.randomLong();
 
-		WorkflowInstanceLink workflowInstanceLink =
-			_workflowInstanceLinkLocalService.getWorkflowInstanceLink(
-				TestPropsValues.getCompanyId(), 0, clazz.getName(), classPK);
+			ServiceContext serviceContext = new ServiceContext();
 
-		WorkflowInstance workflowInstance =
-			_workflowInstanceManager.getWorkflowInstance(
+			serviceContext.setPortalURL(RandomTestUtil.randomString());
+
+			WorkflowHandlerRegistryUtil.startWorkflowInstance(
+				TestPropsValues.getCompanyId(), 0, TestPropsValues.getUserId(),
+				clazz.getName(), classPK, null, serviceContext);
+
+			WorkflowInstanceLink workflowInstanceLink =
+				_workflowInstanceLinkLocalService.getWorkflowInstanceLink(
+					TestPropsValues.getCompanyId(), 0, clazz.getName(),
+					classPK);
+
+			WorkflowInstance workflowInstance =
+				_workflowInstanceManager.getWorkflowInstance(
+					TestPropsValues.getCompanyId(),
+					workflowInstanceLink.getWorkflowInstanceId());
+
+			Assert.assertFalse(workflowInstance.isComplete());
+
+			Callable<?> callable = callables.get(0);
+
+			callable.call();
+
+			Assert.assertEquals(callables.toString(), 1, callables.size());
+
+			workflowInstance = _workflowInstanceManager.getWorkflowInstance(
 				TestPropsValues.getCompanyId(),
 				workflowInstanceLink.getWorkflowInstanceId());
 
-		Assert.assertFalse(workflowInstance.isComplete());
+			Assert.assertTrue(workflowInstance.isComplete());
 
-		Callable<?> callable = callables.get(0);
+			Map<String, Serializable> workflowContext =
+				workflowInstance.getWorkflowContext();
 
-		callable.call();
+			Assert.assertEquals(_OUTPUT, workflowContext.get("output"));
 
-		workflowInstance = _workflowInstanceManager.getWorkflowInstance(
-			TestPropsValues.getCompanyId(),
-			workflowInstanceLink.getWorkflowInstanceId());
+			Assert.assertEquals(expectedMethodName, methodNames.get(0));
+			Assert.assertEquals(methodNames.toString(), 1, methodNames.size());
 
-		Assert.assertTrue(workflowInstance.isComplete());
+			Object[] args = argsList.get(0);
 
-		Map<String, Serializable> workflowContext =
-			workflowInstance.getWorkflowContext();
+			Assert.assertEquals("L_FIX_SPELLING_AND_GRAMMAR", args[0]);
+			Assert.assertFalse((boolean)args[1]);
+			Assert.assertEquals(TestPropsValues.getCompanyId(), args[2]);
+			Assert.assertNotNull(args[3]);
+			Assert.assertEquals(serviceContext.getPortalURL(), args[4]);
+			Assert.assertEquals(120000, args[5]);
 
-		Assert.assertEquals(_OUTPUT, workflowContext.get("output"));
+			return args;
+		}
+	}
 
-		Assert.assertEquals(callables.toString(), 1, callables.size());
+	private void _testDoExecuteWithAIHubCellConfigured() throws Exception {
+		Object[] args = _testDoExecute(
+			true, "postAIHubAgentInstanceAsServiceAccount");
+
+		Assert.assertEquals(Arrays.toString(args), 6, args.length);
+	}
+
+	private void _testDoExecuteWithoutAIHubCellConfigured() throws Exception {
+		Object[] args = _testDoExecute(false, "postAIHubAgentInstanceAsUser");
+
+		Assert.assertEquals(TestPropsValues.getUserId(), args[6]);
 	}
 
 	private static final String _OUTPUT = RandomTestUtil.randomString();
-
-	private boolean _aiHubCellConfigured = true;
 
 	@Inject(
 		filter = "component.name=com.liferay.portal.workflow.kaleo.runtime.internal.node.AIHubAgentNodeExecutor"
