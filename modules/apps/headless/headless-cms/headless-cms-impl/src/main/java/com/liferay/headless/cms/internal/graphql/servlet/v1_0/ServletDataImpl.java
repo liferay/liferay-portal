@@ -7,14 +7,12 @@ package com.liferay.headless.cms.internal.graphql.servlet.v1_0;
 
 import com.liferay.headless.cms.internal.graphql.mutation.v1_0.Mutation;
 import com.liferay.headless.cms.internal.graphql.query.v1_0.Query;
-import com.liferay.headless.cms.internal.resource.v1_0.AssetCreatorResourceImpl;
 import com.liferay.headless.cms.internal.resource.v1_0.AssetPermissionActionResourceImpl;
 import com.liferay.headless.cms.internal.resource.v1_0.AssetStatisticsResourceImpl;
 import com.liferay.headless.cms.internal.resource.v1_0.AssetUsageResourceImpl;
 import com.liferay.headless.cms.internal.resource.v1_0.BrokenLinkAssetResourceImpl;
 import com.liferay.headless.cms.internal.resource.v1_0.MissingRequiredFieldsAssetResourceImpl;
 import com.liferay.headless.cms.internal.resource.v1_0.UnlinkedAssetResourceImpl;
-import com.liferay.headless.cms.resource.v1_0.AssetCreatorResource;
 import com.liferay.headless.cms.resource.v1_0.AssetPermissionActionResource;
 import com.liferay.headless.cms.resource.v1_0.AssetStatisticsResource;
 import com.liferay.headless.cms.resource.v1_0.AssetUsageResource;
@@ -49,8 +47,6 @@ public class ServletDataImpl implements ServletData {
 		Mutation.setAssetPermissionActionResourceComponentServiceObjects(
 			_assetPermissionActionResourceComponentServiceObjects);
 
-		Query.setAssetCreatorResourceComponentServiceObjects(
-			_assetCreatorResourceComponentServiceObjects);
 		Query.setAssetStatisticsResourceComponentServiceObjects(
 			_assetStatisticsResourceComponentServiceObjects);
 		Query.setAssetUsageResourceComponentServiceObjects(
@@ -104,11 +100,6 @@ public class ServletDataImpl implements ServletData {
 							"postAssetPermission"));
 
 					put(
-						"query#assetCreators",
-						new ObjectValuePair<>(
-							AssetCreatorResourceImpl.class,
-							"getAssetCreatorsPage"));
-					put(
 						"query#assetStatistics",
 						new ObjectValuePair<>(
 							AssetStatisticsResourceImpl.class,
@@ -141,10 +132,6 @@ public class ServletDataImpl implements ServletData {
 		_assetPermissionActionResourceComponentServiceObjects;
 
 	@Reference(scope = ReferenceScope.PROTOTYPE_REQUIRED)
-	private ComponentServiceObjects<AssetCreatorResource>
-		_assetCreatorResourceComponentServiceObjects;
-
-	@Reference(scope = ReferenceScope.PROTOTYPE_REQUIRED)
 	private ComponentServiceObjects<AssetStatisticsResource>
 		_assetStatisticsResourceComponentServiceObjects;
 
@@ -165,4 +152,4 @@ public class ServletDataImpl implements ServletData {
 		_unlinkedAssetResourceComponentServiceObjects;
 
 }
-// LIFERAY-REST-BUILDER-HASH:2075461760
+// LIFERAY-REST-BUILDER-HASH:-300395040
