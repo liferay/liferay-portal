@@ -10,6 +10,7 @@ import {
 	postChatByExternalReferenceCodeMessage,
 } from '../../../src/main/resources/META-INF/resources/js/AIAssistantChat/api';
 import useAIChat from '../../../src/main/resources/META-INF/resources/js/AIAssistantChat/useAIChat';
+import {postCategorizationAgentInstance} from '../../../src/main/resources/META-INF/resources/js/Categorization/api';
 
 jest.mock(
 	'../../../src/main/resources/META-INF/resources/js/AIAssistantChat/api',
@@ -21,9 +22,20 @@ jest.mock(
 	})
 );
 
+jest.mock(
+	'../../../src/main/resources/META-INF/resources/js/Categorization/api',
+	() => ({
+		postCategorizationAgentInstance: jest.fn(() => Promise.resolve()),
+	})
+);
+
 const mockCreateEventSource = createEventSource as jest.MockedFunction<
 	typeof createEventSource
 >;
+const mockPostCategorizationAgentInstance =
+	postCategorizationAgentInstance as jest.MockedFunction<
+		typeof postCategorizationAgentInstance
+	>;
 const mockPostChat =
 	postChatByExternalReferenceCodeMessage as jest.MockedFunction<
 		typeof postChatByExternalReferenceCodeMessage
@@ -33,9 +45,19 @@ describe('useAIChat', () => {
 	beforeEach(() => {
 		mockCreateEventSource.mockReset();
 		mockCreateEventSource.mockResolvedValue(null as never);
+		mockPostCategorizationAgentInstance.mockReset();
+		mockPostCategorizationAgentInstance.mockResolvedValue(
+			undefined as never
+		);
 		mockPostChat.mockReset();
 		mockPostChat.mockResolvedValue(undefined as never);
 	});
+
+	function getLiferayHandler(name: string) {
+		return (Liferay.on as jest.Mock).mock.calls
+			.filter(([eventName]) => eventName === name)
+			.at(-1)?.[1];
+	}
 
 	async function renderSubscribed() {
 		const listeners: Record<string, (event: {data: string}) => void> = {};
@@ -124,6 +146,77 @@ describe('useAIChat', () => {
 			expect.objectContaining({type: 'danger'})
 		);
 		expect(mockPostChat).not.toHaveBeenCalled();
+	});
+
+	it('answers an open request with no connection with an error', async () => {
+		const {result} = renderHook(() =>
+			useAIChat({instructionDefinitionScope: ''})
+		);
+
+		await act(async () => {});
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+				message: 'add-categories',
+			});
+		});
+
+		expect(result.current.messages).toEqual([
+			{sender: 'user', text: 'add-categories'},
+			expect.objectContaining({error: true, sender: 'assistant'}),
+		]);
+		expect(result.current.isGenerating).toBe(false);
+		expect(mockPostCategorizationAgentInstance).not.toHaveBeenCalled();
+	});
+
+	it('starts the agent of an open request on the chat subscription', async () => {
+		const {result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+				message: 'add-categories',
+			});
+		});
+
+		expect(mockPostCategorizationAgentInstance).toHaveBeenCalledWith({
+			agent: 'L_CATEGORIZE_CONTENT',
+			context: {count: 3, entries: '[{"id": 30}]'},
+			sseEventSinkKey: 'reference-1',
+		});
+		expect(mockPostChat).not.toHaveBeenCalled();
+		expect(result.current.isGenerating).toBe(true);
+		expect(result.current.messages).toEqual([
+			{sender: 'user', text: 'add-categories'},
+		]);
+	});
+
+	it('starts the agent of an open request without a message and adds no user message', async () => {
+		const {result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 5, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			});
+		});
+
+		expect(mockPostCategorizationAgentInstance).toHaveBeenCalledWith({
+			agent: 'L_CATEGORIZE_CONTENT',
+			context: {count: 5, entries: '[{"id": 30}]'},
+			sseEventSinkKey: 'reference-1',
+		});
+		expect(result.current.isGenerating).toBe(true);
+		expect(result.current.messages).toEqual([]);
 	});
 
 	function createFakeEventSource() {

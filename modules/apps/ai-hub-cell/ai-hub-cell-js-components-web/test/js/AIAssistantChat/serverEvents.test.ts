@@ -46,6 +46,30 @@ describe('subscribeToServerEvents', () => {
 		jest.useRealTimers();
 	});
 
+	it('fires the commit event with the values confirmed by the agent', () => {
+		const eventSource = createFakeEventSource();
+
+		subscribeToServerEvents(eventSource as unknown as EventSource);
+
+		eventSource.dispatch(
+			'Values Confirmed',
+			JSON.stringify({
+				agentDefinitionExternalReferenceCodes: ['L_CATEGORIZE_CONTENT'],
+				data: JSON.stringify({
+					entryId: 30,
+					spaceId: 40,
+					values: [{id: 2, name: 'Two'}],
+				}),
+			})
+		);
+
+		expect(Liferay.fire).toHaveBeenCalledWith('cms:aiAssistant:commit', {
+			agent: 'L_CATEGORIZE_CONTENT',
+			scopeId: 40,
+			suggestions: [{id: 2, name: 'Two'}],
+		});
+	});
+
 	it('fires the content-changed event with the server event payload a few seconds after it arrives', () => {
 		const eventSource = createFakeEventSource();
 
@@ -61,6 +85,22 @@ describe('subscribeToServerEvents', () => {
 			'cms:aiAssistant:contentChanged',
 			{data: 'any payload'}
 		);
+	});
+
+	it('ignores a values confirmed event with no values', () => {
+		const eventSource = createFakeEventSource();
+
+		subscribeToServerEvents(eventSource as unknown as EventSource);
+
+		eventSource.dispatch(
+			'Values Confirmed',
+			JSON.stringify({
+				agentDefinitionExternalReferenceCodes: ['L_CATEGORIZE_CONTENT'],
+				data: JSON.stringify({entryId: 30, spaceId: 40, values: []}),
+			})
+		);
+
+		expect(Liferay.fire).not.toHaveBeenCalled();
 	});
 
 	it('ignores server events that are not bound', () => {
@@ -85,6 +125,17 @@ describe('subscribeToServerEvents', () => {
 		unsubscribe();
 
 		eventSource.dispatch('Content Updated', 'any payload');
+		eventSource.dispatch(
+			'Values Confirmed',
+			JSON.stringify({
+				agentDefinitionExternalReferenceCodes: ['L_CATEGORIZE_CONTENT'],
+				data: JSON.stringify({
+					entryId: 30,
+					spaceId: 40,
+					values: [{id: 2, name: 'Two'}],
+				}),
+			})
+		);
 
 		jest.runAllTimers();
 
