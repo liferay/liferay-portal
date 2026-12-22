@@ -323,6 +323,7 @@ public class PageDefinitionDTOConverterTest {
 	}
 
 	@Test
+	@TestInfo("LPD-117361")
 	public void testToPageDefinitionFragmentFieldImage() throws Exception {
 		FragmentField fragmentField = _getFragmentField(
 			"editable_values_fragment_field_image.json", "my-image",
@@ -333,44 +334,8 @@ public class PageDefinitionDTOConverterTest {
 			(FragmentFieldImage)fragmentField.getValue();
 
 		_validateFragmentImage(fragmentFieldImage.getFragmentImage());
-	}
 
-	@Test
-	@TestInfo("LPD-117361")
-	public void testToPageDefinitionFragmentFieldImageAltFieldId()
-		throws Exception {
-
-		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
-			null, TestPropsValues.getUserId(), _group.getGroupId(),
-			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
-			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
-			RandomTestUtil.randomString(), null, null, null,
-			RandomTestUtil.randomBytes(), null, null, null, _serviceContext);
-
-		FragmentField fragmentField = _getFragmentField(
-			"editable_values_fragment_field_image_alt_field_id.json",
-			"my-image",
-			"<lfr-editable id=\"my-image\" type=\"image\"><img/>" +
-				"</lfr-editable>",
-			HashMapBuilder.put(
-				"FILE_ENTRY_ID", String.valueOf(fileEntry.getFileEntryId())
-			).build());
-
-		FragmentFieldImage fragmentFieldImage =
-			(FragmentFieldImage)fragmentField.getValue();
-
-		FragmentImage fragmentImage = fragmentFieldImage.getFragmentImage();
-
-		FragmentInlineValue descriptionFragmentInlineValue =
-			(FragmentInlineValue)fragmentImage.getDescription();
-
-		Map<String, String> descriptionI18nMap =
-			descriptionFragmentInlineValue.getValue_i18n();
-
-		Assert.assertEquals(
-			fileEntry.getTitle(), descriptionI18nMap.get("en_US"));
-		Assert.assertEquals(
-			"Mi descripción de ejemplo", descriptionI18nMap.get("es_ES"));
+		_testToPageDefinitionFragmentFieldImageWithAltFieldId();
 	}
 
 	@Test
@@ -635,9 +600,10 @@ public class PageDefinitionDTOConverterTest {
 			Map<String, String> valuesMap)
 		throws Exception {
 
-		String fragmentName = RandomTestUtil.randomString();
+		String fragmentEntryKey = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
 
-		String fragmentEntryKey = "my-fragment-entry-key";
+		String fragmentName = RandomTestUtil.randomString();
 
 		PageFragmentInstanceDefinition pageFragmentInstanceDefinition =
 			_getPageFragmentInstanceDefinition(
@@ -777,6 +743,64 @@ public class PageDefinitionDTOConverterTest {
 	private String _read(String fileName) throws Exception {
 		return new String(
 			FileUtil.getBytes(getClass(), "dependencies/" + fileName));
+	}
+
+	private void _testToPageDefinitionFragmentFieldImageWithAltFieldId()
+		throws Exception {
+
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), _group.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString() + ".jpg", ContentTypes.IMAGE_JPEG,
+			RandomTestUtil.randomString(), null, null, null,
+			RandomTestUtil.randomBytes(), null, null, null, _serviceContext);
+
+		String title = fileEntry.getTitle();
+
+		Map<String, String> valuesMap = HashMapBuilder.put(
+			"FILE_ENTRY_ID", String.valueOf(fileEntry.getFileEntryId())
+		).build();
+
+		_validateDescriptionI18nMap(
+			"editable_values_fragment_field_image_alt_field_id.json",
+			HashMapBuilder.put(
+				"en_US", title
+			).put(
+				"es_ES", "Mi descripción de ejemplo"
+			).build(),
+			valuesMap);
+	}
+
+	private void _validateDescriptionI18nMap(
+			String editableValuesFileName,
+			Map<String, String> expectedDescriptionI18nMap,
+			Map<String, String> valuesMap)
+		throws Exception {
+
+		FragmentField fragmentField = _getFragmentField(
+			editableValuesFileName, "my-image",
+			"<lfr-editable id=\"my-image\" type=\"image\"><img/>" +
+				"</lfr-editable>",
+			valuesMap);
+
+		FragmentFieldImage fragmentFieldImage =
+			(FragmentFieldImage)fragmentField.getValue();
+
+		FragmentImage fragmentImage = fragmentFieldImage.getFragmentImage();
+
+		FragmentInlineValue descriptionFragmentInlineValue =
+			(FragmentInlineValue)fragmentImage.getDescription();
+
+		Map<String, String> descriptionI18nMap =
+			descriptionFragmentInlineValue.getValue_i18n();
+
+		for (Map.Entry<String, String> entry :
+				expectedDescriptionI18nMap.entrySet()) {
+
+			Assert.assertEquals(
+				entry.getKey(), entry.getValue(),
+				descriptionI18nMap.get(entry.getKey()));
+		}
 	}
 
 	private void _validateFragmentBackgroundImage(FragmentImage fragmentImage) {
