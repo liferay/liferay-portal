@@ -50,7 +50,7 @@ describe('ImageEditor', () => {
 
 		expect(
 			await screen.findByText(
-				'this-browser-is-unable-to-save-images-in-x-format'
+				'this-browser-is-unable-to-save-images-in-the-x-format'
 			)
 		).toBeInTheDocument();
 		expect(fetch).not.toHaveBeenCalled();

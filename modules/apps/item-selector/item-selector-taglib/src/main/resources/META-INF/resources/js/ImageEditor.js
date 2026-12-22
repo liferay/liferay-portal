@@ -87,7 +87,7 @@ function ImageEditor({
 				openToast({
 					message: sub(
 						Liferay.Language.get(
-							'this-browser-is-unable-to-save-images-in-x-format'
+							'this-browser-is-unable-to-save-images-in-the-x-format'
 						),
 						'WebP'
 					),
