@@ -74,9 +74,9 @@ exports[`Suppressed User List should render 1`] = `
                 <th
                   class="table-head-title table-cell-expand"
                 >
-                  <a
-                    class="button-root w-100 btn btn-unstyled"
-                    href="/?field=emailAddress&page=1&sortOrder=ASC"
+                  <button
+                    class="inline-item text-truncate-inline btn btn-unstyled"
+                    type="button"
                   >
                     <div
                       class="align-items-center d-flex justify-content-between"
@@ -105,14 +105,14 @@ exports[`Suppressed User List should render 1`] = `
                         </span>
                       </button>
                     </div>
-                  </a>
+                  </button>
                 </th>
                 <th
                   class="table-head-title"
                 >
-                  <a
-                    class="button-root w-100 btn btn-unstyled"
-                    href="/?field=dataControlTaskBatchId&page=1&sortOrder=ASC"
+                  <button
+                    class="inline-item text-truncate-inline btn btn-unstyled"
+                    type="button"
                   >
                     <div
                       class="align-items-center d-flex justify-content-between"
@@ -141,14 +141,14 @@ exports[`Suppressed User List should render 1`] = `
                         </span>
                       </button>
                     </div>
-                  </a>
+                  </button>
                 </th>
                 <th
                   class="table-head-title"
                 >
-                  <a
-                    class="button-root w-100 btn btn-unstyled"
-                    href="/?field=dataControlTaskCreateDate&page=1&sortOrder=ASC"
+                  <button
+                    class="inline-item text-truncate-inline btn btn-unstyled"
+                    type="button"
                   >
                     <div
                       class="align-items-center d-flex justify-content-between"
@@ -177,14 +177,14 @@ exports[`Suppressed User List should render 1`] = `
                         </span>
                       </button>
                     </div>
-                  </a>
+                  </button>
                 </th>
                 <th
                   class="table-head-title"
                 >
-                  <a
-                    class="button-root w-100 btn btn-unstyled"
-                    href="/?field=createDate&page=1&sortOrder=ASC"
+                  <button
+                    class="inline-item text-truncate-inline btn btn-unstyled"
+                    type="button"
                   >
                     <div
                       class="align-items-center d-flex justify-content-between"
@@ -206,7 +206,7 @@ exports[`Suppressed User List should render 1`] = `
                         />
                       </button>
                     </div>
-                  </a>
+                  </button>
                 </th>
                 <th />
               </tr>
@@ -314,11 +314,12 @@ exports[`Suppressed User List should render 1`] = `
             <li
               class="page-item disabled"
             >
-              <a
+              <button
                 aria-label="Previous"
-                class="button-root btn btn-unstyled page-link"
+                class="button-root btn btn-unstyled page-link btn btn-primary"
                 disabled=""
-                href="/?page=0"
+                href=""
+                type="button"
               >
                 <svg
                   class="lexicon-icon lexicon-icon-angle-left-small icon-root"
@@ -328,26 +329,28 @@ exports[`Suppressed User List should render 1`] = `
                     href="#angle-left-small"
                   />
                 </svg>
-              </a>
+              </button>
             </li>
             <li
               class="page-item active"
             >
-              <a
-                class="button-root btn btn-unstyled page-link"
-                href="/?page=1"
+              <button
+                class="button-root btn btn-unstyled page-link btn btn-primary"
+                href=""
+                type="button"
               >
                 1
-              </a>
+              </button>
             </li>
             <li
               class="page-item disabled"
             >
-              <a
+              <button
                 aria-label="Next"
-                class="button-root btn btn-unstyled page-link"
+                class="button-root btn btn-unstyled page-link btn btn-primary"
                 disabled=""
-                href="/?page=2"
+                href=""
+                type="button"
               >
                 <svg
                   class="lexicon-icon lexicon-icon-angle-right-small icon-root"
@@ -357,7 +360,7 @@ exports[`Suppressed User List should render 1`] = `
                     href="#angle-right-small"
                   />
                 </svg>
-              </a>
+              </button>
             </li>
           </ul>
         </div>
