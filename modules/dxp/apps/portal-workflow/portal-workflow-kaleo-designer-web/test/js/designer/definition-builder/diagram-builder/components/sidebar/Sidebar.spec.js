@@ -71,10 +71,10 @@ describe('The Sidebar component should', () => {
 
 		container = renderResult.container;
 
-		const title = container.querySelector('span.title');
 		const panel = container.querySelector('div.panel');
 
-		expect(title).toHaveTextContent('start');
+		expect(screen.getByText('start node')).toBeInTheDocument();
+		expect(screen.getByText('start')).toBeInTheDocument();
 		expect(panel).toHaveTextContent('information');
 
 		const labels = container.querySelectorAll('label');
