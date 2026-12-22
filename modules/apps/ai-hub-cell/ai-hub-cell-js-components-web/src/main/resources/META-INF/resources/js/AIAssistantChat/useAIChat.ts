@@ -29,44 +29,13 @@ import {
 	createEventSource,
 	postChatByExternalReferenceCodeMessage,
 } from './api';
-import {
-	PAGE_BUILDER_AGENT_EXTERNAL_REFERENCE_CODE,
-	SITE_BUILDER_AGENT_EXTERNAL_REFERENCE_CODE,
-	TRANSLATE_CONTENT_AGENT_EXTERNAL_REFERENCE_CODE,
-} from './constants';
-import {
-	APPLY_FRAGMENT_CODE_EVENT,
-	EDIT_FRAGMENT_AGENT_EXTERNAL_REFERENCE_CODE,
-	GENERATE_FIELD_VALUE_AGENT_EXTERNAL_REFERENCE_CODE,
-} from './events';
+import {APPLY_FRAGMENT_CODE_EVENT} from './events';
 import {subscribeToServerEvents} from './serverEvents';
 import {ChatMessageSentData, Message} from './types';
 import useReveal, {finishRevealing} from './useReveal';
 import addAssistantMessage from './utils/addAssistantMessage';
 import buildAssistantMessage from './utils/buildAssistantMessage';
-import {getFragmentCode} from './utils/resolveMessage';
-
-const STRUCTURED_ANSWER_AGENT_EXTERNAL_REFERENCE_CODES = [
-	EDIT_FRAGMENT_AGENT_EXTERNAL_REFERENCE_CODE,
-	GENERATE_FIELD_VALUE_AGENT_EXTERNAL_REFERENCE_CODE,
-	PAGE_BUILDER_AGENT_EXTERNAL_REFERENCE_CODE,
-	SITE_BUILDER_AGENT_EXTERNAL_REFERENCE_CODE,
-	TRANSLATE_CONTENT_AGENT_EXTERNAL_REFERENCE_CODE,
-];
-
-function isRevealable(message: Message) {
-	return (
-		!!message.text &&
-		!message.component &&
-		!message.images &&
-		!message.agentDefinitionExternalReferenceCodes?.some(
-			(agentDefinitionExternalReferenceCode) =>
-				STRUCTURED_ANSWER_AGENT_EXTERNAL_REFERENCE_CODES.includes(
-					agentDefinitionExternalReferenceCode
-				)
-		)
-	);
-}
+import resolveMessage, {getFragmentCode} from './utils/resolveMessage';
 
 function isRevealed(message: Message) {
 	return message.revealedCharacters === undefined;
@@ -675,7 +644,10 @@ export default function useAIChat({
 							);
 						}
 
-						if (isRevealable(assistantMessage)) {
+						if (
+							resolveMessage(assistantMessage).type ===
+							'assistant'
+						) {
 							setMessages((previousMessages) => [
 								...previousMessages.map(finishRevealing),
 								{...assistantMessage, revealedCharacters: 0},
