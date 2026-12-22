@@ -740,7 +740,7 @@ public class AnalyticsCloudClientImpl implements AnalyticsCloudClient {
 	}
 
 	@Override
-	public Page<PerformanceTopAsset> getPerformanceTopAssetPage(
+	public Page<PerformanceTopAsset> getPerformanceTopAssetsPage(
 			AnalyticsConfiguration analyticsConfiguration, String filterString,
 			List<Long> groupIds, String keywords, Pagination pagination,
 			Integer rangeKey, Sort[] sorts)
@@ -808,7 +808,7 @@ public class AnalyticsCloudClientImpl implements AnalyticsCloudClient {
 				_log.debug("Response code " + response.getResponseCode());
 			}
 
-			throw new PortalException("Unable to get performance top asset");
+			throw new PortalException("Unable to get performance top assets");
 		}
 		catch (Exception exception) {
 			if (_log.isDebugEnabled()) {
@@ -816,7 +816,7 @@ public class AnalyticsCloudClientImpl implements AnalyticsCloudClient {
 			}
 
 			throw new PortalException(
-				"Unable to get performance top asset", exception);
+				"Unable to get performance top assets", exception);
 		}
 	}
 

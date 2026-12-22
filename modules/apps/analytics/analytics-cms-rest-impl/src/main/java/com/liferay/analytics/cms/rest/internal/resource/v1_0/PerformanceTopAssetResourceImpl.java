@@ -135,7 +135,7 @@ public class PerformanceTopAssetResourceImpl
 		}
 
 		Page<PerformanceTopAsset> page =
-			_analyticsCloudClient.getPerformanceTopAssetPage(
+			_analyticsCloudClient.getPerformanceTopAssetsPage(
 				_analyticsSettingsManager.getAnalyticsConfiguration(
 					contextCompany.getCompanyId()),
 				CMPProjectUtil.getFilterString(

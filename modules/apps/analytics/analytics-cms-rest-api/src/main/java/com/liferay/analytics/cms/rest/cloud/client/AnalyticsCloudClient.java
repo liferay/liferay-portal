@@ -94,7 +94,7 @@ public interface AnalyticsCloudClient {
 			List<Long> cmpProjectIds, List<Long> groupIds, Integer rangeKey)
 		throws Exception;
 
-	public Page<PerformanceTopAsset> getPerformanceTopAssetPage(
+	public Page<PerformanceTopAsset> getPerformanceTopAssetsPage(
 			AnalyticsConfiguration analyticsConfiguration, String filterString,
 			List<Long> groupIds, String keywords, Pagination pagination,
 			Integer rangeKey, Sort[] sorts)
