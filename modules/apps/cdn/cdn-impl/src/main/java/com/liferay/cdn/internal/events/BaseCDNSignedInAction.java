@@ -10,8 +10,7 @@ import com.liferay.cdn.provider.CDNProviderRegistry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cookies.CookiesManager;
 import com.liferay.portal.kernel.cookies.constants.CookiesConstants;
-import com.liferay.portal.kernel.events.LifecycleAction;
-import com.liferay.portal.kernel.events.LifecycleEvent;
+import com.liferay.portal.kernel.events.Action;
 import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.Cookie;
@@ -25,11 +24,12 @@ import org.osgi.service.component.annotations.Reference;
 /**
  * @author Gianmarco Brunialti Masera
  */
-public abstract class BaseCDNSignedInAction implements LifecycleAction {
+public abstract class BaseCDNSignedInAction extends Action {
 
 	@Override
-	public void processLifecycleEvent(LifecycleEvent lifecycleEvent) {
-		HttpServletRequest httpServletRequest = lifecycleEvent.getRequest();
+	public void run(
+		HttpServletRequest httpServletRequest,
+		HttpServletResponse httpServletResponse) {
 
 		CDNProvider cdnProvider = cdnProviderRegistry.fetchCDNProvider(
 			portal.getCompanyId(httpServletRequest));
@@ -43,13 +43,13 @@ public abstract class BaseCDNSignedInAction implements LifecycleAction {
 
 		if (isSignedIn(httpServletRequest)) {
 			if (!Objects.equals(cookieValue, StringPool.TRUE)) {
-				_addCookie(httpServletRequest, lifecycleEvent.getResponse());
+				_addCookie(httpServletRequest, httpServletResponse);
 			}
 		}
 		else if (cookieValue != null) {
 			cookiesManager.deleteCookies(
 				cookiesManager.getDomain(httpServletRequest),
-				httpServletRequest, lifecycleEvent.getResponse(),
+				httpServletRequest, httpServletResponse,
 				CookiesConstants.NAME_SIGNED_IN);
 		}
 	}
