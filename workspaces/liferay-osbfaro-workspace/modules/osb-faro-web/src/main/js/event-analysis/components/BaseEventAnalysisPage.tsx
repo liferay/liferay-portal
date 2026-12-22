@@ -38,11 +38,22 @@ import {useReportContainer} from 'shared/components/download-report/DownloadRepo
 import {usePageConfig} from 'shared/context/pageConfig';
 
 enum MessageKeys {
+	FeatureUsageLimitExceeded = 'feature-usage-limit-exceeded',
 	NameCannotBeBlank = 'name-cannot-be-blank',
 	NameIsAlreadyUsed = 'name-is-already-used',
 }
 
-const ERRORS = {
+const getErrors = (admin: boolean) => ({
+	[MessageKeys.FeatureUsageLimitExceeded]: {
+		alertType: Alert.Types.Warning,
+		message: admin
+			? Liferay.Language.get(
+					'usage-limit-exceeded.-please-contact-your-sales-representative-to-upgrade-the-plan'
+				)
+			: Liferay.Language.get(
+					'usage-limit-exceeded.-please-contact-your-workspace-administrator-to-upgrade-the-plan'
+				),
+	},
 	[MessageKeys.NameCannotBeBlank]: {
 		alertType: Alert.Types.Error,
 		message: Liferay.Language.get('name-cannot-be-blank'),
@@ -53,6 +64,11 @@ const ERRORS = {
 			'this-analysis-name-is-currently-in-use.-please-try-a-different-one'
 		),
 	},
+});
+
+const UNEXPECTED_ERROR = {
+	alertType: Alert.Types.Error,
+	message: Liferay.Language.get('an-unexpected-error-occurred'),
 };
 
 const CONDITION_DRAG_TYPES = [
@@ -185,15 +201,19 @@ const BaseEventAnalysisPage: React.FC<IBaseEventAnalysisPageProps> = ({
 				({
 					graphQLErrors,
 				}: {
-					graphQLErrors: {messageKey: MessageKeys}[];
+					graphQLErrors?: {messageKey?: MessageKeys}[];
 				}) => {
 					setSubmitting(false);
 					setSubmitted(false);
 
 					loadingModal.onOpenChange(false);
 
+					const messageKey = graphQLErrors?.[0]?.messageKey;
+
 					const {alertType, message} =
-						ERRORS[graphQLErrors[0].messageKey];
+						(messageKey &&
+							getErrors(currentUser.isAdmin())[messageKey]) ||
+						UNEXPECTED_ERROR;
 
 					addAlert({
 						alertType,
