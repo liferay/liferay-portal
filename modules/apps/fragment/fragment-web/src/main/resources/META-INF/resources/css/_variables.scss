@@ -1,13 +1,13 @@
 $controlMenuDesktopHeight: 56px;
 $managementBarHeight: 49px;
 
-$editorBackgroundColor: #fff;
-$editorBorderColor: #eee;
+$editorBackgroundColor: $white;
+$editorBorderColor: $gray-200;
 $editorBorderWidth: 4px;
 $editorHeight: 40vh;
 $editorMinHeight: 20ch;
 
-$toolbarBackgroundColor: #fafafa;
-$toolbarBorderColor: #ddd;
+$toolbarBackgroundColor: $gray-100;
+$toolbarBorderColor: $gray-300;
 $toolbarBorderWidth: 1px;
 $toolbarHeight: 32px;
