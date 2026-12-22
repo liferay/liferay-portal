@@ -545,7 +545,7 @@ public class DataSourceFaroControllerTest {
 			_dataSourceFaroController.createTypeStarredAccounts(
 				RandomTestUtil.randomLong(),
 				new FaroParam<>(channelsConfiguration),
-				RandomTestUtil.randomString(), "ACTIVE");
+				RandomTestUtil.randomString(), RandomTestUtil.randomString());
 
 			Assert.fail();
 		}
