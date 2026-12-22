@@ -14,12 +14,12 @@ function main {
 
 	if ! liferay_environment_json=$(kubectl get liferayenvironment "${LIFERAY_ENVIRONMENT_NAME}" --output json)
 	then
-		_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} could not be read from this namespace."
+		_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} could not be read from this namespace"
 	fi
 
 	if [[ "$(printf "%s" "${liferay_environment_json}" | jq ".spec.offline")" != true ]]
 	then
-		_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} does not activate offline."
+		_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} does not activate offline"
 	fi
 
 	printf "%s" "${liferay_environment_json}" | jq --join-output '.metadata.annotations["licensing.liferay.com/activation-requested-at"] // ""' > /tmp/previous-activation-requested-at

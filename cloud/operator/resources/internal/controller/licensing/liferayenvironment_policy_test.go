@@ -321,7 +321,7 @@ func TestAdmissionPolicyRestrictsDXPWorkflows(t *testing.T) {
 		},
 		"an offline workflow template from DXP is admitted": {
 			namespaceName: "liferay-workflows-offline",
-			spec:          `{"arguments": {"parameters": [{"name": "offline-activation-bundle", "value": "bundle.zip"}, {"name": "liferay-environment-name", "value": "dev"}]}, "workflowTemplateRef": {"name": "offline-activation-workflow-template"}}`,
+			spec:          `{"arguments": {"parameters": [{"name": "liferay-environment-name", "value": "dev"}, {"name": "offline-activation-bundle", "value": "bundle.zip"}]}, "workflowTemplateRef": {"name": "offline-activation-workflow-template"}}`,
 			username:      offlineDXPUsername,
 		},
 		"an unlisted parameter from DXP is denied": {

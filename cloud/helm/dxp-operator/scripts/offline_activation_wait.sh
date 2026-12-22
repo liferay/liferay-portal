@@ -23,7 +23,7 @@ function main {
 
 		if [ $(date +%s) -ge ${timeout} ]
 		then
-			_revert_and_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} did not report an outcome for the offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE} within ${WAIT_TIMEOUT_SECONDS} seconds."
+			_revert_and_fail "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} did not report an outcome for the offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE} within ${WAIT_TIMEOUT_SECONDS} seconds"
 		fi
 
 		sleep 5
@@ -36,14 +36,14 @@ function main {
 
 	if [[ "${activated_reason}" == Activated ]]
 	then
-		echo "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} was activated from the offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE}."
+		echo "The LiferayEnvironment ${LIFERAY_ENVIRONMENT_NAME} was activated from the offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE}"
 
 		return
 	fi
 
 	if [[ "${activated_reason}" == AwaitingOfflineActivationBundle ]]
 	then
-		_revert_and_fail "The offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE} does not exist in the marketplace directory of this namespace."
+		_revert_and_fail "The offline activation bundle ${OFFLINE_ACTIVATION_BUNDLE} does not exist in the marketplace directory of this namespace"
 	fi
 
 	_revert_and_fail "${activated_message}"
