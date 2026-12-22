@@ -10445,22 +10445,13 @@ ${output.content}</echo>
 	<target name="portal-public-compile">
 		<run-batch-test>
 			<test-action>
-				<if>
-					<not>
-						<available file="${liferay.portal.public.dir}" type="dir" />
-					</not>
-					<then>
-						<fail>Unable to find the public portal directory ${liferay.portal.public.dir}</fail>
-					</then>
-				</if>
-
-				<for list="${liferay.portal.public.private.dirs}" param="private.dir">
+				<for list="${portal.public.compile.excluded.dirs}" param="excluded.dir">
 					<sequential>
-						<delete dir="${liferay.portal.public.dir}/@{private.dir}" />
+						<delete dir="${project.dir}/@{excluded.dir}" />
 					</sequential>
 				</for>
 
-				<ant antfile="${liferay.portal.public.dir}/build.xml" dir="${liferay.portal.public.dir}" inheritall="false" target="all">
+				<ant dir="${project.dir}" inheritAll="false" target="all">
 					<property name="build.profile" value="portal" />
 				</ant>
 			</test-action>
