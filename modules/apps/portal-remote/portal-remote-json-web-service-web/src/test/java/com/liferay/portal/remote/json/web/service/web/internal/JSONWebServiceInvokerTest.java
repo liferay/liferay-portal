@@ -1232,7 +1232,7 @@ public class JSONWebServiceInvokerTest extends BaseJSONWebServiceTestCase {
 				LinkedHashMapBuilder.<String, Object>put(
 					"/foo/bar",
 					LinkedHashMapBuilder.<String, Object>put(
-						"$x = /foo/get-bar-data-map", Collections.emptyMap()
+						"$x = /foo/get-bar-datas-map", Collections.emptyMap()
 					).put(
 						"$x.1.secret = /foo/bar",
 						LinkedHashMapBuilder.<String, Object>put(

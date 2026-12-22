@@ -72,14 +72,14 @@ public class FooService {
 		return date.toString();
 	}
 
-	public static Map<Long, BarData> getBarDataMap() {
+	public static List<BarData> getBarDatas() {
+		return ListUtil.fromArray(new BarData());
+	}
+
+	public static Map<Long, BarData> getBarDatasMap() {
 		return HashMapBuilder.<Long, BarData>put(
 			1L, new BarData()
 		).build();
-	}
-
-	public static List<BarData> getBarDatas() {
-		return ListUtil.fromArray(new BarData());
 	}
 
 	public static FooData getFooData(int id) {
