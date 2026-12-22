@@ -155,8 +155,7 @@ public class AIHubAgentNodeExecutorTest {
 			long classPK1 = RandomTestUtil.randomLong();
 			long classPK2 = RandomTestUtil.randomLong();
 
-			_startAndCompleteWorkflowInstance(
-				callables, classPK1, serviceContext);
+			_testDoExecute(callables, classPK1, serviceContext);
 
 			Assert.assertEquals(
 				"postAIHubAgentInstanceAsServiceAccount", methodNames.get(0));
@@ -170,8 +169,7 @@ public class AIHubAgentNodeExecutorTest {
 
 			_aiHubCellConfigured = false;
 
-			_startAndCompleteWorkflowInstance(
-				callables, classPK2, serviceContext);
+			_testDoExecute(callables, classPK2, serviceContext);
 
 			Assert.assertEquals(
 				"postAIHubAgentInstanceAsUser", methodNames.get(1));
@@ -233,7 +231,7 @@ public class AIHubAgentNodeExecutorTest {
 			});
 	}
 
-	private void _startAndCompleteWorkflowInstance(
+	private void _testDoExecute(
 			List<Callable<?>> callables, long classPK,
 			ServiceContext serviceContext)
 		throws Exception {
