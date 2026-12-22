@@ -1,6 +1,8 @@
+import {DataSource} from 'shared/util/records';
 import {DataSourceTypes} from 'shared/util/constants';
 import {
 	getDataSourceDescriptor,
+	getOverviewPage,
 	listStandaloneDescriptors,
 } from '../getDataSourceDescriptor';
 import {IntegrationType} from '../types';
@@ -11,6 +13,11 @@ describe('getDataSourceDescriptor', () => {
 		[DataSourceTypes.Demandbase, 'Demandbase', IntegrationType.Webhook],
 		[DataSourceTypes.Hubspot, 'HubSpot', IntegrationType.Webhook],
 		[DataSourceTypes.Liferay, 'Liferay Portal', IntegrationType.Native],
+		[
+			DataSourceTypes.MarketoCampaign,
+			'Marketo Campaign',
+			IntegrationType.AppConnector,
+		],
 		[
 			DataSourceTypes.MarketoEventStream,
 			'Marketo Event Stream',
@@ -69,16 +76,11 @@ describe('getDataSourceDescriptor', () => {
 		).toBeDefined();
 	});
 
-	it('describes Marketo Campaign without its own pages, so it uses the connector pages', () => {
-		const descriptor = getDataSourceDescriptor(
-			DataSourceTypes.MarketoCampaign
-		);
-
-		expect(descriptor?.integrationType).toBe(IntegrationType.AppConnector);
-		expect(descriptor?.label).toBe('Marketo Campaign');
-		expect(descriptor?.OnboardingPage).toBeUndefined();
-		expect(descriptor?.OverviewPage).toBeUndefined();
-		expect(descriptor?.type).toBe(DataSourceTypes.MarketoCampaign);
+	it('gives Marketo Campaign no onboarding page, so new connections use the connector flow', () => {
+		expect(
+			getDataSourceDescriptor(DataSourceTypes.MarketoCampaign)
+				?.OnboardingPage
+		).toBeUndefined();
 	});
 
 	it('gives only CSV an edit page and no onboarding page', () => {
@@ -119,6 +121,55 @@ describe('getDataSourceDescriptor', () => {
 		expect(
 			getDataSourceDescriptor(DataSourceTypes.Hubspot)?.requiresLDP
 		).toBe(true);
+	});
+});
+
+describe('getOverviewPage', () => {
+	const createDataSource = (props: Record<string, unknown>) =>
+		new DataSource(props as ConstructorParameters<typeof DataSource>[0]);
+
+	it('keeps the Marketo Campaign overview for a data source with legacy settings', () => {
+		expect(
+			getOverviewPage(
+				createDataSource({
+					provider: {contactsConfiguration: {enableAllLeads: false}},
+					providerType: DataSourceTypes.MarketoCampaign,
+				})
+			)
+		).toBe(
+			getDataSourceDescriptor(DataSourceTypes.MarketoCampaign)
+				?.OverviewPage
+		);
+	});
+
+	it.each([[{}], [null]])(
+		'uses the connector page for a Marketo Campaign data source with the provider %p',
+		(provider) => {
+			expect(
+				getOverviewPage(
+					createDataSource({
+						provider,
+						providerType: DataSourceTypes.MarketoCampaign,
+					})
+				)
+			).toBeUndefined();
+		}
+	);
+
+	it('keeps the overview of data sources without legacy settings', () => {
+		expect(
+			getOverviewPage(
+				createDataSource({providerType: DataSourceTypes.Salesforce})
+			)
+		).toBe(
+			getDataSourceDescriptor(DataSourceTypes.Salesforce)?.OverviewPage
+		);
+	});
+
+	it('returns undefined for a connector without a descriptor', () => {
+		expect(
+			getOverviewPage(createDataSource({providerType: 'ORACLE'}))
+		).toBeUndefined();
 	});
 });
 

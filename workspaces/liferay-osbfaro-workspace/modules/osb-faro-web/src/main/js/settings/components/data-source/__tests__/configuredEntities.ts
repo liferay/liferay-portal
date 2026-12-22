@@ -4,6 +4,7 @@ import {
 	getLiferayConfiguredEntities,
 	getMarketoCampaignConfiguredEntities,
 	getSalesforceConfiguredEntities,
+	hasMarketoCampaignLegacyConfiguration,
 } from '../configuredEntities';
 
 const createDataSource = (props: Record<string, unknown>) =>
@@ -47,6 +48,32 @@ describe('getMarketoCampaignConfiguredEntities', () => {
 			getMarketoCampaignConfiguredEntities(createDataSource({}))
 		).toEqual({[Entity.Individuals]: false});
 	});
+});
+
+describe('hasMarketoCampaignLegacyConfiguration', () => {
+	it.each([[true], [false]])(
+		'reads leads set to %p as legacy settings',
+		(enableAllLeads) => {
+			expect(
+				hasMarketoCampaignLegacyConfiguration(
+					createDataSource({
+						provider: {contactsConfiguration: {enableAllLeads}},
+					})
+				)
+			).toBe(true);
+		}
+	);
+
+	it.each([[{}], [null]])(
+		'reads the provider %p as no legacy settings',
+		(provider) => {
+			expect(
+				hasMarketoCampaignLegacyConfiguration(
+					createDataSource({provider})
+				)
+			).toBe(false);
+		}
+	);
 });
 
 describe('getSalesforceConfiguredEntities', () => {
