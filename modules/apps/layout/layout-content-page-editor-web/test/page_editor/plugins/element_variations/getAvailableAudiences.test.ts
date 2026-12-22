@@ -85,4 +85,18 @@ describe('getAvailableAudiences', () => {
 			{label: 'Audience C', value: 'audience-c'},
 		]);
 	});
+
+	it('removes the audience of the experience', () => {
+		const availableAudiences = getAvailableAudiences(
+			AUDIENCES,
+			[],
+			{key: 'draft', targetElement: '.title'},
+			'audience-b'
+		);
+
+		expect(availableAudiences).toEqual([
+			{label: 'Audience A', value: 'audience-a'},
+			{label: 'Audience C', value: 'audience-c'},
+		]);
+	});
 });

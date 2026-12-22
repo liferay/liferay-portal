@@ -37,6 +37,7 @@ const AUDIENCES = [
 const EXPERIENCES = [
 	{
 		audienceEntryERCs: ['audience-1'],
+		audiencesEntryERC: null,
 		label: 'Default',
 		segmentsExperienceERC: 'experience-1',
 		segmentsExperienceId: 1,
@@ -476,6 +477,48 @@ describe('ElementVariations', () => {
 		expect(
 			screen.getByRole('button', {name: 'open-element-variations-panel'})
 		).toBeInTheDocument();
+	});
+
+	it('does not offer the audience of the selected experience', async () => {
+		renderElementVariations({
+			experiences: [
+				{
+					audienceEntryERCs: [],
+					audiencesEntryERC: 'audience-1',
+					label: 'Default',
+					segmentsExperienceERC: 'experience-1',
+					segmentsExperienceId: 1,
+				},
+				{
+					audienceEntryERCs: [],
+					audiencesEntryERC: 'audience-2',
+					label: 'New Visitors Experience',
+					segmentsExperienceERC: 'experience-2',
+					segmentsExperienceId: 2,
+				},
+			],
+		});
+
+		loadPreview();
+
+		await userEvent.click(screen.getByLabelText('experience'));
+		await userEvent.click(
+			screen.getByRole('option', {name: 'New Visitors Experience'})
+		);
+
+		await userEvent.click(await screen.findByText('new'));
+
+		await userEvent.click(screen.getByLabelText('page-element'));
+		await userEvent.click(screen.getByText(TARGET_ELEMENT_LABEL));
+
+		await userEvent.click(screen.getByLabelText('audience'));
+
+		expect(
+			screen.getByRole('option', {name: 'Loyal Customers'})
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole('option', {name: 'New Visitors'})
+		).not.toBeInTheDocument();
 	});
 
 	it('has no accessibility violations when there are no element variations', async () => {
