@@ -37,8 +37,7 @@ public class DataSourceFieldCatalogEntryTest {
 				).put(
 					"selectable", true
 				).toString(),
-				DataSourceFieldCatalogEntry.class
-			);
+				DataSourceFieldCatalogEntry.class);
 
 		Assert.assertTrue(dataSourceFieldCatalogEntry.isSelectable());
 	}
