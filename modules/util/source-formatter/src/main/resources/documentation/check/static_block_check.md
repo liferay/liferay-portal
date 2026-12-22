@@ -3,6 +3,9 @@
 When possible, do not use static blocks to make method calls on variables.
 Instead, make those calls inside the variable definition.
 
+When a static block only assigns `static final` fields, assign them in their
+definitions instead.
+
 ### Examples
 
 ---
