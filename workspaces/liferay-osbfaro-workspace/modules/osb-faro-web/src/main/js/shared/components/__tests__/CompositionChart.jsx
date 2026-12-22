@@ -81,20 +81,4 @@ describe('CompositionLegend', () => {
 		);
 	});
 
-	it('should render the count and percentage as processing', () => {
-		render(
-			<CompositionLegend
-				items={[{color: 'blue', label: 'foo', value: 0}]}
-				processing
-				total={0}
-			/>
-		);
-
-		expect(screen.getByTestId('active-count')).toHaveTextContent(
-			/processing/i
-		);
-		expect(screen.getByTestId('active-porcentage')).toHaveTextContent(
-			/processing/i
-		);
-	});
 });

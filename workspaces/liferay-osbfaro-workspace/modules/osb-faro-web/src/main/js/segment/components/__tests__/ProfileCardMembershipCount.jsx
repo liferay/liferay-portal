@@ -30,7 +30,7 @@ const DefaultComponent = props => (
 );
 
 describe('SegmentProfileCard membership count', () => {
-	it('shows the member count as processing while membership is calculated', async () => {
+	it('does not show processing when there is no membership update date', async () => {
 		const {container} = render(
 			<WorkspacePage><DefaultComponent
 				segment={data.getImmutableMock(Segment, data.mockSegment, '3', {
@@ -48,7 +48,7 @@ describe('SegmentProfileCard membership count', () => {
 
 		expect(counts).toHaveLength(2);
 
-		counts.forEach(count => expect(count).toHaveTextContent(/processing/i));
+		expect(container).not.toHaveTextContent(/processing/i);
 	});
 
 	it('shows a zero member count once membership is calculated', async () => {

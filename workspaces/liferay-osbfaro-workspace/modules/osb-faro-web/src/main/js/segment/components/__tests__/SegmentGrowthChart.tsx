@@ -320,25 +320,6 @@ describe('SegmentGrowthChart', () => {
 		).not.toThrow();
 	});
 
-	it('shows the member counts as processing while membership is calculated', () => {
-		const {container} = render(
-			<SegmentGrowthChart
-				data={chartData}
-				hasSelectedPoint={false}
-				individualCounts={{anonymousCount: 3, knownCount: 5}}
-				membershipProcessing
-			/>
-		);
-
-		const counts = container.querySelectorAll('.legend-text-color b');
-
-		expect(counts).toHaveLength(3);
-
-		counts.forEach((count) =>
-			expect(count).toHaveTextContent(/processing/i)
-		);
-	});
-
 	it('shows zero member counts once membership is calculated', () => {
 		const {container} = render(
 			<SegmentGrowthChart

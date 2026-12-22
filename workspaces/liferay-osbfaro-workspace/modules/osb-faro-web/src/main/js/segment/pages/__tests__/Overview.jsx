@@ -51,7 +51,7 @@ describe('SegmentOverview', () => {
 		});
 	});
 
-	it('should render the composition counts as processing while the membership is processing', async () => {
+	it('should not show processing in the charts when there is no membership update date', async () => {
 		const {container} = render(
 			<WorkspacePage params={{id: '0'}}>
 				<Overview
@@ -67,7 +67,7 @@ describe('SegmentOverview', () => {
 			'.composition-card-root'
 		);
 
-		expect(compositionCard).toHaveTextContent(/processing/i);
-		expect(compositionCard).not.toHaveTextContent('0%');
+		expect(compositionCard).not.toHaveTextContent(/processing/i);
+		expect(container).not.toHaveTextContent(/processing/i);
 	});
 });

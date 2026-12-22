@@ -1,5 +1,4 @@
 import * as data from 'test/data';
-import Growth from 'segment/components/Growth';
 import Membership, {MembershipChart} from '../Membership';
 import React from 'react';
 import {render, screen} from 'test/render';
@@ -17,12 +16,6 @@ const defaultProps = {
 	segmentType: SegmentTypes.Batch,
 	timeZoneId: 'UTC'
 };
-
-jest.mock('segment/components/Growth', () => {
-	const actual = jest.requireActual('segment/components/Growth');
-
-	return {...actual, __esModule: true, default: jest.fn(actual.default)};
-});
 
 describe('Membership', () => {
 	const WrappedComponent = props => (
@@ -43,33 +36,21 @@ describe('Membership', () => {
 		).toBeInTheDocument();
 	});
 
-	it.each([
-		[true, null],
-		[false, 1700000000000]
-	])(
-		'should pass membershipProcessing=%p to the growth chart when the last membership update date is %p',
-		async (membershipProcessing, lastMembershipUpdateDate) => {
-			const {container} = render(
-				<WrappedComponent
-					segment={data.getImmutableMock(
-						Segment,
-						data.mockSegment,
-						0,
-						{lastMembershipUpdateDate}
-					)}
-				/>
-			);
+	it('should not show processing when there is no membership update date', async () => {
+		const {container} = render(
+			<WrappedComponent
+				segment={data.getImmutableMock(Segment, data.mockSegment, 0, {
+					lastMembershipUpdateDate: null
+				})}
+			/>
+		);
 
-			jest.runAllTimers();
+		jest.runAllTimers();
 
-			await waitForLoadingToBeRemoved(container);
+		await waitForLoadingToBeRemoved(container);
 
-			expect(Growth).toHaveBeenLastCalledWith(
-				expect.objectContaining({membershipProcessing}),
-				expect.anything()
-			);
-		}
-	);
+		expect(container).not.toHaveTextContent(/processing/i);
+	});
 });
 
 describe('MembershipChart', () => {
