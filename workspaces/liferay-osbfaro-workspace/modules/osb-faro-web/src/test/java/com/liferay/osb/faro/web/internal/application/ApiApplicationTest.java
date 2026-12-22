@@ -40,7 +40,7 @@ public class ApiApplicationTest {
 			count++;
 		}
 
-		Assert.assertTrue(count > 0);
+		Assert.assertNotEquals(0, count);
 	}
 
 	private ApiApplication _createApiApplication() throws Exception {
