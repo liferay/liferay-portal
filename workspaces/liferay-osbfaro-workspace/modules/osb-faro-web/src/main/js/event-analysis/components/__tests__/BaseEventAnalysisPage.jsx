@@ -26,11 +26,14 @@ import {CreateEventAnalysisMutation} from 'event-analysis/queries/EventAnalysisQ
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {MockedProvider} from '@apollo/client/testing';
 import {Provider} from 'react-redux';
-import {WorkspacePage} from 'test/mock-page-context';
+import {mockCurrentUser, WorkspacePage} from 'test/mock-page-context';
+import {UserRoleNames} from 'shared/util/constants';
 
 const EVENT = {displayName: 'Page Viewed', id: '1', name: 'pageViewed'};
 
-const renderPage = () =>
+const renderPage = (
+	response = {result: {data: {createEventAnalysis: {id: '1'}}}}
+) =>
 	render(
 		<Provider store={mockStore(mockStoreData)}>
 			<MockedProvider
@@ -38,8 +41,8 @@ const renderPage = () =>
 				mocks={[
 					{
 						request: {query: CreateEventAnalysisMutation},
-						result: {data: {createEventAnalysis: {id: '1'}}},
-						variableMatcher: () => true
+						variableMatcher: () => true,
+						...response
 					}
 				]}
 			>
@@ -56,9 +59,19 @@ const renderPage = () =>
 		</Provider>
 	);
 
+const saveAnalysis = () => {
+	fireEvent.change(screen.getByLabelText(/^title/i), {
+		target: {value: 'My Analysis'}
+	});
+
+	fireEvent.click(screen.getByText(/^save analysis$/i));
+};
+
 describe('BaseEventAnalysisPage', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
+
+		mockCurrentUser();
 
 		EventAnalysisEditor.mockImplementation(() => 'event analysis editor');
 	});
@@ -66,11 +79,7 @@ describe('BaseEventAnalysisPage', () => {
 	it('shows the creating title while saving a new analysis and then goes to the list', async () => {
 		renderPage();
 
-		fireEvent.change(screen.getByLabelText(/^title/i), {
-			target: {value: 'My Analysis'}
-		});
-
-		fireEvent.click(screen.getByText(/^save analysis$/i));
+		saveAnalysis();
 
 		expect(await screen.findByTestId('loading-modal')).toHaveTextContent(
 			/creating\.\.\./i
@@ -80,6 +89,103 @@ describe('BaseEventAnalysisPage', () => {
 			expect(Liferay.Util.navigate).toHaveBeenCalledWith('/events')
 		);
 	});
+
+	it.each([
+		[
+			'an error without a message key',
+			{
+				result: {
+					data: {createEventAnalysis: null},
+					errors: [{message: 'An unexpected error occurred.'}]
+				}
+			},
+			'danger',
+			'An unexpected error occurred.'
+		],
+		[
+			'a network error',
+			{error: new Error('Failed to fetch')},
+			'danger',
+			'An unexpected error occurred.'
+		],
+		[
+			'a name that is already used',
+			{
+				result: {
+					data: {createEventAnalysis: null},
+					errors: [
+						{
+							message: 'Name is already used',
+							messageKey: 'name-is-already-used'
+						}
+					]
+				}
+			},
+			'warning',
+			'This analysis name is currently in use. Please try a different one.'
+		]
+	])(
+		'shows an alert and stays on the page when saving fails with %s',
+		async (_, response, type, message) => {
+			renderPage(response);
+
+			saveAnalysis();
+
+			await waitFor(() =>
+				expect(Liferay.Util.openToast).toHaveBeenCalledWith(
+					expect.objectContaining({message, type})
+				)
+			);
+
+			await waitFor(() =>
+				expect(
+					screen.queryByTestId('loading-modal')
+				).not.toBeInTheDocument()
+			);
+
+			expect(Liferay.Util.navigate).not.toHaveBeenCalled();
+		}
+	);
+
+	it.each([
+		[
+			UserRoleNames.Administrator,
+			'Usage limit exceeded. Please contact your sales representative to upgrade the plan.'
+		],
+		[
+			UserRoleNames.Owner,
+			'Usage limit exceeded. Please contact your sales representative to upgrade the plan.'
+		],
+		[
+			UserRoleNames.Member,
+			'Usage limit exceeded. Please contact your workspace administrator to upgrade the plan.'
+		]
+	])(
+		'tells a user with the role %s who to contact when the usage limit is reached',
+		async (roleName, message) => {
+			mockCurrentUser({roleName});
+
+			renderPage({
+				result: {
+					data: {createEventAnalysis: null},
+					errors: [
+						{
+							message: 'An unexpected error occurred.',
+							messageKey: 'feature-usage-limit-exceeded'
+						}
+					]
+				}
+			});
+
+			saveAnalysis();
+
+			await waitFor(() =>
+				expect(Liferay.Util.openToast).toHaveBeenCalledWith(
+					expect.objectContaining({message, type: 'warning'})
+				)
+			);
+		}
+	);
 
 	it('does not rerender the editor while typing the title', async () => {
 		renderPage();
