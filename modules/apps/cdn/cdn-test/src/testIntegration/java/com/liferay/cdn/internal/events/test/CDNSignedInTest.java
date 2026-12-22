@@ -125,11 +125,11 @@ public class CDNSignedInTest {
 	}
 
 	private void _assertCookie(Cookie cookie) {
-		Assert.assertTrue(cookie.isHttpOnly());
+		Assert.assertEquals("Lax", cookie.getAttribute("SameSite"));
 		Assert.assertEquals(-1, cookie.getMaxAge());
 		Assert.assertEquals("/", cookie.getPath());
-		Assert.assertEquals("Lax", cookie.getAttribute("SameSite"));
 		Assert.assertEquals("true", cookie.getValue());
+		Assert.assertTrue(cookie.isHttpOnly());
 	}
 
 	private void _assertNoCookies() throws Exception {
