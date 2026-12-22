@@ -36,7 +36,6 @@ import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
@@ -140,7 +139,7 @@ public class AssetCreatorResourceTest extends BaseAssetCreatorResourceTestCase {
 
 		_testGetAssetCreatorsPage_assertAssetCreators(
 			assetCreatorResource.getAssetCreatorsPage(
-				null, "id in (" + user2.getUserId() + ")",
+				null, String.format("id in (%s)", user2.getUserId()),
 				Pagination.of(1, 100)));
 	}
 
@@ -192,10 +191,10 @@ public class AssetCreatorResourceTest extends BaseAssetCreatorResourceTestCase {
 		return _depotEntryLocalService.addDepotEntry(
 			TestPropsValues.getUserId(),
 			HashMapBuilder.put(
-				LocaleUtil.getDefault(), StringUtil.randomString()
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
 			HashMapBuilder.put(
-				LocaleUtil.getDefault(), StringUtil.randomString()
+				LocaleUtil.getDefault(), RandomTestUtil.randomString()
 			).build(),
 			DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
