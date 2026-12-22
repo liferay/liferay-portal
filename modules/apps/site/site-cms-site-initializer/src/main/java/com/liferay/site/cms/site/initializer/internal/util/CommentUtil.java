@@ -314,10 +314,10 @@ public class CommentUtil {
 			(ThemeDisplay)httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
 
+		String contentURL = getContentURL(classPK, themeDisplay);
+
 		Function<String, ServiceContext> serviceContextFunction =
 			new ServiceContextFunction(httpServletRequest);
-
-		String contentURL = getContentURL(classPK, themeDisplay);
 
 		return serviceContextFunction.andThen(
 			serviceContext -> {
