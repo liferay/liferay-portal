@@ -22,6 +22,7 @@ import com.liferay.osb.faro.web.internal.controller.api.HubSpotWebhookFaroContro
 import com.liferay.osb.faro.web.internal.controller.api.MarketoWebhookFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.RecommendationFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.ReportFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.StarredAccountsFaroController;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
@@ -207,6 +208,11 @@ public class OAuth2AuthorizationExpandoPortalInstanceLifecycleListener
 		{
 			"OAUTH2_" + ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING,
 			ReportFaroController.class.getName() + "*"
+		},
+		{
+			"OAUTH2_" + ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE,
+			StarredAccountsFaroController.class.getName() +
+				"#postStarredAccounts"
 		}
 	};
 

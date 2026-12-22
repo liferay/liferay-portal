@@ -14,6 +14,7 @@ import com.liferay.osb.faro.web.internal.controller.api.HubSpotWebhookFaroContro
 import com.liferay.osb.faro.web.internal.controller.api.MarketoWebhookFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.RecommendationFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.ReportFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.StarredAccountsFaroController;
 import com.liferay.osb.faro.web.internal.util.JSONUtil;
 
 import jakarta.ws.rs.core.Application;
@@ -51,6 +52,7 @@ public class ApiApplication extends Application {
 		singletons.add(_marketoWebhookFaroController);
 		singletons.add(_recommendationFaroController);
 		singletons.add(_reportFaroController);
+		singletons.add(_starredAccountsFaroController);
 
 		return singletons;
 	}
@@ -97,5 +99,8 @@ public class ApiApplication extends Application {
 
 	@Reference
 	private ReportFaroController _reportFaroController;
+
+	@Reference
+	private StarredAccountsFaroController _starredAccountsFaroController;
 
 }
