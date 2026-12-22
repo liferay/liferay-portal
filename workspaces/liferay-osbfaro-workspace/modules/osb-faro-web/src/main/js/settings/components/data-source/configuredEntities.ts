@@ -21,6 +21,10 @@ export const getMarketoCampaignConfiguredEntities = (
 	]),
 });
 
+export const hasMarketoCampaignLegacyConfiguration = (
+	dataSource: DataSource
+): boolean => Boolean(dataSource.provider?.get('contactsConfiguration'));
+
 export const getSalesforceConfiguredEntities = (
 	dataSource: DataSource
 ): ConfiguredEntities => ({

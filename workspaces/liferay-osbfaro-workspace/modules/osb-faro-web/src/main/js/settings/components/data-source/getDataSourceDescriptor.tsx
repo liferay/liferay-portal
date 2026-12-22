@@ -1,10 +1,13 @@
 import React, {ComponentProps, lazy} from 'react';
 import {ConnectorConfig} from 'settings/components/3rd-party-connector/types';
-import {DataSourceDescriptor, IntegrationType} from './types';
+import {DataSource} from 'shared/util/records';
+import {DataSourceDescriptor, DataSourcePage, IntegrationType} from './types';
 import {DataSourceTypes} from 'shared/util/constants';
 import {
 	getLiferayConfiguredEntities,
+	getMarketoCampaignConfiguredEntities,
 	getSalesforceConfiguredEntities,
+	hasMarketoCampaignLegacyConfiguration,
 } from './configuredEntities';
 import {getConnectorConfig} from 'settings/components/3rd-party-connector/registry';
 
@@ -27,6 +30,9 @@ const CSV = lazy(() => import('settings/pages/data-source/CSV'));
 const LiferayOverview = lazy(
 	() => import('settings/components/liferay/LiferayOverview')
 );
+const MarketoCampaignOverview = lazy(
+	() => import('settings/components/marketo/MarketoCampaignOverview')
+);
 const SalesforceOverview = lazy(
 	() => import('settings/components/salesforce/SalesforceOverview')
 );
@@ -42,8 +48,11 @@ const STANDALONE_DESCRIPTORS: DataSourceDescriptor[] = [
 		type: DataSourceTypes.Liferay,
 	},
 	{
+		getConfiguredEntities: getMarketoCampaignConfiguredEntities,
+		hasLegacyConfiguration: hasMarketoCampaignLegacyConfiguration,
 		integrationType: IntegrationType.AppConnector,
 		label: Liferay.Language.get('marketo-campaign'),
+		OverviewPage: MarketoCampaignOverview,
 		requiresLDP: true,
 		type: DataSourceTypes.MarketoCampaign,
 	},
@@ -113,6 +122,18 @@ export function getDataSourceDescriptor(
 	return STANDALONE_DESCRIPTORS.find(
 		(descriptor) => descriptor.type === type
 	);
+}
+
+export function getOverviewPage(
+	dataSource: DataSource
+): DataSourcePage | undefined {
+	const descriptor = getDataSourceDescriptor(dataSource.providerType);
+
+	if (descriptor?.hasLegacyConfiguration?.(dataSource) === false) {
+		return undefined;
+	}
+
+	return descriptor?.OverviewPage;
 }
 
 export function listStandaloneDescriptors(): DataSourceDescriptor[] {

@@ -5,11 +5,14 @@ import {getDataSourceStatusDisplay} from './getDataSourceStatusDisplay';
 export function getConfiguredEntitiesCount(
 	dataSource: DataSource
 ): number | null {
-	const getConfiguredEntities = getDataSourceDescriptor(
-		dataSource.providerType
-	)?.getConfiguredEntities;
+	const descriptor = getDataSourceDescriptor(dataSource.providerType);
 
-	if (!getConfiguredEntities) {
+	const getConfiguredEntities = descriptor?.getConfiguredEntities;
+
+	if (
+		!getConfiguredEntities ||
+		descriptor?.hasLegacyConfiguration?.(dataSource) === false
+	) {
 		return null;
 	}
 
