@@ -254,7 +254,9 @@ public class OAuth2FaroControllerTest {
 			_localOAuthClient.requestTokens(
 				oAuth2Application, clientCredentialUserId)
 		).thenReturn(
-			"{\"access_token\": \"" + _ACCESS_TOKEN + "\"}"
+			JSONUtil.put(
+				"access_token", _ACCESS_TOKEN
+			).toString()
 		);
 
 		Mockito.when(
