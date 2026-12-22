@@ -500,27 +500,36 @@ describe('useAIChat', () => {
 		});
 
 		it.each([
-			'L_EDIT_FRAGMENT',
-			'L_GENERATE_FIELD_VALUE',
-			'L_PAGE_BUILDER',
-			'L_SITE_BUILDER',
-			'L_TRANSLATE_CONTENT',
-		])(
-			'shows the answer of %s whole, because it is structured',
-			async (agentDefinitionExternalReferenceCode) => {
-				const {fakeEventSource, result} = await renderSubscribed();
-
-				emitAnswer(fakeEventSource, {
+			[
+				'content drafts',
+				{
+					data: '- [A blog](http://localhost:8080/c/cms/edit_content_item?externalReferenceCode=a-blog)',
+				},
+			],
+			[
+				'field values',
+				{
 					agentDefinitionExternalReferenceCodes: [
-						agentDefinitionExternalReferenceCode,
+						'L_GENERATE_FIELD_VALUE',
 					],
 					data: '{"title": "A title"}',
-				});
+				},
+			],
+			[
+				'fragment code',
+				{
+					agentDefinitionExternalReferenceCodes: ['L_EDIT_FRAGMENT'],
+					data: '{"html": "<div></div>", "summary": "A summary"}',
+				},
+			],
+		])('shows the %s answer whole', async (_, answer) => {
+			const {fakeEventSource, result} = await renderSubscribed();
 
-				expect(result.current.messages).toHaveLength(1);
-				expect(result.current.revealingAnswer).toBeNull();
-			}
-		);
+			emitAnswer(fakeEventSource, answer);
+
+			expect(result.current.messages).toHaveLength(1);
+			expect(result.current.revealingAnswer).toBeNull();
+		});
 
 		it('shows the answer whole when another answer arrives', async () => {
 			const {fakeEventSource, result} = await renderSubscribed();

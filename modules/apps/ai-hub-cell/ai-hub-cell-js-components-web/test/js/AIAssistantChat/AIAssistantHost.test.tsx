@@ -1435,9 +1435,9 @@ describe('AIAssistantHost', () => {
 					'Chat Message Sent',
 					JSON.stringify({
 						agentDefinitionExternalReferenceCodes: [
-							'L_TRANSLATE_CONTENT',
+							'L_EDIT_FRAGMENT',
 						],
-						data: 'Here are your tags',
+						data: '{"html": "<div></div>", "summary": "Here are your tags"}',
 					})
 				);
 			});
