@@ -3,21 +3,8 @@ import React, {useEffect, useRef, useState} from 'react';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
 import {CopyInputValue} from '../CopyInputValue';
-import {ExpirationPeriod} from 'shared/util/constants';
-import {
-	fetchDataSourceTokens,
-	generateDataSourceToken,
-} from 'shared/api/connector';
-import {isExpired} from 'settings/apis/pages/AccessTokenList';
+import {generateConnectorToken} from 'shared/api/connector';
 import {Text} from '@clayui/core';
-
-interface IDataSourceToken {
-	createDate: string;
-	expirationDate: string;
-	lastAccessDate: string | null;
-	ownerName?: string;
-	token: string;
-}
 
 const MASK = '••••••••••••';
 
@@ -25,14 +12,12 @@ const maskToken = (token: string) => `${MASK}${token.slice(-4)}`;
 
 interface IDataSourceTokenSectionProps {
 	canManageTokens: boolean;
-	dataSourceId: string;
 	groupId: string;
 	type: string;
 }
 
 const DataSourceTokenSection: React.FC<IDataSourceTokenSectionProps> = ({
 	canManageTokens,
-	dataSourceId,
 	groupId,
 	type,
 }) => {
@@ -48,34 +33,11 @@ const DataSourceTokenSection: React.FC<IDataSourceTokenSectionProps> = ({
 
 		requested.current = true;
 
-		const findActiveToken = async () => {
-			const tokens: IDataSourceToken[] = await fetchDataSourceTokens({
-				dataSourceId,
-				groupId,
-				type,
-			});
-
-			return (Array.isArray(tokens) ? tokens : []).find(
-				({expirationDate}) => !isExpired(expirationDate)
-			);
-		};
-
 		const loadToken = async () => {
 			try {
-				let activeToken = await findActiveToken();
+				const data = await generateConnectorToken({groupId, type});
 
-				if (!activeToken) {
-					await generateDataSourceToken({
-						dataSourceId,
-						expiresIn: ExpirationPeriod.In1Year,
-						groupId,
-						type,
-					});
-
-					activeToken = await findActiveToken();
-				}
-
-				setToken(activeToken?.token ?? '');
+				setToken(data?.token ?? '');
 			}
 			catch (error) {
 				addAlert({
@@ -94,7 +56,7 @@ const DataSourceTokenSection: React.FC<IDataSourceTokenSectionProps> = ({
 		};
 
 		loadToken();
-	}, [canManageTokens, dataSourceId, groupId, type]);
+	}, [canManageTokens, groupId, type]);
 
 	if (!canManageTokens) {
 		return (

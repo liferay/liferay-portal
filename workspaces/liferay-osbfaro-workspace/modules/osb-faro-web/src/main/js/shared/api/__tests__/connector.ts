@@ -4,11 +4,9 @@ import sendRequest from 'shared/util/request';
 import {
 	createConnector,
 	fetchConnectorEntityCount,
-	fetchDataSourceTokens,
 	fetchEnabledProviderTypes,
 	fetchStarredAccountsCounts,
 	generateConnectorToken,
-	generateDataSourceToken,
 	updateConnector,
 } from '../connector';
 
@@ -165,31 +163,6 @@ describe('Connector API', () => {
 			expect(sendRequest).toHaveBeenCalledWith({
 				method: 'GET',
 				path: 'contacts/23/data-source-metrics/99/starred_accounts_counts',
-			});
-		});
-
-		it('lists and generates the tokens of one data source', () => {
-			fetchDataSourceTokens({
-				dataSourceId: '99',
-				groupId: '23',
-				type: 'starred_accounts',
-			});
-
-			expect(sendRequest).toHaveBeenCalledWith({
-				method: 'GET',
-				path: 'main/23/oauth2/tokens?type=starred_accounts&dataSourceId=99',
-			});
-
-			generateDataSourceToken({
-				dataSourceId: '99',
-				expiresIn: '31557600',
-				groupId: '23',
-				type: 'starred_accounts',
-			});
-
-			expect(sendRequest).toHaveBeenCalledWith({
-				method: 'POST',
-				path: 'main/23/oauth2/tokens/new?type=starred_accounts&dataSourceId=99&expiresIn=31557600',
 			});
 		});
 	});

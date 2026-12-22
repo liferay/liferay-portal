@@ -89,10 +89,9 @@ jest.mock(
 	'settings/components/3rd-party-connector/DataSourceTokenSection',
 	() => ({
 		__esModule: true,
-		default: ({canManageTokens, dataSourceId, type}: any) => (
+		default: ({canManageTokens, type}: any) => (
 			<div
 				data-can-manage={String(canManageTokens)}
-				data-source-id={dataSourceId}
 				data-testid="data-source-token-section"
 				data-type={type}
 			/>
@@ -638,18 +637,18 @@ describe('ConnectorOverview', () => {
 		});
 	});
 
-	describe('Config with tokens per data source', () => {
-		const tokenConfig = () =>
+	describe('Config with data source details', () => {
+		const detailsConfig = () =>
 			buildConfig({
 				displayName: 'Starred Accounts',
 				endpointPath: (id) => `/api/starred_accounts/${id}`,
+				showDataSourceDetails: true,
 				slug: 'starred_accounts',
-				tokenPerDataSource: true,
 			});
 
-		it('shows the data source details and hands the token section the data source, the type and the admin role', () => {
+		it('shows the data source details and hands the token section the type and the admin role', () => {
 			const {getByLabelText, getByTestId, getByText} = renderOverview({
-				config: tokenConfig(),
+				config: detailsConfig(),
 			});
 
 			expect(getByText(/^data source details$/i)).toBeInTheDocument();
@@ -662,7 +661,6 @@ describe('ConnectorOverview', () => {
 
 			const section = getByTestId('data-source-token-section');
 
-			expect(section.getAttribute('data-source-id')).toBe('ds-1');
 			expect(section.getAttribute('data-type')).toBe('starred_accounts');
 			expect(section.getAttribute('data-can-manage')).toBe('true');
 			expect(generateConnectorToken).not.toHaveBeenCalled();
@@ -673,7 +671,7 @@ describe('ConnectorOverview', () => {
 
 			const {getByText} = renderOverview({
 				config: {
-					...tokenConfig(),
+					...detailsConfig(),
 					activeFromCreation: true,
 					entities: [{entity: Entity.Accounts}],
 					syncingAlertMessage: 'Items are being ingested.',

@@ -62,7 +62,6 @@ const DataSourceAuthentication: React.FC<IDataSourceAuthenticationProps> = ({
 				<ClayLayout.Col size={6}>
 					<DataSourceTokenSection
 						canManageTokens={canManageTokens}
-						dataSourceId={dataSourceId}
 						groupId={groupId}
 						type={config.slug}
 					/>

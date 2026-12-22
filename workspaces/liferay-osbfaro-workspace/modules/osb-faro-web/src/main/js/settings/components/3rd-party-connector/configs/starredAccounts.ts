@@ -55,12 +55,12 @@ const starredAccountsConfig: ConnectorConfig = {
 	requiresFeature: true,
 	requiresLDP: true,
 	showActiveEntityStatus: true,
+	showDataSourceDetails: true,
 	singleton: false,
 	slug: SLUG,
 	syncingAlertMessage: Liferay.Language.get(
 		'your-data-may-take-some-time-to-appear-as-items-are-ingested'
 	),
-	tokenPerDataSource: true,
 	type: DataSourceTypes.StarredAccounts,
 };
 

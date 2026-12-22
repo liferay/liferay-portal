@@ -104,29 +104,6 @@ export function fetchStarredAccountsCounts({
 	});
 }
 
-export function fetchDataSourceTokens({
-	dataSourceId,
-	groupId,
-	type,
-}: RESTParams & {dataSourceId: string; type: string}) {
-	return sendRequest({
-		method: 'GET',
-		path: `main/${groupId}/oauth2/tokens?type=${type}&dataSourceId=${dataSourceId}`,
-	});
-}
-
-export function generateDataSourceToken({
-	dataSourceId,
-	expiresIn,
-	groupId,
-	type,
-}: RESTParams & {dataSourceId: string; expiresIn: string; type: string}) {
-	return sendRequest({
-		method: 'POST',
-		path: `main/${groupId}/oauth2/tokens/new?type=${type}&dataSourceId=${dataSourceId}&expiresIn=${expiresIn}`,
-	});
-}
-
 export function generateConnectorToken({
 	groupId,
 	type,

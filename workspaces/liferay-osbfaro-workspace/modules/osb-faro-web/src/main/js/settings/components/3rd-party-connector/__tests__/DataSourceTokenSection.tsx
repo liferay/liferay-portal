@@ -1,14 +1,11 @@
 import DataSourceTokenSection from '../DataSourceTokenSection';
 import React from 'react';
-import {
-	fetchDataSourceTokens,
-	generateDataSourceToken,
-} from 'shared/api/connector';
-import {render} from '@testing-library/react';
+import {addAlert} from 'shared/util/alerts';
+import {generateConnectorToken} from 'shared/api/connector';
+import {render, waitFor} from '@testing-library/react';
 
 jest.mock('shared/api/connector', () => ({
-	fetchDataSourceTokens: jest.fn(),
-	generateDataSourceToken: jest.fn(),
+	generateConnectorToken: jest.fn(),
 }));
 
 jest.mock('shared/util/alerts', () => ({
@@ -23,21 +20,9 @@ jest.mock('settings/components/CopyInputValue', () => ({
 	),
 }));
 
-const FUTURE = '2099-12-18T19:00:00.000Z';
-
-const buildToken = (overrides = {}) => ({
-	createDate: '2026-12-18T19:00:00.000Z',
-	expirationDate: FUTURE,
-	lastAccessDate: null,
-	ownerName: 'Jane Doe',
-	token: 'abcdef1234567c21',
-	...overrides,
-});
-
 const Section = ({canManageTokens = true}) => (
 	<DataSourceTokenSection
 		canManageTokens={canManageTokens}
-		dataSourceId="ds-1"
 		groupId="23"
 		type="starred_accounts"
 	/>
@@ -45,18 +30,14 @@ const Section = ({canManageTokens = true}) => (
 
 describe('DataSourceTokenSection', () => {
 	beforeEach(() => {
-		(fetchDataSourceTokens as jest.Mock).mockReset();
-		(generateDataSourceToken as jest.Mock).mockReset();
-
-		(fetchDataSourceTokens as jest.Mock).mockResolvedValue([]);
-		(generateDataSourceToken as jest.Mock).mockResolvedValue({});
+		(addAlert as jest.Mock).mockClear();
+		(generateConnectorToken as jest.Mock).mockReset();
+		(generateConnectorToken as jest.Mock).mockResolvedValue({
+			token: 'abcdef1234567c21',
+		});
 	});
 
-	it('generates a token of 1 year for an admin who has none, then shows it masked and copyable', async () => {
-		(fetchDataSourceTokens as jest.Mock)
-			.mockResolvedValueOnce([])
-			.mockResolvedValueOnce([buildToken()]);
-
+	it('shows the token of the workspace masked and copyable for an admin', async () => {
 		const {findByTestId} = render(<Section />);
 
 		const input = await findByTestId('copy-input-value');
@@ -64,25 +45,33 @@ describe('DataSourceTokenSection', () => {
 		expect(input.textContent).toContain('••••••••••••7c21');
 		expect(input.textContent).not.toContain('abcdef1234567c21');
 		expect(input.getAttribute('data-value')).toBe('abcdef1234567c21');
-		expect(fetchDataSourceTokens).toHaveBeenCalledWith({
-			dataSourceId: 'ds-1',
-			groupId: '23',
-			type: 'starred_accounts',
-		});
-		expect(generateDataSourceToken).toHaveBeenCalledTimes(1);
-		expect(generateDataSourceToken).toHaveBeenCalledWith({
-			dataSourceId: 'ds-1',
-			expiresIn: '31557600',
+		expect(generateConnectorToken).toHaveBeenCalledTimes(1);
+		expect(generateConnectorToken).toHaveBeenCalledWith({
 			groupId: '23',
 			type: 'starred_accounts',
 		});
 	});
 
+	it('shows an alert and no token when the request fails', async () => {
+		(generateConnectorToken as jest.Mock).mockRejectedValue(
+			new Error('Request failed')
+		);
+
+		const {queryByTestId} = render(<Section />);
+
+		await waitFor(() =>
+			expect(addAlert).toHaveBeenCalledWith(
+				expect.objectContaining({message: 'Request failed'})
+			)
+		);
+
+		expect(queryByTestId('copy-input-value')).not.toBeInTheDocument();
+	});
+
 	it('does not request or generate tokens for a member who is not an admin', () => {
 		const {getByText} = render(<Section canManageTokens={false} />);
 
-		expect(fetchDataSourceTokens).not.toHaveBeenCalled();
-		expect(generateDataSourceToken).not.toHaveBeenCalled();
+		expect(generateConnectorToken).not.toHaveBeenCalled();
 		expect(
 			getByText(
 				/^only workspace administrators can manage api tokens\.$/i

@@ -80,12 +80,11 @@ export interface ConnectorConfig {
 
 	requiresLDP?: boolean;
 	showActiveEntityStatus?: boolean;
+	showDataSourceDetails?: boolean;
 	singleton?: boolean;
 	slug: string;
 
 	syncingAlertMessage?: string;
-
-	tokenPerDataSource?: boolean;
 
 	type: string;
 }

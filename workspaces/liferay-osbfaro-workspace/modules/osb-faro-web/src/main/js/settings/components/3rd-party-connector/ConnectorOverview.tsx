@@ -93,7 +93,7 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 
 	useEffect(() => {
 		if (
-			config.tokenPerDataSource ||
+			config.showDataSourceDetails ||
 			connectorStatus === ConnectorStatus.Disconnected
 		) {
 			return;
@@ -120,7 +120,7 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 		};
 
 		fetchConnectorTokenForGroup();
-	}, [config.tokenPerDataSource, config.slug, connectorStatus, groupId]);
+	}, [config.showDataSourceDetails, config.slug, connectorStatus, groupId]);
 
 	const handleGenerateToken = async () => {
 		try {
@@ -190,7 +190,7 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 			<DataSourceEditableTitle
 				dataSource={dataSource}
 				description={
-					config.tokenPerDataSource
+					config.showDataSourceDetails
 						? undefined
 						: `${Liferay.Language.get('id').toUpperCase()}: ${
 								dataSource.id
@@ -208,7 +208,7 @@ const ConnectorOverview: React.FC<IConnectorOverviewProps> = ({
 			/>
 
 			<Card title={Liferay.Language.get('authentication')}>
-				{config.tokenPerDataSource ? (
+				{config.showDataSourceDetails ? (
 					<DataSourceAuthentication
 						canManageTokens={currentUser.isAdmin()}
 						config={config}
