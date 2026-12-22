@@ -10454,7 +10454,15 @@ ${output.content}</echo>
 					</then>
 				</if>
 
-				<ant antfile="${liferay.portal.public.dir}/build.xml" dir="${liferay.portal.public.dir}" inheritall="false" target="all" />
+				<for list="${liferay.portal.public.private.dirs}" param="private.dir">
+					<sequential>
+						<delete dir="${liferay.portal.public.dir}/@{private.dir}" />
+					</sequential>
+				</for>
+
+				<ant antfile="${liferay.portal.public.dir}/build.xml" dir="${liferay.portal.public.dir}" inheritall="false" target="all">
+					<property name="build.profile" value="portal" />
+				</ant>
 			</test-action>
 		</run-batch-test>
 	</target>
