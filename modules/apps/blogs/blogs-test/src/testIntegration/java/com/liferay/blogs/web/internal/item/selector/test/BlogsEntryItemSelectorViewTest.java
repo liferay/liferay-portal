@@ -108,6 +108,12 @@ public class BlogsEntryItemSelectorViewTest {
 		mockHttpServletRequest.setMethod(HttpMethods.GET);
 		mockHttpServletRequest.setParameter("displayStyle", "descriptive");
 
+		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
+			new MockLiferayPortletRenderRequest();
+
+		mockLiferayPortletRenderRequest.setAttribute(
+			WebKeys.PORTLET_ID, ItemSelectorPortletKeys.ITEM_SELECTOR);
+
 		ThemeDisplay themeDisplay = new ThemeDisplay();
 
 		themeDisplay.setCompany(
@@ -118,13 +124,9 @@ public class BlogsEntryItemSelectorViewTest {
 		themeDisplay.setScopeGroupId(_group.getGroupId());
 		themeDisplay.setUser(TestPropsValues.getUser());
 
-		MockLiferayPortletRenderRequest mockLiferayPortletRenderRequest =
-			new MockLiferayPortletRenderRequest();
-
-		mockLiferayPortletRenderRequest.setAttribute(
-			WebKeys.PORTLET_ID, ItemSelectorPortletKeys.ITEM_SELECTOR);
 		mockLiferayPortletRenderRequest.setAttribute(
 			WebKeys.THEME_DISPLAY, themeDisplay);
+
 		mockLiferayPortletRenderRequest.setAttribute(
 			"null-" + WebKeys.CURRENT_PORTLET_URL, new MockLiferayPortletURL());
 
