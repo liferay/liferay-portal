@@ -38,6 +38,8 @@ Illustration.argTypes = {
 		control: {type: 'select'},
 		options: [
 			'action-toolbar',
+			'add-space',
+			'add-space-members',
 			'ai-burst',
 			'ai-chat',
 			'ai-prompt',

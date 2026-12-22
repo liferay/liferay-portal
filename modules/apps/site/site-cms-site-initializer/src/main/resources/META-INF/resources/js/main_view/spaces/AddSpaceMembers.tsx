@@ -4,6 +4,7 @@
  */
 
 import ClayButton from '@clayui/button';
+import ClayIcon from '@clayui/icon';
 import ClayLayout from '@clayui/layout';
 import {
 	ILearnResourceContext,
@@ -13,7 +14,6 @@ import {navigate, sub} from 'frontend-js-web';
 import React, {useState} from 'react';
 
 import AddMembersInput from '../../common/components/AddMembersInput';
-import {getImage} from '../../common/utils/getImage';
 import {NewSpaceFormSection} from './NewSpaceFormSection';
 import {SPACE_MEMBERS_CONFIG} from './spaceMembersConfig';
 
@@ -90,10 +90,12 @@ export function AddSpaceMembers({
 
 			<ClayLayout.Col className="d-lg-flex d-none" lg={6}>
 				<div className="border overflow-hidden rounded-lg">
-					<img
-						alt=""
-						src={getImage('add_space_members_illustration.svg')}
-					></img>
+					<ClayIcon
+						height="928"
+						illustration
+						symbol="add-space-members"
+						width="1450"
+					/>
 				</div>
 			</ClayLayout.Col>
 		</ClayLayout.Row>

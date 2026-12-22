@@ -4,6 +4,7 @@
  */
 
 import ClayButton from '@clayui/button';
+import ClayIcon from '@clayui/icon';
 import ClayLayout from '@clayui/layout';
 import ClayLink from '@clayui/link';
 import {useFormik} from 'formik';
@@ -22,7 +23,6 @@ import {
 import SpaceService from '../../common/services/SpaceService';
 import {LogoColor} from '../../common/types/Space';
 import focusInvalidElement from '../../common/utils/focusInvalidElement';
-import {getImage} from '../../common/utils/getImage';
 import {NewSpaceFormSection} from './NewSpaceFormSection';
 import BaseFields from './SpaceBaseFields';
 
@@ -158,10 +158,12 @@ const NewSpace = (props: NewSpaceProps) => {
 
 			<ClayLayout.Col className="d-lg-flex d-none" lg={6}>
 				<div className="border overflow-hidden rounded-lg">
-					<img
-						alt=""
-						src={getImage('create_space_step_one_illustration.svg')}
-					></img>
+					<ClayIcon
+						height="928"
+						illustration
+						symbol="add-space"
+						width="1450"
+					/>
 				</div>
 			</ClayLayout.Col>
 		</ClayLayout.Row>
