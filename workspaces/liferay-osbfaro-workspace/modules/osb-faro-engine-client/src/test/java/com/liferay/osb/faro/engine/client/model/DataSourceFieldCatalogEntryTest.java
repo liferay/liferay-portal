@@ -31,8 +31,7 @@ public class DataSourceFieldCatalogEntryTest {
 	@Test
 	public void testIsSelectable() throws Exception {
 		DataSourceFieldCatalogEntry dataSourceFieldCatalogEntry =
-			new ObjectMapper(
-			).readValue(
+			_objectMapper.readValue(
 				JSONUtil.put(
 					"name", RandomTestUtil.randomString()
 				).put(
@@ -43,5 +42,7 @@ public class DataSourceFieldCatalogEntryTest {
 
 		Assert.assertTrue(dataSourceFieldCatalogEntry.isSelectable());
 	}
+
+	private static final ObjectMapper _objectMapper = new ObjectMapper();
 
 }
