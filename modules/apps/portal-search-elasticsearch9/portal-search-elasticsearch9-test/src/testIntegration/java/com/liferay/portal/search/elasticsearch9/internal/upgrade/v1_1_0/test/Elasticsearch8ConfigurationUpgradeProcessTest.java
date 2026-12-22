@@ -107,7 +107,7 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			_CLASS_NAME_ELASTICSEARCH7_CONFIGURATION);
 		_updateConnectionConfiguration(
 			_CLASS_NAME_ELASTICSEARCH7_CONNECTION_CONFIGURATION,
-			RandomTestUtil.randomString());
+			"http://localhost:9202");
 
 		_upgrade(
 			"com.liferay.portal.search.elasticsearch9.internal.upgrade." +
