@@ -16,6 +16,7 @@ import com.liferay.commerce.service.persistence.CommerceAddressRestrictionPersis
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -280,6 +281,30 @@ public class CommerceShippingMethodServiceImpl
 		_checkCommerceChannel(ActionKeys.VIEW, groupId);
 
 		return commerceShippingMethodPersistence.countByGroupId(groupId);
+	}
+
+	@Override
+	public CommerceShippingMethod getOrAddEmptyCommerceShippingMethod(
+			String externalReferenceCode, String engineKey, long groupId)
+		throws PortalException {
+
+		PermissionChecker permissionChecker = getPermissionChecker();
+
+		CommerceShippingMethod commerceShippingMethod =
+			commerceShippingMethodService.
+				fetchCommerceShippingMethodByExternalReferenceCode(
+					externalReferenceCode, permissionChecker.getCompanyId());
+
+		if (commerceShippingMethod != null) {
+			return commerceShippingMethod;
+		}
+
+		_checkCommerceChannel(ActionKeys.UPDATE, groupId);
+
+		return commerceShippingMethodLocalService.
+			getOrAddEmptyCommerceShippingMethod(
+				externalReferenceCode, permissionChecker.getCompanyId(),
+				engineKey, groupId, permissionChecker.getUserId());
 	}
 
 	@Override
