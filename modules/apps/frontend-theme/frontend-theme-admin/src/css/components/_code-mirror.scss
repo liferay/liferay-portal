@@ -1,0 +1,105 @@
+.CodeMirror.cm-s-default {
+	background-color: $white;
+	color: $gray-900;
+
+	.CodeMirror-gutters {
+		background-color: $gray-100;
+		border-right-color: $gray-300;
+	}
+
+	.CodeMirror-linenumber {
+		color: $gray-600;
+	}
+
+	.CodeMirror-cursor {
+		border-left-color: $gray-900;
+	}
+
+	.CodeMirror-selected {
+		background: $gray-300;
+	}
+
+	&.CodeMirror-focused .CodeMirror-selected {
+		background: $primary-l3;
+	}
+
+	.cm-header {
+		color: $blue-d2;
+	}
+
+	.cm-quote {
+		color: $green-d1;
+	}
+
+	.cm-negative {
+		color: $red-d1;
+	}
+
+	.cm-positive {
+		color: $green-d1;
+	}
+
+	.cm-keyword {
+		color: $purple-d3;
+	}
+
+	.cm-atom {
+		color: $indigo-d3;
+	}
+
+	.cm-number {
+		color: $teal-d2;
+	}
+
+	.cm-def {
+		color: $indigo-d2;
+	}
+
+	.cm-variable-3,
+	.cm-type {
+		color: $teal-d1;
+	}
+
+	.cm-comment {
+		color: $orange-d2;
+	}
+
+	.cm-string {
+		color: $red-d2;
+	}
+
+	.cm-string-2 {
+		color: $orange-d1;
+	}
+
+	.cm-meta,
+	.cm-qualifier {
+		color: $gray-700;
+	}
+
+	.cm-builtin {
+		color: $purple-d2;
+	}
+
+	.cm-bracket {
+		color: $gray-600;
+	}
+
+	.cm-tag {
+		color: $green-d2;
+	}
+
+	.cm-attribute,
+	.cm-link {
+		color: $blue-d2;
+	}
+
+	.cm-hr {
+		color: $gray-600;
+	}
+
+	.cm-error,
+	.cm-invalidchar {
+		color: $red-d1;
+	}
+}

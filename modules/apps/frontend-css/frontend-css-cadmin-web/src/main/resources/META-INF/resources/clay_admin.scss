@@ -395,16 +395,18 @@ html#{$cadmin-selector} {
 		}
 
 		.CodeMirror {
+			background-color: $cadmin-white;
+			color: $cadmin-gray-900;
 			font-family: monospace;
 
 			.CodeMirror-gutters {
-				background-color: #f7f7f7;
-				border-right: 1px solid #ddd;
+				background-color: $cadmin-gray-100;
+				border-right: 1px solid $cadmin-gray-300;
 				min-height: 100%;
 			}
 
 			.CodeMirror-linenumber {
-				color: #999;
+				color: $cadmin-gray-600;
 				font-size: 14px;
 				min-width: 20px;
 				padding: 0 3px 0 5px;
@@ -412,7 +414,7 @@ html#{$cadmin-selector} {
 			}
 
 			.CodeMirror-cursor {
-				border-left: 1px solid $cadmin-black;
+				border-left: 1px solid $cadmin-gray-900;
 			}
 
 			.CodeMirror-scroll {
@@ -453,7 +455,7 @@ html#{$cadmin-selector} {
 			}
 
 			.CodeMirror-selected {
-				background: #d9d9d9;
+				background: $cadmin-gray-300;
 			}
 
 			&.CodeMirror-wrap pre.CodeMirror-line,
@@ -464,73 +466,73 @@ html#{$cadmin-selector} {
 			}
 
 			&.CodeMirror-focused .CodeMirror-selected {
-				background: #d7d4f0;
+				background: $cadmin-primary-l3;
 			}
 
 			&.cm-s-default {
 				.cm-error,
 				.cm-invalidchar {
-					color: #f00;
+					color: $cadmin-red-d1;
 				}
 				.cm-header {
-					color: blue;
+					color: $cadmin-blue-d2;
 				}
 				.cm-quote {
-					color: #090;
+					color: $cadmin-green-d1;
 				}
 				.cm-keyword {
-					color: #708;
+					color: $cadmin-purple-d3;
 				}
 				.cm-atom {
-					color: #219;
+					color: $cadmin-indigo-d3;
 				}
 				.cm-number {
-					color: #164;
+					color: $cadmin-teal-d2;
 				}
 				.cm-def {
-					color: #00f;
+					color: $cadmin-indigo-d2;
 				}
 				.cm-variable-3,
 				.cm-type {
-					color: #085;
+					color: $cadmin-teal-d1;
 				}
 				.cm-comment {
-					color: #a50;
+					color: $cadmin-orange-d2;
 				}
 				.cm-string {
-					color: #a11;
+					color: $cadmin-red-d2;
 				}
 				.cm-string-2 {
-					color: #f50;
+					color: $cadmin-orange-d1;
 				}
 				.cm-qualifier,
 				.cm-meta {
-					color: #555;
+					color: $cadmin-gray-700;
 				}
 				.cm-builtin {
-					color: #30a;
+					color: $cadmin-purple-d2;
 				}
 				.cm-bracket {
-					color: #997;
+					color: $cadmin-gray-600;
 				}
 				.cm-tag {
-					color: #170;
+					color: $cadmin-green-d2;
 				}
 				.cm-link,
 				.cm-attribute {
-					color: #00c;
+					color: $cadmin-blue-d2;
 				}
 				.cm-hr {
-					color: #999;
+					color: $cadmin-gray-600;
 				}
 			}
 
 			.cm-negative {
-				color: #d44;
+				color: $cadmin-red-d1;
 			}
 
 			.cm-positive {
-				color: #292;
+				color: $cadmin-green-d1;
 			}
 
 			.cm-header,
