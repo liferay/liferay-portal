@@ -22,7 +22,9 @@ export class NodePropertiesSidebarPage {
 	readonly notificationPage: NotificationSectionPage;
 	readonly page: Page;
 	readonly roleNameInput: Locator;
+	readonly sidebar: Locator;
 	readonly sidebarBackButton: Locator;
+	readonly sidebarHeader: Locator;
 	readonly sideBarNodes: Locator;
 	readonly timerPage: TimerPage;
 
@@ -47,9 +49,11 @@ export class NodePropertiesSidebarPage {
 		this.notificationPage = new NotificationSectionPage(page);
 		this.page = page;
 		this.roleNameInput = page.getByLabel('Role Name').first();
+		this.sidebar = page.locator('.diagram-builder .sidebar');
 		this.sidebarBackButton = page
 			.locator('div.sidebar-header')
 			.getByRole('button', {name: 'Back'});
+		this.sidebarHeader = this.sidebar.locator('.sidebar-header');
 		this.sideBarNodes = page.locator('div.sidebar-body div.base-node');
 		this.timerPage = new TimerPage(page);
 		this.actionPage = new ActionPage(page);

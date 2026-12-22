@@ -113,3 +113,63 @@ test.describe('Manage start node', () => {
 		).toBeVisible();
 	});
 });
+
+test.describe('Manage task node', () => {
+	test(
+		'shows which node is being edited in the properties panel',
+		{tag: '@LPD-120363'},
+		async ({
+			diagramViewPage,
+			nodePropertiesSidebarPage,
+			processBuilderPage,
+		}) => {
+			const {nodeLabelInput, sidebar, sidebarHeader} =
+				nodePropertiesSidebarPage;
+
+			await test.step('Open a workflow definition', async () => {
+				await processBuilderPage.goto();
+
+				await processBuilderPage.clickWorkflowDefinitionName(
+					workflowDefinitionName
+				);
+			});
+
+			await test.step('Open the task node and check the panel width, node type, and help icon', async () => {
+				await diagramViewPage.clickNode('review');
+
+				await expect(sidebar).toHaveCSS('width', '480px');
+				await expect(
+					sidebarHeader.getByText('Task', {exact: true})
+				).toBeVisible();
+				await expect(
+					sidebarHeader.getByRole('img', {
+						name: 'Ask a user to work on the item.',
+					})
+				).toBeVisible();
+			});
+
+			await test.step('Enter a long label and check that it stays on one line in the header', async () => {
+				const label = sidebarHeader.getByText('review', {exact: true});
+
+				const {height} = await label.boundingBox();
+
+				const longLabel = 'Review the content before publishing it. '
+					.repeat(5)
+					.trim();
+
+				await nodeLabelInput.fill(longLabel);
+
+				const longLabelHeading = sidebarHeader.getByText(longLabel, {
+					exact: true,
+				});
+
+				await expect(longLabelHeading).toBeVisible();
+				await expect(longLabelHeading).toHaveCSS(
+					'height',
+					`${height}px`
+				);
+				await expect(sidebar).toHaveCSS('width', '480px');
+			});
+		}
+	);
+});
