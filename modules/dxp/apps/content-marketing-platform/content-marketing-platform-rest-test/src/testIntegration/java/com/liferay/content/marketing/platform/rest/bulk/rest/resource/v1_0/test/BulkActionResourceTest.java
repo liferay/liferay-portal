@@ -116,7 +116,7 @@ public class BulkActionResourceTest {
 	@Test
 	public void testPostBulkAction() throws Exception {
 		_testPostBulkActionWithTypeAddObjectToProject();
-		_testPostBulkActionWithTypeDelete();
+		_testPostBulkActionWithTypeDeleteObject();
 	}
 
 	private DepotEntry _addDepotEntry() throws Exception {
@@ -318,7 +318,7 @@ public class BulkActionResourceTest {
 			cmsBasicWebContentObjectEntries);
 	}
 
-	private void _testPostBulkActionWithTypeDelete() throws Exception {
+	private void _testPostBulkActionWithTypeDeleteObject() throws Exception {
 		ObjectEntry cmpProjectObjectEntry =
 			CMPTestUtil.addCMPProjectObjectEntry();
 
