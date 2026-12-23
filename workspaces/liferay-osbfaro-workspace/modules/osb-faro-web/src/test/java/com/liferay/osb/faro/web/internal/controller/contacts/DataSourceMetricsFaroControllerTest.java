@@ -69,9 +69,9 @@ public class DataSourceMetricsFaroControllerTest {
 	}
 
 	@Test
-	public void testGetStarredAccountsCounts() throws Exception {
+	public void testGetImportedAccountsCounts() throws Exception {
 		String dataSourceId = RandomTestUtil.randomString();
-		Map<String, Object> starredAccountsCounts =
+		Map<String, Object> importedAccountsCounts =
 			HashMapBuilder.<String, Object>put(
 				RandomTestUtil.randomString(), RandomTestUtil.randomLong()
 			).put(
@@ -81,17 +81,17 @@ public class DataSourceMetricsFaroControllerTest {
 			).build();
 
 		Mockito.when(
-			_contactsEngineClient.getDataSourceMetricsStarredAccountsCounts(
+			_contactsEngineClient.getDataSourceMetricsImportedAccountsCounts(
 				_faroProject, dataSourceId)
 		).thenReturn(
-			starredAccountsCounts
+			importedAccountsCounts
 		);
 
 		long groupId = RandomTestUtil.randomLong();
 
 		Assert.assertSame(
-			starredAccountsCounts,
-			_dataSourceMetricsFaroController.getStarredAccountsCounts(
+			importedAccountsCounts,
+			_dataSourceMetricsFaroController.getImportedAccountsCounts(
 				groupId, dataSourceId));
 
 		Mockito.verify(
