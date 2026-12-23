@@ -11,6 +11,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -42,6 +46,24 @@ public class JobCacheUtilTest extends com.liferay.jenkins.results.parser.Test {
 			"cloud.ci.s3.bucket.job.cache.path", _JOB_CACHE_PATH);
 
 		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
+	}
+
+	@After
+	@Override
+	public void tearDown() {
+		super.tearDown();
+
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitDirectoriesJSONArray", null);
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitWorkingDirectoriesJSONArray",
+			null);
+
+		Map<String, WorkspaceGitRepository> workspaceGitRepositories =
+			ReflectionTestUtil.getFieldValue(
+				GitRepositoryFactory.class, "_workspaceGitRepositories");
+
+		workspaceGitRepositories.clear();
 	}
 
 	@Test
@@ -154,6 +176,60 @@ public class JobCacheUtilTest extends com.liferay.jenkins.results.parser.Test {
 	}
 
 	@Test
+	public void testGetCachedJobJSONObjectPortalPrivateEnabled() {
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitDirectoriesJSONArray",
+			new JSONArray(
+			).put(
+				new JSONObject(
+				).put(
+					"branch", "master"
+				).put(
+					"name", "liferay-portal"
+				).put(
+					"repository", "liferay-portal"
+				)
+			).put(
+				new JSONObject(
+				).put(
+					"branch", "master-private"
+				).put(
+					"name", "liferay-portal-master-private"
+				).put(
+					"repository", "liferay-portal-ee"
+				)
+			));
+
+		ReflectionTestUtil.setFieldValue(
+			JenkinsResultsParserUtil.class, "_gitWorkingDirectoriesJSONArray",
+			new JSONArray());
+
+		Map<String, WorkspaceGitRepository> workspaceGitRepositories =
+			ReflectionTestUtil.getFieldValue(
+				GitRepositoryFactory.class, "_workspaceGitRepositories");
+
+		workspaceGitRepositories.put(
+			"liferay-portal",
+			_mockPortalWorkspaceGitRepository(
+				"1111111", "liferay-portal", "liferay-portal", "2222222",
+				"master"));
+		workspaceGitRepositories.put(
+			"liferay-portal-master-private",
+			_mockPortalWorkspaceGitRepository(
+				"3333333", "liferay-portal-master-private", "liferay-portal-ee",
+				"4444444", "master-private"));
+
+		_testGetCachedJobJSONObjectPortalPrivateEnabled(
+			"master_1111111_2222222", false, "liferay-portal", "master");
+		_testGetCachedJobJSONObjectPortalPrivateEnabled(
+			"master_1111111_2222222/master-private_3333333_4444444", false,
+			"liferay-portal-ee", "master-private");
+		_testGetCachedJobJSONObjectPortalPrivateEnabled(
+			"master_1111111_2222222/master-private_3333333_4444444", true,
+			"liferay-portal", "master");
+	}
+
+	@Test
 	public void testGetPortalWorkspace() {
 		PluginsWorkspace pluginsWorkspace = WorkspaceTestUtil.newWorkspace(
 			PluginsWorkspace.class, PluginsWorkspaceGitRepository.class);
@@ -186,6 +262,46 @@ public class JobCacheUtilTest extends com.liferay.jenkins.results.parser.Test {
 		}
 	}
 
+	private PortalWorkspaceGitRepository _mockPortalWorkspaceGitRepository(
+		String baseBranchSHAShort, String directoryName, String name,
+		String senderBranchSHAShort, String upstreamBranchName) {
+
+		PortalWorkspaceGitRepository portalWorkspaceGitRepository =
+			Mockito.mock(PortalWorkspaceGitRepository.class);
+
+		Mockito.doReturn(
+			baseBranchSHAShort
+		).when(
+			portalWorkspaceGitRepository
+		).getBaseBranchSHAShort();
+
+		Mockito.doReturn(
+			directoryName
+		).when(
+			portalWorkspaceGitRepository
+		).getDirectoryName();
+
+		Mockito.doReturn(
+			name
+		).when(
+			portalWorkspaceGitRepository
+		).getName();
+
+		Mockito.doReturn(
+			senderBranchSHAShort
+		).when(
+			portalWorkspaceGitRepository
+		).getSenderBranchSHAShort();
+
+		Mockito.doReturn(
+			upstreamBranchName
+		).when(
+			portalWorkspaceGitRepository
+		).getUpstreamBranchName();
+
+		return portalWorkspaceGitRepository;
+	}
+
 	private void _testGetCachedJobJSONObject(
 		MockedStatic<CloudBucketUtil> cloudBucketUtilMockedStatic,
 		String expectedS3ObjectPath, String jobName,
@@ -210,6 +326,39 @@ public class JobCacheUtilTest extends com.liferay.jenkins.results.parser.Test {
 		cloudBucketUtilMockedStatic.verify(
 			() -> CloudBucketUtil.isS3ObjectPathAvailable(
 				expectedS3ObjectPath));
+	}
+
+	private void _testGetCachedJobJSONObjectPortalPrivateEnabled(
+		String expectedS3ObjectPathName, boolean portalPrivateEnabled,
+		String primaryRepositoryName, String upstreamBranchName) {
+
+		Properties buildProperties = new Properties();
+
+		buildProperties.setProperty(
+			"cloud.ci.s3.bucket.job.cache.path", _JOB_CACHE_PATH);
+		buildProperties.setProperty(
+			"portal.private.enabled[" + upstreamBranchName + "]",
+			String.valueOf(portalPrivateEnabled));
+		buildProperties.setProperty(
+			JenkinsResultsParserUtil.combine(
+				"workspace.repository.dir.names[", primaryRepositoryName, "][",
+				upstreamBranchName, "]"),
+			"liferay-portal,liferay-portal-master-private");
+
+		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
+
+		WorkspaceTestUtil.setWorkspaces();
+
+		PortalWorkspace portalWorkspace = new PortalWorkspace(
+			primaryRepositoryName, upstreamBranchName);
+
+		try (MockedStatic<CloudBucketUtil> cloudBucketUtilMockedStatic =
+				Mockito.mockStatic(CloudBucketUtil.class)) {
+
+			_testGetPortalWorkspace(
+				cloudBucketUtilMockedStatic, expectedS3ObjectPathName,
+				portalWorkspace);
+		}
 	}
 
 	private void _testGetPortalWorkspace(
