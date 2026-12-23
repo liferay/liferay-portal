@@ -388,6 +388,174 @@ describe('useAIChat', () => {
 		expect(result.current.isGenerating).toBe(false);
 	});
 
+	it('keeps the generating indicator until every started agent answers', async () => {
+		const {fakeEventSource, result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			});
+			handleOpen({
+				agentContext: {count: 5, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
+			});
+		});
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({
+					agentDefinitionExternalReferenceCodes: [
+						'L_CATEGORIZE_CONTENT',
+					],
+					data: 'Select the categories to add',
+				})
+			);
+		});
+
+		expect(result.current.isGenerating).toBe(true);
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({
+					agentDefinitionExternalReferenceCodes: ['L_TAG_CONTENT'],
+					data: 'Select the tags to add',
+				})
+			);
+		});
+
+		expect(result.current.isGenerating).toBe(false);
+	});
+
+	it('stops the generating indicator at the answer of an agent started after a failed one', async () => {
+		const {fakeEventSource, result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		mockPostAgentInstance.mockRejectedValueOnce(
+			new Error('Request failed')
+		);
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			});
+		});
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 5, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
+			});
+		});
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({
+					agentDefinitionExternalReferenceCodes: ['L_TAG_CONTENT'],
+					data: 'Select the tags to add',
+				})
+			);
+		});
+
+		expect(result.current.isGenerating).toBe(false);
+	});
+
+	it('keeps the generating indicator while another agent works after a question is answered', async () => {
+		const {fakeEventSource, result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			});
+			handleOpen({
+				agentContext: {count: 5, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
+			});
+		});
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({
+					agentDefinitionExternalReferenceCodes: ['L_TAG_CONTENT'],
+					data: 'Select the tags to add',
+				})
+			);
+		});
+
+		act(() => {
+			result.current.setIsGenerating(true);
+		});
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({
+					agentDefinitionExternalReferenceCodes: ['L_TAG_CONTENT'],
+					data: 'I have added 5 tags to your content',
+				})
+			);
+		});
+
+		expect(result.current.isGenerating).toBe(true);
+
+		act(() => {
+			result.current.setIsGenerating(false);
+		});
+
+		expect(result.current.isGenerating).toBe(true);
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({
+					agentDefinitionExternalReferenceCodes: [
+						'L_CATEGORIZE_CONTENT',
+					],
+					data: 'Select the categories to add',
+				})
+			);
+		});
+
+		expect(result.current.isGenerating).toBe(false);
+	});
+
+	it('stops the generating indicator at a message that names no agent', async () => {
+		const {fakeEventSource, result} = await renderSubscribed();
+
+		const handleOpen = getLiferayHandler('openAIAssistantChat');
+
+		await act(async () => {
+			handleOpen({
+				agentContext: {count: 3, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_CATEGORIZE_CONTENT',
+			});
+			handleOpen({
+				agentContext: {count: 5, entries: '[{"id": 30}]'},
+				agentDefinitionExternalReferenceCode: 'L_TAG_CONTENT',
+			});
+		});
+
+		await act(async () => {
+			fakeEventSource.emit(
+				'Chat Message Sent',
+				JSON.stringify({data: 'An unexpected error occurred'})
+			);
+		});
+
+		expect(result.current.isGenerating).toBe(false);
+	});
+
 	it('shows no progress message when the event cannot be read', async () => {
 		const {fakeEventSource, result} = await renderSubscribed();
 
