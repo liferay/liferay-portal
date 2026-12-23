@@ -33,13 +33,11 @@ export default function ServiceNode({
 		<BaseNode
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="cog"
 			id={id}
 			inputVariables={inputVariables}
 			javaDelegate={javaDelegate}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="service-node"
 			outputVariables={outputVariables}
 			progressMessage={progressMessage}
 			type="service"

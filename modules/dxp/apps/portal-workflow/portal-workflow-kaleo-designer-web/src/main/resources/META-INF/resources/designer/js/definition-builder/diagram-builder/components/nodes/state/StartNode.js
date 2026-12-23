@@ -26,11 +26,9 @@ export default function StartNode({
 			actions={actions}
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="play"
 			id={id}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="start-node"
 			notifications={notifications}
 			type="start"
 			{...otherProps}

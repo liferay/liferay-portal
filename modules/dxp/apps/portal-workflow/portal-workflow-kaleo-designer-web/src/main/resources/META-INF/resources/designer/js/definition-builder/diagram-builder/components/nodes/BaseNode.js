@@ -13,7 +13,7 @@ import {defaultLanguageId} from '../../../constants';
 import {singleEventObserver} from '../../../util/EventObserver';
 import {DiagramBuilderContext} from '../../DiagramBuilderContext';
 import {sourceHandles, targetHandles} from './nodeHandles';
-import {nodeDescription} from './utils';
+import {nodeDescription, nodeIcons} from './utils';
 
 let connectionNodeId = '';
 let handleConnect = false;
@@ -27,7 +27,6 @@ export default function BaseNode({
 	descriptionSidebar,
 	dragHandle: _dragHandle,
 	httpMethod,
-	icon,
 	id,
 	inputVariables,
 	isConnectable: _isConnectable,
@@ -37,7 +36,6 @@ export default function BaseNode({
 	modelName,
 	modelProvider,
 	newNode,
-	nodeTypeClassName,
 	notifications,
 	outputVariables,
 	parameters,
@@ -119,6 +117,9 @@ export default function BaseNode({
 	if (!description) {
 		description = nodeDescription[type];
 	}
+
+	const {icon} = nodeIcons[type];
+	let nodeTypeClassName = nodeIcons[type].className;
 
 	if (selectedItem?.id === id) {
 		nodeTypeClassName = `${nodeTypeClassName} selected`;
@@ -299,14 +300,12 @@ BaseNode.propTypes = {
 	description: PropTypes.string,
 	descriptionSidebar: PropTypes.string,
 	httpMethod: PropTypes.string,
-	icon: PropTypes.string.isRequired,
 	id: PropTypes.string,
 	inputVariables: PropTypes.object,
 	javaDelegate: PropTypes.string,
 	label: PropTypes.object,
 	modelName: PropTypes.string,
 	modelProvider: PropTypes.string,
-	nodeTypeClassName: PropTypes.string,
 	outputVariables: PropTypes.object,
 	parameters: PropTypes.array,
 	progressMessage: PropTypes.object,

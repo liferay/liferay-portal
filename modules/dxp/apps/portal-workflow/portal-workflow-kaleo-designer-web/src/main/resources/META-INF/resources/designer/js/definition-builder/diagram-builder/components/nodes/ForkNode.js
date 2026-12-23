@@ -26,11 +26,9 @@ export default function ForkNode({
 			actions={actions}
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="arrow-split"
 			id={id}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="fork-node"
 			notifications={notifications}
 			type="fork"
 			{...otherProps}

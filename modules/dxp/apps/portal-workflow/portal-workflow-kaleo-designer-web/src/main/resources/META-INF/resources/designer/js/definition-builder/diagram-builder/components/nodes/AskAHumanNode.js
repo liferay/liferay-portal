@@ -32,12 +32,10 @@ export default function AskAHumanNode({
 		<BaseNode
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="user"
 			id={id}
 			inputVariables={inputVariables}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="ask-a-human-node"
 			outputVariables={outputVariables}
 			question={question}
 			type="ask-a-human"

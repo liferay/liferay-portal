@@ -26,11 +26,9 @@ export default function JoinNode({
 			actions={actions}
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="radio-button"
 			id={id}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="join-node"
 			notifications={notifications}
 			type="join"
 			{...otherProps}

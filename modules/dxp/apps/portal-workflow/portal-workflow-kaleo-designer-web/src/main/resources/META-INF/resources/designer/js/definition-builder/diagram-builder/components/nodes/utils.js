@@ -69,6 +69,23 @@ const nodeDescription = {
 	'task': Liferay.Language.get('ask-a-user-to-work-on-the-item'),
 };
 
+const nodeIcons = {
+	'ai-decision': {className: 'ai-decision', icon: 'diamond'},
+	'ai-hub-agent': {className: 'ai-hub-agent-node', icon: 'chip'},
+	'ask-a-human': {className: 'ask-a-human-node', icon: 'user'},
+	'condition': {className: 'condition-node', icon: 'diamond'},
+	'end': {className: 'end-node', icon: 'flag-full'},
+	'fork': {className: 'fork-node', icon: 'arrow-split'},
+	'http-request': {className: 'http-request-node', icon: 'globe'},
+	'join': {className: 'join-node', icon: 'radio-button'},
+	'join-xor': {className: 'join-xor-node', icon: 'arrow-xor'},
+	'llm': {className: 'llm-node', icon: 'stars'},
+	'service': {className: 'service-node', icon: 'cog'},
+	'start': {className: 'start-node', icon: 'play'},
+	'state': {className: 'state-node', icon: 'circle'},
+	'task': {className: 'task-node', icon: 'check-circle-full'},
+};
+
 let nodeTypes = {
 	'condition': ConditionNode,
 	'end': EndNode,
@@ -100,4 +117,4 @@ if (Liferay.FeatureFlags['LPD-62272']) {
 	}
 }
 
-export {defaultNodes, nodeDescription, nodeTypes};
+export {defaultNodes, nodeDescription, nodeIcons, nodeTypes};

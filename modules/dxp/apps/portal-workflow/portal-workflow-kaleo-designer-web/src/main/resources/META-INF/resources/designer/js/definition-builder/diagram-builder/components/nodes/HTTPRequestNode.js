@@ -37,12 +37,10 @@ export default function HTTPRequestNode({
 			description={description}
 			descriptionSidebar={descriptionSidebar}
 			httpMethod={httpMethod}
-			icon="globe"
 			id={id}
 			inputVariables={inputVariables}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="http-request-node"
 			outputVariables={outputVariables}
 			progressMessage={progressMessage}
 			requestBody={requestBody}

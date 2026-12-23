@@ -38,11 +38,9 @@ export default function ConditionNode({
 			actions={actions}
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="diamond"
 			id={id}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="condition-node"
 			notifications={notifications}
 			script={script}
 			scriptLanguage={scriptLanguage}

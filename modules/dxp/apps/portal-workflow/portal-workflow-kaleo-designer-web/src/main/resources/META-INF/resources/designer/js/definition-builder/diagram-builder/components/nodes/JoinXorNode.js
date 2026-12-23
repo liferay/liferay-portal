@@ -26,11 +26,9 @@ export default function JoinXorNode({
 			actions={actions}
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="arrow-xor"
 			id={id}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="join-xor-node"
 			notifications={notifications}
 			type="join-xor"
 			{...otherProps}

@@ -26,11 +26,9 @@ export default function EndNode({
 			actions={actions}
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="flag-full"
 			id={id}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="end-node"
 			notifications={notifications}
 			type="end"
 			{...otherProps}

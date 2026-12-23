@@ -26,11 +26,9 @@ export default function StateNode({
 			actions={actions}
 			description={description}
 			descriptionSidebar={descriptionSidebar}
-			icon="circle"
 			id={id}
 			label={label}
 			newNode={newNode}
-			nodeTypeClassName="state-node"
 			notifications={notifications}
 			type="state"
 			{...otherProps}
