@@ -3774,8 +3774,8 @@ ${poshi.runner.testsuite.testcase.name}</echo>
 							<if>
 								<isset property="env.PLAYWRIGHT_WORKSPACE_NAME" />
 								<then>
-									<condition else="${project.dir}/workspaces/${env.PLAYWRIGHT_WORKSPACE_NAME}" property="workspace.dir" value="${liferay.portal.private.dir}/workspaces/${env.PLAYWRIGHT_WORKSPACE_NAME}">
-										<available file="${liferay.portal.private.dir}/workspaces/${env.PLAYWRIGHT_WORKSPACE_NAME}" type="dir" />
+									<condition else="${liferay.portal.private.dir}/workspaces/${env.PLAYWRIGHT_WORKSPACE_NAME}" property="workspace.dir" value="${project.dir}/workspaces/${env.PLAYWRIGHT_WORKSPACE_NAME}">
+										<available file="${project.dir}/workspaces/${env.PLAYWRIGHT_WORKSPACE_NAME}" type="dir" />
 									</condition>
 								</then>
 							</if>
@@ -11342,8 +11342,8 @@ junit.jvm.override.version=21</echo>
 						<local name="workspace.absolute.dir" />
 						<local name="workspace.dir" />
 
-						<condition else="workspaces/@{workspace.name}" property="workspace.dir" value="${liferay.portal.private.dir}/workspaces/@{workspace.name}">
-							<available file="${liferay.portal.private.dir}/workspaces/@{workspace.name}" />
+						<condition else="${liferay.portal.private.dir}/workspaces/@{workspace.name}" property="workspace.dir" value="workspaces/@{workspace.name}">
+							<available file="workspaces/@{workspace.name}" />
 						</condition>
 
 						<property name="workspace.dir" value="workspaces/@{workspace.name}" />
