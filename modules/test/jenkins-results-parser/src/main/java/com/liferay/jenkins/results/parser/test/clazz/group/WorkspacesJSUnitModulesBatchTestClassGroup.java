@@ -14,7 +14,6 @@ import java.io.File;
 import java.nio.file.PathMatcher;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -39,19 +38,7 @@ public class WorkspacesJSUnitModulesBatchTestClassGroup
 
 	@Override
 	protected List<File> getBaseModuleDirs() {
-		File portalDir = portalGitWorkingDirectory.getPortalPrivateDir();
-
-		if (portalDir == null) {
-			portalDir = portalGitWorkingDirectory.getWorkingDirectory();
-		}
-
-		File workspacesDir = new File(portalDir, "workspaces");
-
-		if (!workspacesDir.exists()) {
-			return new ArrayList<>();
-		}
-
-		return Collections.singletonList(workspacesDir);
+		return getWorkspaceDirs();
 	}
 
 	@Override

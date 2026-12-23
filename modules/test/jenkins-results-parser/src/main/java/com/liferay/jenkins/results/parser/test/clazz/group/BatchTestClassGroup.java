@@ -1007,6 +1007,33 @@ public abstract class BatchTestClassGroup extends BaseTestClassGroup {
 		return targetAxisDuration;
 	}
 
+	protected List<File> getWorkspaceDirs() {
+		if (_workspaceDirs != null) {
+			return _workspaceDirs;
+		}
+
+		Map<String, File> workspaceDirsMap = new TreeMap<>();
+
+		for (File portalDir : _getPortalDirs()) {
+			File workspacesDir = new File(portalDir, "workspaces");
+
+			File[] workspaceDirs = workspacesDir.listFiles(File::isDirectory);
+
+			if (workspaceDirs == null) {
+				continue;
+			}
+
+			for (File workspaceDir : workspaceDirs) {
+				workspaceDirsMap.putIfAbsent(
+					workspaceDir.getName(), workspaceDir);
+			}
+		}
+
+		_workspaceDirs = new ArrayList<>(workspaceDirsMap.values());
+
+		return _workspaceDirs;
+	}
+
 	protected boolean ignore() {
 		if (!isStableTestSuiteBatch() && testRelevantJUnitTestsOnly) {
 			return true;
@@ -1339,6 +1366,20 @@ public abstract class BatchTestClassGroup extends BaseTestClassGroup {
 		return JobPropertyFactory.newJobProperty(
 			basePropertyName, testSuiteName, testBatchName, ruleName, getJob(),
 			testBaseDir, type, useBasePropertyName);
+	}
+
+	private List<File> _getPortalDirs() {
+		List<File> portalDirs = new ArrayList<>();
+
+		portalDirs.add(portalGitWorkingDirectory.getWorkingDirectory());
+
+		File portalPrivateDir = portalGitWorkingDirectory.getPortalPrivateDir();
+
+		if (portalPrivateDir != null) {
+			portalDirs.add(portalPrivateDir);
+		}
+
+		return portalDirs;
 	}
 
 	private String _getRelativeBuildReportsPath(Workspace workspace) {
@@ -1748,5 +1789,6 @@ public abstract class BatchTestClassGroup extends BaseTestClassGroup {
 	private final List<SegmentTestClassGroup> _segmentTestClassGroups =
 		new ArrayList<>();
 	private Boolean _testAnalyticsCloud;
+	private List<File> _workspaceDirs;
 
 }
