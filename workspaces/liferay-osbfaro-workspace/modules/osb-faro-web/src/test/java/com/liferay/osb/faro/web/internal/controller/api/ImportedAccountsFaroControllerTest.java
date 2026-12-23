@@ -52,28 +52,27 @@ import org.mockito.Mockito;
 /**
  * @author Leslie Wong
  */
-public class StarredAccountsFaroControllerTest {
+public class ImportedAccountsFaroControllerTest {
 
 	@Before
 	public void setUp() throws Exception {
 		ReflectionTestUtil.setFieldValue(
-			_starredAccountsFaroController, "contactsEngineClient",
+			_importedAccountsFaroController, "contactsEngineClient",
 			_contactsEngineClient);
-
-		Mockito.when(
-			_faroProjectLocalService.getFaroProjectByGroupId(_GROUP_ID)
-		).thenReturn(
-			_faroProject
-		);
-
 		ReflectionTestUtil.setFieldValue(
-			_starredAccountsFaroController, "faroProjectLocalService",
+			_importedAccountsFaroController, "faroProjectLocalService",
 			_faroProjectLocalService);
 
 		Mockito.when(
 			_faroProject.getProjectId()
 		).thenReturn(
 			RandomTestUtil.randomString()
+		);
+
+		Mockito.when(
+			_faroProjectLocalService.getFaroProjectByGroupId(_GROUP_ID)
+		).thenReturn(
+			_faroProject
 		);
 
 		PermissionChecker permissionChecker = Mockito.mock(
@@ -88,15 +87,15 @@ public class StarredAccountsFaroControllerTest {
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
 
 		Mockito.when(
-			_user.getUserId()
-		).thenReturn(
-			RandomTestUtil.randomLong()
-		);
-
-		Mockito.when(
 			_user.getFullName()
 		).thenReturn(
 			RandomTestUtil.randomString()
+		);
+
+		Mockito.when(
+			_user.getUserId()
+		).thenReturn(
+			RandomTestUtil.randomLong()
 		);
 	}
 
@@ -106,28 +105,28 @@ public class StarredAccountsFaroControllerTest {
 	}
 
 	@Test
-	public void testGetStarredAccountsRequest() throws Exception {
+	public void testGetImportedAccountsRequest() throws Exception {
 		String requestId = RandomTestUtil.randomString();
 
-		Map<String, Object> starredAccountsRequest = Collections.singletonMap(
+		Map<String, Object> importedAccountsRequest = Collections.singletonMap(
 			"requestId", requestId);
 
 		Mockito.when(
-			_contactsEngineClient.getStarredAccountsRequest(
+			_contactsEngineClient.getImportedAccountsRequest(
 				_faroProject, _DATA_SOURCE_ID, requestId)
 		).thenReturn(
-			starredAccountsRequest
+			importedAccountsRequest
 		);
 
 		Assert.assertSame(
-			starredAccountsRequest,
-			_starredAccountsFaroController.getStarredAccountsRequest(
+			importedAccountsRequest,
+			_importedAccountsFaroController.getImportedAccountsRequest(
 				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId));
 
 		String message = RandomTestUtil.randomString();
 
 		Mockito.when(
-			_contactsEngineClient.getStarredAccountsRequest(
+			_contactsEngineClient.getImportedAccountsRequest(
 				_faroProject, _DATA_SOURCE_ID, requestId)
 		).thenThrow(
 			new FaroEngineClientException(
@@ -135,7 +134,7 @@ public class StarredAccountsFaroControllerTest {
 		);
 
 		try {
-			_starredAccountsFaroController.getStarredAccountsRequest(
+			_importedAccountsFaroController.getImportedAccountsRequest(
 				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId);
 
 			Assert.fail();
@@ -148,14 +147,14 @@ public class StarredAccountsFaroControllerTest {
 		Mockito.reset(_contactsEngineClient);
 
 		Mockito.when(
-			_contactsEngineClient.getStarredAccountsRequest(
+			_contactsEngineClient.getImportedAccountsRequest(
 				_faroProject, _DATA_SOURCE_ID, requestId)
 		).thenThrow(
 			new NoSuchEntryException(message)
 		);
 
 		try {
-			_starredAccountsFaroController.getStarredAccountsRequest(
+			_importedAccountsFaroController.getImportedAccountsRequest(
 				_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestId);
 
 			Assert.fail();
@@ -169,7 +168,7 @@ public class StarredAccountsFaroControllerTest {
 	}
 
 	@Test
-	public void testPostStarredAccounts() throws Exception {
+	public void testPostImportedAccounts() throws Exception {
 		try (MockedStatic<EngineServiceURLUtil>
 				engineServiceURLUtilMockedStatic = Mockito.mockStatic(
 					EngineServiceURLUtil.class);
@@ -240,7 +239,7 @@ public class StarredAccountsFaroControllerTest {
 			String requestBody = RandomTestUtil.randomString();
 
 			Response response =
-				_starredAccountsFaroController.postStarredAccounts(
+				_importedAccountsFaroController.postImportedAccounts(
 					_DATA_SOURCE_ID, new GroupInfo(_GROUP_ID), requestBody);
 
 			Assert.assertEquals(responseBody, response.getEntity());
@@ -259,6 +258,8 @@ public class StarredAccountsFaroControllerTest {
 			HttpPost httpPost = httpPostArgumentCaptor.getValue();
 
 			Assert.assertEquals(
+				requestBody, EntityUtils.toString(httpPost.getEntity()));
+			Assert.assertEquals(
 				String.valueOf(_user.getUserId()),
 				_getHeaderValue(
 					httpPost, OSBAsahHeaderConstants.AUTHOR_USER_ID));
@@ -266,8 +267,6 @@ public class StarredAccountsFaroControllerTest {
 				_user.getFullName(),
 				_getHeaderValue(
 					httpPost, OSBAsahHeaderConstants.AUTHOR_USER_NAME));
-			Assert.assertEquals(
-				requestBody, EntityUtils.toString(httpPost.getEntity()));
 			Assert.assertNotNull(
 				_getHeaderValue(
 					httpPost,
@@ -296,8 +295,8 @@ public class StarredAccountsFaroControllerTest {
 	private final FaroProject _faroProject = Mockito.mock(FaroProject.class);
 	private final FaroProjectLocalService _faroProjectLocalService =
 		Mockito.mock(FaroProjectLocalService.class);
-	private final StarredAccountsFaroController _starredAccountsFaroController =
-		new StarredAccountsFaroController();
+	private final ImportedAccountsFaroController
+		_importedAccountsFaroController = new ImportedAccountsFaroController();
 	private final User _user = Mockito.mock(User.class);
 
 }
