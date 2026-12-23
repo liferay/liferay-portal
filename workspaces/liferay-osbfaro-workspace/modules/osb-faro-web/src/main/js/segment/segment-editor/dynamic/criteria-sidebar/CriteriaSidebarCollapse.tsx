@@ -4,7 +4,6 @@ import EmptyState from '@clayui/empty-state';
 import React from 'react';
 import {
 	ACTIVITY_TYPE_KEY,
-	ATTRIBUTE_PROPERTY_PREFIX,
 	EVENT_KEY,
 	FunctionalOperators,
 	PropertyTypes,
@@ -127,31 +126,6 @@ export const getDefaultValue = (property: Property): any => {
 				},
 			]);
 		case PropertyTypes.Event:
-			return createCustomValueMap([
-				{
-					key: 'criterionGroup',
-					value: [
-						{
-							operatorName: RelationalOperators.EQ,
-							propertyName: EVENT_KEY,
-							value: name,
-						},
-
-						{
-							operatorName: FunctionalOperators.Contains,
-							propertyName: 'attribute/',
-							value: '',
-						},
-						{
-							operatorName: RelationalOperators.GT,
-							propertyName: 'day',
-							value: TimeSpans.Last24Hours,
-						},
-					],
-				},
-				{key: 'operator', value: RelationalOperators.GE},
-				{key: 'value', value: 1},
-			]);
 		case PropertyTypes.IndividualActivity:
 			return createCustomValueMap([
 				{
@@ -159,12 +133,15 @@ export const getDefaultValue = (property: Property): any => {
 					value: [
 						{
 							operatorName: RelationalOperators.EQ,
-							propertyName: ACTIVITY_TYPE_KEY,
+							propertyName:
+								type === PropertyTypes.Event
+									? EVENT_KEY
+									: ACTIVITY_TYPE_KEY,
 							value: name,
 						},
 						{
 							operatorName: FunctionalOperators.Contains,
-							propertyName: ATTRIBUTE_PROPERTY_PREFIX,
+							propertyName: 'attribute/',
 							value: '',
 						},
 						{

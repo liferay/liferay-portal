@@ -252,8 +252,12 @@ export default function CriteriaSidebar({
 			return <Loading overlay />;
 		}
 
+		const isCampaignSection =
+			selectedPropertyKey === CAMPAIGN_PROPERTY.propertyKey;
+
 		if (
-			selectedPropertyKey === CAMPAIGN_PROPERTY.propertyKey &&
+			(isCampaignSection ||
+				selectedPropertyKey === INDIVIDUAL_ACTIVITY_PROPERTY_KEY) &&
 			remoteItems.isEmpty()
 		) {
 			if (remoteKeywords) {
@@ -280,27 +284,8 @@ export default function CriteriaSidebar({
 				);
 			}
 
-			return <CampaignsEmptyState />;
-		}
-
-		if (
-			selectedPropertyKey === INDIVIDUAL_ACTIVITY_PROPERTY_KEY &&
-			remoteItems.isEmpty()
-		) {
-			if (remoteKeywords) {
-				return (
-					<div className="empty-message">
-						<EmptyState
-							className="text-center"
-							description={Liferay.Language.get(
-								'review-your-search-and-try-again'
-							)}
-							title={Liferay.Language.get(
-								'no-results-were-found'
-							)}
-						/>
-					</div>
-				);
+			if (isCampaignSection) {
+				return <CampaignsEmptyState />;
 			}
 
 			return (

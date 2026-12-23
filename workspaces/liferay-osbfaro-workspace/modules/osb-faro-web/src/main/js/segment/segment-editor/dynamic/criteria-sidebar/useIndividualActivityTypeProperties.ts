@@ -1,23 +1,18 @@
 import client from 'shared/apollo/client';
-import {
-	createIndividualActivityProperty,
-	getIndividualActivityType,
-} from '../utils/utils';
-import {CustomFunctionOperators, NotOperators} from '../utils/constants';
+import {createIndividualActivityProperty} from '../utils/utils';
 import {
 	IndividualActivityTypesData,
 	IndividualActivityTypesQuery,
 	IndividualActivityTypesVariables,
 } from '../queries/IndividualActivitiesQuery';
+import {PropertyTypes, SUPPORTED_PROPERTY_TYPES_MAP} from '../utils/constants';
 import {ReferencedObjectsContext} from '../context/referencedObjects';
 import {useContext, useEffect} from 'react';
 
 export const INDIVIDUAL_ACTIVITY_TYPES_MAX_SIZE = 1000;
 
-const INDIVIDUAL_ACTIVITY_OPERATORS: string[] = [
-	CustomFunctionOperators.IndividualActivitiesFilterByCount,
-	NotOperators.NotIndividualActivitiesFilterByCount,
-];
+const INDIVIDUAL_ACTIVITY_OPERATORS: string[] =
+	SUPPORTED_PROPERTY_TYPES_MAP[PropertyTypes.IndividualActivity];
 
 export const extractIndividualActivityTypes = (criteria: any): string[] => {
 	if (!criteria) {
@@ -36,9 +31,7 @@ export const extractIndividualActivityTypes = (criteria: any): string[] => {
 		return [];
 	}
 
-	const activityType = getIndividualActivityType(criteria.value);
-
-	return activityType ? [activityType] : [];
+	return criteria.propertyName ? [criteria.propertyName] : [];
 };
 
 export const useIndividualActivityTypeProperties = ({

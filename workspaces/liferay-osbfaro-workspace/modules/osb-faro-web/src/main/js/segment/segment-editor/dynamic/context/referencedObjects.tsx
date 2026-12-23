@@ -87,25 +87,18 @@ export const referencedPropertiesReducer = (
 					payload
 				);
 			}
-			else if (payload.propertyKey === 'event') {
+			else if (
+				[
+					'event',
+					INDIVIDUAL_ACTIVITY_PROPERTY_KEY,
+					'tag',
+					'vocabulary',
+				].includes(payload.propertyKey)
+			) {
 				return state.setIn(
 					[payload.propertyKey, payload.name],
 					payload
 				);
-			}
-			else if (
-				payload.propertyKey === INDIVIDUAL_ACTIVITY_PROPERTY_KEY
-			) {
-				return state.setIn(
-					[INDIVIDUAL_ACTIVITY_PROPERTY_KEY, payload.name],
-					payload
-				);
-			}
-			else if (payload.propertyKey === 'vocabulary') {
-				return state.setIn(['vocabulary', payload.name], payload);
-			}
-			else if (payload.propertyKey === 'tag') {
-				return state.setIn(['tag', payload.name], payload);
 			}
 
 			return state;

@@ -20,14 +20,13 @@ import {
 } from './types';
 import {CustomValue} from 'shared/util/records';
 import {fromJS, Map} from 'immutable';
-import {
-	generateGroupId,
-	generateRowId,
-	getIndividualActivityType,
-	isCriterionGroup,
-} from './utils';
+import {generateGroupId, generateRowId, isCriterionGroup} from './utils';
 import {get, invert, isFinite, isNull, isString, isUndefined} from 'lodash';
-import {getPropertyValue, setPropertyValue} from './custom-inputs';
+import {
+	getFilterValueByPropertyName,
+	getPropertyValue,
+	setPropertyValue,
+} from './custom-inputs';
 import {
 	getRemoteCriterionTypeByOperator,
 	REMOTE_CRITERION_TYPES,
@@ -1646,7 +1645,8 @@ const transformCustomFunctionNode = ({oDataASTNode}: Context): Criterion[] => {
 	}
 	else if (individualActivitiesFilter) {
 		propertyName =
-			getIndividualActivityType(customValue) ?? firstItemPropertyName;
+			getFilterValueByPropertyName(customValue, ACTIVITY_TYPE_KEY) ??
+			firstItemPropertyName;
 	}
 
 	let touched: boolean | BehaviorCriterionState | EventCriterionState = false;

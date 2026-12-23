@@ -9,7 +9,6 @@ import {
 } from '../utils/properties';
 import {
 	ACQUISITION_PARAMETER_PROPERTY_PREFIX,
-	ACTIVITY_TYPE_KEY,
 	Conjunctions,
 	CustomFunctionOperators,
 	INDIVIDUAL_ACTIVITY_PROPERTY_KEY,
@@ -22,6 +21,7 @@ import {
 	PropertyTypes,
 	SequentialLimitState,
 	SUPPORTED_OPERATORS_MAP,
+	SUPPORTED_PROPERTY_TYPES_MAP,
 } from './constants';
 import {Criteria, Criterion, CriterionGroup, Operator} from './types';
 import {DEFAULT_UTM_PARAMETER_OPTIONS} from './properties/session-properties';
@@ -30,7 +30,7 @@ import {getActionFromEventId} from './activity-keys';
 import {Event} from 'event-analysis/utils/types';
 import {every, isBoolean, isString, isUndefined} from 'lodash';
 import {FieldContexts, FieldOwnerTypes} from 'shared/util/constants';
-import {fromJS, List, Map} from 'immutable';
+import {fromJS, Map} from 'immutable';
 import {insertAtIndex} from 'shared/util/array';
 import {Property} from 'shared/util/records';
 import {v4 as uuidv4} from 'uuid';
@@ -357,17 +357,6 @@ export const jsDatetoYYYYMMDD = (dateJsObject: Date): string => {
 	return dateFns.format(dateJsObject, DATE_FORMAT);
 };
 
-export const getIndividualActivityType = (
-	valueIMap?: Map<string, any>
-): string | undefined =>
-	(
-		valueIMap?.getIn(['criterionGroup', 'items']) as
-			| List<Map<string, any>>
-			| undefined
-	)
-		?.find((item) => item?.get('propertyName') === ACTIVITY_TYPE_KEY)
-		?.get('value');
-
 /**
  * Finds the matching property based on its Criterion.
  */
@@ -440,17 +429,11 @@ export const findPropertyByCriterion = (
 		return referencedPropertiesIMap.getIn(['event', eventId]);
 	}
 	else if (
-		[
-			CustomFunctionOperators.IndividualActivitiesFilterByCount,
-			NotOperators.NotIndividualActivitiesFilterByCount,
-		].includes(
+		SUPPORTED_PROPERTY_TYPES_MAP[PropertyTypes.IndividualActivity].includes(
 			operatorName as unknown as CustomFunctionOperators | NotOperators
 		)
 	) {
-		const activityType =
-			getIndividualActivityType(value as Map<string, any>) ??
-			propertyName ??
-			'';
+		const activityType = propertyName ?? '';
 
 		return (
 			(referencedPropertiesIMap.getIn([

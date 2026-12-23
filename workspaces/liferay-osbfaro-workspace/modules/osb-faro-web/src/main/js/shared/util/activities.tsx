@@ -731,61 +731,30 @@ export const formatSessions = (
 	context: EventDashboardContext = {},
 	activities: IndividualActivity[] = []
 ): TimelineDay[] => {
-	const {timeZoneId} = context;
-
 	const datedActivities = activities.filter(
 		(activity): activity is IndividualActivity & {activityDate: string} =>
 			!!activity.activityDate
 	);
 
-	const activitiesByDay = groupBy(datedActivities, ({activityDate}) =>
-		toDayKey(activityDate, timeZoneId)
-	);
-
-	const sessionDays = groupSessionsByDay(sessions, timeZoneId);
-
-	const sessionDayKeys = new Set(sessionDays.map(({date}) => date));
-
-	const activityOnlyDays = Array.from(activitiesByDay.keys())
-		.filter((dayKey) => !sessionDayKeys.has(dayKey))
-		.map((dayKey) => ({
-			date: dayKey,
-			daySessions: [] as UserSession[],
-			header: {
-				header: true as const,
-				title: formatGroupingTime(dayKey, timeZoneId),
-				totalEvents: 0,
-			},
-		}));
-
-	return [...sessionDays, ...activityOnlyDays]
-		.sort((a, b) => b.date.localeCompare(a.date))
-		.map(({date, daySessions, header}) => {
-			const dayActivities = activitiesByDay.get(date) ?? [];
-
-			const sortableItems = [
-				...daySessions.map((session) => ({
-					item: formatSession(config, session, context),
-					time: moment(session.createDate).valueOf(),
-				})),
-				...dayActivities.map((activity) => ({
-					item: formatActivity(activity),
-					time: moment.utc(activity.activityDate).valueOf(),
-				})),
-			];
-
-			return {
-				date,
-				header: {
-					...header,
-					totalEvents:
-						(header.totalEvents ?? 0) + dayActivities.length,
-				},
-				items: sortableItems
-					.sort((a, b) => b.time - a.time)
-					.map(({item}) => item),
-			};
-		});
+	return groupSessionsByDay(
+		[
+			...sessions.map((session) => ({
+				createDate: session.createDate,
+				events: session.events as unknown[] | null,
+				item: formatSession(config, session, context),
+			})),
+			...datedActivities.map((activity) => ({
+				createDate: activity.activityDate,
+				events: [activity] as unknown[],
+				item: formatActivity(activity),
+			})),
+		],
+		context.timeZoneId
+	).map(({date, daySessions, header}) => ({
+		date,
+		header,
+		items: daySessions.map(({item}) => item),
+	}));
 };
 
 /**

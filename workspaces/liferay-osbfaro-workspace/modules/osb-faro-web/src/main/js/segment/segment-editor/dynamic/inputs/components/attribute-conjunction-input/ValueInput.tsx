@@ -48,6 +48,14 @@ const ValueInput: React.FC<IValueInputProps> = ({
 		});
 	};
 
+	const handleStringChange = (value: string) => {
+		onChange({
+			criterion: {value},
+			touched: {attributeValue: true},
+			valid: {attributeValue: validateAttributeValue(value, dataType)},
+		});
+	};
+
 	const requiredFeedback = touched && !valid && (
 		<div className="form-feedback-group">
 			<div className="form-feedback-item">
@@ -193,39 +201,6 @@ const ValueInput: React.FC<IValueInputProps> = ({
 			);
 		case DataTypes.String:
 		default:
-			if (valuesDataSourceFn) {
-				return (
-					<Form.GroupItem
-						className={getCN({
-							'has-error': !valid && touched,
-						})}
-						shrink
-					>
-						<AutocompleteInput
-							aria-invalid={(!valid && touched) || undefined}
-							dataSourceKey={valuesDataSourceKey}
-							onBlur={handleAttributeValueBlur}
-							onChange={(value) => {
-								onChange({
-									criterion: {value},
-									touched: {attributeValue: true},
-									valid: {
-										attributeValue: validateAttributeValue(
-											value,
-											dataType
-										),
-									},
-								});
-							}}
-							paginatedDataSourceFn={valuesDataSourceFn}
-							value={value as string}
-						/>
-
-						{requiredFeedback}
-					</Form.GroupItem>
-				);
-			}
-
 			return (
 				<Form.GroupItem
 					className={getCN({
@@ -233,27 +208,25 @@ const ValueInput: React.FC<IValueInputProps> = ({
 					})}
 					shrink
 				>
-					<Input
-						data-testid="attribute-value-string-input"
-						onBlur={handleAttributeValueBlur}
-						onChange={(
-							event: React.ChangeEvent<HTMLInputElement>
-						) => {
-							const {value} = event.target;
-
-							onChange({
-								criterion: {value},
-								touched: {attributeValue: true},
-								valid: {
-									attributeValue: validateAttributeValue(
-										value,
-										dataType
-									),
-								},
-							});
-						}}
-						value={value}
-					/>
+					{valuesDataSourceFn ? (
+						<AutocompleteInput
+							aria-invalid={(!valid && touched) || undefined}
+							dataSourceKey={valuesDataSourceKey}
+							onBlur={handleAttributeValueBlur}
+							onChange={handleStringChange}
+							paginatedDataSourceFn={valuesDataSourceFn}
+							value={value as string}
+						/>
+					) : (
+						<Input
+							data-testid="attribute-value-string-input"
+							onBlur={handleAttributeValueBlur}
+							onChange={(
+								event: React.ChangeEvent<HTMLInputElement>
+							) => handleStringChange(event.target.value)}
+							value={value}
+						/>
+					)}
 
 					{requiredFeedback}
 				</Form.GroupItem>
