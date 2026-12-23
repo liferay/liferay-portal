@@ -13,6 +13,8 @@ import {FormikHelpers} from 'formik';
 import {IHelpWidgetScreenProps} from './types';
 import {sequence} from 'shared/util/promise';
 
+const FORM_ID = 'reportIssueForm';
+
 type ReportIssueFormValues = {
 	description: string;
 	issueTitle: string;
@@ -62,41 +64,43 @@ const ReportIssue: React.FC<IHelpWidgetScreenProps> = ({
 				onSubmit={onSubmit}
 			>
 				{({handleSubmit, isSubmitting, isValid}) => (
-					<Form.Form onSubmit={handleSubmit}>
+					<>
 						<ClayModal.Body>
-							<Form.Group>
-								<Form.GroupItem className="mb-4">
-									<Form.Input
-										label={Liferay.Language.get(
-											'issue-title'
-										)}
-										name="issueTitle"
-										required
-										validate={sequence([
-											validateRequired,
-											validateMaxLength(150),
-										])}
-									/>
-								</Form.GroupItem>
+							<Form.Form id={FORM_ID} onSubmit={handleSubmit}>
+								<Form.Group>
+									<Form.GroupItem className="mb-4">
+										<Form.Input
+											label={Liferay.Language.get(
+												'issue-title'
+											)}
+											name="issueTitle"
+											required
+											validate={sequence([
+												validateRequired,
+												validateMaxLength(150),
+											])}
+										/>
+									</Form.GroupItem>
 
-								<Form.GroupItem>
-									<Form.Input
-										label={Liferay.Language.get(
-											'description'
-										)}
-										name="description"
-										required
-										type="textarea"
-										validate={validateRequired}
-									/>
-								</Form.GroupItem>
+									<Form.GroupItem>
+										<Form.Input
+											label={Liferay.Language.get(
+												'description'
+											)}
+											name="description"
+											required
+											type="textarea"
+											validate={validateRequired}
+										/>
+									</Form.GroupItem>
 
-								<Form.GroupItem className="text-secondary">
-									{Liferay.Language.get(
-										'please-include-as-many-details-as-possible'
-									)}
-								</Form.GroupItem>
-							</Form.Group>
+									<Form.GroupItem className="text-secondary">
+										{Liferay.Language.get(
+											'please-include-as-many-details-as-possible'
+										)}
+									</Form.GroupItem>
+								</Form.Group>
+							</Form.Form>
 						</ClayModal.Body>
 
 						<ClayModal.Footer
@@ -114,6 +118,7 @@ const ReportIssue: React.FC<IHelpWidgetScreenProps> = ({
 										className="button-root"
 										disabled={!isValid}
 										displayType="primary"
+										form={FORM_ID}
 										type="submit"
 									>
 										{isSubmitting && (
@@ -125,7 +130,7 @@ const ReportIssue: React.FC<IHelpWidgetScreenProps> = ({
 								</ClayButton.Group>
 							}
 						/>
-					</Form.Form>
+					</>
 				)}
 			</Form>
 		</>
