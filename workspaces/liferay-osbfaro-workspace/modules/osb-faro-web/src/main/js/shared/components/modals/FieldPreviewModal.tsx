@@ -42,17 +42,19 @@ const FieldPreviewModal: React.FC<IFieldPreviewModalProps> = ({
 				{sub(Liferay.Language.get('field-preview-x'), [sourceName])}
 			</ClayModal.Header>
 
-			<ListGroup>
-				<ListGroup.Item flex header>
-					<ListGroup.ItemField>{fieldName}</ListGroup.ItemField>
-				</ListGroup.Item>
-
-				{fieldData.map((item, index) => (
-					<ListGroup.Item key={index}>
-						<ListGroup.ItemField>{item}</ListGroup.ItemField>
+			<ClayModal.Body className="p-0">
+				<ListGroup>
+					<ListGroup.Item flex header>
+						<ListGroup.ItemField>{fieldName}</ListGroup.ItemField>
 					</ListGroup.Item>
-				))}
-			</ListGroup>
+
+					{fieldData.map((item, index) => (
+						<ListGroup.Item key={index}>
+							<ListGroup.ItemField>{item}</ListGroup.ItemField>
+						</ListGroup.Item>
+					))}
+				</ListGroup>
+			</ClayModal.Body>
 		</ClayModal>
 	);
 };
