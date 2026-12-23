@@ -96,10 +96,6 @@ public class GenerateReportsBuildRunner extends BaseBuildRunner<BuildData> {
 		BUILD_HISTORY("Build History"), CI_MONITORING("CI Monitoring"),
 		CI_SYSTEM_HISTORY("CI System History"),
 		CI_SYSTEM_STATUS("CI System Status"),
-		FLAKY_TEST_7_0_x("Flaky Test 7.0.x"),
-		FLAKY_TEST_7_1_x("Flaky Test 7.1.x"),
-		FLAKY_TEST_7_2_x("Flaky Test 7.2.x"),
-		FLAKY_TEST_7_3_x("Flaky Test 7.3.x"),
 		FLAKY_TEST_MASTER("Flaky Test master"),
 		PULL_REQUEST_HISTORY("Pull Request History"),
 		RELEASE_HISTORY("Release History"),
@@ -1203,10 +1199,6 @@ public class GenerateReportsBuildRunner extends BaseBuildRunner<BuildData> {
 				put(Report.CI_MONITORING.toString(), "report-data.js");
 				put(Report.CI_SYSTEM_HISTORY.toString(), "all-durations.js");
 				put(Report.CI_SYSTEM_STATUS.toString(), "jenkins-data.js");
-				put(Report.FLAKY_TEST_7_0_x.toString(), "flaky-test-data.js");
-				put(Report.FLAKY_TEST_7_1_x.toString(), "flaky-test-data.js");
-				put(Report.FLAKY_TEST_7_2_x.toString(), "flaky-test-data.js");
-				put(Report.FLAKY_TEST_7_3_x.toString(), "flaky-test-data.js");
 				put(Report.FLAKY_TEST_MASTER.toString(), "flaky-test-data.js");
 				put(Report.PULL_REQUEST_HISTORY.toString(), "table-data.js");
 				put(Report.RELEASE_HISTORY.toString(), "table-data.js");
@@ -1226,18 +1218,6 @@ public class GenerateReportsBuildRunner extends BaseBuildRunner<BuildData> {
 				put(Report.CI_SYSTEM_HISTORY.toString(), "ci-system-history");
 				put(Report.CI_SYSTEM_STATUS.toString(), "ci-system-status");
 				put(
-					Report.FLAKY_TEST_7_0_x.toString(),
-					"flaky-test-report-7.0.x");
-				put(
-					Report.FLAKY_TEST_7_1_x.toString(),
-					"flaky-test-report-7.1.x");
-				put(
-					Report.FLAKY_TEST_7_2_x.toString(),
-					"flaky-test-report-7.2.x");
-				put(
-					Report.FLAKY_TEST_7_3_x.toString(),
-					"flaky-test-report-7.3.x");
-				put(
 					Report.FLAKY_TEST_MASTER.toString(),
 					"flaky-test-report-master");
 				put(
@@ -1256,9 +1236,7 @@ public class GenerateReportsBuildRunner extends BaseBuildRunner<BuildData> {
 	private static final List<String> _validReportNames = Arrays.asList(
 		Report.AWS_BUILD_COMPARISON.toString(), Report.BUILD_HISTORY.toString(),
 		Report.CI_MONITORING.toString(), Report.CI_SYSTEM_HISTORY.toString(),
-		Report.CI_SYSTEM_STATUS.toString(), Report.FLAKY_TEST_7_0_x.toString(),
-		Report.FLAKY_TEST_7_1_x.toString(), Report.FLAKY_TEST_7_2_x.toString(),
-		Report.FLAKY_TEST_7_3_x.toString(), Report.FLAKY_TEST_MASTER.toString(),
+		Report.CI_SYSTEM_STATUS.toString(), Report.FLAKY_TEST_MASTER.toString(),
 		Report.PULL_REQUEST_HISTORY.toString(),
 		Report.RELEASE_HISTORY.toString(), Report.SPOT_INTERRUPTION.toString(),
 		Report.UPSTREAM_HISTORY.toString(), Report.UTILIZATION.toString());
