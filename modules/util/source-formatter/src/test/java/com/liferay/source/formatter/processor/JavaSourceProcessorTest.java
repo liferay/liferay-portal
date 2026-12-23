@@ -1451,6 +1451,40 @@ public class JavaSourceProcessorTest extends BaseSourceProcessorTestCase {
 	}
 
 	@Test
+	public void testRedundantLoopGuard() throws Exception {
+		String message =
+			"Redundant if-statement, as looping over \"keys\" does nothing " +
+				"when it is empty";
+
+		test(
+			SourceProcessorTestParameters.create(
+				"RedundantLoopGuard.testjava"
+			).addExpectedMessage(
+				message, 21
+			).addExpectedMessage(
+				message, 32
+			).addExpectedMessage(
+				message, 44
+			).addExpectedMessage(
+				message, 61
+			).addExpectedMessage(
+				message, 76
+			).addExpectedMessage(
+				message, 87
+			).addExpectedMessage(
+				message, 98
+			).addExpectedMessage(
+				message, 110
+			).addExpectedMessage(
+				message, 121
+			).addExpectedMessage(
+				message, 131
+			).addExpectedMessage(
+				message, 141
+			));
+	}
+
+	@Test
 	public void testReferenceMethods() throws Exception {
 		test(
 			"ReferenceMethods.testjava",

@@ -1,0 +1,258 @@
+/**
+ * SPDX-FileCopyrightText: (c) 2026 Liferay, Inc. https://liferay.com
+ * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
+ */
+
+package com.liferay.source.formatter.dependencies;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * @author Alan Huang
+ */
+public class RedundantLoopGuard {
+
+	public void method1(List<List<String>> keysList) {
+		for (List<String> keys : keysList) {
+			if (keys.isEmpty()) {
+				continue;
+			}
+
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+	}
+
+	public void method2(ArrayList<String> keys) {
+		if (keys.size() == 0) {
+			return;
+		}
+
+		for (String key : keys) {
+			_print(key);
+		}
+	}
+
+	public void method3(List<List<String>> keysList) {
+		for (List<String> keys : keysList) {
+			try {
+				if (keys.isEmpty()) {
+					continue;
+				}
+
+				for (String key : keys) {
+					_print(key);
+				}
+			}
+			catch (Exception exception) {
+				_print(exception.getMessage());
+			}
+		}
+	}
+
+	public void method4(List<Set<String>> keysList, boolean print) {
+		for (Set<String> keys : keysList) {
+			if (print) {
+				if (keys.isEmpty()) {
+					continue;
+				}
+
+				for (String key : keys) {
+					_print(key);
+				}
+			}
+			else {
+				_print("skip");
+			}
+		}
+	}
+
+	public void method5(Map<String, String> keys) {
+		if (keys.isEmpty()) {
+			return;
+		}
+
+		for (Map.Entry<String, String> entry : keys.entrySet()) {
+			_print(entry.getKey());
+		}
+	}
+
+	public void method6(List<Map<String, String>> keysList) {
+		for (Map<String, String> keys : keysList) {
+			if (keys.isEmpty()) {
+				continue;
+			}
+
+			for (String key : keys.keySet()) {
+				_print(key);
+			}
+		}
+	}
+
+	public void method7(String[] keys) {
+		if (keys.length == 0) {
+			return;
+		}
+
+		for (String key : keys) {
+			_print(key);
+		}
+	}
+
+	public void method8(List<List<String>> keysList) {
+		keysList.forEach(
+			keys -> {
+				if (keys.isEmpty()) {
+					return;
+				}
+
+				for (String key : keys) {
+					_print(key);
+				}
+			});
+	}
+
+	public void method9(List<String> keys) {
+		if (!keys.isEmpty()) {
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+
+		_print("done");
+	}
+
+	public void method10(HashMap<String, String> keys) {
+		if (keys.size() > 0) {
+			for (String value : keys.values()) {
+				_print(value);
+			}
+		}
+
+		_print("done");
+	}
+
+	public void method11(String[] keys) {
+		if (keys.length != 0) {
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+
+		_print("done");
+	}
+
+	public void method12(List<List<String>> keysList) {
+		for (List<String> keys : keysList) {
+			if (keys.isEmpty()) {
+				break;
+			}
+
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+	}
+
+	public void method13(List<List<String>> keysList) {
+		for (List<String> keys : keysList) {
+			if (keys.isEmpty()) {
+				continue;
+			}
+
+			for (String key : keys) {
+				_print(key);
+			}
+
+			_print("done");
+		}
+	}
+
+	public void method14(List<List<String>> keysList) {
+		for (List<String> keys : keysList) {
+			if (keys.isEmpty()) {
+				return;
+			}
+
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+	}
+
+	public void method15(List<String> keys, List<String> names) {
+		if (names.isEmpty()) {
+			return;
+		}
+
+		for (String key : keys) {
+			_print(key);
+		}
+	}
+
+	public void method16(List<String> keys) {
+		try {
+			_print("start");
+		}
+		finally {
+			if (keys.isEmpty()) {
+				return;
+			}
+
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+	}
+
+	public void method17(List<String> keys) {
+		if (!keys.isEmpty()) {
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+		else {
+			_print("empty");
+		}
+	}
+
+	public void method18(List<String> keys) {
+		if (!keys.isEmpty()) {
+			_print("start");
+
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+	}
+
+	public void method19(List<String> keys, List<String> names) {
+		if (!names.isEmpty()) {
+			for (String key : keys) {
+				_print(key);
+			}
+		}
+
+		_print("done");
+	}
+
+	public void method20(boolean print) {
+		if (print) {
+			for (int i = 0; i < 3; i++) {
+				_print(String.valueOf(i));
+			}
+		}
+
+		_print("done");
+	}
+
+	private void _print(String value) {
+		System.out.println(value);
+	}
+
+}

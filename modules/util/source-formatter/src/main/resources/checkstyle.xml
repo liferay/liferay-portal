@@ -849,6 +849,11 @@
 			<property name="enabled" value="false" />
 			<message key="log.redundant" value="Redundant log between line &quot;{0}&quot; and line &quot;{1}&quot;." />
 		</module>
+		<module name="com.liferay.source.formatter.checkstyle.check.RedundantLoopGuardCheck">
+			<property name="category" value="Styling" />
+			<property name="description" value="Finds if-statements that check whether a collection, map or array is empty only to skip a for-loop over it." />
+			<message key="loop.guard.redundant" value="Redundant if-statement, as looping over &quot;{0}&quot; does nothing when it is empty" />
+		</module>
 		<module name="com.liferay.source.formatter.checkstyle.check.ReferenceAnnotationCheck">
 			<property name="category" value="Bug Prevention" />
 			<property name="description" value="Performs several checks on classes with @Reference annotation." />
