@@ -12,6 +12,8 @@ import type {Observer} from '@clayui/modal/lib/types';
 import {FormikHelpers} from 'formik';
 import {sequence} from 'shared/util/promise';
 
+const FORM_ID = 'addChannelForm';
+
 interface IAddChannelModalProps {
 	observer: Observer;
 	onClose: () => void;
@@ -34,23 +36,25 @@ const AddChannelModal: React.FC<IAddChannelModalProps> = ({
 			onSubmit={onSubmit}
 		>
 			{({handleSubmit, isSubmitting, isValid}) => (
-				<Form.Form onSubmit={handleSubmit}>
+				<>
 					<ClayModal.Header>
 						{Liferay.Language.get('new-property')}
 					</ClayModal.Header>
 
 					<ClayModal.Body>
-						<ModalAutoFocus selector="input[name=name]" />
+						<Form.Form id={FORM_ID} onSubmit={handleSubmit}>
+							<ModalAutoFocus selector="input[name=name]" />
 
-						<Form.Input
-							label={Liferay.Language.get('property-name')}
-							name="name"
-							validate={sequence([
-								validateRequired,
-								validateMaxLength(65),
-								validateMinLength(3),
-							])}
-						/>
+							<Form.Input
+								label={Liferay.Language.get('property-name')}
+								name="name"
+								validate={sequence([
+									validateRequired,
+									validateMaxLength(65),
+									validateMinLength(3),
+								])}
+							/>
+						</Form.Form>
 					</ClayModal.Body>
 
 					<ClayModal.Footer
@@ -68,6 +72,7 @@ const AddChannelModal: React.FC<IAddChannelModalProps> = ({
 									className="button-root"
 									disabled={isSubmitting || !isValid}
 									displayType="primary"
+									form={FORM_ID}
 									type="submit"
 								>
 									{isSubmitting && (
@@ -79,7 +84,7 @@ const AddChannelModal: React.FC<IAddChannelModalProps> = ({
 							</ClayButton.Group>
 						}
 					/>
-				</Form.Form>
+				</>
 			)}
 		</Form>
 	</ClayModal>
