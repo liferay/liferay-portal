@@ -33,8 +33,9 @@ public class RelevantTestSuite {
 		PortalGitWorkingDirectory portalGitWorkingDirectory =
 			portalAcceptancePullRequestJob.getPortalGitWorkingDirectory();
 
-		_modifiedFiles = portalGitWorkingDirectory.getModifiedFilesList();
 		_portalGitWorkingDirectory = portalGitWorkingDirectory;
+
+		_modifiedFiles = _getModifiedFiles();
 
 		_relevantRuleEngine = RelevantRuleEngine.getInstance(
 			portalAcceptancePullRequestJob);
@@ -149,6 +150,31 @@ public class RelevantTestSuite {
 
 	public void setModifiedFiles(List<File> modifiedFiles) {
 		_modifiedFiles = modifiedFiles;
+	}
+
+	private List<File> _getModifiedFiles() {
+		List<File> modifiedFiles = new ArrayList<>(
+			_portalGitWorkingDirectory.getModifiedFilesList());
+
+		File portalPrivateDir =
+			_portalGitWorkingDirectory.getPortalPrivateDir();
+
+		if (portalPrivateDir == null) {
+			return modifiedFiles;
+		}
+
+		for (File modifiedPrivateWorkspaceFile :
+				_portalGitWorkingDirectory.
+					getModifiedPrivateWorkspaceFilesList()) {
+
+			modifiedFiles.add(
+				new File(
+					_portalGitWorkingDirectory.getWorkingDirectory(),
+					JenkinsResultsParserUtil.getPathRelativeTo(
+						modifiedPrivateWorkspaceFile, portalPrivateDir)));
+		}
+
+		return modifiedFiles;
 	}
 
 	private List<File> _modifiedFiles;

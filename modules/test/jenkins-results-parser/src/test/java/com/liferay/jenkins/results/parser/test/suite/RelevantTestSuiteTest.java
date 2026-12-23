@@ -6,6 +6,8 @@
 package com.liferay.jenkins.results.parser.test.suite;
 
 import com.liferay.jenkins.results.parser.JenkinsResultsParserUtil;
+import com.liferay.jenkins.results.parser.PortalAcceptancePullRequestJob;
+import com.liferay.jenkins.results.parser.PortalGitWorkingDirectory;
 import com.liferay.jenkins.results.parser.job.property.JobProperty;
 import com.liferay.jenkins.results.parser.test.batch.JUnitTestBatch;
 import com.liferay.jenkins.results.parser.test.batch.JUnitTestSelector;
@@ -18,13 +20,17 @@ import com.liferay.jenkins.results.parser.test.batch.TestBatch;
 import java.io.File;
 import java.io.IOException;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Test;
+
+import org.mockito.Mockito;
 
 /**
  * @author Kenji Heigel
@@ -171,6 +177,84 @@ public class RelevantTestSuiteTest extends BaseRelevantRuleTestCase {
 
 		Assert.assertTrue(
 			batchNames.contains("rest-builder-and-service-builder"));
+	}
+
+	@Test
+	public void testWorkspacesRule() {
+		getRelevantRuleEngine();
+
+		RelevantTestSuite relevantTestSuite = new RelevantTestSuite(
+			getPortalAcceptancePullRequestJob());
+
+		relevantTestSuite.setModifiedFiles(
+			Collections.singletonList(
+				new File(getBaseDir(), "workspaces/foo/build.gradle")));
+
+		_assertWorkspacesTestBatches(relevantTestSuite);
+	}
+
+	@Test
+	public void testWorkspacesRulePortalPrivateDir() {
+		getRelevantRuleEngine();
+
+		PortalGitWorkingDirectory portalGitWorkingDirectory = Mockito.mock(
+			PortalGitWorkingDirectory.class);
+
+		File portalPrivateDir = new File(
+			getBaseDir(), "../liferay-portal-master-private");
+
+		Mockito.doReturn(
+			Collections.singletonList(
+				new File(portalPrivateDir, "workspaces/foo/build.gradle"))
+		).when(
+			portalGitWorkingDirectory
+		).getModifiedPrivateWorkspaceFilesList();
+
+		Mockito.doReturn(
+			portalPrivateDir
+		).when(
+			portalGitWorkingDirectory
+		).getPortalPrivateDir();
+
+		Mockito.doReturn(
+			getBaseDir()
+		).when(
+			portalGitWorkingDirectory
+		).getWorkingDirectory();
+
+		PortalAcceptancePullRequestJob portalAcceptancePullRequestJob =
+			Mockito.mock(PortalAcceptancePullRequestJob.class);
+
+		Mockito.doReturn(
+			portalGitWorkingDirectory
+		).when(
+			portalAcceptancePullRequestJob
+		).getPortalGitWorkingDirectory();
+
+		Mockito.doReturn(
+			"relevant"
+		).when(
+			portalAcceptancePullRequestJob
+		).getTestSuiteName();
+
+		_assertWorkspacesTestBatches(
+			new RelevantTestSuite(portalAcceptancePullRequestJob));
+	}
+
+	private void _assertWorkspacesTestBatches(
+		RelevantTestSuite relevantTestSuite) {
+
+		List<String> batchNames = new ArrayList<>();
+
+		for (TestBatch testBatch : relevantTestSuite.getTestBatches(false)) {
+			batchNames.add(testBatch.getName());
+		}
+
+		Assert.assertEquals(
+			Arrays.asList(
+				"workspaces-compile", "workspaces-integration",
+				"workspaces-js-unit", "workspaces-unit"),
+			batchNames);
 	}
 
 }
