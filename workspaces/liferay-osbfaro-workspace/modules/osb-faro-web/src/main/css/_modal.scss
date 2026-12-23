@@ -1,3 +1,12 @@
-.modal-content {
-	max-height: calc(100vh - 38px);
+// Clay only discounts the mobile dialog margin from the modal height, so tall
+// modals overflow the page on larger screens. Remove this once Clay fixes it.
+
+@include media-breakpoint-up(sm) {
+	.modal-content {
+		max-height: calc(100vh - 1.75rem * 2);
+	}
+}
+
+.modal-full-screen .modal-content {
+	max-height: none;
 }
