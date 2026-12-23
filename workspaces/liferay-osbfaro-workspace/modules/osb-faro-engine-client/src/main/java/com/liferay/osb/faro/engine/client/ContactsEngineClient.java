@@ -476,7 +476,7 @@ public interface ContactsEngineClient {
 	public long getDataSourceMetricsEventsCount(
 		FaroProject faroProject, String dataSourceId);
 
-	public Map<String, Object> getDataSourceMetricsStarredAccountsCounts(
+	public Map<String, Object> getDataSourceMetricsImportedAccountsCounts(
 		FaroProject faroProject, String dataSourceId);
 
 	public long getDataSourceMetricsUsersCount(

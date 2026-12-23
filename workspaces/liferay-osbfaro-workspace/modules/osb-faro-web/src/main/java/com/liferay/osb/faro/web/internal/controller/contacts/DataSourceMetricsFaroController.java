@@ -75,9 +75,9 @@ public class DataSourceMetricsFaroController extends BaseFaroController {
 	}
 
 	@GET
-	@Path("/{dataSourceId}/starred_accounts_counts")
+	@Path("/{dataSourceId}/imported_accounts_counts")
 	@RolesAllowed(RoleConstants.SITE_MEMBER)
-	public Map<String, Object> getStarredAccountsCounts(
+	public Map<String, Object> getImportedAccountsCounts(
 			@PathParam("groupId") long groupId,
 			@PathParam("dataSourceId") String dataSourceId)
 		throws Exception {
@@ -85,7 +85,7 @@ public class DataSourceMetricsFaroController extends BaseFaroController {
 		FaroProject faroProject =
 			faroProjectLocalService.getFaroProjectByGroupId(groupId);
 
-		return contactsEngineClient.getDataSourceMetricsStarredAccountsCounts(
+		return contactsEngineClient.getDataSourceMetricsImportedAccountsCounts(
 			faroProject, dataSourceId);
 	}
 
