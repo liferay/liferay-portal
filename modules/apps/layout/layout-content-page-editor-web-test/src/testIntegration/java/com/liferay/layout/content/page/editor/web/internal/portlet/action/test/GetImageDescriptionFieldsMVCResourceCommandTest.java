@@ -175,7 +175,7 @@ public class GetImageDescriptionFieldsMVCResourceCommandTest {
 		Assert.assertTrue(fileEntryTypeKeys.contains("DDMStructure_text"));
 
 		DepotEntry depotEntry = _depotEntryLocalService.addDepotEntry(
-			RandomTestUtil.randomLocaleStringMap(),
+			TestPropsValues.getUserId(), RandomTestUtil.randomLocaleStringMap(),
 			RandomTestUtil.randomLocaleStringMap(), DepotConstants.TYPE_SPACE,
 			ServiceContextTestUtil.getServiceContext());
 		ObjectDefinition objectDefinition =
