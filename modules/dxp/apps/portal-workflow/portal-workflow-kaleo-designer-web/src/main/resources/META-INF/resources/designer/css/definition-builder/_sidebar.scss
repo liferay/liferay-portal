@@ -174,6 +174,40 @@
 		display: flex;
 		height: 75px;
 
+		.node-heading {
+			align-items: center;
+			display: flex;
+			flex: 1;
+			margin-left: 8px;
+		}
+
+		.node-heading-info {
+			display: flex;
+			flex-direction: column;
+			margin-left: 12px;
+		}
+
+		.node-heading-type {
+			color: $secondary;
+			font-size: 16px;
+			line-height: 24px;
+		}
+
+		.node-icon {
+			flex-shrink: 0;
+			height: 40px;
+			width: 40px;
+
+			svg {
+				height: 20px;
+				width: 20px;
+			}
+		}
+
+		&.sidebar-header-node {
+			height: 104px;
+		}
+
 		.title {
 			color: $dark;
 			font-size: 20px;

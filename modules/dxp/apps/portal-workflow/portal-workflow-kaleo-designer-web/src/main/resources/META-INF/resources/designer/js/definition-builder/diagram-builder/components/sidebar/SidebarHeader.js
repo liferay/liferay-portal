@@ -4,7 +4,9 @@
  */
 
 import ClayButton, {ClayButtonWithIcon} from '@clayui/button';
+import ClayIcon from '@clayui/icon';
 import ClayModal, {useModal} from '@clayui/modal';
+import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React, {useContext, useEffect, useState} from 'react';
 
@@ -16,6 +18,7 @@ export default function SidebarHeader({
 	backButtonFunction = () => {},
 	contentName,
 	deleteButtonFunction = () => {},
+	node,
 	showBackButton,
 	showDeleteButton,
 	title,
@@ -79,7 +82,11 @@ export default function SidebarHeader({
 	}, [contentName]);
 
 	return (
-		<div className="sidebar-header">
+		<div
+			className={classNames('sidebar-header', {
+				'sidebar-header-node': node,
+			})}
+		>
 			{showBackButton && (
 				<ClayButtonWithIcon
 					aria-label={Liferay.Language.get('back')}
@@ -91,7 +98,19 @@ export default function SidebarHeader({
 			)}
 
 			<div className="spaced-items">
-				<span className="title">{title}</span>
+				{node ? (
+					<div className={classNames('node-heading', node.className)}>
+						<div className="node-icon">
+							<ClayIcon symbol={node.icon} />
+						</div>
+
+						<div className="node-heading-info">
+							<span className="node-heading-type">{title}</span>
+						</div>
+					</div>
+				) : (
+					<span className="title">{title}</span>
+				)}
 
 				{showDeleteButton && (
 					<ClayButtonWithIcon
@@ -156,6 +175,10 @@ export default function SidebarHeader({
 SidebarHeader.propTypes = {
 	backButtonFunction: PropTypes.func,
 	deleteButtonFunction: PropTypes.func,
+	node: PropTypes.shape({
+		className: PropTypes.string.isRequired,
+		icon: PropTypes.string.isRequired,
+	}),
 	showBackButton: PropTypes.bool,
 	showDeleteButton: PropTypes.bool,
 	title: PropTypes.string.isRequired,

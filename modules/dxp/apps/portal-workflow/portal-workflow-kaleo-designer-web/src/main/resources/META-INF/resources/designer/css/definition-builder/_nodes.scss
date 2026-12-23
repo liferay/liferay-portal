@@ -27,6 +27,19 @@
 		size: 12px;
 	}
 
+	.node-info {
+		display: inline-grid;
+		max-width: 167px;
+	}
+
+	.node-label {
+		font-weight: 600;
+		size: 14px;
+	}
+}
+
+.node,
+.node-heading {
 	.node-icon {
 		align-items: center;
 		background: $light-l1;
@@ -40,16 +53,6 @@
 			height: 16px;
 			width: 16px;
 		}
-	}
-
-	.node-info {
-		display: inline-grid;
-		max-width: 167px;
-	}
-
-	.node-label {
-		font-weight: 600;
-		size: 14px;
 	}
 
 	&.ai-decision,

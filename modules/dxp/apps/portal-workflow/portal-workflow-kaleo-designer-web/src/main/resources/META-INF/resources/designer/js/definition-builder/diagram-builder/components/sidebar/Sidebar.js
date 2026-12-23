@@ -46,26 +46,36 @@ export const contents = {
 		title: Liferay.Language.get('assignments'),
 	},
 	'condition': {
+		icon: 'diamond',
+		nodeTypeClassName: 'condition-node',
 		sections: ['nodeInformation', 'notificationsSummary', 'actionsSummary'],
 		showDeleteButton: true,
 		title: Liferay.Language.get('condition-node'),
 	},
 	'end': {
+		icon: 'flag-full',
+		nodeTypeClassName: 'end-node',
 		sections: ['nodeInformation', 'notificationsSummary', 'actionsSummary'],
 		showDeleteButton: true,
 		title: Liferay.Language.get('end'),
 	},
 	'fork': {
+		icon: 'arrow-split',
+		nodeTypeClassName: 'fork-node',
 		sections: ['nodeInformation', 'notificationsSummary', 'actionsSummary'],
 		showDeleteButton: true,
 		title: Liferay.Language.get('fork-node'),
 	},
 	'join': {
+		icon: 'radio-button',
+		nodeTypeClassName: 'join-node',
 		sections: ['nodeInformation', 'notificationsSummary', 'actionsSummary'],
 		showDeleteButton: true,
 		title: Liferay.Language.get('join-node'),
 	},
 	'join-xor': {
+		icon: 'arrow-xor',
+		nodeTypeClassName: 'join-xor-node',
 		sections: ['nodeInformation', 'notificationsSummary', 'actionsSummary'],
 		showDeleteButton: true,
 		title: Liferay.Language.get('join-xor-node'),
@@ -98,16 +108,22 @@ export const contents = {
 		title: Liferay.Language.get('scripted-reassignment'),
 	},
 	'start': {
+		icon: 'play',
+		nodeTypeClassName: 'start-node',
 		sections: ['nodeInformation', 'notificationsSummary', 'actionsSummary'],
 		showDeleteButton: true,
 		title: Liferay.Language.get('start'),
 	},
 	'state': {
+		icon: 'circle',
+		nodeTypeClassName: 'state-node',
 		sections: ['nodeInformation', 'notificationsSummary', 'actionsSummary'],
 		showDeleteButton: true,
 		title: Liferay.Language.get('state'),
 	},
 	'task': {
+		icon: 'check-circle-full',
+		nodeTypeClassName: 'task-node',
 		sections: [
 			'nodeInformation',
 			'assignmentsSummary',
@@ -141,6 +157,8 @@ export const contents = {
 
 if (Liferay.FeatureFlags['LPD-62272']) {
 	contents['ai-hub-agent'] = {
+		icon: 'chip',
+		nodeTypeClassName: 'ai-hub-agent-node',
 		sections: [
 			'nodeInformation',
 			'aiHubAgentDefinition',
@@ -155,6 +173,8 @@ if (Liferay.FeatureFlags['LPD-62272']) {
 
 	if (isAIHubInstance()) {
 		contents['ai-decision'] = {
+			icon: 'diamond',
+			nodeTypeClassName: 'ai-decision',
 			sections: [
 				'nodeInformation',
 				...(Liferay.FeatureFlags['LPD-65213'] ? ['mcpServers'] : []),
@@ -171,6 +191,8 @@ if (Liferay.FeatureFlags['LPD-62272']) {
 
 		if (Liferay.FeatureFlags['LPD-115774']) {
 			contents['ask-a-human'] = {
+				icon: 'user',
+				nodeTypeClassName: 'ask-a-human-node',
 				sections: ['nodeInformation', 'question', 'variables'],
 				showDeleteButton: true,
 				title: Liferay.Language.get('ask-a-human'),
@@ -178,6 +200,8 @@ if (Liferay.FeatureFlags['LPD-62272']) {
 		}
 
 		contents['http-request'] = {
+			icon: 'globe',
+			nodeTypeClassName: 'http-request-node',
 			sections: [
 				'nodeInformation',
 				'httpEndpoint',
@@ -190,6 +214,8 @@ if (Liferay.FeatureFlags['LPD-62272']) {
 			title: Liferay.Language.get('http-request'),
 		};
 		contents['llm'] = {
+			icon: 'stars',
+			nodeTypeClassName: 'llm-node',
 			sections: [
 				'nodeInformation',
 				...(Liferay.FeatureFlags['LPD-65213'] ? ['mcpServers'] : []),
@@ -204,6 +230,8 @@ if (Liferay.FeatureFlags['LPD-62272']) {
 			title: Liferay.Language.get('llm-node'),
 		};
 		contents['service'] = {
+			icon: 'cog',
+			nodeTypeClassName: 'service-node',
 			sections: ['nodeInformation', 'serviceConfiguration', 'variables'],
 			showDeleteButton: true,
 			title: Liferay.Language.get('service-node'),
@@ -293,6 +321,7 @@ export default function Sidebar() {
 
 	const isNodeProperties =
 		!!content && contentName !== 'transition' && !showDefinitionInfo;
+	const isNodeContent = !!content?.icon && !showDefinitionInfo;
 
 	return (
 		<div
@@ -308,6 +337,14 @@ export default function Sidebar() {
 				contentName={contentName}
 				deleteButtonFunction={
 					content?.deleteFunction?.(setSelectedItem) || null
+				}
+				node={
+					isNodeContent
+						? {
+								className: content.nodeTypeClassName,
+								icon: content.icon,
+							}
+						: null
 				}
 				showBackButton={!!content && !showDefinitionInfo}
 				showDeleteButton={
