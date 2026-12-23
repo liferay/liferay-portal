@@ -2489,7 +2489,7 @@ public class ContactsEngineClientImpl
 		uriVariables.put("dataSourceId", dataSourceId);
 
 		return get(
-			faroProject, Rels.DATA_SOURCE_METRICS_IMPORTED_ACCOUNTS_COUNTS,
+			faroProject, Rels.DATA_SOURCE_METRICS_STARRED_ACCOUNTS_COUNTS,
 			new ParameterizedTypeReference<Map<String, Object>>() {
 			},
 			uriVariables);
