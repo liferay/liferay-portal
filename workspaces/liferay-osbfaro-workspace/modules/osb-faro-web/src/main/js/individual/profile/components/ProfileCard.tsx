@@ -113,7 +113,7 @@ const ProfileCard: React.FC<IProfileCardProps> = ({
 		total: activityTotal,
 	} = mapListResultsToProps(activityResponse, ({eventMetric}) => ({
 		items: mapEventMetricToActivityHistory(eventMetric),
-		total: eventMetric.totalEventsMetric?.value,
+		total: eventMetric.totalActivitiesMetric?.value,
 	}));
 
 	const sessionsResponse = useQuery<UserSessionData, UserSessionVariables>(

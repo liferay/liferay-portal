@@ -252,7 +252,7 @@ const AccountActivityStreamCard: React.FC<IActivityStreamCardProps> = ({
 	};
 
 	const trendMetric =
-		trendResponse.data?.eventsByUserSessions?.totalEventsMetric;
+		trendResponse.data?.eventsByUserSessions?.totalActivitiesMetric;
 
 	const selected = hasSelectedPoint || selectedPoint !== undefined;
 

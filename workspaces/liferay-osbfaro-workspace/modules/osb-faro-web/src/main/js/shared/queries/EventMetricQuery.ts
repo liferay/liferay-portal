@@ -10,7 +10,7 @@ export interface EventMetric {
 
 export interface EventMetricsData {
 	eventMetric: {
-		totalEventsMetric: Metric;
+		totalActivitiesMetric: Metric;
 		totalSessionsMetric: Metric;
 	};
 }
@@ -53,7 +53,7 @@ export default gql`
 			rangeKey: $rangeKey
 			rangeStart: $rangeStart
 		) {
-			totalEventsMetric {
+			totalActivitiesMetric {
 				...trendFragmentEventMetric
 			}
 			totalSessionsMetric {

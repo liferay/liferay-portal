@@ -4,7 +4,7 @@ import {TrendClassification} from 'segment/types';
 
 export interface EventsTrendData {
 	eventsByUserSessions: {
-		totalEventsMetric: {
+		totalActivitiesMetric: {
 			previousValue: number;
 			trend: {
 				percentage: number;
@@ -47,7 +47,7 @@ export default gql`
 			rangeKey: $rangeKey
 			rangeStart: $rangeStart
 		) {
-			totalEventsMetric {
+			totalActivitiesMetric {
 				previousValue
 				trend {
 					percentage

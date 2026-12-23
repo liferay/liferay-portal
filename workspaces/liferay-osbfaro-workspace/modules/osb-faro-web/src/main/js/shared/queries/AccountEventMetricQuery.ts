@@ -5,7 +5,7 @@ import {TREND_FRAGMENT_EVENT_METRIC} from 'shared/queries/fragments';
 
 export interface AccountEventMetricsData {
 	eventMetric: {
-		totalEventsMetric: Metric;
+		totalActivitiesMetric: Metric;
 		totalSessionsMetric: Metric;
 	};
 }
@@ -51,7 +51,7 @@ export default gql`
 			rangeKey: $rangeKey
 			rangeStart: $rangeStart
 		) {
-			totalEventsMetric {
+			totalActivitiesMetric {
 				...trendFragmentEventMetric
 			}
 			totalSessionsMetric {

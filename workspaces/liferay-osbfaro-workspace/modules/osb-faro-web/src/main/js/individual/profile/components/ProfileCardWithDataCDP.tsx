@@ -239,7 +239,7 @@ const ProfileCardWithDataCDP: React.FC<IProfileCardWithDataCDPProps> = ({
 	};
 
 	const trendMetric =
-		trendResponse.data?.eventsByUserSessions?.totalEventsMetric;
+		trendResponse.data?.eventsByUserSessions?.totalActivitiesMetric;
 
 	const selected = hasSelectedPoint || selectedPoint !== undefined;
 
