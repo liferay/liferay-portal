@@ -5,8 +5,7 @@
 
 import {fetch} from 'frontend-js-web';
 
-import {postCategorizationAgentInstance} from '../../../src/main/resources/META-INF/resources/js/Categorization/api';
-import {ECategorizationAgent} from '../../../src/main/resources/META-INF/resources/js/Categorization/types';
+import postAgentInstance from '../../../src/main/resources/META-INF/resources/js/utils/postAgentInstance';
 import {RequestTooLargeError} from '../../../src/main/resources/META-INF/resources/js/utils/throwIfRequestTooLarge';
 
 jest.mock('frontend-js-web', () => ({fetch: jest.fn()}));
@@ -20,7 +19,7 @@ const authorizationToken = {
 };
 
 const agentArguments = {
-	agent: ECategorizationAgent.AUTO_CATEGORIZE,
+	agent: 'L_CATEGORIZE_CONTENT',
 	context: {content: 'Japan article'},
 	sseEventSinkKey: 'sink-1',
 };
@@ -35,7 +34,7 @@ function jsonResponse(body: unknown, ok = true, status = ok ? 200 : 500) {
 	};
 }
 
-describe('postCategorizationAgentInstance', () => {
+describe('postAgentInstance', () => {
 	beforeEach(() => {
 		mockFetch.mockReset();
 	});
@@ -46,9 +45,9 @@ describe('postCategorizationAgentInstance', () => {
 		);
 		mockFetch.mockResolvedValueOnce(jsonResponse({}, false, 413) as never);
 
-		const error = await postCategorizationAgentInstance(
-			agentArguments
-		).catch((caught) => caught);
+		const error = await postAgentInstance(agentArguments).catch(
+			(caught) => caught
+		);
 
 		expect(error).toBeInstanceOf(RequestTooLargeError);
 		expect(error.message).toBe(
@@ -62,9 +61,9 @@ describe('postCategorizationAgentInstance', () => {
 		);
 		mockFetch.mockResolvedValueOnce(jsonResponse({}, false) as never);
 
-		const error = await postCategorizationAgentInstance(
-			agentArguments
-		).catch((caught) => caught);
+		const error = await postAgentInstance(agentArguments).catch(
+			(caught) => caught
+		);
 
 		expect(error).not.toBeInstanceOf(RequestTooLargeError);
 		expect(error.message).toContain('Unable to invoke agent');

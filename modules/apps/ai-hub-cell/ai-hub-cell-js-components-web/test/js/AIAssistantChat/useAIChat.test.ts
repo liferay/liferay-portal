@@ -10,7 +10,7 @@ import {
 	postChatByExternalReferenceCodeMessage,
 } from '../../../src/main/resources/META-INF/resources/js/AIAssistantChat/api';
 import useAIChat from '../../../src/main/resources/META-INF/resources/js/AIAssistantChat/useAIChat';
-import {postCategorizationAgentInstance} from '../../../src/main/resources/META-INF/resources/js/Categorization/api';
+import postAgentInstance from '../../../src/main/resources/META-INF/resources/js/utils/postAgentInstance';
 
 jest.mock(
 	'../../../src/main/resources/META-INF/resources/js/AIAssistantChat/api',
@@ -23,19 +23,16 @@ jest.mock(
 );
 
 jest.mock(
-	'../../../src/main/resources/META-INF/resources/js/Categorization/api',
-	() => ({
-		postCategorizationAgentInstance: jest.fn(() => Promise.resolve()),
-	})
+	'../../../src/main/resources/META-INF/resources/js/utils/postAgentInstance',
+	() => jest.fn(() => Promise.resolve())
 );
 
 const mockCreateEventSource = createEventSource as jest.MockedFunction<
 	typeof createEventSource
 >;
-const mockPostCategorizationAgentInstance =
-	postCategorizationAgentInstance as jest.MockedFunction<
-		typeof postCategorizationAgentInstance
-	>;
+const mockPostAgentInstance = postAgentInstance as jest.MockedFunction<
+	typeof postAgentInstance
+>;
 const mockPostChat =
 	postChatByExternalReferenceCodeMessage as jest.MockedFunction<
 		typeof postChatByExternalReferenceCodeMessage
@@ -45,10 +42,8 @@ describe('useAIChat', () => {
 	beforeEach(() => {
 		mockCreateEventSource.mockReset();
 		mockCreateEventSource.mockResolvedValue(null as never);
-		mockPostCategorizationAgentInstance.mockReset();
-		mockPostCategorizationAgentInstance.mockResolvedValue(
-			undefined as never
-		);
+		mockPostAgentInstance.mockReset();
+		mockPostAgentInstance.mockResolvedValue(undefined as never);
 		mockPostChat.mockReset();
 		mockPostChat.mockResolvedValue(undefined as never);
 	});
@@ -170,7 +165,7 @@ describe('useAIChat', () => {
 			expect.objectContaining({error: true, sender: 'assistant'}),
 		]);
 		expect(result.current.isGenerating).toBe(false);
-		expect(mockPostCategorizationAgentInstance).not.toHaveBeenCalled();
+		expect(mockPostAgentInstance).not.toHaveBeenCalled();
 	});
 
 	it('starts the agent of an open request on the chat subscription', async () => {
@@ -186,7 +181,7 @@ describe('useAIChat', () => {
 			});
 		});
 
-		expect(mockPostCategorizationAgentInstance).toHaveBeenCalledWith({
+		expect(mockPostAgentInstance).toHaveBeenCalledWith({
 			agent: 'L_CATEGORIZE_CONTENT',
 			context: {count: 3, entries: '[{"id": 30}]'},
 			sseEventSinkKey: 'reference-1',
@@ -210,7 +205,7 @@ describe('useAIChat', () => {
 			});
 		});
 
-		expect(mockPostCategorizationAgentInstance).toHaveBeenCalledWith({
+		expect(mockPostAgentInstance).toHaveBeenCalledWith({
 			agent: 'L_CATEGORIZE_CONTENT',
 			context: {count: 5, entries: '[{"id": 30}]'},
 			sseEventSinkKey: 'reference-1',

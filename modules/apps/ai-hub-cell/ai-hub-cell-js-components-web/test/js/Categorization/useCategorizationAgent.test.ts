@@ -5,25 +5,25 @@
 
 import {act, renderHook} from '@testing-library/react-hooks';
 
-import {
-	createCategorizationEventSource,
-	postCategorizationAgentInstance,
-} from '../../../src/main/resources/META-INF/resources/js/Categorization/api';
+import {createCategorizationEventSource} from '../../../src/main/resources/META-INF/resources/js/Categorization/api';
 import {ECategorizationAgent} from '../../../src/main/resources/META-INF/resources/js/Categorization/types';
 import useCategorizationAgent from '../../../src/main/resources/META-INF/resources/js/Categorization/useCategorizationAgent';
+import postAgentInstance from '../../../src/main/resources/META-INF/resources/js/utils/postAgentInstance';
 
 jest.mock(
 	'../../../src/main/resources/META-INF/resources/js/Categorization/api'
+);
+jest.mock(
+	'../../../src/main/resources/META-INF/resources/js/utils/postAgentInstance'
 );
 
 const mockCreateEventSource =
 	createCategorizationEventSource as jest.MockedFunction<
 		typeof createCategorizationEventSource
 	>;
-const mockPostAgentInstance =
-	postCategorizationAgentInstance as jest.MockedFunction<
-		typeof postCategorizationAgentInstance
-	>;
+const mockPostAgentInstance = postAgentInstance as jest.MockedFunction<
+	typeof postAgentInstance
+>;
 
 const CANDIDATES = [
 	{id: 39001, name: 'International', vocabulary: 'Travel'},

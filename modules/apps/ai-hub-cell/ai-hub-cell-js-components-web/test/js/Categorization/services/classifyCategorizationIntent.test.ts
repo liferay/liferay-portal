@@ -3,24 +3,24 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {
-	createCategorizationEventSource,
-	postCategorizationAgentInstance,
-} from '../../../../src/main/resources/META-INF/resources/js/Categorization/api';
+import {createCategorizationEventSource} from '../../../../src/main/resources/META-INF/resources/js/Categorization/api';
 import {classifyCategorizationIntent} from '../../../../src/main/resources/META-INF/resources/js/Categorization/services/classifyCategorizationIntent';
+import postAgentInstance from '../../../../src/main/resources/META-INF/resources/js/utils/postAgentInstance';
 
 jest.mock(
 	'../../../../src/main/resources/META-INF/resources/js/Categorization/api'
+);
+jest.mock(
+	'../../../../src/main/resources/META-INF/resources/js/utils/postAgentInstance'
 );
 
 const mockCreateEventSource =
 	createCategorizationEventSource as jest.MockedFunction<
 		typeof createCategorizationEventSource
 	>;
-const mockPostAgentInstance =
-	postCategorizationAgentInstance as jest.MockedFunction<
-		typeof postCategorizationAgentInstance
-	>;
+const mockPostAgentInstance = postAgentInstance as jest.MockedFunction<
+	typeof postAgentInstance
+>;
 
 function createFakeEventSource() {
 	const listeners: Record<string, (event: {data: string}) => void> = {};
