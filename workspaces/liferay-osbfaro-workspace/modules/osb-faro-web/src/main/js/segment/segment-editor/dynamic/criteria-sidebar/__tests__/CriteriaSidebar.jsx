@@ -45,7 +45,20 @@ const campaignPropertyGroupList = new List([
 	})
 ]);
 
-const CampaignsSidebar = ({addEntities = jest.fn()}) => (
+const marketoPropertyGroupList = new List([
+	new PropertyGroup({
+		label: 'Marketo Activities',
+		propertyKey: 'individual-activity',
+		propertySubgroups: new List([
+			new PropertySubgroup({properties: new List()})
+		])
+	})
+]);
+
+const RemoteSectionSidebar = ({
+	addEntities = jest.fn(),
+	propertyGroupsIList = campaignPropertyGroupList
+}) => (
 	<DndProvider backend={HTML5Backend}>
 		<ReferencedObjectsContext.Provider
 			value={{
@@ -58,7 +71,7 @@ const CampaignsSidebar = ({addEntities = jest.fn()}) => (
 			<CriteriaSidebar
 				channelId='123'
 				groupId='456'
-				propertyGroupsIList={campaignPropertyGroupList}
+				propertyGroupsIList={propertyGroupsIList}
 				type={SegmentTypes.Batch}
 			/>
 		</ReferencedObjectsContext.Provider>
@@ -251,7 +264,7 @@ describe('CriteriaSidebar', () => {
 
 	describe('Campaigns section', () => {
 		it('should offer to clear a search that matches no campaign', async () => {
-			render(<CampaignsSidebar />);
+			render(<RemoteSectionSidebar />);
 
 			const searchInput = screen.getByPlaceholderText(/^search$/i);
 
@@ -279,7 +292,7 @@ describe('CriteriaSidebar', () => {
 
 			const addEntities = jest.fn();
 
-			render(<CampaignsSidebar addEntities={addEntities} />);
+			render(<RemoteSectionSidebar addEntities={addEntities} />);
 
 			await waitFor(() =>
 				expect(addEntities).toHaveBeenCalledWith({
@@ -290,7 +303,7 @@ describe('CriteriaSidebar', () => {
 		});
 
 		it('should explain the empty section when nothing was searched', async () => {
-			render(<CampaignsSidebar />);
+			render(<RemoteSectionSidebar />);
 
 			expect(
 				await screen.findByText(/^no campaigns were found$/i)
@@ -298,6 +311,59 @@ describe('CriteriaSidebar', () => {
 			expect(
 				screen.queryByRole('button', {name: /^clear search$/i})
 			).not.toBeInTheDocument();
+		});
+	});
+
+	describe('Marketo Activities section', () => {
+		beforeEach(() => {
+			apolloClient.query.mockResolvedValue({
+				data: {
+					individualActivityTypes: {
+						individualActivityTypes: [],
+						total: 0
+					}
+				}
+			});
+		});
+
+		afterEach(() => {
+			apolloClient.query.mockReset();
+		});
+
+		it('should offer to clear a search that matches no activity type', async () => {
+			render(
+				<WorkspacePage>
+					<RemoteSectionSidebar
+						propertyGroupsIList={marketoPropertyGroupList}
+					/>
+				</WorkspacePage>
+			);
+
+			const searchInput = screen.getByPlaceholderText(/^search$/i);
+
+			fireEvent.change(searchInput, {target: {value: 'Open Email'}});
+
+			fireEvent.click(
+				await screen.findByRole('button', {name: /^clear search$/i})
+			);
+
+			expect(searchInput).toHaveValue('');
+		});
+
+		it('should ask for a Marketo data source when nothing was searched', async () => {
+			render(
+				<WorkspacePage>
+					<RemoteSectionSidebar
+						propertyGroupsIList={marketoPropertyGroupList}
+					/>
+				</WorkspacePage>
+			);
+
+			expect(
+				await screen.findByText(
+					/^no marketo activities have been synced$/i
+				)
+			).toBeInTheDocument();
 		});
 	});
 

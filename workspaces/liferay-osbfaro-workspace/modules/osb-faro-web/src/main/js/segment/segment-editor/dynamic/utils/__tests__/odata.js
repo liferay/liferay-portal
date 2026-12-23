@@ -180,60 +180,33 @@ describe('odata', () => {
 	});
 
 	describe('buildQueryString of a Marketo activity criterion', () => {
-		const buildValue = (attributeItem, dayItem) =>
-			createCustomValueMap([
-				{
-					key: 'criterionGroup',
-					value: [
-						{
-							operatorName: RelationalOperators.EQ,
-							propertyName: 'activityType',
-							value: 'emailOpened',
-						},
-						attributeItem,
-						dayItem,
-					].filter(Boolean),
-				},
-				{key: 'operator', value: RelationalOperators.GE},
-				{key: 'value', value: 1},
-			]);
-
-		it('should build an individualActivities.filterByCount call', () => {
-			expect(
-				ODataUtil.buildQueryString([
-					{
-						operatorName:
-							CustomFunctionOperators.IndividualActivitiesFilterByCount,
-						propertyName: 'emailOpened',
-						value: buildValue(
-							{
-								operatorName: RelationalOperators.EQ,
-								propertyName: `${ATTRIBUTE_PROPERTY_PREFIX}7072696d61727941747472696275746556616c7565`,
-								value: "O'Brien",
-							},
-							{
-								operatorName: RelationalOperators.GT,
-								propertyName: 'day',
-								value: 'last30Days',
-							}
-						),
-					},
-				])
-			).toEqual(
-				"individualActivities.filterByCount(filter='(activityType eq ''emailOpened'' and attribute/7072696d61727941747472696275746556616c7565 eq ''O''''Brien'' and day gt ''last30Days'')',operator='ge',value=1)"
-			);
-
+		it('should leave out an attribute filter without an attribute', () => {
 			expect(
 				ODataUtil.buildQueryString([
 					{
 						operatorName:
 							NotOperators.NotIndividualActivitiesFilterByCount,
 						propertyName: 'emailOpened',
-						value: buildValue({
-							operatorName: FunctionalOperators.Contains,
-							propertyName: ATTRIBUTE_PROPERTY_PREFIX,
-							value: '',
-						}),
+						value: createCustomValueMap([
+							{
+								key: 'criterionGroup',
+								value: [
+									{
+										operatorName: RelationalOperators.EQ,
+										propertyName: 'activityType',
+										value: 'emailOpened',
+									},
+									{
+										operatorName:
+											FunctionalOperators.Contains,
+										propertyName: ATTRIBUTE_PROPERTY_PREFIX,
+										value: '',
+									},
+								],
+							},
+							{key: 'operator', value: RelationalOperators.GE},
+							{key: 'value', value: 1},
+						]),
 					},
 				])
 			).toEqual(

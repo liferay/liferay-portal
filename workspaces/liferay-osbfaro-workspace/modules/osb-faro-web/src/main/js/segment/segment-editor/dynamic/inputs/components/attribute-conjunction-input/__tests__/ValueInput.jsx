@@ -4,7 +4,7 @@ import React from 'react';
 import ValueInput from '../ValueInput';
 import {ApolloProvider} from '@apollo/client';
 import {DataTypes} from 'shared/types/DataTypes';
-import {fireEvent, render} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {
 	FunctionalOperators,
 	RelationalOperators
@@ -78,4 +78,41 @@ describe('ValueInput', () => {
 			expect(getByTestId(testId)).toBeInTheDocument();
 		}
 	);
+
+	it('should request the suggestions of the data source and pass on the typed value', async () => {
+		const onChange = jest.fn();
+		const valuesDataSourceFn = jest
+			.fn()
+			.mockResolvedValue({items: ['Spring Newsletter'], total: 1});
+
+		render(
+			<WrapperComponent>
+				<ValueInput
+					dataType={DataTypes.String}
+					onChange={onChange}
+					operatorName={RelationalOperators.EQ}
+					touched={false}
+					valid
+					value='Spring'
+					valuesDataSourceFn={valuesDataSourceFn}
+				/>
+			</WrapperComponent>
+		);
+
+		await waitFor(() =>
+			expect(valuesDataSourceFn).toHaveBeenCalledWith(
+				expect.objectContaining({page: 1, query: 'Spring'})
+			)
+		);
+
+		fireEvent.change(screen.getByRole('combobox'), {
+			target: {value: 'Spring Newsletter'}
+		});
+
+		expect(onChange).toHaveBeenCalledWith({
+			criterion: {value: 'Spring Newsletter'},
+			touched: {attributeValue: true},
+			valid: {attributeValue: true}
+		});
+	});
 });

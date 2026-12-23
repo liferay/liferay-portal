@@ -1,6 +1,4 @@
-import {ACTIVITY_PAYLOAD_LAYOUT} from '../activities';
 import {formatActivity} from '../marketoActivities';
-import {formatPayloadTables} from '../payloadTables';
 
 const buildActivity = (overrides = {}) => ({
 	activityDate: '2026-07-16T10:30:00.000Z',
@@ -114,29 +112,16 @@ describe('formatActivity', () => {
 		});
 	});
 
-	it('lays its properties out as name and value rows of a single table', () => {
-		const {attributes} = formatActivity(buildActivity());
-
-		const tables = formatPayloadTables(
-			attributes,
-			ACTIVITY_PAYLOAD_LAYOUT
-		);
-
-		expect(tables).toHaveLength(1);
-		expect(tables[0].rows).toEqual([
-			{property: 'Campaign Run ID', value: '42'},
-			{property: 'Device', value: 'iPhone'}
-		]);
+	it('carries its properties as attributes by name', () => {
+		expect(formatActivity(buildActivity()).attributes).toEqual({
+			properties: {'Campaign Run ID': '42', Device: 'iPhone'}
+		});
 	});
 
 	it('has no attributes without properties', () => {
 		expect(
-			formatPayloadTables(
-				formatActivity(buildActivity({properties: null}))
-					.attributes,
-				ACTIVITY_PAYLOAD_LAYOUT
-			)
-		).toEqual([]);
+			formatActivity(buildActivity({properties: null})).attributes
+		).toEqual({});
 	});
 
 	it('names no source for an activity that is not from Marketo', () => {

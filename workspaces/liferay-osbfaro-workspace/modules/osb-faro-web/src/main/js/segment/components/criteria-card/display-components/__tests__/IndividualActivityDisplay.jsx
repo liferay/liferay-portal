@@ -60,13 +60,13 @@ describe('IndividualActivityDisplay', () => {
 		);
 
 		expect(screen.getByText(/^individual$/i)).toBeInTheDocument();
-		expect(screen.getByText('has')).toBeInTheDocument();
-		expect(screen.getByText('performed')).toBeInTheDocument();
+		expect(screen.getByText(/^has$/i)).toBeInTheDocument();
+		expect(screen.getByText(/^performed$/i)).toBeInTheDocument();
 		expect(screen.getByText('Open Email')).toBeInTheDocument();
 		expect(screen.getByText('2')).toBeInTheDocument();
-		expect(screen.getByText('Last 24 hours')).toBeInTheDocument();
+		expect(screen.getByText(/^last 24 hours$/i)).toBeInTheDocument();
 		expect(
-			screen.getByText('where activity attribute')
+			screen.getByText(/^where activity attribute$/i)
 		).toBeInTheDocument();
 		expect(screen.getByText('primaryAttributeValue')).toBeInTheDocument();
 		expect(screen.getByText('"Welcome"')).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe('IndividualActivityDisplay', () => {
 
 		expect(screen.getByText(/^account$/i)).toBeInTheDocument();
 		expect(
-			screen.getByText('at least one individual who performed')
+			screen.getByText(/^at least one individual who performed$/i)
 		).toBeInTheDocument();
 	});
 });

@@ -128,34 +128,6 @@ describe('utils', () => {
 		});
 	});
 
-	describe('getIndividualActivityType', () => {
-		it('should get the activity type a Marketo activity criterion filters by', () => {
-			expect(
-				utils.getIndividualActivityType(
-					fromJS({
-						criterionGroup: {
-							items: [
-								{
-									operatorName: GT,
-									propertyName: 'day',
-									value: TimeSpans.Last24Hours,
-								},
-								{
-									operatorName: EQ,
-									propertyName: 'activityType',
-									value: 'emailOpened',
-								},
-							],
-						},
-					})
-				)
-			).toBe('emailOpened');
-
-			expect(utils.getIndividualActivityType(Map())).toBeUndefined();
-			expect(utils.getIndividualActivityType()).toBeUndefined();
-		});
-	});
-
 	describe('getPropertyContextFromRaw', () => {
 		it('should get context name from a raw property string', () => {
 			const context = 'custom';

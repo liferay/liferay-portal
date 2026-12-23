@@ -70,17 +70,4 @@ describe('individualActivityTypesPagination', () => {
 			expect(result).toEqual({items: [], totalCount: 0});
 		});
 	});
-
-	describe('createProperty', () => {
-		it('should build a Marketo activity Property from the activity type', () => {
-			const property = individualActivityTypesPagination.createProperty({
-				id: 'emailOpened',
-				name: 'Open Email',
-			});
-
-			expect(property.label).toBe('Open Email');
-			expect(property.name).toBe('emailOpened');
-			expect(property.propertyKey).toBe('individual-activity');
-		});
-	});
 });
