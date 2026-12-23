@@ -7,7 +7,6 @@ package com.liferay.jenkins.results.parser.test.clazz.group;
 
 import com.liferay.jenkins.results.parser.PortalTestClassJob;
 import com.liferay.jenkins.results.parser.job.property.JobProperty;
-import com.liferay.jenkins.results.parser.test.batch.JUnitTestBatch;
 
 import java.io.File;
 
@@ -34,13 +33,6 @@ public class WorkspacesModulesJUnitBatchTestClassGroup
 		String batchName, PortalTestClassJob portalTestClassJob) {
 
 		super(batchName, portalTestClassJob);
-	}
-
-	protected WorkspacesModulesJUnitBatchTestClassGroup(
-		String batchName, PortalTestClassJob portalTestClassJob,
-		JUnitTestBatch jUnitTestBatch) {
-
-		super(batchName, portalTestClassJob, jUnitTestBatch);
 	}
 
 	@Override

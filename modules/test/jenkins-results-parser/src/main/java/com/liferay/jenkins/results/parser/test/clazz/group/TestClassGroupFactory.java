@@ -594,12 +594,6 @@ public class TestClassGroupFactory {
 						new WorkspacesModulesJUnitBatchTestClassGroup(
 							jsonObject, portalTestClassJob);
 				}
-				else if (testBatch instanceof JUnitTestBatch) {
-					batchTestClassGroup =
-						new WorkspacesModulesJUnitBatchTestClassGroup(
-							batchName, portalTestClassJob,
-							(JUnitTestBatch)testBatch);
-				}
 				else {
 					batchTestClassGroup =
 						new WorkspacesModulesJUnitBatchTestClassGroup(

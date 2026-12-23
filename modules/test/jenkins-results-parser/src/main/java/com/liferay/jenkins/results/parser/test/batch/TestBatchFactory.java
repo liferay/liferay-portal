@@ -39,9 +39,7 @@ public class TestBatchFactory {
 			}
 
 			if (batchName.startsWith("modules-integration") ||
-				batchName.startsWith("modules-unit") ||
-				batchName.startsWith("workspaces-integration") ||
-				batchName.startsWith("workspaces-unit")) {
+				batchName.startsWith("modules-unit")) {
 
 				JUnitTestSelector jUnitTestSelector = new JUnitTestSelector(
 					propertiesFile, properties, batchName, relevantRuleName,
