@@ -181,6 +181,7 @@ public class ToolSetUtil {
 
 		try {
 			long companyId = PortalUtil.getCompanyId(httpServletRequest);
+
 			MCPToolIndexWriter mcpToolIndexWriter =
 				_mcpToolIndexWriterSnapshot.get();
 
