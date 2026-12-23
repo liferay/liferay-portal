@@ -7,6 +7,8 @@ import React from 'react';
 import type {Observer} from '@clayui/modal/lib/types';
 import {sub} from 'shared/util/lang';
 
+const FORM_ID = 'deleteConfirmationForm';
+
 interface IDeleteConfirmationModalProps {
 	children?: React.ReactNode;
 	className?: string;
@@ -38,41 +40,47 @@ const DeleteConfirmationModal: React.FC<IDeleteConfirmationModalProps> = ({
 			onSubmit={onSubmit}
 		>
 			{({handleSubmit, isSubmitting, isValid}) => (
-				<Form.Form onSubmit={handleSubmit}>
+				<>
 					<ClayModal.Header>{title}</ClayModal.Header>
 
 					<ClayModal.Body>
-						<div className="text-secondary">{children}</div>
+						<Form.Form id={FORM_ID} onSubmit={handleSubmit}>
+							<div className="text-secondary">{children}</div>
 
-						<div className="font-weight-bold mb-3">
-							{sub(
-								Liferay.Language.get('copy-the-following-x'),
-								[
-									<span
-										className="font-weight-normal text-secondary"
-										key="deleteConfirmationText"
-									>
-										{deleteConfirmationText}
-									</span>,
-								],
-								false
-							)}
-						</div>
+							<div className="font-weight-bold mb-3">
+								{sub(
+									Liferay.Language.get(
+										'copy-the-following-x'
+									),
+									[
+										<span
+											className="font-weight-normal text-secondary"
+											key="deleteConfirmationText"
+										>
+											{deleteConfirmationText}
+										</span>,
+									],
+									false
+								)}
+							</div>
 
-						<ModalAutoFocus selector="input[name=delete]" />
+							<ModalAutoFocus selector="input[name=delete]" />
 
-						<Form.Input
-							aria-label={sub(
-								Liferay.Language.get('copy-the-following-x'),
-								[deleteConfirmationText]
-							)}
-							data-testid="delete-confirmation-input"
-							disabled={disabled}
-							name="delete"
-							validate={validateInputMessage(
-								deleteConfirmationText
-							)}
-						/>
+							<Form.Input
+								aria-label={sub(
+									Liferay.Language.get(
+										'copy-the-following-x'
+									),
+									[deleteConfirmationText]
+								)}
+								data-testid="delete-confirmation-input"
+								disabled={disabled}
+								name="delete"
+								validate={validateInputMessage(
+									deleteConfirmationText
+								)}
+							/>
+						</Form.Form>
 					</ClayModal.Body>
 
 					<ClayModal.Footer
@@ -90,6 +98,7 @@ const DeleteConfirmationModal: React.FC<IDeleteConfirmationModalProps> = ({
 										disabled || !isValid || isSubmitting
 									}
 									displayType="warning"
+									form={FORM_ID}
 									type="submit"
 								>
 									{isSubmitting && (
@@ -101,7 +110,7 @@ const DeleteConfirmationModal: React.FC<IDeleteConfirmationModalProps> = ({
 							</ClayButton.Group>
 						}
 					/>
-				</Form.Form>
+				</>
 			)}
 		</Form>
 	</ClayModal>
