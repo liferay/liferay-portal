@@ -6801,6 +6801,32 @@
 	},
 	{
 		"classNames": [
+			"SamlSpIdpConnectionLocalService",
+			"SamlSpIdpConnectionLocalServiceUtil",
+			"SamlSpIdpConnectionLocalServiceWrapper"
+		],
+		"from": "addSamlSpIdpConnection(String paramName, boolean paramName, long paramName, boolean paramName, boolean paramName, boolean paramName, String paramName, InputStream paramName, String paramName, String paramName, boolean paramName, boolean paramName, String paramName, ServiceContext paramName)",
+		"issueKey": "LPD-122539",
+		"newImports": [
+			"com.liferay.portal.kernel.model.CompanyConstants"
+		],
+		"to": "addSamlSpIdpConnection(param#0#, param#1#, param#2#, param#3#, param#4#, param#5#, param#6#, param#7#, param#8#, param#9#, param#10#, param#11#, param#12#, CompanyConstants.AUTH_TYPE_SN, param#13#)"
+	},
+	{
+		"classNames": [
+			"SamlSpIdpConnectionLocalService",
+			"SamlSpIdpConnectionLocalServiceUtil",
+			"SamlSpIdpConnectionLocalServiceWrapper"
+		],
+		"from": "addSamlSpIdpConnection(String paramName, boolean paramName, long paramName, boolean paramName, boolean paramName, boolean paramName, String paramName, InputStream paramName, String paramName, String paramName, boolean paramName, String paramName, ServiceContext paramName)",
+		"issueKey": "LPD-122539",
+		"newImports": [
+			"com.liferay.portal.kernel.model.CompanyConstants"
+		],
+		"to": "addSamlSpIdpConnection(param#0#, param#1#, param#2#, param#3#, param#4#, param#5#, param#6#, param#7#, param#8#, param#9#, param#10#, false, param#11#, CompanyConstants.AUTH_TYPE_SN, param#12#)"
+	},
+	{
+		"classNames": [
 			"DLStore",
 			"DLStoreUtil"
 		],
