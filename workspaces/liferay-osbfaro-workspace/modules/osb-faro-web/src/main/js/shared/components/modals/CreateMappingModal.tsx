@@ -12,6 +12,8 @@ import {FieldContexts} from 'shared/util/constants';
 import {noop, trim} from 'lodash';
 import {sequence} from 'shared/util/promise';
 
+const FORM_ID = 'createMappingForm';
+
 const TYPES = [
 	{
 		name: Liferay.Language.get('text'),
@@ -109,43 +111,49 @@ const CreateMappingModal: React.FC<ICreateMappingModalProps> = ({
 				onSubmit={handleSubmit}
 			>
 				{({handleSubmit, isValid}) => (
-					<Form.Form onSubmit={handleSubmit}>
-						<Form.Group autoFit className="px-4 py-5">
-							<Form.Input
-								label={Liferay.Language.get('new-field-name')}
-								name="name"
-								placeholder={Liferay.Language.get(
-									'enter-new-field-name'
-								)}
-								validate={sequence([
-									validateRequired,
-									validatePattern(
-										/^[A-Za-z_][\w]{0,126}[A-Za-z0-9]$/,
-										Liferay.Language.get(
-											'field-name-must-start-with-a-letter-or-underscore-followed-by-at-most-127-letters-numbers-or-underscores'
-										)
-									),
-									validateUniqueName,
-								])}
-							/>
+					<>
+						<ClayModal.Body className="px-4 py-5">
+							<Form.Form id={FORM_ID} onSubmit={handleSubmit}>
+								<Form.Group autoFit>
+									<Form.Input
+										label={Liferay.Language.get(
+											'new-field-name'
+										)}
+										name="name"
+										placeholder={Liferay.Language.get(
+											'enter-new-field-name'
+										)}
+										validate={sequence([
+											validateRequired,
+											validatePattern(
+												/^[A-Za-z_][\w]{0,126}[A-Za-z0-9]$/,
+												Liferay.Language.get(
+													'field-name-must-start-with-a-letter-or-underscore-followed-by-at-most-127-letters-numbers-or-underscores'
+												)
+											),
+											validateUniqueName,
+										])}
+									/>
 
-							<Form.GroupItem shrink>
-								<label>
-									{Liferay.Language.get('field-type')}
-								</label>
+									<Form.GroupItem shrink>
+										<label>
+											{Liferay.Language.get('field-type')}
+										</label>
 
-								<Form.SearchableSelect
-									buttonPlaceholder={Liferay.Language.get(
-										'select'
-									)}
-									caretDouble
-									items={TYPES}
-									name="type"
-									showSearch={false}
-									validate={validateRequired}
-								/>
-							</Form.GroupItem>
-						</Form.Group>
+										<Form.SearchableSelect
+											buttonPlaceholder={Liferay.Language.get(
+												'select'
+											)}
+											caretDouble
+											items={TYPES}
+											name="type"
+											showSearch={false}
+											validate={validateRequired}
+										/>
+									</Form.GroupItem>
+								</Form.Group>
+							</Form.Form>
+						</ClayModal.Body>
 
 						<ClayModal.Footer
 							last={
@@ -162,6 +170,7 @@ const CreateMappingModal: React.FC<ICreateMappingModalProps> = ({
 										className="button-root"
 										disabled={!isValid}
 										displayType="primary"
+										form={FORM_ID}
 										type="submit"
 									>
 										{Liferay.Language.get('create')}
@@ -169,7 +178,7 @@ const CreateMappingModal: React.FC<ICreateMappingModalProps> = ({
 								</ClayButton.Group>
 							}
 						/>
-					</Form.Form>
+					</>
 				)}
 			</Form>
 		</ClayModal>
