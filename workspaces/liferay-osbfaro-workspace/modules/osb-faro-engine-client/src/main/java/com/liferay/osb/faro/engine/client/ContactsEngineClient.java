@@ -550,6 +550,9 @@ public interface ContactsEngineClient {
 
 	public long getIdentitiesCount(FaroProject faroProject);
 
+	public Map<String, Object> getImportedAccountsRequest(
+		FaroProject faroProject, String dataSourceId, String requestId);
+
 	public Individual getIndividual(
 			FaroProject faroProject, String id, String channelId)
 		throws FaroEngineClientException;
@@ -692,9 +695,6 @@ public interface ContactsEngineClient {
 			getStalledAccountsAccountLifecycleTriggerResult(
 				FaroProject faroProject, String id, int rangeKey)
 		throws Exception;
-
-	public Map<String, Object> getStarredAccountsRequest(
-		FaroProject faroProject, String dataSourceId, String requestId);
 
 	public long getSyncedIndividualsCount(FaroProject faroProject);
 

@@ -19,10 +19,10 @@ import com.liferay.oauth2.provider.scope.spi.scope.mapper.ScopeMapper;
 import com.liferay.osb.faro.web.internal.application.ApiApplication;
 import com.liferay.osb.faro.web.internal.controller.api.DemandbaseAccountFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.HubSpotWebhookFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.ImportedAccountsFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.MarketoWebhookFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.RecommendationFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.ReportFaroController;
-import com.liferay.osb.faro.web.internal.controller.api.StarredAccountsFaroController;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.instance.lifecycle.BasePortalInstanceLifecycleListener;
@@ -197,6 +197,16 @@ public class OAuth2AuthorizationExpandoPortalInstanceLifecycleListener
 			HubSpotWebhookFaroController.class.getName() + "#postHubSpotWebhook"
 		},
 		{
+			"OAUTH2_" +
+				ApiApplication.OAuth2ScopeAliases.IMPORTEDACCOUNTS_WRITE,
+			String.join(
+				StringPool.NEW_LINE,
+				ImportedAccountsFaroController.class.getName() +
+					"#getImportedAccountsRequest",
+				ImportedAccountsFaroController.class.getName() +
+					"#postImportedAccounts")
+		},
+		{
 			"OAUTH2_" + ApiApplication.OAuth2ScopeAliases.MARKETO_WRITE,
 			MarketoWebhookFaroController.class.getName() + "#postMarketoWebhook"
 		},
@@ -208,15 +218,6 @@ public class OAuth2AuthorizationExpandoPortalInstanceLifecycleListener
 		{
 			"OAUTH2_" + ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING,
 			ReportFaroController.class.getName() + "*"
-		},
-		{
-			"OAUTH2_" + ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE,
-			String.join(
-				StringPool.NEW_LINE,
-				StarredAccountsFaroController.class.getName() +
-					"#getStarredAccountsRequest",
-				StarredAccountsFaroController.class.getName() +
-					"#postStarredAccounts")
 		}
 	};
 
