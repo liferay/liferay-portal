@@ -29,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Map;
 
+import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpStatus;
 import org.apache.http.HttpVersion;
@@ -59,6 +60,13 @@ public class ImportedAccountsFaroControllerTest {
 		ReflectionTestUtil.setFieldValue(
 			_importedAccountsFaroController, "contactsEngineClient",
 			_contactsEngineClient);
+
+		Mockito.when(
+			_faroProjectLocalService.getFaroProjectByGroupId(_GROUP_ID)
+		).thenReturn(
+			_faroProject
+		);
+
 		ReflectionTestUtil.setFieldValue(
 			_importedAccountsFaroController, "faroProjectLocalService",
 			_faroProjectLocalService);
@@ -67,12 +75,6 @@ public class ImportedAccountsFaroControllerTest {
 			_faroProject.getProjectId()
 		).thenReturn(
 			RandomTestUtil.randomString()
-		);
-
-		Mockito.when(
-			_faroProjectLocalService.getFaroProjectByGroupId(_GROUP_ID)
-		).thenReturn(
-			_faroProject
 		);
 
 		PermissionChecker permissionChecker = Mockito.mock(
@@ -87,15 +89,15 @@ public class ImportedAccountsFaroControllerTest {
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
 
 		Mockito.when(
-			_user.getFullName()
-		).thenReturn(
-			RandomTestUtil.randomString()
-		);
-
-		Mockito.when(
 			_user.getUserId()
 		).thenReturn(
 			RandomTestUtil.randomLong()
+		);
+
+		Mockito.when(
+			_user.getFullName()
+		).thenReturn(
+			RandomTestUtil.randomString()
 		);
 	}
 
@@ -230,10 +232,12 @@ public class ImportedAccountsFaroControllerTest {
 				publisherURL
 			);
 
+			String securityToken = RandomTestUtil.randomString();
+
 			tokenUtilMockedStatic.when(
 				TokenUtil::getOSBAsahSecurityToken
 			).thenReturn(
-				RandomTestUtil.randomString()
+				securityToken
 			);
 
 			String requestBody = RandomTestUtil.randomString();
@@ -257,6 +261,9 @@ public class ImportedAccountsFaroControllerTest {
 
 			HttpPost httpPost = httpPostArgumentCaptor.getValue();
 
+			String baseURL = publisherURL.substring(
+				0, publisherURL.lastIndexOf("/imported-accounts/"));
+
 			Assert.assertEquals(
 				requestBody, EntityUtils.toString(httpPost.getEntity()));
 			Assert.assertEquals(
@@ -267,7 +274,8 @@ public class ImportedAccountsFaroControllerTest {
 				_user.getFullName(),
 				_getHeaderValue(
 					httpPost, OSBAsahHeaderConstants.AUTHOR_USER_NAME));
-			Assert.assertNotNull(
+			Assert.assertEquals(
+				DigestUtils.sha256Hex(securityToken + baseURL),
 				_getHeaderValue(
 					httpPost,
 					OSBAsahHeaderConstants.FARO_BACKEND_SECURITY_SIGNATURE));
