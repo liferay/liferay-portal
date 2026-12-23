@@ -17,6 +17,8 @@ import {TimeZone} from 'shared/util/records';
 import type {Observer} from '@clayui/modal/lib/types';
 import worldMapURL from '../../../../images/backgrounds/world_map.svg?url';
 
+const FORM_ID = 'timeZoneSelectionForm';
+
 const connector = connect((store: RootState, {groupId}: {groupId: string}) => ({
 	timeZone: new TimeZone(
 		store.getIn(['projects', groupId, 'data', 'timeZone'])
@@ -88,49 +90,53 @@ const TimeZoneSelectionModal: React.FC<ITimeZoneSelectionModal> = ({
 					);
 
 					return (
-						<Form.Form onSubmit={handleSubmit}>
+						<>
 							<ClayModal.Body>
-								<div className="mb-4">
-									{Liferay.Language.get(
-										'your-workspace-now-supports-custom-timezones.-setting-timezones-will-only-impact-future-data.-expect-spiked-or-flat-data-for-1-2-days-following-a-change'
-									)}
-								</div>
-
-								<div
-									className="mt-4 mx-4"
-									style={{
-										backgroundImage: `url(${worldMapURL})`,
-										backgroundPositionX: 'center',
-										backgroundRepeat: 'no-repeat',
-										minHeight: '15em',
-									}}
-								>
-									<div className="pt-5">
-										<TimeZonePicker
-											fieldName="timeZoneId"
-											initialTimeZone={timeZone}
-											onCountryChange={() => {
-												setCurrentTime(
-													formatUTCDate(
-														getDateNow(),
-														TIME_FORMAT
-													)
-												);
-											}}
-											setFieldTouched={setFieldTouched}
-											setFieldValue={setFieldValue}
-										/>
+								<Form.Form id={FORM_ID} onSubmit={handleSubmit}>
+									<div className="mb-4">
+										{Liferay.Language.get(
+											'your-workspace-now-supports-custom-timezones.-setting-timezones-will-only-impact-future-data.-expect-spiked-or-flat-data-for-1-2-days-following-a-change'
+										)}
 									</div>
 
-									<span className="h4 font-weight-semi-bold text-secondary">
-										{Liferay.Language.get(
-											'current-time-colon'
-										)}
-									</span>
-									<span className="font-weight-bold h2 ml-4 text-secondary">
-										{currentTime}
-									</span>
-								</div>
+									<div
+										className="mt-4 mx-4"
+										style={{
+											backgroundImage: `url(${worldMapURL})`,
+											backgroundPositionX: 'center',
+											backgroundRepeat: 'no-repeat',
+											minHeight: '15em',
+										}}
+									>
+										<div className="pt-5">
+											<TimeZonePicker
+												fieldName="timeZoneId"
+												initialTimeZone={timeZone}
+												onCountryChange={() => {
+													setCurrentTime(
+														formatUTCDate(
+															getDateNow(),
+															TIME_FORMAT
+														)
+													);
+												}}
+												setFieldTouched={
+													setFieldTouched
+												}
+												setFieldValue={setFieldValue}
+											/>
+										</div>
+
+										<span className="h4 font-weight-semi-bold text-secondary">
+											{Liferay.Language.get(
+												'current-time-colon'
+											)}
+										</span>
+										<span className="font-weight-bold h2 ml-4 text-secondary">
+											{currentTime}
+										</span>
+									</div>
+								</Form.Form>
 							</ClayModal.Body>
 
 							<ClayModal.Footer
@@ -150,6 +156,7 @@ const TimeZoneSelectionModal: React.FC<ITimeZoneSelectionModal> = ({
 											className="button-root"
 											disabled={!isValid}
 											displayType="primary"
+											form={FORM_ID}
 											type="submit"
 										>
 											{isSubmitting && (
@@ -163,7 +170,7 @@ const TimeZoneSelectionModal: React.FC<ITimeZoneSelectionModal> = ({
 									</ClayButton.Group>
 								}
 							/>
-						</Form.Form>
+						</>
 					);
 				}}
 			</Form>
