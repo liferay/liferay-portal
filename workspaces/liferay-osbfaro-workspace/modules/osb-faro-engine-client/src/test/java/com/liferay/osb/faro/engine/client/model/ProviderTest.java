@@ -9,8 +9,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.liferay.osb.faro.engine.client.BaseEngineClient;
 import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
+import com.liferay.osb.faro.engine.client.model.provider.ImportedAccountsProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
-import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider;
 import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -38,20 +38,20 @@ public class ProviderTest {
 	public void testReadValue() throws Exception {
 		Provider provider = _objectMapper.readValue(
 			JSONUtil.put(
+				"type", "IMPORTED_ACCOUNTS"
+			).toString(),
+			Provider.class);
+
+		Assert.assertTrue(provider instanceof ImportedAccountsProvider);
+		Assert.assertEquals("IMPORTED_ACCOUNTS", provider.getType());
+
+		provider = _objectMapper.readValue(
+			JSONUtil.put(
 				"type", SalesforceProvider.TYPE
 			).toString(),
 			Provider.class);
 
 		Assert.assertTrue(provider instanceof SalesforceProvider);
-
-		provider = _objectMapper.readValue(
-			JSONUtil.put(
-				"type", "IMPORTED_ACCOUNTS"
-			).toString(),
-			Provider.class);
-
-		Assert.assertTrue(provider instanceof StarredAccountsProvider);
-		Assert.assertEquals("STARRED_ACCOUNTS", provider.getType());
 	}
 
 	@Test
@@ -71,15 +71,15 @@ public class ProviderTest {
 	@Test
 	public void testWriteValueAsString() throws Exception {
 		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
+			_objectMapper.writeValueAsString(new ImportedAccountsProvider()));
+
+		Assert.assertEquals("IMPORTED_ACCOUNTS", jsonObject.getString("type"));
+
+		jsonObject = JSONFactoryUtil.createJSONObject(
 			_objectMapper.writeValueAsString(new SalesforceProvider()));
 
 		Assert.assertEquals(
 			SalesforceProvider.TYPE, jsonObject.getString("type"));
-
-		jsonObject = JSONFactoryUtil.createJSONObject(
-			_objectMapper.writeValueAsString(new StarredAccountsProvider()));
-
-		Assert.assertEquals("IMPORTED_ACCOUNTS", jsonObject.getString("type"));
 	}
 
 	private static final ObjectMapper _objectMapper =
