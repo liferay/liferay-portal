@@ -16,6 +16,8 @@ import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
+import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import jakarta.ws.rs.GET;
@@ -44,6 +46,7 @@ import org.osgi.framework.ServiceRegistration;
 /**
  * @author Jose Luis Navarro
  */
+@FeatureFlags(featureFlags = @FeatureFlag("LPD-63311"))
 @RunWith(Arquillian.class)
 public class DataMaskWriterInterceptorTest {
 
@@ -138,6 +141,29 @@ public class DataMaskWriterInterceptorTest {
 		_testAroundWriteToFails(
 			"(a|aa)+$", "Redaction overflowed the stack",
 			"stack-overflow-text");
+	}
+
+	@FeatureFlags(
+		featureFlags = @FeatureFlag(enable = false, value = "LPD-63311")
+	)
+	@Test
+	public void testAroundWriteToWhenFeatureFlagIsDisabled() throws Exception {
+		Assert.assertEquals(
+			"The value is secret.",
+			HTTPTestUtil.invokeToString(
+				null, "test-data-mask/secret-text",
+				HashMapBuilder.put(
+					"X-Liferay-Data-Masks",
+					() -> {
+						ObjectEntry objectEntry =
+							DataMaskTestUtil.addDataMaskObjectEntry(
+								RandomTestUtil.randomString(), "secret",
+								"[REDACTED]");
+
+						return objectEntry.getExternalReferenceCode();
+					}
+				).build(),
+				Http.Method.GET));
 	}
 
 	public static class TestApplication extends Application {

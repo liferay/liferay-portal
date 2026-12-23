@@ -12,6 +12,7 @@ import com.liferay.oauth2.provider.model.OAuth2Authorization;
 import com.liferay.oauth2.provider.service.OAuth2AuthorizationLocalService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.security.access.control.AccessControlUtil;
@@ -197,6 +198,10 @@ public class MCPServerAuthVerifierFilter extends AuthVerifierFilter {
 	}
 
 	private boolean _isEnabled(long companyId) {
+		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-63311")) {
+			return false;
+		}
+
 		try {
 			MCPServerConfiguration mcpServerConfiguration =
 				_configurationProvider.getCompanyConfiguration(

@@ -8,6 +8,7 @@ package com.liferay.mcp.server.rest.internal.search.index;
 import com.liferay.mcp.server.rest.internal.util.ToolSetUtil;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.cluster.Clusterable;
+import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.module.framework.service.IdentifiableOSGiService;
 import com.liferay.portal.search.capabilities.SearchCapabilities;
 
@@ -29,7 +30,7 @@ public class MCPToolIndexInvalidatorImpl
 	@Clusterable
 	@Override
 	public void invalidate(long companyId) {
-		if (!_searchCapabilities.isMCPToolSearchSupported()) {
+		if (!_isEnabled(companyId)) {
 			return;
 		}
 
@@ -39,7 +40,7 @@ public class MCPToolIndexInvalidatorImpl
 	@Clusterable
 	@Override
 	public void invalidate(long companyId, String restContextPath) {
-		if (!_searchCapabilities.isMCPToolSearchSupported()) {
+		if (!_isEnabled(companyId)) {
 			return;
 		}
 
@@ -51,6 +52,16 @@ public class MCPToolIndexInvalidatorImpl
 		}
 
 		_mcpToolIndexWriter.invalidate(companyId, toolSetName);
+	}
+
+	private boolean _isEnabled(long companyId) {
+		if (FeatureFlagManagerUtil.isEnabled(companyId, "LPD-63311") &&
+			_searchCapabilities.isMCPToolSearchSupported()) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	@Reference

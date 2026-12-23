@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ import org.junit.runner.RunWith;
 /**
  * @author Alejandro Tardín
  */
+@FeatureFlag("LPD-63311")
 @RunWith(Arquillian.class)
 public class ToolSetResourceTest extends BaseToolSetResourceTestCase {
 

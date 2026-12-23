@@ -40,6 +40,7 @@ import com.liferay.portal.kernel.util.TreeMapBuilder;
 import com.liferay.portal.security.service.access.policy.model.SAPEntry;
 import com.liferay.portal.security.service.access.policy.service.SAPEntryLocalService;
 import com.liferay.portal.test.rule.FeatureFlag;
+import com.liferay.portal.test.rule.FeatureFlags;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
@@ -189,7 +190,9 @@ public class AIHubCellConfigurationModelListenerTest {
 			oAuth2Application.getOAuth2ApplicationScopeAliasesId());
 	}
 
-	@FeatureFlag("LPD-65213")
+	@FeatureFlags(
+		featureFlags = {@FeatureFlag("LPD-63311"), @FeatureFlag("LPD-65213")}
+	)
 	@Test
 	public void testOnAfterSaveMCPOAuth2Application() throws Exception {
 		_configurationSaved = true;
@@ -223,7 +226,12 @@ public class AIHubCellConfigurationModelListenerTest {
 			updatedMCPOAuth2Application.getRedirectURIsList());
 	}
 
-	@FeatureFlag(enable = false, value = "LPD-65213")
+	@FeatureFlags(
+		featureFlags = {
+			@FeatureFlag("LPD-63311"),
+			@FeatureFlag(enable = false, value = "LPD-65213")
+		}
+	)
 	@Test
 	public void testOnAfterSaveMCPOAuth2ApplicationWhenFeatureFlagIsDisabled()
 		throws Exception {
