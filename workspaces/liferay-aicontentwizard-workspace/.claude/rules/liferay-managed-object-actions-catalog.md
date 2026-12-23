@@ -1,1 +1,0 @@
-../../.agents/rules/liferay-managed-object-actions-catalog.md

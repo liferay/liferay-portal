@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-manage-objects/SKILL.md

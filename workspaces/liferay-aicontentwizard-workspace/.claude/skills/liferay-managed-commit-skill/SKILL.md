@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-commit-skill/SKILL.md

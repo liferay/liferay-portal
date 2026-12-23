@@ -1,1 +1,0 @@
-../../../.agents/skills/liferay-managed-manage-roles-permissions/SKILL.md

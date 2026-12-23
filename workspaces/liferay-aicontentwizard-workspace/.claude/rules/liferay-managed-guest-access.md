@@ -1,1 +1,0 @@
-../../.agents/rules/liferay-managed-guest-access.md
