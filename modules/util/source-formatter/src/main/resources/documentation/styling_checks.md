@@ -174,6 +174,7 @@ PythonClassesAndMethodsOrderCheck | .py | Checks the order of classes and method
 PythonImportsCheck | .py | Sorts and groups imports in `.py` files. |
 PythonStylingCheck | .py | Applies rules to enforce consistency in code style. |
 PythonWhitespaceCheck | .py | Finds missing and unnecessary whitespace. |
+[RedundantLoopGuardCheck](check/redundant_loop_guard_check.md#redundantloopguardcheck) | .java | Finds if-statements that check whether a collection, map or array is empty only to skip a for-loop over it. |
 SHMultilineConditionIndentationCheck | .expect, .sh, or .tpl | Aligns the continuation lines of multiline conditions under the first test. |
 SQLEmptyLinesCheck | .sql | Finds missing and unnecessary empty lines. |
 SQLStylingCheck | .sql | Applies rules to enforce consistency in code style. |
