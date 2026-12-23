@@ -56,10 +56,12 @@ public class DataSourceEntityTest {
 		DataSourceEntity dataSourceEntity = new DataSourceEntity();
 
 		String entityType = RandomTestUtil.randomString();
+		String filterValue = RandomTestUtil.randomString();
 		String label = RandomTestUtil.randomString();
 
 		dataSourceEntity.setEnabled(true);
 		dataSourceEntity.setEntityType(entityType);
+		dataSourceEntity.setFilterValues(Collections.singleton(filterValue));
 		dataSourceEntity.setLabel(label);
 		dataSourceEntity.setRequiredEntityTypes(Collections.emptyList());
 
@@ -68,6 +70,8 @@ public class DataSourceEntityTest {
 				"enabled", true
 			).put(
 				"entityType", entityType
+			).put(
+				"filterValues", JSONUtil.put(filterValue)
 			).put(
 				"label", label
 			).put(
