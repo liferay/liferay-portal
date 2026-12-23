@@ -73,18 +73,15 @@ public class SuspendedSessionConnectionTest {
 	private static final TransactionConfig _outerTransactionConfig;
 
 	static {
-		TransactionConfig.Builder builder = new TransactionConfig.Builder(
+		_innerTransactionConfig = new TransactionConfig.Builder(
 		).setPropagation(
 			Propagation.REQUIRES_NEW
-		);
+		).build();
 
-		_innerTransactionConfig = builder.build();
-
-		builder = new TransactionConfig.Builder();
-
-		builder.setPropagation(Propagation.SUPPORTS);
-
-		_outerTransactionConfig = builder.build();
+		_outerTransactionConfig = new TransactionConfig.Builder(
+		).setPropagation(
+			Propagation.SUPPORTS
+		).build();
 	}
 
 	@Inject

@@ -343,10 +343,10 @@ public class RestrictedLiferayObjectWrapper extends LiferayObjectWrapper {
 		new TransactionConfig.Builder(
 		).setPropagation(
 			Propagation.REQUIRES_NEW
-		).setStrictReadOnly(
-			PropsValues.TEMPLATE_ENGINE_FREEMARKER_TRANSACTION_READ_ONLY
 		).setRollbackForClasses(
 			Exception.class
+		).setStrictReadOnly(
+			PropsValues.TEMPLATE_ENGINE_FREEMARKER_TRANSACTION_READ_ONLY
 		).build();
 
 	private final boolean _allowAllClasses;
