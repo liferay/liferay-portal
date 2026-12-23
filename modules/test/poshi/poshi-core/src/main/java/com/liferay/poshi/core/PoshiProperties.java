@@ -23,6 +23,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author Brian Wing Shun Chan
@@ -340,7 +342,15 @@ public class PoshiProperties extends Properties {
 		}
 
 		for (String key : keys) {
-			System.out.println(key + "=" + getProperty(key));
+			String value = getProperty(key);
+
+			Matcher matcher = _sensitivePropertyNamePattern.matcher(key);
+
+			if (matcher.matches() && Validator.isNotNull(value)) {
+				value = "[REDACTED]";
+			}
+
+			System.out.println(key + "=" + value);
 		}
 
 		System.out.println("");
@@ -466,6 +476,10 @@ public class PoshiProperties extends Properties {
 
 	private static final Properties _classProperties = new Properties();
 	private static final PoshiProperties _poshiProperties;
+	private static final Pattern _sensitivePropertyNamePattern =
+		Pattern.compile(
+			"(?i).*(connection\\.string|credential|password|private|secret|" +
+				"token).*|.*\\.key(\\.\\d+)?");
 	private static final Map<String, PoshiProperties>
 		_threadBasedPoshiProperties = Collections.synchronizedMap(
 			new HashMap<>());
