@@ -47,16 +47,13 @@ public class WorkspacesBatchTestClassGroupTest
 			temporaryFolder.newFolder());
 
 		_modifiedWorkspaceDir = _newWorkspaceDir(_portalDir, "modified");
-
 		_unmodifiedWorkspaceDir = _newWorkspaceDir(_portalDir, "unmodified");
-
 		_newWorkspaceDir(_portalPrivateDir, "modified");
-
 		_privateWorkspaceDir = _newWorkspaceDir(_portalPrivateDir, "private");
 	}
 
 	@Test
-	public void testWorkspacesCompile() {
+	public void testSetTestClassesWorkspacesCompile() {
 		_assertTestClassFiles(
 			new WorkspacesCompileBatchTestClassGroup(
 				"workspaces-compile", _mockPortalTestClassJob(true)),
@@ -64,7 +61,7 @@ public class WorkspacesBatchTestClassGroupTest
 	}
 
 	@Test
-	public void testWorkspacesIntegration() {
+	public void testSetTestClassesWorkspacesIntegration() {
 		_assertTestClassFiles(
 			new WorkspacesModulesJUnitBatchTestClassGroup(
 				"workspaces-integration", _mockPortalTestClassJob(true)),
@@ -77,7 +74,7 @@ public class WorkspacesBatchTestClassGroupTest
 	}
 
 	@Test
-	public void testWorkspacesIntegrationPortalPrivateDir() {
+	public void testSetTestClassesWorkspacesIntegrationWhenTestRelevantChangesIsFalse() {
 		_assertTestClassFiles(
 			new WorkspacesModulesJUnitBatchTestClassGroup(
 				"workspaces-integration", _mockPortalTestClassJob(false)),
@@ -93,7 +90,7 @@ public class WorkspacesBatchTestClassGroupTest
 	}
 
 	@Test
-	public void testWorkspacesJSUnit() {
+	public void testSetTestClassesWorkspacesJSUnit() {
 		_assertTestClassFiles(
 			new WorkspacesJSUnitModulesBatchTestClassGroup(
 				"workspaces-js-unit", _mockPortalTestClassJob(true)),
@@ -102,7 +99,7 @@ public class WorkspacesBatchTestClassGroupTest
 	}
 
 	@Test
-	public void testWorkspacesJSUnitPortalPrivateDir() {
+	public void testSetTestClassesWorkspacesJSUnitWhenTestRelevantChangesIsFalse() {
 		_assertTestClassFiles(
 			new WorkspacesJSUnitModulesBatchTestClassGroup(
 				"workspaces-js-unit", _mockPortalTestClassJob(false)),
@@ -112,7 +109,7 @@ public class WorkspacesBatchTestClassGroupTest
 	}
 
 	@Test
-	public void testWorkspacesUnit() {
+	public void testSetTestClassesWorkspacesUnit() {
 		_assertTestClassFiles(
 			new WorkspacesModulesJUnitBatchTestClassGroup(
 				"workspaces-unit", _mockPortalTestClassJob(true)),
@@ -125,7 +122,7 @@ public class WorkspacesBatchTestClassGroupTest
 	}
 
 	@Test
-	public void testWorkspacesUnitPortalPrivateDir() {
+	public void testSetTestClassesWorkspacesUnitWhenTestRelevantChangesIsFalse() {
 		_assertTestClassFiles(
 			new WorkspacesModulesJUnitBatchTestClassGroup(
 				"workspaces-unit", _mockPortalTestClassJob(false)),

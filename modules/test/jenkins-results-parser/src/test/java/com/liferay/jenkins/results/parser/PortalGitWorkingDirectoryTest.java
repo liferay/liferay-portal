@@ -128,8 +128,6 @@ public class PortalGitWorkingDirectoryTest
 
 		_writeFile(portalDir, "workspaces/both/build.gradle");
 
-		File portalPrivateDir = temporaryFolder.newFolder("portal-private");
-
 		PortalGitWorkingDirectory portalGitWorkingDirectory = Mockito.mock(
 			PortalGitWorkingDirectory.class);
 
@@ -147,6 +145,8 @@ public class PortalGitWorkingDirectoryTest
 		testEquals(
 			Collections.emptyList(),
 			portalGitWorkingDirectory.getModifiedPrivateWorkspaceFilesList());
+
+		File portalPrivateDir = temporaryFolder.newFolder("portal-private");
 
 		PortalGitWorkingDirectory portalPrivateGitWorkingDirectory =
 			Mockito.mock(PortalGitWorkingDirectory.class);
