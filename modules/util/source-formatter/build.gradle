@@ -51,7 +51,6 @@ dependencies {
 	api group: "junit", name: "junit", version: "4.13.1"
 	api group: "org.antlr", name: "antlr4-runtime", version: "4.13.2"
 	api group: "org.apache.ant", name: "ant", version: "1.10.14"
-	api group: "org.apache.maven", name: "maven-artifact", version: "3.3.9"
 	api group: "org.dom4j", name: "dom4j", version: "2.1.3"
 	api group: "org.reflections", name: "reflections", version: "0.10.2"
 	api group: "xerces", name: "xercesImpl", version: "2.12.2"
@@ -64,8 +63,6 @@ dependencies {
 	compileInclude group: "com.liferay", name: "com.liferay.petra.nio", version: "1.0.0"
 	compileInclude group: "com.liferay", name: "com.liferay.petra.string", version: "5.3.0"
 	compileInclude group: "com.liferay", name: "com.liferay.poshi.core", version: "1.0.159"
-	compileInclude group: "org.apache.httpcomponents", name: "httpclient", version: "4.5.13"
-	compileInclude group: "org.apache.httpcomponents", name: "httpcore", version: "4.4.14"
 	compileInclude group: "org.codehaus.groovy", name: "groovy", version: "2.4.21"
 
 	compileOnly group: "com.liferay", name: "com.liferay.petra.concurrent", version: "1.1.0"
