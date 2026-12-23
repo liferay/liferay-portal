@@ -38,12 +38,12 @@ public class ProviderTest {
 	public void testReadValue() throws Exception {
 		Provider provider = _objectMapper.readValue(
 			JSONUtil.put(
-				"type", "IMPORTED_ACCOUNTS"
+				"type", ImportedAccountsProvider.TYPE
 			).toString(),
 			Provider.class);
 
 		Assert.assertTrue(provider instanceof ImportedAccountsProvider);
-		Assert.assertEquals("IMPORTED_ACCOUNTS", provider.getType());
+		Assert.assertEquals(ImportedAccountsProvider.TYPE, provider.getType());
 
 		provider = _objectMapper.readValue(
 			JSONUtil.put(
@@ -73,7 +73,8 @@ public class ProviderTest {
 		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(
 			_objectMapper.writeValueAsString(new ImportedAccountsProvider()));
 
-		Assert.assertEquals("IMPORTED_ACCOUNTS", jsonObject.getString("type"));
+		Assert.assertEquals(
+			ImportedAccountsProvider.TYPE, jsonObject.getString("type"));
 
 		jsonObject = JSONFactoryUtil.createJSONObject(
 			_objectMapper.writeValueAsString(new SalesforceProvider()));
