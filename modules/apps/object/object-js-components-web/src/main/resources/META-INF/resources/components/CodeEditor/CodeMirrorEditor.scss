@@ -28,6 +28,39 @@ html#{$cadmin-selector} .cadmin .lfr-objects__editor,
 		background-color: $light-l1;
 	}
 
+	.CodeMirror-focused .CodeMirror-selected,
+	.CodeMirror-line::selection,
+	.CodeMirror-line > span::selection,
+	.CodeMirror-line > span > span::selection {
+		background-color: $primary-l2;
+	}
+
+	.cm-s-default {
+		.cm-atom {
+			color: $indigo-d1;
+		}
+
+		.cm-comment {
+			color: $orange-d1;
+		}
+
+		.cm-keyword {
+			color: $purple-d1;
+		}
+
+		.cm-meta {
+			color: $secondary;
+		}
+
+		.cm-number {
+			color: $green-d1;
+		}
+
+		.cm-string {
+			color: $red-d1;
+		}
+	}
+
 	&--disabled {
 		cursor: not-allowed;
 		opacity: 0.5;
