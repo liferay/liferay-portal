@@ -193,7 +193,7 @@ function main {
 
 		if [[ ${skill_hash} != ${master_skill_hash} ]]
 		then
-			_exit_with_error "The \"pr-check\" skill in ${skill_dir} differs from the one on ${repository} \"master\". Copy \".claude/skills/pr-check\" again from the latest \"master\"."
+			_exit_with_error "The \"pr-check\" skill in ${skill_dir} differs from the one on ${repository} \"master\". Delete it and copy \".claude/skills/pr-check\" again from the latest \"master\"."
 		fi
 	fi
 
