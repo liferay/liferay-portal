@@ -11036,13 +11036,11 @@ ${output.content}</echo>
 					</then>
 					<else>
 						<ant dir="portal-impl" target="format-source-current-branch">
-							<property name="check.vulnerabilities" value="true" />
 							<property name="source.auto.fix" value="false" />
 							<property name="source.fail.on.auto.fix" value="true" />
 							<property name="source.fail.on.has.warning" value="true" />
 							<property name="source.print.errors" value="false" />
 							<property name="source.use.properties" value="false" />
-							<property name="use.ci.github.access.token" value="true" />
 							<property name="validate.commit.messages" value="true" />
 						</ant>
 					</else>

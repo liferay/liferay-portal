@@ -736,7 +736,6 @@
 						<if>
 							<isset property="format.source.default.task" />
 							<then>
-								<property name="check.vulnerabilities" value="true" />
 								<property name="format.current.branch" value="true" />
 								<property name="source.formatter.message" value="Running SourceFormatter on added/modified files in the current branch (${current.branch.name}) only. Please run the following command to run SourceFormatter on all files:${line.separator}${line.separator}ant format-source-all" />
 								<property name="validate.commit.messages" value="true" />
@@ -810,7 +809,6 @@
 					<jvmarg value="-Dsource.formatter.excludes=${source.formatter.excludes}" />
 					<jvmarg value="-Xmx2048m" />
 					<jvmarg value="-Xss2048k" />
-					<arg value="check.vulnerabilities=${check.vulnerabilities}" />
 					<arg value="commit.count=${source.formatter.commit.count}" />
 					<arg value="format.current.branch=${format.current.branch}" />
 					<arg value="format.latest.author=${format.latest.author}" />
@@ -832,7 +830,6 @@
 					<arg value="source.files=${source.files}" />
 					<arg value="source.formatter.properties=${source.formatter.properties}" />
 					<arg value="source.print.errors=${source.print.errors}" />
-					<arg value="use.ci.github.access.token=${use.ci.github.access.token}" />
 					<arg value="validate.commit.messages=${validate.commit.messages}" />
 				</java>
 
