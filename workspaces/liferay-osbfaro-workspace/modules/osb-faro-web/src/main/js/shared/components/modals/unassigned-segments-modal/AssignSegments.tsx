@@ -163,46 +163,48 @@ const AssignSegments: React.FC<IAssignSegmentsProps> = ({groupId, onClose}) => {
 	};
 
 	return (
-		<div className="pt-2">
-			<ClayModal.Body className="d-flex flex-column align-items-center">
-				<h2 className="font-weight-bold h4">
-					{Liferay.Language.get('assign-existing-segments')}
-				</h2>
+		<>
+			<ClayModal.Body>
+				<div className="align-items-center d-flex flex-column pt-2">
+					<h2 className="font-weight-bold h4">
+						{Liferay.Language.get('assign-existing-segments')}
+					</h2>
 
-				<span className="d-block mb-4 text-secondary">
-					{Liferay.Language.get(
-						'your-existing-segments-will-be-hidden-until-they-have-been-assigned.-a-segment-can-only-belong-to-a-single-property'
-					)}
-				</span>
+					<span className="d-block mb-4 text-secondary">
+						{Liferay.Language.get(
+							'your-existing-segments-will-be-hidden-until-they-have-been-assigned.-a-segment-can-only-belong-to-a-single-property'
+						)}
+					</span>
 
-				<div className="overflow-auto w-100" style={{height: 352}}>
-					<Table
-						columns={[
-							{
-								accessor: 'name',
-								label: Liferay.Language.get('segment-name'),
-							},
-							{
-								accessor: 'userName',
-								label: Liferay.Language.get('created-by'),
-							},
-							{
-								accessor: 'selectChannel',
-								cellRenderer: ChannelSelect as (params: {
-									[key: string]: any;
-								}) => React.ReactNode,
-								cellRendererProps: {
-									options: selectOptions,
+					<div className="overflow-auto w-100" style={{height: 352}}>
+						<Table
+							columns={[
+								{
+									accessor: 'name',
+									label: Liferay.Language.get('segment-name'),
 								},
-								sortable: false,
-							},
-						]}
-						internalSort
-						items={unassignedSegments}
-						onOrderIOMapChange={onOrderIOMapChange}
-						orderIOMap={orderIOMap}
-						rowIdentifier="id"
-					/>
+								{
+									accessor: 'userName',
+									label: Liferay.Language.get('created-by'),
+								},
+								{
+									accessor: 'selectChannel',
+									cellRenderer: ChannelSelect as (params: {
+										[key: string]: any;
+									}) => React.ReactNode,
+									cellRendererProps: {
+										options: selectOptions,
+									},
+									sortable: false,
+								},
+							]}
+							internalSort
+							items={unassignedSegments}
+							onOrderIOMapChange={onOrderIOMapChange}
+							orderIOMap={orderIOMap}
+							rowIdentifier="id"
+						/>
+					</div>
 				</div>
 			</ClayModal.Body>
 
@@ -233,7 +235,7 @@ const AssignSegments: React.FC<IAssignSegmentsProps> = ({groupId, onClose}) => {
 					</ClayButton.Group>
 				}
 			/>
-		</div>
+		</>
 	);
 };
 
