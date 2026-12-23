@@ -42,6 +42,15 @@ public class WorkspacesCompileBatchTestClassGroup extends BatchTestClassGroup {
 	}
 
 	protected void setTestClasses() {
+		if (testRelevantChanges) {
+			for (File modifiedWorkspaceDir : getModifiedWorkspaceDirs()) {
+				addTestClass(
+					TestClassFactory.newTestClass(this, modifiedWorkspaceDir));
+			}
+
+			return;
+		}
+
 		for (String workspacesName : _getWorkspacesNames()) {
 			File workspaceDir = new File(
 				portalGitWorkingDirectory.getWorkingDirectory(),

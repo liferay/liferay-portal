@@ -56,10 +56,31 @@ public class WorkspacesBatchTestClassGroupTest
 	}
 
 	@Test
+	public void testWorkspacesCompile() {
+		_assertTestClassFiles(
+			new WorkspacesCompileBatchTestClassGroup(
+				"workspaces-compile", _mockPortalTestClassJob(true)),
+			_modifiedWorkspaceDir, _privateWorkspaceDir);
+	}
+
+	@Test
+	public void testWorkspacesIntegration() {
+		_assertTestClassFiles(
+			new WorkspacesModulesJUnitBatchTestClassGroup(
+				"workspaces-integration", _mockPortalTestClassJob(true)),
+			new File(
+				_modifiedWorkspaceDir,
+				"modules/foo-test/src/testIntegration/java/FooTest.java"),
+			new File(
+				_privateWorkspaceDir,
+				"modules/foo-test/src/testIntegration/java/FooTest.java"));
+	}
+
+	@Test
 	public void testWorkspacesIntegrationPortalPrivateDir() {
 		_assertTestClassFiles(
 			new WorkspacesModulesJUnitBatchTestClassGroup(
-				"workspaces-integration", _mockPortalTestClassJob()),
+				"workspaces-integration", _mockPortalTestClassJob(false)),
 			new File(
 				_modifiedWorkspaceDir,
 				"modules/foo-test/src/testIntegration/java/FooTest.java"),
@@ -72,20 +93,42 @@ public class WorkspacesBatchTestClassGroupTest
 	}
 
 	@Test
+	public void testWorkspacesJSUnit() {
+		_assertTestClassFiles(
+			new WorkspacesJSUnitModulesBatchTestClassGroup(
+				"workspaces-js-unit", _mockPortalTestClassJob(true)),
+			new File(_modifiedWorkspaceDir, "modules/foo-web"),
+			new File(_privateWorkspaceDir, "modules/foo-web"));
+	}
+
+	@Test
 	public void testWorkspacesJSUnitPortalPrivateDir() {
 		_assertTestClassFiles(
 			new WorkspacesJSUnitModulesBatchTestClassGroup(
-				"workspaces-js-unit", _mockPortalTestClassJob()),
+				"workspaces-js-unit", _mockPortalTestClassJob(false)),
 			new File(_modifiedWorkspaceDir, "modules/foo-web"),
 			new File(_privateWorkspaceDir, "modules/foo-web"),
 			new File(_unmodifiedWorkspaceDir, "modules/foo-web"));
 	}
 
 	@Test
+	public void testWorkspacesUnit() {
+		_assertTestClassFiles(
+			new WorkspacesModulesJUnitBatchTestClassGroup(
+				"workspaces-unit", _mockPortalTestClassJob(true)),
+			new File(
+				_modifiedWorkspaceDir,
+				"modules/foo-impl/src/test/java/FooTest.java"),
+			new File(
+				_privateWorkspaceDir,
+				"modules/foo-impl/src/test/java/FooTest.java"));
+	}
+
+	@Test
 	public void testWorkspacesUnitPortalPrivateDir() {
 		_assertTestClassFiles(
 			new WorkspacesModulesJUnitBatchTestClassGroup(
-				"workspaces-unit", _mockPortalTestClassJob()),
+				"workspaces-unit", _mockPortalTestClassJob(false)),
 			new File(
 				_modifiedWorkspaceDir,
 				"modules/foo-impl/src/test/java/FooTest.java"),
@@ -120,7 +163,9 @@ public class WorkspacesBatchTestClassGroupTest
 			testClassFiles.size());
 	}
 
-	private PortalTestClassJob _mockPortalTestClassJob() {
+	private PortalTestClassJob _mockPortalTestClassJob(
+		boolean testRelevantChanges) {
+
 		Properties jobProperties = new Properties();
 
 		jobProperties.setProperty(
@@ -132,12 +177,21 @@ public class WorkspacesBatchTestClassGroupTest
 			"test.batch.class.names.filter[workspaces-unit]",
 			"workspaces/**/src/test/**/*Test.java");
 		jobProperties.setProperty(
+			"test.batch.class.names.includes.workspaces" +
+				"[workspaces-integration]",
+			"**/src/testIntegration/**/*Test.java");
+		jobProperties.setProperty(
+			"test.batch.class.names.includes.workspaces[workspaces-unit]",
+			"**/src/test/**/*Test.java");
+		jobProperties.setProperty(
 			"test.batch.class.names.includes[workspaces-integration]",
 			"workspaces/**/src/testIntegration/**/*Test.java");
 		jobProperties.setProperty(
 			"test.batch.class.names.includes[workspaces-unit]",
 			"workspaces/**/src/test/**/*Test.java");
-		jobProperties.setProperty("test.relevant.changes[relevant]", "false");
+		jobProperties.setProperty(
+			"test.relevant.changes[relevant]",
+			String.valueOf(testRelevantChanges));
 
 		PortalTestClassJob portalTestClassJob =
 			BatchTestClassGroupTestUtil.getPortalTestClassJob(
@@ -161,6 +215,23 @@ public class WorkspacesBatchTestClassGroupTest
 		).when(
 			portalGitWorkingDirectory
 		).getJSUnitFiles();
+
+		Mockito.doReturn(
+			Arrays.asList(
+				new File(_modifiedWorkspaceDir, "build.gradle"),
+				new File(_portalDir, "workspaces/deleted/build.gradle"),
+				new File(_portalDir, "workspaces/refresh.sh"))
+		).when(
+			portalGitWorkingDirectory
+		).getModifiedFilesList();
+
+		Mockito.doReturn(
+			Arrays.asList(
+				new File(_portalPrivateDir, "workspaces/deleted/build.gradle"),
+				new File(_privateWorkspaceDir, "build.gradle"))
+		).when(
+			portalGitWorkingDirectory
+		).getModifiedPrivateWorkspaceFilesList();
 
 		Mockito.doReturn(
 			_portalPrivateDir

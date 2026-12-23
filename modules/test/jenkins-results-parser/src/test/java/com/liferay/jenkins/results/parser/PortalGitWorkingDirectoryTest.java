@@ -123,6 +123,63 @@ public class PortalGitWorkingDirectoryTest
 	}
 
 	@Test
+	public void testGetModifiedPrivateWorkspaceFilesList() throws Exception {
+		File portalDir = temporaryFolder.newFolder("portal");
+
+		_writeFile(portalDir, "workspaces/both/build.gradle");
+
+		File portalPrivateDir = temporaryFolder.newFolder("portal-private");
+
+		PortalGitWorkingDirectory portalGitWorkingDirectory = Mockito.mock(
+			PortalGitWorkingDirectory.class);
+
+		Mockito.doCallRealMethod(
+		).when(
+			portalGitWorkingDirectory
+		).getModifiedPrivateWorkspaceFilesList();
+
+		Mockito.doReturn(
+			portalDir
+		).when(
+			portalGitWorkingDirectory
+		).getWorkingDirectory();
+
+		testEquals(
+			Collections.emptyList(),
+			portalGitWorkingDirectory.getModifiedPrivateWorkspaceFilesList());
+
+		PortalGitWorkingDirectory portalPrivateGitWorkingDirectory =
+			Mockito.mock(PortalGitWorkingDirectory.class);
+
+		Mockito.doReturn(
+			Arrays.asList(
+				new File(portalPrivateDir, "test-private.properties"),
+				new File(portalPrivateDir, "workspaces/both/build.gradle"),
+				new File(portalPrivateDir, "workspaces/private/build.gradle"),
+				new File(portalPrivateDir, "workspaces/refresh.sh"))
+		).when(
+			portalPrivateGitWorkingDirectory
+		).getModifiedFilesList();
+
+		Mockito.doReturn(
+			portalPrivateDir
+		).when(
+			portalPrivateGitWorkingDirectory
+		).getWorkingDirectory();
+
+		Mockito.doReturn(
+			portalPrivateGitWorkingDirectory
+		).when(
+			portalGitWorkingDirectory
+		).getPortalPrivateGitWorkingDirectory();
+
+		testEquals(
+			Collections.singletonList(
+				new File(portalPrivateDir, "workspaces/private/build.gradle")),
+			portalGitWorkingDirectory.getModifiedPrivateWorkspaceFilesList());
+	}
+
+	@Test
 	public void testGetUntrackedSDKFilePaths() throws Exception {
 		File portalDir = temporaryFolder.newFolder("portal");
 

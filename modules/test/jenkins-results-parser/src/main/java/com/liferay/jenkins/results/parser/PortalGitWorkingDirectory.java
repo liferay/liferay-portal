@@ -214,6 +214,41 @@ public class PortalGitWorkingDirectory extends GitWorkingDirectory {
 			getModuleDirsList(null, null), modifiedPoshiFilesList);
 	}
 
+	public List<File> getModifiedPrivateWorkspaceFilesList() {
+		PortalGitWorkingDirectory portalPrivateGitWorkingDirectory =
+			getPortalPrivateGitWorkingDirectory();
+
+		if (portalPrivateGitWorkingDirectory == null) {
+			return Collections.emptyList();
+		}
+
+		List<File> modifiedPrivateWorkspaceFiles = new ArrayList<>();
+
+		for (File modifiedFile :
+				portalPrivateGitWorkingDirectory.getModifiedFilesList()) {
+
+			Matcher matcher = _workspaceFilePathPattern.matcher(
+				JenkinsResultsParserUtil.getPathRelativeTo(
+					modifiedFile,
+					portalPrivateGitWorkingDirectory.getWorkingDirectory()));
+
+			if (!matcher.matches()) {
+				continue;
+			}
+
+			File portalWorkspaceDir = new File(
+				getWorkingDirectory(), matcher.group("workspaceDirPath"));
+
+			if (portalWorkspaceDir.exists()) {
+				continue;
+			}
+
+			modifiedPrivateWorkspaceFiles.add(modifiedFile);
+		}
+
+		return modifiedPrivateWorkspaceFiles;
+	}
+
 	public List<File> getModuleAppDirs() {
 		List<File> moduleAppDirs = new ArrayList<>();
 
@@ -426,6 +461,18 @@ public class PortalGitWorkingDirectory extends GitWorkingDirectory {
 		}
 
 		return JenkinsResultsParserUtil.getCanonicalFile(portalPrivateDir);
+	}
+
+	public PortalGitWorkingDirectory getPortalPrivateGitWorkingDirectory() {
+		File portalPrivateDir = getPortalPrivateDir();
+
+		if (portalPrivateDir == null) {
+			return null;
+		}
+
+		return (PortalGitWorkingDirectory)
+			GitWorkingDirectoryFactory.newGitWorkingDirectory(
+				"master-private", portalPrivateDir, "liferay-portal-ee");
 	}
 
 	public Properties getReleaseProperties() {
@@ -929,6 +976,8 @@ public class PortalGitWorkingDirectory extends GitWorkingDirectory {
 			"bin", "build", "classes", "dist", "lib", "node_modules",
 			"node_modules_cache", "test-classes", "test-coverage",
 			"test-results", "tmp"));
+	private static final Pattern _workspaceFilePathPattern = Pattern.compile(
+		"(?<workspaceDirPath>workspaces/[^/]+)/.+");
 
 	private Properties _appServerProperties;
 	private List<File> _jsUnitFiles;
