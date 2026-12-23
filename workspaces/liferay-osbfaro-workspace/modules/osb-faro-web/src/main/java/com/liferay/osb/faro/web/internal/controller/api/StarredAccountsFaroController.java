@@ -87,14 +87,14 @@ public class StarredAccountsFaroController extends BaseFaroController {
 			@Context GroupInfo groupInfo, String requestBody)
 		throws Exception {
 
-		FaroProject faroProject =
-			faroProjectLocalService.getFaroProjectByGroupId(
-				groupInfo.getGroupId());
-
 		HttpClientBuilder httpClientBuilder = HttpClientBuilder.create();
 
 		try (CloseableHttpClient closeableHttpClient =
 				httpClientBuilder.build()) {
+
+			FaroProject faroProject =
+				faroProjectLocalService.getFaroProjectByGroupId(
+					groupInfo.getGroupId());
 
 			URIBuilder uriBuilder = new URIBuilder(
 				EngineServiceURLUtil.getPublisherURL(
@@ -126,9 +126,8 @@ public class StarredAccountsFaroController extends BaseFaroController {
 			try (CloseableHttpResponse closeableHttpResponse =
 					closeableHttpClient.execute(httpPost)) {
 
-				StatusLine statusLine = closeableHttpResponse.getStatusLine();
-
 				HttpEntity httpEntity = closeableHttpResponse.getEntity();
+				StatusLine statusLine = closeableHttpResponse.getStatusLine();
 
 				return Response.status(
 					statusLine.getStatusCode()

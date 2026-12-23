@@ -14,6 +14,7 @@ import com.liferay.osb.faro.engine.client.util.TokenUtil;
 import com.liferay.osb.faro.model.FaroProject;
 import com.liferay.osb.faro.service.FaroProjectLocalService;
 import com.liferay.osb.faro.web.internal.context.GroupInfo;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -58,6 +59,13 @@ public class StarredAccountsFaroControllerTest {
 		ReflectionTestUtil.setFieldValue(
 			_starredAccountsFaroController, "contactsEngineClient",
 			_contactsEngineClient);
+
+		Mockito.when(
+			_faroProjectLocalService.getFaroProjectByGroupId(_GROUP_ID)
+		).thenReturn(
+			_faroProject
+		);
+
 		ReflectionTestUtil.setFieldValue(
 			_starredAccountsFaroController, "faroProjectLocalService",
 			_faroProjectLocalService);
@@ -66,12 +74,6 @@ public class StarredAccountsFaroControllerTest {
 			_faroProject.getProjectId()
 		).thenReturn(
 			RandomTestUtil.randomString()
-		);
-
-		Mockito.when(
-			_faroProjectLocalService.getFaroProjectByGroupId(_GROUP_ID)
-		).thenReturn(
-			_faroProject
 		);
 
 		PermissionChecker permissionChecker = Mockito.mock(
@@ -86,15 +88,15 @@ public class StarredAccountsFaroControllerTest {
 		PermissionThreadLocal.setPermissionChecker(permissionChecker);
 
 		Mockito.when(
-			_user.getFullName()
-		).thenReturn(
-			RandomTestUtil.randomString()
-		);
-
-		Mockito.when(
 			_user.getUserId()
 		).thenReturn(
 			RandomTestUtil.randomLong()
+		);
+
+		Mockito.when(
+			_user.getFullName()
+		).thenReturn(
+			RandomTestUtil.randomString()
 		);
 	}
 
@@ -168,12 +170,6 @@ public class StarredAccountsFaroControllerTest {
 
 	@Test
 	public void testPostStarredAccounts() throws Exception {
-		CloseableHttpClient closeableHttpClient = Mockito.mock(
-			CloseableHttpClient.class);
-		String publisherURL =
-			"http://" + RandomTestUtil.randomString() + "/imported-accounts/" +
-				_DATA_SOURCE_ID;
-
 		try (MockedStatic<EngineServiceURLUtil>
 				engineServiceURLUtilMockedStatic = Mockito.mockStatic(
 					EngineServiceURLUtil.class);
@@ -182,15 +178,35 @@ public class StarredAccountsFaroControllerTest {
 			MockedStatic<TokenUtil> tokenUtilMockedStatic = Mockito.mockStatic(
 				TokenUtil.class)) {
 
-			engineServiceURLUtilMockedStatic.when(
-				() -> EngineServiceURLUtil.getPublisherURL(
-					_faroProject, "/imported-accounts/" + _DATA_SOURCE_ID)
-			).thenReturn(
-				publisherURL
-			);
-
 			HttpClientBuilder httpClientBuilder = Mockito.mock(
 				HttpClientBuilder.class);
+
+			CloseableHttpClient closeableHttpClient = Mockito.mock(
+				CloseableHttpClient.class);
+
+			CloseableHttpResponse closeableHttpResponse = Mockito.mock(
+				CloseableHttpResponse.class);
+
+			String responseBody = RandomTestUtil.randomString();
+
+			Mockito.when(
+				closeableHttpResponse.getEntity()
+			).thenReturn(
+				new StringEntity(responseBody, StandardCharsets.UTF_8)
+			);
+
+			Mockito.when(
+				closeableHttpResponse.getStatusLine()
+			).thenReturn(
+				new BasicStatusLine(
+					HttpVersion.HTTP_1_1, HttpStatus.SC_BAD_REQUEST, null)
+			);
+
+			Mockito.when(
+				closeableHttpClient.execute(Mockito.any(HttpPost.class))
+			).thenReturn(
+				closeableHttpResponse
+			);
 
 			Mockito.when(
 				httpClientBuilder.build()
@@ -204,33 +220,21 @@ public class StarredAccountsFaroControllerTest {
 				httpClientBuilder
 			);
 
+			String publisherURL = StringBundler.concat(
+				"http://", RandomTestUtil.randomString(), "/imported-accounts/",
+				_DATA_SOURCE_ID);
+
+			engineServiceURLUtilMockedStatic.when(
+				() -> EngineServiceURLUtil.getPublisherURL(
+					_faroProject, "/imported-accounts/" + _DATA_SOURCE_ID)
+			).thenReturn(
+				publisherURL
+			);
+
 			tokenUtilMockedStatic.when(
 				TokenUtil::getOSBAsahSecurityToken
 			).thenReturn(
 				RandomTestUtil.randomString()
-			);
-
-			CloseableHttpResponse closeableHttpResponse = Mockito.mock(
-				CloseableHttpResponse.class);
-			String responseBody = RandomTestUtil.randomString();
-
-			Mockito.when(
-				closeableHttpClient.execute(Mockito.any(HttpPost.class))
-			).thenReturn(
-				closeableHttpResponse
-			);
-
-			Mockito.when(
-				closeableHttpResponse.getEntity()
-			).thenReturn(
-				new StringEntity(responseBody, StandardCharsets.UTF_8)
-			);
-
-			Mockito.when(
-				closeableHttpResponse.getStatusLine()
-			).thenReturn(
-				new BasicStatusLine(
-					HttpVersion.HTTP_1_1, HttpStatus.SC_BAD_REQUEST, null)
 			);
 
 			String requestBody = RandomTestUtil.randomString();
@@ -255,8 +259,6 @@ public class StarredAccountsFaroControllerTest {
 			HttpPost httpPost = httpPostArgumentCaptor.getValue();
 
 			Assert.assertEquals(
-				requestBody, EntityUtils.toString(httpPost.getEntity()));
-			Assert.assertEquals(
 				String.valueOf(_user.getUserId()),
 				_getHeaderValue(
 					httpPost, OSBAsahHeaderConstants.AUTHOR_USER_ID));
@@ -264,6 +266,8 @@ public class StarredAccountsFaroControllerTest {
 				_user.getFullName(),
 				_getHeaderValue(
 					httpPost, OSBAsahHeaderConstants.AUTHOR_USER_NAME));
+			Assert.assertEquals(
+				requestBody, EntityUtils.toString(httpPost.getEntity()));
 			Assert.assertNotNull(
 				_getHeaderValue(
 					httpPost,
