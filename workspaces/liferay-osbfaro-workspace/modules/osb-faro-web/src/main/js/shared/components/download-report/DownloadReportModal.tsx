@@ -50,22 +50,22 @@ export const DownloadReportModal: React.FC<IDownloadReportModal> = ({
 
 	return (
 		<ClayModal observer={observer}>
-			<ClayForm>
-				<ClayModal.Header>
-					{Liferay.Language.get('download-reports')}
-				</ClayModal.Header>
+			<ClayModal.Header>
+				{Liferay.Language.get('download-reports')}
+			</ClayModal.Header>
 
-				{openAlert && (
-					<ClayAlert
-						onClose={() => setOpenAlert(false)}
-						title={Liferay.Language.get('info')}
-						variant="stripe"
-					>
-						{infoMessage}
-					</ClayAlert>
-				)}
+			{openAlert && (
+				<ClayAlert
+					onClose={() => setOpenAlert(false)}
+					title={Liferay.Language.get('info')}
+					variant="stripe"
+				>
+					{infoMessage}
+				</ClayAlert>
+			)}
 
-				<ClayModal.Body>
+			<ClayModal.Body>
+				<ClayForm>
 					{showDateRange && (
 						<ClayForm.Group className="mb-0">
 							<label htmlFor="timeRange">
@@ -86,75 +86,75 @@ export const DownloadReportModal: React.FC<IDownloadReportModal> = ({
 					)}
 
 					{children}
-				</ClayModal.Body>
+				</ClayForm>
+			</ClayModal.Body>
 
-				<ClayModal.Footer
-					last={
-						<ClayButton.Group spaced>
-							<ClayButton
-								data-testid="cancel"
-								displayType="secondary"
-								onClick={onClose}
-							>
-								{Liferay.Language.get('cancel')}
-							</ClayButton>
+			<ClayModal.Footer
+				last={
+					<ClayButton.Group spaced>
+						<ClayButton
+							data-testid="cancel"
+							displayType="secondary"
+							onClick={onClose}
+						>
+							{Liferay.Language.get('cancel')}
+						</ClayButton>
 
-							<ClayButton
-								data-testid="submit"
-								disabled={disabled || submitDisabled}
-								onClick={() => {
-									setSubmitDisabled(true);
+						<ClayButton
+							data-testid="submit"
+							disabled={disabled || submitDisabled}
+							onClick={() => {
+								setSubmitDisabled(true);
 
-									onClose();
+								onClose();
 
-									if (type === ReportType.CSV) {
-										onSubmit(rangeSelectors);
-										return;
-									}
+								if (type === ReportType.CSV) {
+									onSubmit(rangeSelectors);
+									return;
+								}
 
-									if (rangeSelectors) {
-										Liferay.Util.navigate(
-											setUriQueryValues(
-												pickBy({
-													downloadReport: true,
-													...rangeSelectors,
-												})
-											)
-										);
+								if (rangeSelectors) {
+									Liferay.Util.navigate(
+										setUriQueryValues(
+											pickBy({
+												downloadReport: true,
+												...rangeSelectors,
+											})
+										)
+									);
 
-										const observer = new MutationObserver(
-											() => {
-												const loadingElement =
-													document.querySelectorAll(
-														'.page-container .loading-animation'
-													);
+									const observer = new MutationObserver(
+										() => {
+											const loadingElement =
+												document.querySelectorAll(
+													'.page-container .loading-animation'
+												);
 
-												if (!loadingElement.length) {
-													observer.disconnect();
+											if (!loadingElement.length) {
+												observer.disconnect();
 
-													onSubmit();
-												}
+												onSubmit();
 											}
-										);
+										}
+									);
 
-										observer.observe(document.body, {
-											attributes: true,
-											characterData: true,
-											childList: true,
-											subtree: true,
-										});
-									}
-									else {
-										onSubmit();
-									}
-								}}
-							>
-								{Liferay.Language.get('download')}
-							</ClayButton>
-						</ClayButton.Group>
-					}
-				/>
-			</ClayForm>
+									observer.observe(document.body, {
+										attributes: true,
+										characterData: true,
+										childList: true,
+										subtree: true,
+									});
+								}
+								else {
+									onSubmit();
+								}
+							}}
+						>
+							{Liferay.Language.get('download')}
+						</ClayButton>
+					</ClayButton.Group>
+				}
+			/>
 		</ClayModal>
 	);
 };
