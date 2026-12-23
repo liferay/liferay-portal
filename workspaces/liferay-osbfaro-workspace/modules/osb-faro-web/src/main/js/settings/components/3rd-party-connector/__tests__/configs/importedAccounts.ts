@@ -1,31 +1,31 @@
-import starredAccountsConfig from '../../configs/starredAccounts';
-import {fetchStarredAccountsCounts} from 'shared/api/connector';
+import importedAccountsConfig from '../../configs/importedAccounts';
+import {fetchImportedAccountsCounts} from 'shared/api/connector';
 
 jest.mock('shared/api/connector', () => ({
-	fetchStarredAccountsCounts: jest.fn(() =>
+	fetchImportedAccountsCounts: jest.fn(() =>
 		Promise.resolve({enriched: 964, matched: 1102, synced: 1248})
 	),
 }));
 
-describe('starred accounts config', () => {
+describe('imported accounts config', () => {
 	beforeEach(() => {
-		(fetchStarredAccountsCounts as jest.Mock).mockClear();
+		(fetchImportedAccountsCounts as jest.Mock).mockClear();
 	});
 
 	it('builds the endpoint path with the data source ID and turns the three counts of one call into labelled values', async () => {
-		const {endpointPath} = starredAccountsConfig;
+		const {endpointPath} = importedAccountsConfig;
 
 		expect((endpointPath as (id: string) => string)('123')).toBe(
-			'/api/starred_accounts/123'
+			'/api/imported_accounts/123'
 		);
 
-		const counts = await starredAccountsConfig.entities[0].fetchCounts!({
+		const counts = await importedAccountsConfig.entities[0].fetchCounts!({
 			groupId: '42',
 			id: 'ds-9',
 		});
 
-		expect(fetchStarredAccountsCounts).toHaveBeenCalledTimes(1);
-		expect(fetchStarredAccountsCounts).toHaveBeenCalledWith({
+		expect(fetchImportedAccountsCounts).toHaveBeenCalledTimes(1);
+		expect(fetchImportedAccountsCounts).toHaveBeenCalledWith({
 			groupId: '42',
 			id: 'ds-9',
 		});

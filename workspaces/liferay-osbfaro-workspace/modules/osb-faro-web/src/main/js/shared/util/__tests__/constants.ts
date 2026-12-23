@@ -17,11 +17,11 @@ const BACKEND_PROVIDER_TYPES = [
 	'CSV',
 	'DEMANDBASE',
 	'HUBSPOT',
+	'IMPORTED_ACCOUNTS',
 	'LIFERAY',
 	'MARKETO',
 	'MARKETO_CAMPAIGN',
 	'SALESFORCE',
-	'STARRED_ACCOUNTS',
 ];
 
 describe('DataSourceTypes', () => {

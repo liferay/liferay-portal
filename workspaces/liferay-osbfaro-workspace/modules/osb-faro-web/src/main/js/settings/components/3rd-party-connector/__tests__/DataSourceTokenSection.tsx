@@ -24,7 +24,7 @@ const Section = ({canManageTokens = true}) => (
 	<DataSourceTokenSection
 		canManageTokens={canManageTokens}
 		groupId="23"
-		type="starred_accounts"
+		type="imported_accounts"
 	/>
 );
 
@@ -48,7 +48,7 @@ describe('DataSourceTokenSection', () => {
 		expect(generateConnectorToken).toHaveBeenCalledTimes(1);
 		expect(generateConnectorToken).toHaveBeenCalledWith({
 			groupId: '23',
-			type: 'starred_accounts',
+			type: 'imported_accounts',
 		});
 	});
 

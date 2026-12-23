@@ -405,7 +405,7 @@ describe('DataSourceList', () => {
 		).toHaveLength(1);
 	});
 
-	describe('Starred Accounts in the Add Data Source menu', () => {
+	describe('Imported Accounts in the Add Data Source menu', () => {
 		beforeEach(() => {
 			API.dataSource.search.mockResolvedValue({
 				items: [data.mockCSVDataSource(1)],
@@ -432,13 +432,13 @@ describe('DataSourceList', () => {
 
 		it('offers it when the workspace can create its provider type', async () => {
 			fetchEnabledProviderTypes.mockResolvedValue([
-				DataSourceTypes.StarredAccounts,
+				DataSourceTypes.ImportedAccounts,
 			]);
 
 			await openMenu();
 
 			expect(
-				await screen.findByRole('menuitem', {name: /^starred accounts$/i})
+				await screen.findByRole('menuitem', {name: /^imported accounts$/i})
 			).toBeInTheDocument();
 			expect(fetchEnabledProviderTypes).toHaveBeenCalledWith(
 				expect.objectContaining({groupId: '23'})

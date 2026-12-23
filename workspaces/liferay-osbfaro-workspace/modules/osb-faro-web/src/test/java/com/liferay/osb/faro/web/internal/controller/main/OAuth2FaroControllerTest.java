@@ -69,8 +69,8 @@ public class OAuth2FaroControllerTest {
 	@Test
 	public void testNewToken() throws Exception {
 		_testNewTokenWithDefaultScopes();
-		_testNewTokenWithStarredAccountsType();
-		_testNewTokenWithStarredAccountsTypeAndExistingToken();
+		_testNewTokenWithImportedAccountsType();
+		_testNewTokenWithImportedAccountsTypeAndExistingToken();
 		_testNewTokenWithTypeScopes();
 
 		Mockito.when(
@@ -410,20 +410,20 @@ public class OAuth2FaroControllerTest {
 				ApiApplication.OAuth2ScopeAliases.REPORTS_EVERYTHING));
 	}
 
-	private void _testNewTokenWithStarredAccountsType() throws Exception {
+	private void _testNewTokenWithImportedAccountsType() throws Exception {
 		_setUpAddOAuth2Application();
 
-		TokenDisplay tokenDisplay = _newToken("starred_accounts");
+		TokenDisplay tokenDisplay = _newToken("imported_accounts");
 
 		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
 
 		_verifyAddOAuth2Application(
-			"STARRED_ACCOUNTS",
+			"IMPORTED_ACCOUNTS",
 			Arrays.asList(
-				ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE));
+				ApiApplication.OAuth2ScopeAliases.IMPORTEDACCOUNTS_WRITE));
 	}
 
-	private void _testNewTokenWithStarredAccountsTypeAndExistingToken()
+	private void _testNewTokenWithImportedAccountsTypeAndExistingToken()
 		throws Exception {
 
 		OAuth2Application oAuth2Application = Mockito.mock(
@@ -444,7 +444,7 @@ public class OAuth2FaroControllerTest {
 		Mockito.when(
 			expandoBridge.getAttribute("type", false)
 		).thenReturn(
-			"starred_accounts"
+			"imported_accounts"
 		);
 
 		long oAuth2ApplicationId = RandomTestUtil.randomLong();
@@ -465,7 +465,7 @@ public class OAuth2FaroControllerTest {
 
 		Mockito.when(
 			_oAuth2ApplicationLocalService.fetchOAuth2Application(
-				Mockito.anyLong(), Mockito.eq("STARRED_ACCOUNTS"))
+				Mockito.anyLong(), Mockito.eq("IMPORTED_ACCOUNTS"))
 		).thenReturn(
 			oAuth2Application
 		);
@@ -473,7 +473,7 @@ public class OAuth2FaroControllerTest {
 		Mockito.clearInvocations(_localOAuthClient);
 
 		TokenDisplay tokenDisplay = _oAuth2FaroController.newToken(
-			groupId, null, "starred_accounts", null);
+			groupId, null, "imported_accounts", null);
 
 		Assert.assertEquals(_ACCESS_TOKEN, tokenDisplay.getToken());
 

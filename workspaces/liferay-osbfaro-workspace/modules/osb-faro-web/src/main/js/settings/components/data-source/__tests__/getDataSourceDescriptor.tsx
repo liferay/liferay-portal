@@ -29,8 +29,8 @@ describe('getDataSourceDescriptor', () => {
 			IntegrationType.AppConnector,
 		],
 		[
-			DataSourceTypes.StarredAccounts,
-			'Starred Accounts',
+			DataSourceTypes.ImportedAccounts,
+			'Imported Accounts',
 			IntegrationType.Webhook,
 		],
 	])('describes %s', (providerType, label, integrationType) => {
