@@ -179,12 +179,21 @@
 			display: flex;
 			flex: 1;
 			margin-left: 8px;
+			min-width: 0;
 		}
 
 		.node-heading-info {
 			display: flex;
 			flex-direction: column;
 			margin-left: 12px;
+			min-width: 0;
+		}
+
+		.node-heading-label {
+			color: $dark;
+			font-size: 20px;
+			font-weight: $font-weight-semi-bold;
+			line-height: 24px;
 		}
 
 		.node-heading-type {
@@ -202,6 +211,10 @@
 				height: 20px;
 				width: 20px;
 			}
+		}
+
+		.spaced-items {
+			min-width: 0;
 		}
 
 		&.sidebar-header-node {

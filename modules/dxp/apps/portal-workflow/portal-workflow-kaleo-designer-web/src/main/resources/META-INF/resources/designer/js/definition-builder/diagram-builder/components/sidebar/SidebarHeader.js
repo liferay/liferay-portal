@@ -105,6 +105,10 @@ export default function SidebarHeader({
 						</div>
 
 						<div className="node-heading-info">
+							<span className="node-heading-label truncate-container">
+								{node.label}
+							</span>
+
 							<span className="node-heading-type">{title}</span>
 						</div>
 					</div>
@@ -178,6 +182,7 @@ SidebarHeader.propTypes = {
 	node: PropTypes.shape({
 		className: PropTypes.string.isRequired,
 		icon: PropTypes.string.isRequired,
+		label: PropTypes.string.isRequired,
 	}),
 	showBackButton: PropTypes.bool,
 	showDeleteButton: PropTypes.bool,
