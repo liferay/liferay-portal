@@ -3,10 +3,10 @@
 exports[`AssignSegments should render 1`] = `
 <div>
   <div
-    class="pt-2"
+    class="modal-body"
   >
     <div
-      class="modal-body d-flex flex-column align-items-center"
+      class="align-items-center d-flex flex-column pt-2"
     >
       <h2
         aria-hidden="true"
@@ -188,33 +188,33 @@ exports[`AssignSegments should render 1`] = `
         </div>
       </div>
     </div>
+  </div>
+  <div
+    aria-hidden="true"
+    class="modal-footer d-flex justify-content-end"
+    data-aria-hidden="true"
+  >
     <div
-      aria-hidden="true"
-      class="modal-footer d-flex justify-content-end"
-      data-aria-hidden="true"
+      class="modal-item-last"
     >
       <div
-        class="modal-item-last"
+        class="btn-group-spaced"
+        role="group"
       >
-        <div
-          class="btn-group-spaced"
-          role="group"
+        <button
+          class="btn btn-secondary"
+          type="button"
         >
-          <button
-            class="btn btn-secondary"
-            type="button"
-          >
-            Skip for Now
-          </button>
-          <button
-            class="btn btn-primary"
-            data-testid="submit-button"
-            disabled=""
-            type="button"
-          >
-            Done
-          </button>
-        </div>
+          Skip for Now
+        </button>
+        <button
+          class="btn btn-primary"
+          data-testid="submit-button"
+          disabled=""
+          type="button"
+        >
+          Done
+        </button>
       </div>
     </div>
   </div>

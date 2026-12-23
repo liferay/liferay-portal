@@ -27,36 +27,37 @@ exports[`AddChannelModal renders 1`] = `
           role="dialog"
           tabindex="-1"
         >
-          <form
-            class="form-root"
+          <div
+            class="modal-header"
           >
-            <div
-              class="modal-header"
+            <h1
+              class="modal-title"
+              id="clay-modal-label-1"
+              tabindex="-1"
             >
-              <h1
-                class="modal-title"
-                id="clay-modal-label-1"
-                tabindex="-1"
+              New Property
+            </h1>
+            <button
+              aria-label="Close"
+              class="close btn btn-unstyled"
+              type="button"
+            >
+              <svg
+                class="lexicon-icon lexicon-icon-times"
+                role="presentation"
               >
-                New Property
-              </h1>
-              <button
-                aria-label="Close"
-                class="close btn btn-unstyled"
-                type="button"
-              >
-                <svg
-                  class="lexicon-icon lexicon-icon-times"
-                  role="presentation"
-                >
-                  <use
-                    href="#times"
-                  />
-                </svg>
-              </button>
-            </div>
-            <div
-              class="modal-body"
+                <use
+                  href="#times"
+                />
+              </svg>
+            </button>
+          </div>
+          <div
+            class="modal-body"
+          >
+            <form
+              class="form-root"
+              id="addChannelForm"
             >
               <span
                 hidden=""
@@ -82,33 +83,34 @@ exports[`AddChannelModal renders 1`] = `
                   value=""
                 />
               </div>
-            </div>
+            </form>
+          </div>
+          <div
+            class="modal-footer"
+          >
             <div
-              class="modal-footer"
+              class="modal-item-last"
             >
               <div
-                class="modal-item-last"
+                class="btn-group-spaced"
+                role="group"
               >
-                <div
-                  class="btn-group-spaced"
-                  role="group"
+                <button
+                  class="button-root btn btn-secondary"
+                  type="button"
                 >
-                  <button
-                    class="button-root btn btn-secondary"
-                    type="button"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    class="button-root btn btn-primary"
-                    type="submit"
-                  >
-                    Save
-                  </button>
-                </div>
+                  Cancel
+                </button>
+                <button
+                  class="button-root btn btn-primary"
+                  form="addChannelForm"
+                  type="submit"
+                >
+                  Save
+                </button>
               </div>
             </div>
-          </form>
+          </div>
         </div>
       </div>
     </div>

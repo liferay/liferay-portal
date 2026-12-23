@@ -52,11 +52,12 @@ exports[`EditEmailReportsModal should render 1`] = `
               </svg>
             </button>
           </div>
-          <form
-            class="form-root"
+          <div
+            class="modal-body"
           >
-            <div
-              class="modal-body"
+            <form
+              class="form-root"
+              id="editEmailReportsForm"
             >
               <div
                 class="form-group align-items-center d-flex form-group-autofit"
@@ -145,33 +146,34 @@ exports[`EditEmailReportsModal should render 1`] = `
                   </div>
                 </div>
               </div>
-            </div>
+            </form>
+          </div>
+          <div
+            class="modal-footer"
+          >
             <div
-              class="modal-footer"
+              class="modal-item-last"
             >
               <div
-                class="modal-item-last"
+                class="btn-group-spaced"
+                role="group"
               >
-                <div
-                  class="btn-group-spaced"
-                  role="group"
+                <button
+                  class="button-root btn btn-secondary"
+                  type="button"
                 >
-                  <button
-                    class="button-root btn btn-secondary"
-                    type="button"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    class="button-root btn btn-primary"
-                    type="submit"
-                  >
-                    Save
-                  </button>
-                </div>
+                  Cancel
+                </button>
+                <button
+                  class="button-root btn btn-primary"
+                  form="editEmailReportsForm"
+                  type="submit"
+                >
+                  Save
+                </button>
               </div>
             </div>
-          </form>
+          </div>
         </div>
       </div>
     </div>

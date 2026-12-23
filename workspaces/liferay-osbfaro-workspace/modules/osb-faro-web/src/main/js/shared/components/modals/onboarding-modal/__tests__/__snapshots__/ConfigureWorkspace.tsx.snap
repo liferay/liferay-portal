@@ -2,33 +2,34 @@
 
 exports[`ConfigureWorkspace renders 1`] = `
 <div>
-  <form
-    class="form-root"
+  <div
+    class="modal-header"
   >
-    <div
-      class="modal-header"
+    <h1
+      class="modal-title"
+      tabindex="-1"
+    />
+    <button
+      aria-label="Close"
+      class="close btn btn-unstyled"
+      type="button"
     >
-      <h1
-        class="modal-title"
-        tabindex="-1"
-      />
-      <button
-        aria-label="Close"
-        class="close btn btn-unstyled"
-        type="button"
+      <svg
+        class="lexicon-icon lexicon-icon-times"
+        role="presentation"
       >
-        <svg
-          class="lexicon-icon lexicon-icon-times"
-          role="presentation"
-        >
-          <use
-            href="#times"
-          />
-        </svg>
-      </button>
-    </div>
-    <div
-      class="modal-body"
+        <use
+          href="#times"
+        />
+      </svg>
+    </button>
+  </div>
+  <div
+    class="modal-body"
+  >
+    <form
+      class="form-root"
+      id="configureWorkspaceForm"
     >
       <div
         class="text-center"
@@ -208,26 +209,27 @@ exports[`ConfigureWorkspace renders 1`] = `
           </div>
         </div>
       </div>
-    </div>
+    </form>
+  </div>
+  <div
+    class="modal-footer"
+  >
     <div
-      class="modal-footer"
+      class="modal-item-last"
     >
       <div
-        class="modal-item-last"
+        class="btn-group-spaced"
+        role="group"
       >
-        <div
-          class="btn-group-spaced"
-          role="group"
+        <button
+          class="button-root ml-2 btn btn-primary"
+          form="configureWorkspaceForm"
+          type="submit"
         >
-          <button
-            class="button-root ml-2 btn btn-primary"
-            type="submit"
-          >
-            Next
-          </button>
-        </div>
+          Next
+        </button>
       </div>
     </div>
-  </form>
+  </div>
 </div>
 `;

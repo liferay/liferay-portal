@@ -3,10 +3,10 @@
 exports[`Welcome should render 1`] = `
 <div>
   <div
-    class="pt-4"
+    class="modal-body"
   >
     <div
-      class="modal-body d-flex flex-column align-items-center"
+      class="align-items-center d-flex flex-column pt-4"
     >
       <img
         alt=""
@@ -58,23 +58,23 @@ exports[`Welcome should render 1`] = `
         </li>
       </ul>
     </div>
+  </div>
+  <div
+    class="modal-footer d-flex justify-content-end"
+  >
     <div
-      class="modal-footer d-flex justify-content-end"
+      class="modal-item-last"
     >
       <div
-        class="modal-item-last"
+        class="btn-group-spaced"
+        role="group"
       >
-        <div
-          class="btn-group-spaced"
-          role="group"
+        <button
+          class="button-root btn btn-secondary"
+          type="button"
         >
-          <button
-            class="button-root btn btn-secondary"
-            type="button"
-          >
-            Next
-          </button>
-        </div>
+          Next
+        </button>
       </div>
     </div>
   </div>

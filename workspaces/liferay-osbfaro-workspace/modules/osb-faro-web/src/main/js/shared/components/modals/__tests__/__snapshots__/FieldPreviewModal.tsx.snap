@@ -52,17 +52,21 @@ exports[`FieldPreviewModal should render 1`] = `
               </svg>
             </button>
           </div>
-          <ul
-            class="list-group list-group-root show-quick-actions-on-hover"
+          <div
+            class="modal-body p-0"
           >
-            <li
-              class="list-group-header list-group-item-flex"
+            <ul
+              class="list-group list-group-root show-quick-actions-on-hover"
             >
-              <div
-                class="autofit-col"
-              />
-            </li>
-          </ul>
+              <li
+                class="list-group-header list-group-item-flex"
+              >
+                <div
+                  class="autofit-col"
+                />
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>

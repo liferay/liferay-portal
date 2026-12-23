@@ -42,67 +42,65 @@ exports[`DownloadStaticCSVReport renders component 1`] = `
           role="dialog"
           tabindex="-1"
         >
-          <form>
-            <div
-              class="modal-header"
+          <div
+            class="modal-header"
+          >
+            <h1
+              class="modal-title"
+              id="clay-modal-label-1"
+              tabindex="-1"
             >
-              <h1
-                class="modal-title"
-                id="clay-modal-label-1"
-                tabindex="-1"
-              >
-                Download Reports
-              </h1>
-              <button
-                aria-label="Close"
-                class="close btn btn-unstyled"
-                type="button"
-              >
-                <svg
-                  class="lexicon-icon lexicon-icon-times"
-                  role="presentation"
-                >
-                  <use
-                    href="#times"
-                  />
-                </svg>
-              </button>
-            </div>
-            <div
-              class="modal-body"
+              Download Reports
+            </h1>
+            <button
+              aria-label="Close"
+              class="close btn btn-unstyled"
+              type="button"
             >
-              <p>
-                The generated CSV file supports up to 10,000 entries per export and it will respect the current ordering and search results. Please ensure that any desired changes have been successfully applied before downloading the Individuals list.
-              </p>
-            </div>
+              <svg
+                class="lexicon-icon lexicon-icon-times"
+                role="presentation"
+              >
+                <use
+                  href="#times"
+                />
+              </svg>
+            </button>
+          </div>
+          <div
+            class="modal-body"
+          >
+            <p>
+              The generated CSV file supports up to 10,000 entries per export and it will respect the current ordering and search results. Please ensure that any desired changes have been successfully applied before downloading the Individuals list.
+            </p>
+          </div>
+          <div
+            class="modal-footer"
+          >
             <div
-              class="modal-footer"
+              class="modal-item-last"
             >
               <div
-                class="modal-item-last"
+                class="btn-group-spaced"
+                role="group"
               >
-                <div
-                  class="btn-group-spaced"
-                  role="group"
+                <button
+                  class="btn btn-secondary"
+                  data-testid="cancel"
+                  type="button"
                 >
-                  <button
-                    class="btn btn-secondary"
-                    data-testid="cancel"
-                    type="button"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    class="btn btn-primary"
-                    data-testid="submit"
-                    type="submit"
-                  >
-                    Download
-                  </button>
-                </div>
+                  Cancel
+                </button>
+                <button
+                  class="btn btn-primary"
+                  data-testid="submit"
+                  type="button"
+                >
+                  Download
+                </button>
               </div>
             </div>
-          </form>
+          </div>
         </div>
       </div>
     </div>

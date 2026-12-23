@@ -52,11 +52,12 @@ exports[`HelpWidgetModal Should render 1`] = `
               </svg>
             </button>
           </div>
-          <form
-            class="form-root"
+          <div
+            class="modal-body"
           >
-            <div
-              class="modal-body"
+            <form
+              class="form-root"
+              id="reportIssueForm"
             >
               <div
                 class="form-group"
@@ -118,33 +119,34 @@ exports[`HelpWidgetModal Should render 1`] = `
                   Please include as many details as possible.
                 </div>
               </div>
-            </div>
+            </form>
+          </div>
+          <div
+            class="modal-footer"
+          >
             <div
-              class="modal-footer"
+              class="modal-item-last"
             >
               <div
-                class="modal-item-last"
+                class="btn-group-spaced"
+                role="group"
               >
-                <div
-                  class="btn-group-spaced"
-                  role="group"
+                <button
+                  class="button-root btn btn-secondary"
+                  type="button"
                 >
-                  <button
-                    class="button-root btn btn-secondary"
-                    type="button"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    class="button-root btn btn-primary"
-                    type="submit"
-                  >
-                    Submit
-                  </button>
-                </div>
+                  Cancel
+                </button>
+                <button
+                  class="button-root btn btn-primary"
+                  form="reportIssueForm"
+                  type="submit"
+                >
+                  Submit
+                </button>
               </div>
             </div>
-          </form>
+          </div>
         </div>
       </div>
     </div>
