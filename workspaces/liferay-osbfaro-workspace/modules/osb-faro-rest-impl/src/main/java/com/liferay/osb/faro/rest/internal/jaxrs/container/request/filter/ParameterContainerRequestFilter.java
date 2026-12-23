@@ -381,8 +381,8 @@ public class ParameterContainerRequestFilter implements ContainerRequestFilter {
 		).put(
 			"providerType",
 			new String[] {
-				"CSV", "DEMANDBASE", "HUBSPOT", "LIFERAY", "MARKETO",
-				"MARKETO_CAMPAIGN", "SALESFORCE", "STARRED_ACCOUNTS"
+				"CSV", "DEMANDBASE", "HUBSPOT", "IMPORTED_ACCOUNTS", "LIFERAY",
+				"MARKETO", "MARKETO_CAMPAIGN", "SALESFORCE"
 			}
 		).put(
 			"rangeKey", _getNames(TimeRange.values())

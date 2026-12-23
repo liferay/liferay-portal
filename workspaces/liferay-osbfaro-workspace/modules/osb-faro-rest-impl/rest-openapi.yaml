@@ -570,7 +570,7 @@ components:
                     type: string
                 providerType:
                     description:
-                        "Kind of system the data source connects to: CSV, DEMANDBASE, HUBSPOT, LIFERAY, MARKETO, MARKETO_CAMPAIGN, SALESFORCE or STARRED_ACCOUNTS."
+                        "Kind of system the data source connects to: CSV, DEMANDBASE, HUBSPOT, IMPORTED_ACCOUNTS, LIFERAY, MARKETO, MARKETO_CAMPAIGN or SALESFORCE."
                     readOnly: true
                     type: string
                 sitesCount:
@@ -596,7 +596,7 @@ components:
                     type: string
                 usersCount:
                     description:
-                        "Number of users synced from the data source: the users that sent events for HUBSPOT and MARKETO, Liferay DXP users for LIFERAY, leads for MARKETO_CAMPAIGN, and contacts and leads for SALESFORCE. Only `getWorkspaceGroupDataSource` returns it; it is null for CSV, DEMANDBASE and STARRED_ACCOUNTS data sources."
+                        "Number of users synced from the data source: the users that sent events for HUBSPOT and MARKETO, Liferay DXP users for LIFERAY, leads for MARKETO_CAMPAIGN, and contacts and leads for SALESFORCE. Only `getWorkspaceGroupDataSource` returns it; it is null for CSV, DEMANDBASE and IMPORTED_ACCOUNTS data sources."
                     format: int64
                     readOnly: true
                     type: integer
@@ -3559,11 +3559,11 @@ paths:
                             -   CSV
                             -   DEMANDBASE
                             -   HUBSPOT
+                            -   IMPORTED_ACCOUNTS
                             -   LIFERAY
                             -   MARKETO
                             -   MARKETO_CAMPAIGN
                             -   SALESFORCE
-                            -   STARRED_ACCOUNTS
                         type: string
                 -   in: query
                     description:

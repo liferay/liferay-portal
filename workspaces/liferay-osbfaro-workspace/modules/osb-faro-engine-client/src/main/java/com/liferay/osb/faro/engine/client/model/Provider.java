@@ -12,11 +12,11 @@ import com.liferay.osb.faro.engine.client.model.provider.CSVProvider;
 import com.liferay.osb.faro.engine.client.model.provider.ConnectorProvider;
 import com.liferay.osb.faro.engine.client.model.provider.DemandbaseProvider;
 import com.liferay.osb.faro.engine.client.model.provider.HubSpotProvider;
+import com.liferay.osb.faro.engine.client.model.provider.ImportedAccountsProvider;
 import com.liferay.osb.faro.engine.client.model.provider.LiferayProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoCampaignProvider;
 import com.liferay.osb.faro.engine.client.model.provider.MarketoProvider;
 import com.liferay.osb.faro.engine.client.model.provider.SalesforceProvider;
-import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider;
 
 /**
  * @author Matthew Kong
@@ -31,6 +31,10 @@ import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider
 			name = HubSpotProvider.TYPE, value = HubSpotProvider.class
 		),
 		@JsonSubTypes.Type(
+			name = ImportedAccountsProvider.TYPE,
+			value = ImportedAccountsProvider.class
+		),
+		@JsonSubTypes.Type(
 			name = LiferayProvider.TYPE, value = LiferayProvider.class
 		),
 		@JsonSubTypes.Type(
@@ -42,10 +46,6 @@ import com.liferay.osb.faro.engine.client.model.provider.StarredAccountsProvider
 		),
 		@JsonSubTypes.Type(
 			name = SalesforceProvider.TYPE, value = SalesforceProvider.class
-		),
-		@JsonSubTypes.Type(
-			name = StarredAccountsProvider.TYPE_ENGINE,
-			value = StarredAccountsProvider.class
 		)
 	}
 )

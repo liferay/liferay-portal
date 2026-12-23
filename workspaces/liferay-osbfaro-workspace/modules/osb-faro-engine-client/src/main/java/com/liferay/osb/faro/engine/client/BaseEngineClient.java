@@ -18,10 +18,8 @@ import com.liferay.osb.faro.engine.client.http.client.CacheClientHttpRequestInte
 import com.liferay.osb.faro.engine.client.http.client.ClientHttpRequestFactoryUtil;
 import com.liferay.osb.faro.engine.client.http.client.LoggingClientHttpRequestInterceptor;
 import com.liferay.osb.faro.engine.client.http.client.OriginClientHttpRequestInterceptor;
-import com.liferay.osb.faro.engine.client.mixin.ProviderMixin;
 import com.liferay.osb.faro.engine.client.mixin.ResourceMixin;
 import com.liferay.osb.faro.engine.client.model.BulkRequest;
-import com.liferay.osb.faro.engine.client.model.Provider;
 import com.liferay.osb.faro.engine.client.model.Rels;
 import com.liferay.osb.faro.engine.client.util.EngineServiceURLUtil;
 import com.liferay.osb.faro.engine.client.util.OrderByField;
@@ -734,7 +732,6 @@ public abstract class BaseEngineClient {
 	protected static final ObjectMapper objectMapper = new ObjectMapper() {
 		{
 			addMixIn(EntityModel.class, ResourceMixin.class);
-			addMixIn(Provider.class, ProviderMixin.class);
 			configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 			registerModule(new Jackson2HalModule());
 		}
