@@ -1,6 +1,5 @@
 import * as API from 'shared/api';
 import ClayButton from '@clayui/button';
-import ClayForm from '@clayui/form';
 import ClayModal, {useModal} from '@clayui/modal';
 import React from 'react';
 import {addAlert} from 'shared/util/alerts';
@@ -154,51 +153,43 @@ const Modal = ({
 	typeLang: string;
 }) => (
 	<ClayModal observer={observer}>
-		<ClayForm
-			onSubmit={(event) => {
-				event.preventDefault();
+		<ClayModal.Header>
+			{Liferay.Language.get('download-reports')}
+		</ClayModal.Header>
 
-				onSubmit();
-			}}
-		>
-			<ClayModal.Header>
-				{Liferay.Language.get('download-reports')}
-			</ClayModal.Header>
-
-			<ClayModal.Body>
-				<p>
-					{
-						sub(
-							isFDSExport
-								? Liferay.Language.get(
-										'the-generated-CSV-file-will-respect-the-current-filter-and-search-results,-with-a-maximum-of-x-entries-supported-per-export.-please-ensure-that-any-desired-changes-have-been-successfully-applied-before-downloading-the-x-list'
-									)
-								: Liferay.Language.get(
-										'the-generated-csv-file-supports-up-to-x-entries-per-export-and-it-will-respect-the-current-ordering-and-search-results.-please-ensure-that-any-desired-changes-have-been-successfully-applied-before-downloading-the-x-list'
-									),
-							[toLocale(MAX_CSV_ENTRIES), typeLang]
-						) as string
-					}
-				</p>
-			</ClayModal.Body>
-
-			<ClayModal.Footer
-				last={
-					<ClayButton.Group spaced>
-						<ClayButton
-							data-testid="cancel"
-							displayType="secondary"
-							onClick={onClose}
-						>
-							{Liferay.Language.get('cancel')}
-						</ClayButton>
-
-						<ClayButton data-testid="submit" type="submit">
-							{Liferay.Language.get('download')}
-						</ClayButton>
-					</ClayButton.Group>
+		<ClayModal.Body>
+			<p>
+				{
+					sub(
+						isFDSExport
+							? Liferay.Language.get(
+									'the-generated-CSV-file-will-respect-the-current-filter-and-search-results,-with-a-maximum-of-x-entries-supported-per-export.-please-ensure-that-any-desired-changes-have-been-successfully-applied-before-downloading-the-x-list'
+								)
+							: Liferay.Language.get(
+									'the-generated-csv-file-supports-up-to-x-entries-per-export-and-it-will-respect-the-current-ordering-and-search-results.-please-ensure-that-any-desired-changes-have-been-successfully-applied-before-downloading-the-x-list'
+								),
+						[toLocale(MAX_CSV_ENTRIES), typeLang]
+					) as string
 				}
-			/>
-		</ClayForm>
+			</p>
+		</ClayModal.Body>
+
+		<ClayModal.Footer
+			last={
+				<ClayButton.Group spaced>
+					<ClayButton
+						data-testid="cancel"
+						displayType="secondary"
+						onClick={onClose}
+					>
+						{Liferay.Language.get('cancel')}
+					</ClayButton>
+
+					<ClayButton data-testid="submit" onClick={onSubmit}>
+						{Liferay.Language.get('download')}
+					</ClayButton>
+				</ClayButton.Group>
+			}
+		/>
 	</ClayModal>
 );
