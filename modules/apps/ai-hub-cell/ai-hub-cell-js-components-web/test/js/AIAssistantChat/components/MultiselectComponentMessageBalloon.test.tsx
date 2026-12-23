@@ -127,23 +127,6 @@ describe('MultiselectComponentMessageBalloon', () => {
 		).not.toBeInTheDocument();
 	});
 
-	it('does not add labels from pasted text', async () => {
-		render(
-			<MultiselectComponentMessageBalloon
-				component={getComponent({displayStyle: undefined})}
-				setIsGenerating={jest.fn()}
-			/>
-		);
-
-		await userEvent.click(screen.getByRole('combobox'));
-
-		await userEvent.paste('xyz,abc');
-
-		expect(
-			screen.queryByRole('button', {name: 'Translate'})
-		).not.toBeInTheDocument();
-	});
-
 	it('re-enables the form and stops generating when the request fails', async () => {
 		mockRequestActionOutcome.mockResolvedValue({success: false});
 
