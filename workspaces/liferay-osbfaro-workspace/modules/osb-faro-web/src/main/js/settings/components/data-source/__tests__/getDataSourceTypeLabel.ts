@@ -10,7 +10,7 @@ describe('getDataSourceTypeLabel', () => {
 		[DataSourceTypes.MarketoCampaign, 'App Connector'],
 		[DataSourceTypes.MarketoEventStream, 'Webhook'],
 		[DataSourceTypes.Salesforce, 'App Connector'],
-		[DataSourceTypes.StarredAccounts, 'Webhook'],
+		[DataSourceTypes.ImportedAccounts, 'Webhook'],
 	])('renders the label of %s', (providerType, label) => {
 		expect(getDataSourceTypeLabel(providerType)).toBe(label);
 	});

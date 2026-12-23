@@ -63,8 +63,8 @@ describe('connector registry', () => {
 			expect(slugs).toEqual([
 				'demandbase',
 				'hubspot',
+				'imported_accounts',
 				'marketo',
-				'starred_accounts',
 			]);
 		});
 	});
@@ -128,11 +128,11 @@ describe('connector registry', () => {
 				'hubspot',
 				'marketo',
 			]);
-			expect(listSlugs([DataSourceTypes.StarredAccounts])).toEqual([
+			expect(listSlugs([DataSourceTypes.ImportedAccounts])).toEqual([
 				'demandbase',
 				'hubspot',
+				'imported_accounts',
 				'marketo',
-				'starred_accounts',
 			]);
 		});
 	});

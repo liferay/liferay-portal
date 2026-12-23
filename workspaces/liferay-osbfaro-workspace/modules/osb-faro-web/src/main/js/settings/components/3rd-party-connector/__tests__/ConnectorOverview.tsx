@@ -640,10 +640,10 @@ describe('ConnectorOverview', () => {
 	describe('Config with data source details', () => {
 		const detailsConfig = () =>
 			buildConfig({
-				displayName: 'Starred Accounts',
-				endpointPath: (id) => `/api/starred_accounts/${id}`,
+				displayName: 'Imported Accounts',
+				endpointPath: (id) => `/api/imported_accounts/${id}`,
 				showDataSourceDetails: true,
-				slug: 'starred_accounts',
+				slug: 'imported_accounts',
 			});
 
 		it('shows the data source details and hands the token section the type and the admin role', () => {
@@ -654,14 +654,14 @@ describe('ConnectorOverview', () => {
 			expect(getByText(/^data source details$/i)).toBeInTheDocument();
 			expect(
 				(getByLabelText(/^source$/i) as HTMLInputElement).value
-			).toBe('Starred Accounts');
+			).toBe('Imported Accounts');
 			expect(
 				(getByLabelText(/^data source id$/i) as HTMLInputElement).value
 			).toBe('ds-1');
 
 			const section = getByTestId('data-source-token-section');
 
-			expect(section.getAttribute('data-type')).toBe('starred_accounts');
+			expect(section.getAttribute('data-type')).toBe('imported_accounts');
 			expect(section.getAttribute('data-can-manage')).toBe('true');
 			expect(generateConnectorToken).not.toHaveBeenCalled();
 		});
