@@ -13,6 +13,8 @@ import {
 } from 'settings/channels/components/EmailReports';
 import {pickBy} from 'lodash';
 
+const FORM_ID = 'notificationSettingsForm';
+
 export interface INotificationCheckbox {
 	label: string;
 	name: string;
@@ -114,49 +116,51 @@ const NotificationSettingsModal: React.FC<INotificationSettingsModalProps> = ({
 				}
 			>
 				{({handleSubmit, isSubmitting, values}) => (
-					<Form.Form onSubmit={handleSubmit}>
+					<>
 						<ClayModal.Body>
-							<p className="text-secondary">{description}</p>
+							<Form.Form id={FORM_ID} onSubmit={handleSubmit}>
+								<p className="text-secondary">{description}</p>
 
-							<div className="font-weight-bold mb-2">
-								{Liferay.Language.get('email')}
-							</div>
+								<div className="font-weight-bold mb-2">
+									{Liferay.Language.get('email')}
+								</div>
 
-							<Form.Group>
-								{checkboxes.map(({label, name}) => (
-									<Form.GroupItem key={name}>
-										<Form.Checkbox
-											label={label}
-											name={name}
-										/>
+								<Form.Group>
+									{checkboxes.map(({label, name}) => (
+										<Form.GroupItem key={name}>
+											<Form.Checkbox
+												label={label}
+												name={name}
+											/>
+										</Form.GroupItem>
+									))}
+								</Form.Group>
+
+								<Form.Group>
+									<Form.GroupItem>
+										<Form.Select
+											disabled={
+												!checkboxes.some(
+													({name}) => values[name]
+												)
+											}
+											label={Liferay.Language.get(
+												'email-frequency'
+											)}
+											name="emailFrequency"
+										>
+											{FREQUENCY_KEYS.map((frequency) => (
+												<Form.Select.Item
+													key={frequency}
+													value={frequency}
+												>
+													{FREQUENCIES[frequency]}
+												</Form.Select.Item>
+											))}
+										</Form.Select>
 									</Form.GroupItem>
-								))}
-							</Form.Group>
-
-							<Form.Group>
-								<Form.GroupItem>
-									<Form.Select
-										disabled={
-											!checkboxes.some(
-												({name}) => values[name]
-											)
-										}
-										label={Liferay.Language.get(
-											'email-frequency'
-										)}
-										name="emailFrequency"
-									>
-										{FREQUENCY_KEYS.map((frequency) => (
-											<Form.Select.Item
-												key={frequency}
-												value={frequency}
-											>
-												{FREQUENCIES[frequency]}
-											</Form.Select.Item>
-										))}
-									</Form.Select>
-								</Form.GroupItem>
-							</Form.Group>
+								</Form.Group>
+							</Form.Form>
 						</ClayModal.Body>
 
 						<ClayModal.Footer
@@ -174,6 +178,7 @@ const NotificationSettingsModal: React.FC<INotificationSettingsModalProps> = ({
 										className="button-root"
 										disabled={isSubmitting}
 										displayType="primary"
+										form={FORM_ID}
 										type="submit"
 									>
 										{isSubmitting && (
@@ -185,7 +190,7 @@ const NotificationSettingsModal: React.FC<INotificationSettingsModalProps> = ({
 								</ClayButton.Group>
 							}
 						/>
-					</Form.Form>
+					</>
 				)}
 			</Form>
 		</ClayModal>
