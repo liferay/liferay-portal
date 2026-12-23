@@ -115,13 +115,13 @@ components:
                     type: string
         SDKConfiguration:
             properties:
-                SDKVersion:
-                    type: string
-                SDKVersions:
+                availableSDKVersions:
                     items:
                         type: string
                     readOnly: true
                     type: array
+                selectedSDKVersion:
+                    type: string
         Site:
             properties:
                 channelName:
