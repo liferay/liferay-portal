@@ -31,6 +31,8 @@ import {SafeResults} from 'shared/hoc/util';
 import {sequence} from 'shared/util/promise';
 import {sub} from 'shared/util/lang';
 
+const FORM_ID = 'editAttributeEventForm';
+
 const DATA_TYPE_OPTIONS = [
 	DataTypes.Boolean,
 	DataTypes.Date,
@@ -193,88 +195,93 @@ const EditAttributeEventModal: React.FC<IEditAttributeEventModalProps> = ({
 								}}
 							>
 								{({handleSubmit, isSubmitting, isValid}) => (
-									<Form.Form onSubmit={handleSubmit}>
+									<>
 										<ClayModal.Body>
-											<Form.Group autoFit>
-												<Form.GroupItem>
-													<Form.Input
-														label={Liferay.Language.get(
-															'display-name'
-														)}
-														name="displayName"
-														required
-														type="text"
-														validate={sequence([
-															validateRequired,
-															validateMaxLength(
-																255
-															),
-															validateDisplayName,
-														])}
-													/>
-												</Form.GroupItem>
-											</Form.Group>
-
-											<Form.Group autoFit>
-												<Form.GroupItem>
-													<Form.Input
-														label={Liferay.Language.get(
-															'description'
-														)}
-														name="description"
-														type="textarea"
-														validate={sequence([
-															validateMaxLength(
-																255
-															),
-														])}
-													/>
-												</Form.GroupItem>
-											</Form.Group>
-
-											{showTypecast && (
-												<Form.Group>
+											<Form.Form
+												id={FORM_ID}
+												onSubmit={handleSubmit}
+											>
+												<Form.Group autoFit>
 													<Form.GroupItem>
-														<Form.Select
+														<Form.Input
 															label={Liferay.Language.get(
-																'default-data-typecast'
+																'display-name'
 															)}
-															name="dataType"
-														>
-															{DATA_TYPE_OPTIONS.map(
-																(value) => (
-																	<Form.Select.Item
-																		key={
-																			value
-																		}
-																		value={
-																			value
-																		}
-																	>
-																		{
-																			DATA_TYPE_LABELS_MAP[
-																				value
-																			]
-																		}
-																	</Form.Select.Item>
-																)
-															)}
-														</Form.Select>
-													</Form.GroupItem>
-
-													<Form.GroupItem className="text-secondary">
-														{Liferay.Language.get(
-															'data-typecast-determines-how-attributes-can-be-analyzed'
-														)}
-													</Form.GroupItem>
-
-													<Form.GroupItem className="text-secondary">
-														{Liferay.Language.get(
-															'e.g.-typecasting-to-number-will-support-greater-than-or-less-than-conditions'
-														)}
+															name="displayName"
+															required
+															type="text"
+															validate={sequence([
+																validateRequired,
+																validateMaxLength(
+																	255
+																),
+																validateDisplayName,
+															])}
+														/>
 													</Form.GroupItem>
 												</Form.Group>
-											)}
+
+												<Form.Group autoFit>
+													<Form.GroupItem>
+														<Form.Input
+															label={Liferay.Language.get(
+																'description'
+															)}
+															name="description"
+															type="textarea"
+															validate={sequence([
+																validateMaxLength(
+																	255
+																),
+															])}
+														/>
+													</Form.GroupItem>
+												</Form.Group>
+
+												{showTypecast && (
+													<Form.Group>
+														<Form.GroupItem>
+															<Form.Select
+																label={Liferay.Language.get(
+																	'default-data-typecast'
+																)}
+																name="dataType"
+															>
+																{DATA_TYPE_OPTIONS.map(
+																	(value) => (
+																		<Form.Select.Item
+																			key={
+																				value
+																			}
+																			value={
+																				value
+																			}
+																		>
+																			{
+																				DATA_TYPE_LABELS_MAP[
+																					value
+																				]
+																			}
+																		</Form.Select.Item>
+																	)
+																)}
+															</Form.Select>
+														</Form.GroupItem>
+
+														<Form.GroupItem className="text-secondary">
+															{Liferay.Language.get(
+																'data-typecast-determines-how-attributes-can-be-analyzed'
+															)}
+														</Form.GroupItem>
+
+														<Form.GroupItem className="text-secondary">
+															{Liferay.Language.get(
+																'e.g.-typecasting-to-number-will-support-greater-than-or-less-than-conditions'
+															)}
+														</Form.GroupItem>
+													</Form.Group>
+												)}
+											</Form.Form>
 										</ClayModal.Body>
 
 										<ClayModal.Footer
@@ -296,6 +303,7 @@ const EditAttributeEventModal: React.FC<IEditAttributeEventModalProps> = ({
 														className="button-root"
 														disabled={!isValid}
 														displayType="primary"
+														form={FORM_ID}
 														type="submit"
 													>
 														{isSubmitting && (
@@ -313,7 +321,7 @@ const EditAttributeEventModal: React.FC<IEditAttributeEventModalProps> = ({
 												</ClayButton.Group>
 											}
 										/>
-									</Form.Form>
+									</>
 								)}
 							</Form>
 						</>
