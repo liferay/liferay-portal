@@ -245,7 +245,7 @@ const MultiselectComponentMessageBalloon: React.FC<
 						>
 							{secondaryButton.icon && (
 								<ClayIcon
-									className="mr-2"
+									className="ai-assistant-chat__option-icon"
 									spritemap={Liferay.Icons.spritemap}
 									symbol={secondaryButton.icon.toLowerCase()}
 								/>
