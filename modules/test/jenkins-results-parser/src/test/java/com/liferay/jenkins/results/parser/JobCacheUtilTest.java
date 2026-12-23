@@ -349,11 +349,11 @@ public class JobCacheUtilTest extends com.liferay.jenkins.results.parser.Test {
 
 		WorkspaceTestUtil.setWorkspaces();
 
-		PortalWorkspace portalWorkspace = new PortalWorkspace(
-			primaryRepositoryName, upstreamBranchName);
-
 		try (MockedStatic<CloudBucketUtil> cloudBucketUtilMockedStatic =
 				Mockito.mockStatic(CloudBucketUtil.class)) {
+
+			PortalWorkspace portalWorkspace = new PortalWorkspace(
+				primaryRepositoryName, upstreamBranchName);
 
 			_testGetPortalWorkspace(
 				cloudBucketUtilMockedStatic, expectedS3ObjectPathName,
