@@ -134,11 +134,11 @@ export enum DataSourceTypes {
 	Csv = 'CSV',
 	Demandbase = 'DEMANDBASE',
 	Hubspot = 'HUBSPOT',
+	ImportedAccounts = 'IMPORTED_ACCOUNTS',
 	Liferay = 'LIFERAY',
 	MarketoCampaign = 'MARKETO_CAMPAIGN',
 	MarketoEventStream = 'MARKETO',
 	Salesforce = 'SALESFORCE',
-	StarredAccounts = 'STARRED_ACCOUNTS',
 }
 
 export enum EntityTypes {

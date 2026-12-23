@@ -63,6 +63,9 @@ public class ApiApplication extends Application {
 		public static final String HUBSPOT_WRITE =
 			"Liferay.Analytics.Cloud.REST.hubspot.write";
 
+		public static final String IMPORTEDACCOUNTS_WRITE =
+			"Liferay.Analytics.Cloud.REST.importedaccounts.write";
+
 		public static final String MARKETO_WRITE =
 			"Liferay.Analytics.Cloud.REST.marketo.write";
 
@@ -71,9 +74,6 @@ public class ApiApplication extends Application {
 
 		public static final String REPORTS_EVERYTHING =
 			"Liferay.Analytics.Cloud.REST.reports.everything";
-
-		public static final String STARREDACCOUNTS_WRITE =
-			"Liferay.Analytics.Cloud.REST.starredaccounts.write";
 
 	}
 

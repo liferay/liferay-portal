@@ -3,16 +3,16 @@
 
 import demandbaseConfig from './configs/demandbase';
 import hubspotConfig from './configs/hubspot';
+import importedAccountsConfig from './configs/importedAccounts';
 import marketoConfig from './configs/marketo';
-import starredAccountsConfig from './configs/starredAccounts';
 import {ConnectorConfig} from './types';
 import {DataSourceTypes} from 'shared/util/constants';
 
 const connectorRegistry: Record<string, ConnectorConfig> = {
 	[DataSourceTypes.Demandbase]: demandbaseConfig,
 	[DataSourceTypes.Hubspot]: hubspotConfig,
+	[DataSourceTypes.ImportedAccounts]: importedAccountsConfig,
 	[DataSourceTypes.MarketoEventStream]: marketoConfig,
-	[DataSourceTypes.StarredAccounts]: starredAccountsConfig,
 };
 
 export function getConnectorConfig(
