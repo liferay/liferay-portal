@@ -47,15 +47,13 @@ public class FragmentRendererUtil {
 
 		Class<?>[] interfaces = clazz.getInterfaces();
 
-		if (interfaces.length != 0) {
-			for (Class<?> anInterface : interfaces) {
-				List<InfoItemRenderer<?>> infoItemRenderers =
-					infoItemRendererRegistry.getInfoItemRenderers(
-						anInterface.getName());
+		for (Class<?> anInterface : interfaces) {
+			List<InfoItemRenderer<?>> infoItemRenderers =
+				infoItemRendererRegistry.getInfoItemRenderers(
+					anInterface.getName());
 
-				if (!infoItemRenderers.isEmpty()) {
-					return infoItemRenderers;
-				}
+			if (!infoItemRenderers.isEmpty()) {
+				return infoItemRenderers;
 			}
 		}
 

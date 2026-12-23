@@ -577,10 +577,6 @@ public class DB2DB extends BaseDB {
 			}
 		}
 
-		if (tableNames.isEmpty()) {
-			return;
-		}
-
 		for (String tableName : tableNames) {
 			reorgTable(connection, tableName);
 		}

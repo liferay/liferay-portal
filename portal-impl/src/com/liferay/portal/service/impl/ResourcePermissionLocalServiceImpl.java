@@ -494,10 +494,6 @@ public class ResourcePermissionLocalServiceImpl
 
 			List<Object[]> resourcePermissionArrays = sqlQuery.list(true);
 
-			if (resourcePermissionArrays.isEmpty()) {
-				return;
-			}
-
 			for (Object[] resourcePermissionArray : resourcePermissionArrays) {
 				long resourcePermissionId = counterLocalService.increment(
 					ResourcePermission.class.getName());

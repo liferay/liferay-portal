@@ -36,10 +36,6 @@ public class ListTypeEntryModelListener
 			_objectFieldLocalService.getListTypeDefinitionObjectFields(
 				listTypeEntry.getListTypeDefinitionId(), true);
 
-		if (objectFields.isEmpty()) {
-			return;
-		}
-
 		for (ObjectField objectField : objectFields) {
 			ObjectStateFlow objectStateFlow =
 				_objectStateFlowLocalService.fetchObjectFieldObjectStateFlow(

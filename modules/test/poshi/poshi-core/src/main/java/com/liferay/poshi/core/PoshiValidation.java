@@ -915,18 +915,16 @@ public class PoshiValidation {
 	protected static void validateHasNoAttributes(PoshiElement poshiElement) {
 		List<Attribute> attributes = poshiElement.attributes();
 
-		if (!attributes.isEmpty()) {
-			for (Attribute attribute : attributes) {
-				String attributeName = attribute.getName();
+		for (Attribute attribute : attributes) {
+			String attributeName = attribute.getName();
 
-				if (attributeName.equals("line-number")) {
-					continue;
-				}
-
-				_exceptions.add(
-					new PoshiElementException(
-						poshiElement, "Invalid ", attributeName, " attribute"));
+			if (attributeName.equals("line-number")) {
+				continue;
 			}
+
+			_exceptions.add(
+				new PoshiElementException(
+					poshiElement, "Invalid ", attributeName, " attribute"));
 		}
 	}
 

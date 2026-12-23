@@ -1934,10 +1934,8 @@ public class CompanyLocalServiceImpl extends CompanyLocalServiceBaseImpl {
 			List<VirtualHost> virtualHosts = _virtualHostPersistence.findByC_L(
 				companyId, 0);
 
-			if (!virtualHosts.isEmpty()) {
-				for (VirtualHost virtualHost : virtualHosts) {
-					_virtualHostPersistence.remove(virtualHost);
-				}
+			for (VirtualHost virtualHost : virtualHosts) {
+				_virtualHostPersistence.remove(virtualHost);
 			}
 		}
 

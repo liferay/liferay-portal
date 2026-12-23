@@ -33,10 +33,6 @@ public class CheckAnalyticsConnectionsSchedulerJobConfiguration
 			Map<Long, AnalyticsConfiguration> analyticsConfigurations =
 				_analyticsConfigurationRegistry.getAnalyticsConfigurations();
 
-			if (analyticsConfigurations.isEmpty()) {
-				return;
-			}
-
 			for (Map.Entry<Long, AnalyticsConfiguration>
 					analyticsConfigurationEntry :
 						analyticsConfigurations.entrySet()) {

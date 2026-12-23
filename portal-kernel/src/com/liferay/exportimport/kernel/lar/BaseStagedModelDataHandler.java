@@ -636,10 +636,6 @@ public abstract class BaseStagedModelDataHandler<T extends StagedModel>
 				ExportImportClassedModelUtil.getClassName(stagedModel),
 				ExportImportClassedModelUtil.getClassPK(stagedModel));
 
-		if (ratingsEntries.isEmpty()) {
-			return;
-		}
-
 		for (RatingsEntry ratingsEntry : ratingsEntries) {
 			StagedModelDataHandlerUtil.exportReferenceStagedModel(
 				portletDataContext, stagedModel, ratingsEntry,

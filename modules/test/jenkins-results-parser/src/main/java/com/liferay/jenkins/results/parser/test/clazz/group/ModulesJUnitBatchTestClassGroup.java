@@ -130,13 +130,11 @@ public class ModulesJUnitBatchTestClassGroup extends JUnitBatchTestClassGroup {
 
 		Set<File> releaseModuleAppDirs = _getReleaseModuleAppDirs();
 
-		if (!releaseModuleAppDirs.isEmpty()) {
-			for (File releaseModuleAppDir : releaseModuleAppDirs) {
-				includesJobProperties.add(
-					getJobProperty(
-						"test.batch.class.names.includes.modules",
-						releaseModuleAppDir, JobProperty.Type.INCLUDE_GLOB));
-			}
+		for (File releaseModuleAppDir : releaseModuleAppDirs) {
+			includesJobProperties.add(
+				getJobProperty(
+					"test.batch.class.names.includes.modules",
+					releaseModuleAppDir, JobProperty.Type.INCLUDE_GLOB));
 		}
 
 		return includesJobProperties;

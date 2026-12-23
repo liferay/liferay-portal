@@ -144,10 +144,6 @@ public abstract class BaseScanCodePipeline implements ScanCodePipeline {
 		JSONObject complianceAlertsJSONObject = outputJSONObject.getJSONObject(
 			"compliance_alerts");
 
-		if (complianceAlertsJSONObject.isEmpty()) {
-			return;
-		}
-
 		for (String key : complianceAlertsJSONObject.keySet()) {
 			JSONObject complianceAlertJSONObject =
 				complianceAlertsJSONObject.getJSONObject(key);

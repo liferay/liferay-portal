@@ -50,10 +50,6 @@ public class ExceptionPrintStackTraceCheck extends BaseCheck {
 		List<DetailAST> methodCallDetailASTs = getMethodCalls(
 			detailAST, exceptionVariableName, "printStackTrace");
 
-		if (methodCallDetailASTs.isEmpty()) {
-			return;
-		}
-
 		for (DetailAST methodCallDetailAST : methodCallDetailASTs) {
 			List<DetailAST> parameterExprDetailASTs =
 				getParameterExprDetailASTs(methodCallDetailAST);

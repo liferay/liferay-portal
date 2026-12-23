@@ -917,10 +917,6 @@ public class TestrayAttachmentRecorder {
 			}
 		}
 
-		if (testResultsDirs.isEmpty()) {
-			return;
-		}
-
 		for (File testResultsDir : testResultsDirs) {
 			List<File> poshiReportIndexFiles =
 				JenkinsResultsParserUtil.findFiles(

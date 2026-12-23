@@ -166,11 +166,9 @@ public class ReindexSingleIndexerBackgroundTaskExecutor
 	}
 
 	private boolean _isSystemIndexer(Indexer<?> indexer) {
-		if (systemIndexers.size() > 0) {
-			for (Indexer<?> systemIndexer : systemIndexers) {
-				if (indexer.equals(systemIndexer)) {
-					return true;
-				}
+		for (Indexer<?> systemIndexer : systemIndexers) {
+			if (indexer.equals(systemIndexer)) {
+				return true;
 			}
 		}
 

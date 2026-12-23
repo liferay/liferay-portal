@@ -503,10 +503,6 @@ public class DDMDataDefinitionConverterImpl
 	private void _upgradeFields(
 		List<DDMFormField> ddmFormFields, Locale defaultLocale) {
 
-		if (ddmFormFields.isEmpty()) {
-			return;
-		}
-
 		for (DDMFormField ddmFormField : ddmFormFields) {
 			_upgradeField(ddmFormField, defaultLocale);
 		}

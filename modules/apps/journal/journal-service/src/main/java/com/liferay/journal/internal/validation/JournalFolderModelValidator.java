@@ -74,10 +74,6 @@ public class JournalFolderModelValidator
 		List<JournalFolder> folders = _journalFolderPersistence.findByG_P(
 			folder.getGroupId(), folder.getFolderId());
 
-		if (folders.isEmpty()) {
-			return;
-		}
-
 		for (JournalFolder curFolder : folders) {
 			if (curFolder.getRestrictionType() ==
 					JournalFolderConstants.

@@ -308,10 +308,6 @@ public class DDMFormFieldSerializerUtil {
 	}
 
 	private static void _trim(List<DDMFormField> ddmFormFields) {
-		if (ddmFormFields.isEmpty()) {
-			return;
-		}
-
 		for (DDMFormField ddmFormField : ddmFormFields) {
 			LocalizedValue localizedValue = _trim(
 				ddmFormField.getPredefinedValue());

@@ -157,12 +157,10 @@ public class CTConflictChecker<T extends CTModel<T>> {
 		List<String[]> uniqueIndexColumnNames =
 			ctPersistence.getUniqueIndexColumnNames();
 
-		if (!uniqueIndexColumnNames.isEmpty()) {
-			for (String[] columnNames : uniqueIndexColumnNames) {
-				_checkConstraint(
-					connection, ctPersistence, conflictInfos, primaryKeyName,
-					columnNames);
-			}
+		for (String[] columnNames : uniqueIndexColumnNames) {
+			_checkConstraint(
+				connection, ctPersistence, conflictInfos, primaryKeyName,
+				columnNames);
 		}
 
 		_checkMissingRequirements(connection, ctPersistence, conflictInfos);
@@ -344,10 +342,6 @@ public class CTConflictChecker<T extends CTModel<T>> {
 				new ConstraintResolverConflictInfo(
 					constraintResolver, true, currentPrimaryKeys.getKey(),
 					currentPrimaryKeys.getValue()));
-		}
-
-		if (unresolvedPrimaryKeys.isEmpty()) {
-			return;
 		}
 
 		for (Map.Entry<Long, Long> currentPrimaryKeys : unresolvedPrimaryKeys) {

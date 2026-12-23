@@ -656,10 +656,6 @@ public class HookHotDeployListener
 		String[] autoDeployListenerClassNames = StringUtil.split(
 			portalProperties.getProperty(PropsKeys.AUTO_DEPLOY_LISTENERS));
 
-		if (autoDeployListenerClassNames.length == 0) {
-			return;
-		}
-
 		for (String autoDeployListenerClassName :
 				autoDeployListenerClassNames) {
 

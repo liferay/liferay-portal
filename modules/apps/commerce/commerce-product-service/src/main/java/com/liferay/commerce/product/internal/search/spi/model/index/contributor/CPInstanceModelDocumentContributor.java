@@ -116,17 +116,15 @@ public class CPInstanceModelDocumentContributor
 				cpInstance.getCPInstanceUnitOfMeasures(
 					QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 
-			if (!cpInstanceUnitOfMeasures.isEmpty()) {
-				for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
-						cpInstanceUnitOfMeasures) {
+			for (CPInstanceUnitOfMeasure cpInstanceUnitOfMeasure :
+					cpInstanceUnitOfMeasures) {
 
-					document.addKeyword(
-						"cpInstanceUnitOfMeasureId",
-						cpInstanceUnitOfMeasure.getCPInstanceUnitOfMeasureId());
-					document.addKeyword(
-						"cpInstanceUnitOfMeasureKey",
-						cpInstanceUnitOfMeasure.getKey());
-				}
+				document.addKeyword(
+					"cpInstanceUnitOfMeasureId",
+					cpInstanceUnitOfMeasure.getCPInstanceUnitOfMeasureId());
+				document.addKeyword(
+					"cpInstanceUnitOfMeasureKey",
+					cpInstanceUnitOfMeasure.getKey());
 			}
 
 			if (_log.isDebugEnabled()) {

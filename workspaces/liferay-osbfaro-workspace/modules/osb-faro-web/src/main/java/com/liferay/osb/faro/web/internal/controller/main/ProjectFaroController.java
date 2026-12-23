@@ -1713,18 +1713,16 @@ public class ProjectFaroController extends BaseFaroController {
 
 		List<UsageMetric> usageMetrics = new ArrayList<>();
 
-		if (!results.isEmpty()) {
-			for (Object[] objects : results) {
-				Tuple tuple = tuples.get(GetterUtil.getString(objects[1]));
+		for (Object[] objects : results) {
+			Tuple tuple = tuples.get(GetterUtil.getString(objects[1]));
 
-				usageMetrics.add(
-					new UsageMetric(
-						GetterUtil.getString(objects[1]),
-						GetterUtil.getLong(objects[0]),
-						GetterUtil.getLong(tuple.getObject(0)),
-						GetterUtil.getLong(objects[2]),
-						GetterUtil.getLong(tuple.getObject(1))));
-			}
+			usageMetrics.add(
+				new UsageMetric(
+					GetterUtil.getString(objects[1]),
+					GetterUtil.getLong(objects[0]),
+					GetterUtil.getLong(tuple.getObject(0)),
+					GetterUtil.getLong(objects[2]),
+					GetterUtil.getLong(tuple.getObject(1))));
 		}
 
 		boolean offline = false;

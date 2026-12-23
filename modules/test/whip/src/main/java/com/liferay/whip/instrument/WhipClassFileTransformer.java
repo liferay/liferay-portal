@@ -57,23 +57,19 @@ public class WhipClassFileTransformer implements ClassFileTransformer {
 			return false;
 		}
 
-		if (_excludePatterns.length != 0) {
-			for (Pattern excludePattern : _excludePatterns) {
-				Matcher matcher = excludePattern.matcher(className);
+		for (Pattern excludePattern : _excludePatterns) {
+			Matcher matcher = excludePattern.matcher(className);
 
-				if (matcher.matches()) {
-					return false;
-				}
+			if (matcher.matches()) {
+				return false;
 			}
 		}
 
-		if (_includePatterns.length != 0) {
-			for (Pattern includePattern : _includePatterns) {
-				Matcher matcher = includePattern.matcher(className);
+		for (Pattern includePattern : _includePatterns) {
+			Matcher matcher = includePattern.matcher(className);
 
-				if (matcher.matches()) {
-					return true;
-				}
+			if (matcher.matches()) {
+				return true;
 			}
 		}
 

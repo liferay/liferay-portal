@@ -1122,23 +1122,19 @@ public class GroupFinderImpl
 			else if (key.equals("excludedGroupIds")) {
 				List<Long> excludedGroupIds = (List<Long>)entry.getValue();
 
-				if (!excludedGroupIds.isEmpty()) {
-					for (long excludedGroupId : excludedGroupIds) {
-						queryPos.add(excludedGroupId);
-					}
+				for (long excludedGroupId : excludedGroupIds) {
+					queryPos.add(excludedGroupId);
 				}
 			}
 			else if (key.equals("groupsTree")) {
 				List<Group> groupsTree = (List<Group>)entry.getValue();
 
-				if (!groupsTree.isEmpty()) {
-					for (Group group : groupsTree) {
-						queryPos.add(
-							StringBundler.concat(
-								StringPool.PERCENT, StringPool.SLASH,
-								group.getGroupId(), StringPool.SLASH,
-								StringPool.PERCENT));
-					}
+				for (Group group : groupsTree) {
+					queryPos.add(
+						StringBundler.concat(
+							StringPool.PERCENT, StringPool.SLASH,
+							group.getGroupId(), StringPool.SLASH,
+							StringPool.PERCENT));
 				}
 			}
 			else if (key.equals("pageCount")) {

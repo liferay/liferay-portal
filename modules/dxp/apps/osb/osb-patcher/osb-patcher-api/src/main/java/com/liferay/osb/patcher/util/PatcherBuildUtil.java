@@ -487,11 +487,9 @@ public class PatcherBuildUtil {
 		List<PatcherBuild> patcherBuilds = getEquivalentPatcherBuilds(
 			patcherProjectVersionId, tickets);
 
-		if (!patcherBuilds.isEmpty()) {
-			for (PatcherBuild patcherBuild : patcherBuilds) {
-				if (isLatestPatcherBuild(patcherBuild)) {
-					return patcherBuild;
-				}
+		for (PatcherBuild patcherBuild : patcherBuilds) {
+			if (isLatestPatcherBuild(patcherBuild)) {
+				return patcherBuild;
 			}
 		}
 
@@ -929,10 +927,6 @@ public class PatcherBuildUtil {
 					WorkflowConstants.STATUS_BUILD_MERGING,
 					WorkflowConstants.STATUS_BUILD_MERGING_ONLY
 				});
-
-		if (patcherBuilds.isEmpty()) {
-			return;
-		}
 
 		for (PatcherBuild patcherBuild : patcherBuilds) {
 			EmailUtil.sendPatcherTimeoutEmail(

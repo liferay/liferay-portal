@@ -49,10 +49,6 @@ public class AnalyticsDataControlTasksSchedulerJobConfiguration
 			Map<Long, AnalyticsConfiguration> analyticsConfigurations =
 				_analyticsConfigurationRegistry.getAnalyticsConfigurations();
 
-			if (analyticsConfigurations.isEmpty()) {
-				return;
-			}
-
 			for (Map.Entry<Long, AnalyticsConfiguration> entry :
 					analyticsConfigurations.entrySet()) {
 

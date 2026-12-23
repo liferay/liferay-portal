@@ -87,10 +87,6 @@ public class UpgradePortletPreferences extends UpgradeProcess {
 		Map<String, Preference> preferenceMap =
 			PortletPreferencesFactoryImpl.createPreferencesMap(preferences);
 
-		if (preferenceMap.isEmpty()) {
-			return;
-		}
-
 		for (Preference preference : preferenceMap.values()) {
 			int index = 0;
 

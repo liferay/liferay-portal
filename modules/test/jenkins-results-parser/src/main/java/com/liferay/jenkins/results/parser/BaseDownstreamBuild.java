@@ -724,10 +724,6 @@ public class BaseDownstreamBuild extends BaseBuild implements DownstreamBuild {
 
 			List<String> testClassMethodNames = entry.getValue();
 
-			if (testClassMethodNames.isEmpty()) {
-				continue;
-			}
-
 			for (String methodName : testClassMethodNames) {
 				JSONObject caseJSONObject = new JSONObject();
 

@@ -126,10 +126,6 @@ public class ProductNavigationControlMenuManagerImpl
 							productNavigationControlMenuCategory,
 							httpServletRequest);
 
-			if (productNavigationControlMenuEntries.isEmpty()) {
-				continue;
-			}
-
 			for (ProductNavigationControlMenuEntry
 					productNavigationControlMenuEntry :
 						productNavigationControlMenuEntries) {

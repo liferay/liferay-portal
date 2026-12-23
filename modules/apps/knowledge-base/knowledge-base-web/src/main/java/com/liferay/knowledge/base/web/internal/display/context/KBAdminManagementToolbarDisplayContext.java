@@ -193,34 +193,30 @@ public class KBAdminManagementToolbarDisplayContext {
 					OrderByComparatorFactoryUtil.create(
 						"KBTemplate", "title", false));
 
-			if (!kbTemplates.isEmpty()) {
-				for (KBTemplate kbTemplate : kbTemplates) {
-					creationMenu.addDropdownItem(
-						dropdownItem -> {
-							dropdownItem.setHref(
-								PortletURLBuilder.createRenderURL(
-									_liferayPortletResponse
-								).setMVCPath(
-									"/admin/common/edit_kb_article.jsp"
-								).setRedirect(
-									PortalUtil.getCurrentURL(
-										_httpServletRequest)
-								).setParameter(
-									"kbTemplateId", kbTemplate.getKbTemplateId()
-								).setParameter(
-									"parentResourceClassNameId",
-									parentResourceClassNameId
-								).setParameter(
-									"parentResourcePrimKey",
-									parentResourcePrimKey
-								).buildPortletURL());
-							dropdownItem.setIcon("document-text");
-							dropdownItem.setLabel(
-								LanguageUtil.get(
-									_httpServletRequest,
-									HtmlUtil.escape(kbTemplate.getTitle())));
-						});
-				}
+			for (KBTemplate kbTemplate : kbTemplates) {
+				creationMenu.addDropdownItem(
+					dropdownItem -> {
+						dropdownItem.setHref(
+							PortletURLBuilder.createRenderURL(
+								_liferayPortletResponse
+							).setMVCPath(
+								"/admin/common/edit_kb_article.jsp"
+							).setRedirect(
+								PortalUtil.getCurrentURL(_httpServletRequest)
+							).setParameter(
+								"kbTemplateId", kbTemplate.getKbTemplateId()
+							).setParameter(
+								"parentResourceClassNameId",
+								parentResourceClassNameId
+							).setParameter(
+								"parentResourcePrimKey", parentResourcePrimKey
+							).buildPortletURL());
+						dropdownItem.setIcon("document-text");
+						dropdownItem.setLabel(
+							LanguageUtil.get(
+								_httpServletRequest,
+								HtmlUtil.escape(kbTemplate.getTitle())));
+					});
 			}
 		}
 

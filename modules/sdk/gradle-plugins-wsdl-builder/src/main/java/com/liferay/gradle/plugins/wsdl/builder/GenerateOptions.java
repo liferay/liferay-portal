@@ -141,15 +141,13 @@ public class GenerateOptions {
 
 		Map<?, ?> mappings = getMappings();
 
-		if (!mappings.isEmpty()) {
-			for (Map.Entry<?, ?> entry : mappings.entrySet()) {
-				args.add("--NStoPkg");
+		for (Map.Entry<?, ?> entry : mappings.entrySet()) {
+			args.add("--NStoPkg");
 
-				String namespace = GradleUtil.toString(entry.getKey());
-				String packageName = GradleUtil.toString(entry.getValue());
+			String namespace = GradleUtil.toString(entry.getKey());
+			String packageName = GradleUtil.toString(entry.getValue());
 
-				args.add(namespace + "=" + packageName);
-			}
+			args.add(namespace + "=" + packageName);
 		}
 
 		if (isServerSide()) {

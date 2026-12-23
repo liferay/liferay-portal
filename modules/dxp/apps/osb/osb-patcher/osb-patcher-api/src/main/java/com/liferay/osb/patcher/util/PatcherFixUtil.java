@@ -669,10 +669,6 @@ public class PatcherFixUtil {
 				},
 				WorkflowConstants.STATUS_FIX_ADDING);
 
-		if (patcherFixes.isEmpty()) {
-			return;
-		}
-
 		for (PatcherFix patcherFix : patcherFixes) {
 			EmailUtil.sendPatcherTimeoutEmail(
 				patcherFix,

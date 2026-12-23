@@ -235,10 +235,6 @@ public class CMSObjectRelationshipEdgeUpgradeProcess extends UpgradeProcess {
 		List<ObjectRelationship> objectRelationships =
 			_getCMSObjectRelationships(companyId);
 
-		if (objectRelationships.isEmpty()) {
-			return;
-		}
-
 		for (ObjectRelationship objectRelationship : objectRelationships) {
 			ObjectRelationship currentObjectRelationship =
 				_objectRelationshipLocalService.fetchObjectRelationship(

@@ -63,10 +63,6 @@ public class AuthPipeline {
 
 		List<AuthDNE> authDNEs = _authDNEs.toList();
 
-		if (authDNEs.isEmpty()) {
-			return;
-		}
-
 		for (AuthDNE authDNE : authDNEs) {
 			try {
 				authDNE.onDoesNotExist(
@@ -198,10 +194,6 @@ public class AuthPipeline {
 		throws AuthException {
 
 		List<AuthFailure> authFailures = _authFailures.getService(key);
-
-		if (authFailures.isEmpty()) {
-			return;
-		}
 
 		for (AuthFailure authFailure : authFailures) {
 			try {
