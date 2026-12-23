@@ -180,7 +180,8 @@ function main {
 		_exit_with_error "Unable to hash the \"pr-check\" skill in ${skill_dir}"
 	fi
 
-	if [[ ${skill_dir} != $(pwd -P)/* ]] ||
+	if [[ -z ${remote} ]] ||
+	   [[ ${skill_dir} != $(pwd -P)/* ]] ||
 	   [[ ${skill_hash} != $(bash "${skill_dir}/hash_skill.sh" "${skill_dir}" HEAD) ]]
 	then
 		local master_skill_hash
