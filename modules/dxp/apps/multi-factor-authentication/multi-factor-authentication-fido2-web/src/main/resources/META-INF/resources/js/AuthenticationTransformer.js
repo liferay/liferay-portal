@@ -19,10 +19,11 @@ export default function AuthenticationTransformer({
 				return;
 			}
 
-			assertionRequest = JSON.parse(assertionRequest);
-
 			webauthn
-				.get(assertionRequest.publicKeyCredentialRequestOptions)
+				.get(
+					JSON.parse(assertionRequest)
+						.publicKeyCredentialRequestOptions
+				)
 				.then((value) => {
 					const publicKey = webauthn.credentialToObject(value);
 
