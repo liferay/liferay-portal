@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.CompanyWrapper;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutSetLocalService;
@@ -239,25 +240,30 @@ public class VirtualHostFilterTest {
 				StringPool.SLASH, _getForwardedURL(StringPool.SLASH));
 		}
 
-		MockHttpServletRequest mockHttpServletRequest =
-			_getMockHttpServletRequest(StringPool.SLASH);
+		try (SafeCloseable safeCloseable =
+				PropsValuesTestUtil.swapWithSafeCloseable(
+					"VIRTUAL_HOSTS_DEFAULT_SITE_NAME", GroupConstants.GUEST)) {
 
-		mockHttpServletRequest.setAttribute(
-			WebKeys.COMPANY,
-			new CompanyWrapper(
-				_companyLocalService.getCompany(
-					TestPropsValues.getCompanyId())) {
+			MockHttpServletRequest mockHttpServletRequest =
+				_getMockHttpServletRequest(StringPool.SLASH);
 
-				@Override
-				public String getHomeURL() {
-					return "/WEB-INF/web.xml";
-				}
+			mockHttpServletRequest.setAttribute(
+				WebKeys.COMPANY,
+				new CompanyWrapper(
+					_companyLocalService.getCompany(
+						TestPropsValues.getCompanyId())) {
 
-			});
+					@Override
+					public String getHomeURL() {
+						return "/WEB-INF/web.xml";
+					}
 
-		Assert.assertEquals(
-			PropsValues.COMPANY_DEFAULT_HOME_URL,
-			_getForwardedURL(mockHttpServletRequest));
+				});
+
+			Assert.assertEquals(
+				PropsValues.COMPANY_DEFAULT_HOME_URL,
+				_getForwardedURL(mockHttpServletRequest));
+		}
 	}
 
 	@Test
