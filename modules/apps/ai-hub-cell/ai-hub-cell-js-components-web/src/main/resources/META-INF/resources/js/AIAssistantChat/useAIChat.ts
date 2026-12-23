@@ -6,7 +6,6 @@
 import {EventSource} from 'eventsource';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
-import {postCategorizationAgentInstance} from '../Categorization/api';
 import {
 	CATEGORIZE_EVENT,
 	CategorizeEventPayload,
@@ -15,6 +14,7 @@ import {
 import {classifyCategorizationIntent} from '../Categorization/services/classifyCategorizationIntent';
 import {ECategorizationAgent} from '../Categorization/types';
 import submitPositiveReportFeedback from '../ReportFeedback/submitPositiveReportFeedback';
+import postAgentInstance from '../utils/postAgentInstance';
 import {RequestTooLargeError} from '../utils/throwIfRequestTooLarge';
 import {
 	AIAssistantActionOutcome,
@@ -408,7 +408,7 @@ export default function useAIChat({
 			chatMessageSentRef.current = true;
 
 			try {
-				await postCategorizationAgentInstance({
+				await postAgentInstance({
 					agent: agentDefinitionExternalReferenceCode,
 					context: agentContext,
 					sseEventSinkKey: eventSourceReference.current,

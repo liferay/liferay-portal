@@ -6,11 +6,9 @@
 import {EventSource} from 'eventsource';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
+import postAgentInstance from '../utils/postAgentInstance';
 import {RequestTooLargeError} from '../utils/throwIfRequestTooLarge';
-import {
-	createCategorizationEventSource,
-	postCategorizationAgentInstance,
-} from './api';
+import {createCategorizationEventSource} from './api';
 import {
 	CategorizationContext,
 	CategorizationStatus,
@@ -149,7 +147,7 @@ export default function useCategorizationAgent(agent: ECategorizationAgent) {
 	const invoke = useCallback(
 		async (context: CategorizationContext) => {
 			try {
-				await postCategorizationAgentInstance({
+				await postAgentInstance({
 					agent,
 					context: toRequestContext(agent, context),
 					sseEventSinkKey: sseEventSinkKeyRef.current as string,

@@ -5,10 +5,8 @@
 
 import {EventSource} from 'eventsource';
 
-import {
-	createCategorizationEventSource,
-	postCategorizationAgentInstance,
-} from '../api';
+import postAgentInstance from '../../utils/postAgentInstance';
+import {createCategorizationEventSource} from '../api';
 import {CATEGORIZATION_INTENT_AGENT, IntentVerdict} from '../types';
 import {PASSTHROUGH, parseIntent} from '../utils/parseIntent';
 
@@ -63,7 +61,7 @@ export function classifyCategorizationIntent(
 
 					posted = true;
 
-					postCategorizationAgentInstance({
+					postAgentInstance({
 						agent: CATEGORIZATION_INTENT_AGENT,
 						context: {message},
 						sseEventSinkKey: event.data,
