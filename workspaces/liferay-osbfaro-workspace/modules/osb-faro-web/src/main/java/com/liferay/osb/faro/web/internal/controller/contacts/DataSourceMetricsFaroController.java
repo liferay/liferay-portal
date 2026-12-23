@@ -82,9 +82,11 @@ public class DataSourceMetricsFaroController extends BaseFaroController {
 			@PathParam("dataSourceId") String dataSourceId)
 		throws Exception {
 
+		FaroProject faroProject =
+			faroProjectLocalService.getFaroProjectByGroupId(groupId);
+
 		return contactsEngineClient.getDataSourceMetricsStarredAccountsCounts(
-			faroProjectLocalService.getFaroProjectByGroupId(groupId),
-			dataSourceId);
+			faroProject, dataSourceId);
 	}
 
 	@GET
