@@ -18,6 +18,8 @@ import {
 } from 'shared/context/selection';
 import {useStatefulPagination} from 'shared/hooks/useStatefulPagination';
 
+const FORM_ID = 'selectChannelsForm';
+
 export interface ISelectableChannel {
 	groupsCount: number;
 	id: string;
@@ -117,22 +119,23 @@ const SelectChannelsModal: React.FC<ISelectChannelsModalProps> = ({
 				{Liferay.Language.get('select-properties')}
 			</ClayModal.Header>
 
-			<ClayForm
-				onSubmit={(event) => {
-					event.preventDefault();
+			<ClayModal.Body className="p-0" scrollable>
+				<ClayForm
+					id={FORM_ID}
+					onSubmit={(event) => {
+						event.preventDefault();
 
-					if (selectedItems.isEmpty()) {
-						setShowAlert(true);
+						if (selectedItems.isEmpty()) {
+							setShowAlert(true);
 
-						return;
-					}
+							return;
+						}
 
-					onSelect(selectedItems.keySeq().toArray());
+						onSelect(selectedItems.keySeq().toArray());
 
-					onClose();
-				}}
-			>
-				<ClayModal.Body className="p-0" scrollable>
+						onClose();
+					}}
+				>
 					{showAlert && (
 						<div className="px-4">
 							<ClayAlert
@@ -216,25 +219,26 @@ const SelectChannelsModal: React.FC<ISelectChannelsModalProps> = ({
 						showCheckbox
 						total={data?.total}
 					/>
-				</ClayModal.Body>
+				</ClayForm>
+			</ClayModal.Body>
 
-				<ClayModal.Footer
-					last={
-						<ClayButton.Group spaced>
-							<ClayButton
-								displayType="secondary"
-								onClick={onClose}
-							>
-								{Liferay.Language.get('cancel')}
-							</ClayButton>
+			<ClayModal.Footer
+				last={
+					<ClayButton.Group spaced>
+						<ClayButton displayType="secondary" onClick={onClose}>
+							{Liferay.Language.get('cancel')}
+						</ClayButton>
 
-							<ClayButton displayType="primary" type="submit">
-								{Liferay.Language.get('select')}
-							</ClayButton>
-						</ClayButton.Group>
-					}
-				/>
-			</ClayForm>
+						<ClayButton
+							displayType="primary"
+							form={FORM_ID}
+							type="submit"
+						>
+							{Liferay.Language.get('select')}
+						</ClayButton>
+					</ClayButton.Group>
+				}
+			/>
 		</ClayModal>
 	);
 };
