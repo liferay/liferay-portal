@@ -104,75 +104,77 @@ const ManuallyRetrainModelModal: React.FC<IManuallyRetrainModelModalProps> = ({
 				onSubmit={onSubmit}
 			>
 				{({handleSubmit}) => (
-					<Form.Form>
+					<>
 						<ClayModal.Body>
-							<div className="mb-3">
-								{Liferay.Language.get(
-									'select-an-interaction-period-for-the-selected-items'
-								)}
-							</div>
-
-							<Form.Group>
-								<Form.GroupItem>
-									<Form.Select
-										label={Liferay.Language.get(
-											'select-interaction-period'
-										)}
-										name="runDataPeriod"
-										validate={validateActivitiesCount}
-									>
-										{JOB_RUN_DATA_PERIODS_LIST.map(
-											({name, value}) => (
-												<Form.Select.Item
-													key={value}
-													value={value}
-												>
-													{name}
-												</Form.Select.Item>
-											)
-										)}
-									</Form.Select>
-								</Form.GroupItem>
-							</Form.Group>
-
-							<div>
-								<div className="font-weight-semi-bold mb-2">
+							<Form.Form>
+								<div className="mb-3">
 									{Liferay.Language.get(
-										'monthly-training-allowance'
+										'select-an-interaction-period-for-the-selected-items'
 									)}
 								</div>
 
-								<div className="d-flex">
-									{`${Liferay.Language.get('scheduled')}:`}
+								<Form.Group>
+									<Form.GroupItem>
+										<Form.Select
+											label={Liferay.Language.get(
+												'select-interaction-period'
+											)}
+											name="runDataPeriod"
+											validate={validateActivitiesCount}
+										>
+											{JOB_RUN_DATA_PERIODS_LIST.map(
+												({name, value}) => (
+													<Form.Select.Item
+														key={value}
+														value={value}
+													>
+														{name}
+													</Form.Select.Item>
+												)
+											)}
+										</Form.Select>
+									</Form.GroupItem>
+								</Form.Group>
 
-									<span className="font-weight-semi-bold ml-3">
-										{loading ? (
-											<Loading align={Align.Right} />
-										) : (
-											get(
-												data,
-												[
-													'jobRunsMonthlyStatistics',
-													'scheduledJobRuns',
-												],
-												0
-											)
+								<div>
+									<div className="font-weight-semi-bold mb-2">
+										{Liferay.Language.get(
+											'monthly-training-allowance'
 										)}
-									</span>
-								</div>
+									</div>
 
-								<div className="d-flex">
-									{`${Liferay.Language.get('remaining')}:`}
+									<div className="d-flex">
+										{`${Liferay.Language.get('scheduled')}:`}
 
-									<span className="font-weight-semi-bold ml-3">
-										{loading ? (
-											<Loading align={Align.Right} />
-										) : (
-											availableJobRuns
-										)}
-									</span>
+										<span className="font-weight-semi-bold ml-3">
+											{loading ? (
+												<Loading align={Align.Right} />
+											) : (
+												get(
+													data,
+													[
+														'jobRunsMonthlyStatistics',
+														'scheduledJobRuns',
+													],
+													0
+												)
+											)}
+										</span>
+									</div>
+
+									<div className="d-flex">
+										{`${Liferay.Language.get('remaining')}:`}
+
+										<span className="font-weight-semi-bold ml-3">
+											{loading ? (
+												<Loading align={Align.Right} />
+											) : (
+												availableJobRuns
+											)}
+										</span>
+									</div>
 								</div>
-							</div>
+							</Form.Form>
 						</ClayModal.Body>
 
 						<ClayModal.Footer
@@ -197,7 +199,7 @@ const ManuallyRetrainModelModal: React.FC<IManuallyRetrainModelModalProps> = ({
 								</ClayButton.Group>
 							}
 						/>
-					</Form.Form>
+					</>
 				)}
 			</Form>
 		</ClayModal>
