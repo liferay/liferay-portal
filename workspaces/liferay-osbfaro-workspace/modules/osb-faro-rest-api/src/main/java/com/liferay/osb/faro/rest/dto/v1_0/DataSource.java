@@ -455,7 +455,7 @@ public class DataSource implements Serializable {
 	private Supplier<String> _nameSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Kind of system the data source connects to: CSV, DEMANDBASE, HUBSPOT, LIFERAY, MARKETO, MARKETO_CAMPAIGN, SALESFORCE or STARRED_ACCOUNTS."
+		description = "Kind of system the data source connects to: CSV, DEMANDBASE, HUBSPOT, IMPORTED_ACCOUNTS, LIFERAY, MARKETO, MARKETO_CAMPAIGN or SALESFORCE."
 	)
 	public String getProviderType() {
 		if (_providerTypeSupplier != null) {
@@ -491,7 +491,7 @@ public class DataSource implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Kind of system the data source connects to: CSV, DEMANDBASE, HUBSPOT, LIFERAY, MARKETO, MARKETO_CAMPAIGN, SALESFORCE or STARRED_ACCOUNTS."
+		description = "Kind of system the data source connects to: CSV, DEMANDBASE, HUBSPOT, IMPORTED_ACCOUNTS, LIFERAY, MARKETO, MARKETO_CAMPAIGN or SALESFORCE."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	protected String providerType;
@@ -680,7 +680,7 @@ public class DataSource implements Serializable {
 	private Supplier<String> _statusSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Number of users synced from the data source: the users that sent events for HUBSPOT and MARKETO, Liferay DXP users for LIFERAY, leads for MARKETO_CAMPAIGN, and contacts and leads for SALESFORCE. Only `getWorkspaceGroupDataSource` returns it; it is null for CSV, DEMANDBASE and STARRED_ACCOUNTS data sources."
+		description = "Number of users synced from the data source: the users that sent events for HUBSPOT and MARKETO, Liferay DXP users for LIFERAY, leads for MARKETO_CAMPAIGN, and contacts and leads for SALESFORCE. Only `getWorkspaceGroupDataSource` returns it; it is null for CSV, DEMANDBASE and IMPORTED_ACCOUNTS data sources."
 	)
 	public Long getUsersCount() {
 		if (_usersCountSupplier != null) {
@@ -716,7 +716,7 @@ public class DataSource implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "Number of users synced from the data source: the users that sent events for HUBSPOT and MARKETO, Liferay DXP users for LIFERAY, leads for MARKETO_CAMPAIGN, and contacts and leads for SALESFORCE. Only `getWorkspaceGroupDataSource` returns it; it is null for CSV, DEMANDBASE and STARRED_ACCOUNTS data sources."
+		description = "Number of users synced from the data source: the users that sent events for HUBSPOT and MARKETO, Liferay DXP users for LIFERAY, leads for MARKETO_CAMPAIGN, and contacts and leads for SALESFORCE. Only `getWorkspaceGroupDataSource` returns it; it is null for CSV, DEMANDBASE and IMPORTED_ACCOUNTS data sources."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	protected Long usersCount;
@@ -1098,4 +1098,4 @@ public class DataSource implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1595201831
+// LIFERAY-REST-BUILDER-HASH:-974845305
