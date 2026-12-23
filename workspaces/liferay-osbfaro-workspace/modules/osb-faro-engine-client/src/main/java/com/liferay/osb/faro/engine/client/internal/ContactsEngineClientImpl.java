@@ -52,6 +52,7 @@ import com.liferay.osb.faro.engine.client.model.ChannelDataSource;
 import com.liferay.osb.faro.engine.client.model.Credentials;
 import com.liferay.osb.faro.engine.client.model.DataSource;
 import com.liferay.osb.faro.engine.client.model.DataSourceEntity;
+import com.liferay.osb.faro.engine.client.model.DataSourceEntityFilterValue;
 import com.liferay.osb.faro.engine.client.model.DataSourceFieldCatalogEntry;
 import com.liferay.osb.faro.engine.client.model.DataSourceProgress;
 import com.liferay.osb.faro.engine.client.model.DataSourceUsageMetric;
@@ -2328,6 +2329,22 @@ public class ContactsEngineClientImpl
 			new ParameterizedTypeReference<List<DataSourceEntity>>() {
 			},
 			getUriVariables(faroProject, id));
+	}
+
+	@Override
+	public List<DataSourceEntityFilterValue> getDataSourceEntityFilterValues(
+		FaroProject faroProject, String id, String entityType) {
+
+		Map<String, Object> uriVariables = getUriVariables(faroProject, id);
+
+		uriVariables.put("entityType", entityType);
+
+		return get(
+			faroProject, Rels.DATA_SOURCE_ENTITY_FILTER_VALUES,
+			new ParameterizedTypeReference
+				<List<DataSourceEntityFilterValue>>() {
+			},
+			uriVariables);
 	}
 
 	@Override

@@ -42,6 +42,7 @@ import com.liferay.osb.faro.engine.client.model.ChannelDataSource;
 import com.liferay.osb.faro.engine.client.model.Credentials;
 import com.liferay.osb.faro.engine.client.model.DataSource;
 import com.liferay.osb.faro.engine.client.model.DataSourceEntity;
+import com.liferay.osb.faro.engine.client.model.DataSourceEntityFilterValue;
 import com.liferay.osb.faro.engine.client.model.DataSourceFieldCatalogEntry;
 import com.liferay.osb.faro.engine.client.model.DataSourceProgress;
 import com.liferay.osb.faro.engine.client.model.DataSourceUsageMetric;
@@ -449,6 +450,9 @@ public interface ContactsEngineClient {
 
 	public List<DataSourceEntity> getDataSourceEntities(
 		FaroProject faroProject, String id);
+
+	public List<DataSourceEntityFilterValue> getDataSourceEntityFilterValues(
+		FaroProject faroProject, String id, String entityType);
 
 	public Map<String, List<DataSourceFieldCatalogEntry>>
 		getDataSourceFieldCatalogEntries(

@@ -16,6 +16,7 @@ import com.liferay.osb.faro.engine.client.model.ChannelsConfiguration;
 import com.liferay.osb.faro.engine.client.model.Credentials;
 import com.liferay.osb.faro.engine.client.model.DataSource;
 import com.liferay.osb.faro.engine.client.model.DataSourceEntity;
+import com.liferay.osb.faro.engine.client.model.DataSourceEntityFilterValue;
 import com.liferay.osb.faro.engine.client.model.DataSourceFieldCatalogEntry;
 import com.liferay.osb.faro.engine.client.model.DataSourceProgress;
 import com.liferay.osb.faro.engine.client.model.Event;
@@ -638,6 +639,19 @@ public class DataSourceFaroController extends BaseFaroController {
 
 		return contactsEngineClient.getDataSourceEntities(
 			faroProjectLocalService.getFaroProjectByGroupId(groupId), id);
+	}
+
+	@GET
+	@Path("/{id}/entities/{entityType}/filter-values")
+	@RolesAllowed(RoleConstants.SITE_MEMBER)
+	public List<DataSourceEntityFilterValue> getDataSourceEntityFilterValues(
+			@PathParam("groupId") long groupId, @PathParam("id") String id,
+			@PathParam("entityType") String entityType)
+		throws Exception {
+
+		return contactsEngineClient.getDataSourceEntityFilterValues(
+			faroProjectLocalService.getFaroProjectByGroupId(groupId), id,
+			entityType);
 	}
 
 	@GET

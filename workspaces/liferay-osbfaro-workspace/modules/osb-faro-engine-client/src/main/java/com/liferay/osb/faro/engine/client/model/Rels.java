@@ -158,6 +158,9 @@ public interface Rels {
 
 	public static final String DATA_SOURCE_ENTITIES = "data-source-entities";
 
+	public static final String DATA_SOURCE_ENTITY_FILTER_VALUES =
+		"data-source-entity-filter-values";
+
 	public static final String DATA_SOURCE_FIELDS = "data-source-fields";
 
 	public static final String DATA_SOURCE_INPUTS = "data-source-inputs";
