@@ -76,11 +76,14 @@ export default function useAssistantCategorization({
 
 			const fields = categorizationFieldsRef.current;
 
-			const appliedCategoryIds = (
+			const categoryBriefs =
 				fields?.assetCategoryIds.value ??
 				data.taxonomyCategoryBriefs ??
-				[]
-			).map((brief) => brief.taxonomyCategoryId);
+				[];
+
+			const appliedCategoryIds = categoryBriefs.map(
+				({taxonomyCategoryId}) => taxonomyCategoryId
+			);
 			const classNameId =
 				data.systemProperties?.objectDefinitionBrief?.classNameId ?? -1;
 			const content = editedContent || data.contentRawText || '';
