@@ -12,6 +12,7 @@ import React, {useContext, useEffect, useState} from 'react';
 
 import {DefinitionBuilderContext} from '../../../DefinitionBuilderContext';
 import {DiagramBuilderContext} from '../../DiagramBuilderContext';
+import HelpIcon from './sections/shared-components/HelpIcon';
 import {getModalInfo} from './utils';
 
 export default function SidebarHeader({
@@ -99,19 +100,34 @@ export default function SidebarHeader({
 
 			<div className="spaced-items">
 				{node ? (
-					<div className={classNames('node-heading', node.className)}>
-						<div className="node-icon">
-							<ClayIcon symbol={node.icon} />
+					<>
+						<div
+							className={classNames(
+								'node-heading',
+								node.className
+							)}
+						>
+							<div className="node-icon">
+								<ClayIcon symbol={node.icon} />
+							</div>
+
+							<div className="node-heading-info">
+								<span className="node-heading-label truncate-container">
+									{node.label}
+								</span>
+
+								<span className="node-heading-type">
+									{title}
+								</span>
+							</div>
 						</div>
 
-						<div className="node-heading-info">
-							<span className="node-heading-label truncate-container">
-								{node.label}
-							</span>
-
-							<span className="node-heading-type">{title}</span>
-						</div>
-					</div>
+						<HelpIcon
+							className="mx-3"
+							iconClassName="text-secondary"
+							message={node.description}
+						/>
+					</>
 				) : (
 					<span className="title">{title}</span>
 				)}
@@ -181,6 +197,7 @@ SidebarHeader.propTypes = {
 	deleteButtonFunction: PropTypes.func,
 	node: PropTypes.shape({
 		className: PropTypes.string.isRequired,
+		description: PropTypes.string.isRequired,
 		icon: PropTypes.string.isRequired,
 		label: PropTypes.string.isRequired,
 	}),

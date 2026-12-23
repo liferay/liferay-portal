@@ -9,10 +9,15 @@ import React from 'react';
 
 interface HelpIconProps {
 	className?: string;
+	iconClassName?: string;
 	message: string;
 }
 
-export default function HelpIcon({className, message}: HelpIconProps) {
+export default function HelpIcon({
+	className,
+	iconClassName = 'text-muted',
+	message,
+}: HelpIconProps) {
 	return (
 		<span
 			aria-label={message}
@@ -21,7 +26,7 @@ export default function HelpIcon({className, message}: HelpIconProps) {
 			tabIndex={0}
 			title={message}
 		>
-			<ClayIcon className="text-muted" symbol="question-circle-full" />
+			<ClayIcon className={iconClassName} symbol="question-circle-full" />
 		</span>
 	);
 }

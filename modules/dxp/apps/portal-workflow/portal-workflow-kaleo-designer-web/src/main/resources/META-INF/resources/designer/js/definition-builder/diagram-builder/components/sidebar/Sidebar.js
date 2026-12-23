@@ -11,6 +11,7 @@ import {DefinitionBuilderContext} from '../../../DefinitionBuilderContext';
 import {defaultLanguageId} from '../../../constants';
 import {isAIHubInstance} from '../../../util/isAIHubInstance';
 import {DiagramBuilderContext} from '../../DiagramBuilderContext';
+import {nodeDescription} from '../nodes/utils';
 import {DefinitionInfo} from './DefinitionInfo/DefinitionInfo';
 import SidebarBody from './SidebarBody';
 import SidebarHeader from './SidebarHeader';
@@ -350,6 +351,7 @@ export default function Sidebar() {
 					isNodeContent
 						? {
 								className: content.nodeTypeClassName,
+								description: nodeDescription[contentName],
 								icon: content.icon,
 								label: nodeLabel,
 							}
