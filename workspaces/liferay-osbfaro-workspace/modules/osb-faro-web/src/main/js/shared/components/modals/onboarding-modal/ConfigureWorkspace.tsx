@@ -26,6 +26,8 @@ import {
 } from 'shared/util/email-validators';
 import {usePageConfig} from 'shared/context/pageConfig';
 
+const FORM_ID = 'configureWorkspaceForm';
+
 const {faroURL} = Constants;
 
 const connector = connect(null, {
@@ -133,149 +135,160 @@ const ConfigureWorkspaceWithEmailAddressDomains: React.FC<
 				onSubmit={handleSubmit}
 			>
 				{({dirty, errors, handleSubmit, isSubmitting, isValid}) => (
-					<Form.Form
-						onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
-							e.preventDefault();
-
-							if (!dirty || !isValid) {
-								onNext?.();
-
-								return;
-							}
-
-							handleSubmit(e);
-						}}
-					>
+					<>
 						<ClayModal.Header />
 
 						<ClayModal.Body>
-							<div className="text-center">
-								<ClayIcon
-									className="icon-root"
-									style={{fontSize: '10rem'}}
-									symbol="analytics_onboarding_welcome"
-								/>
-							</div>
+							<Form.Form
+								id={FORM_ID}
+								onSubmit={(
+									e: React.FormEvent<HTMLFormElement>
+								) => {
+									e.preventDefault();
 
-							<div className="text-center mb-4">
-								<Text size={6} weight="bold">
-									{Liferay.Language.get(
-										'configure-your-workspace-access'
-									)}
-								</Text>
-							</div>
+									if (!dirty || !isValid) {
+										onNext?.();
 
-							<Form.Group>
-								<div>
-									<Text size={6} weight="semi-bold">
-										{Liferay.Language.get(
-											'set-a-friendly-workspace-url'
-										)}
-									</Text>
-								</div>
-
-								<Text color="secondary" size={4}>
-									{Liferay.Language.get(
-										'define-a-friendly-url-that-others-can-use-to-access-and-share-this-workspace.-this-value-cannot-be-changed-after-it-is-set'
-									)}
-								</Text>
-
-								<div className="mb-1">
-									<Text color="secondary" size={4}>
-										{sub(
-											Liferay.Language.get('e.g.-x'),
-											[
-												<React.Fragment key="WORKSPACE_URL">
-													<span>{`${faroURL}/web`}</span>
-													<strong>
-														{'/workspace-name'}
-													</strong>
-												</React.Fragment>,
-											],
-											false
-										)}
-									</Text>
-								</div>
-
-								<Form.Input
-									data-testid="friendly-url-input"
-									disabled={
-										disabled ||
-										(project && project.friendlyURL)
+										return;
 									}
-									name="friendlyURL"
-									text={{
-										content: '/',
-										position: 'prepend',
-									}}
-									validate={sequence([
-										validateMinLength(2),
-										validateMaxLength(255),
-										validatePattern(
-											/^(?=.*[a-z])[a-z0-9._-]+$/,
-											sub(
-												Liferay.Language.get(
-													'workspace-url-must-only-contain-x-and-at-least-one-letter'
-												),
-												["a-z, 0-9, '.', '_', '-'"]
-											) as string
-										),
-									])}
-								/>
-							</Form.Group>
 
-							<Form.Group className="mb-0">
-								<div>
-									<Text size={6} weight="semi-bold">
+									handleSubmit(e);
+								}}
+							>
+								<div className="text-center">
+									<ClayIcon
+										className="icon-root"
+										style={{fontSize: '10rem'}}
+										symbol="analytics_onboarding_welcome"
+									/>
+								</div>
+
+								<div className="text-center mb-4">
+									<Text size={6} weight="bold">
 										{Liferay.Language.get(
-											'allowed-email-domains'
+											'configure-your-workspace-access'
 										)}
 									</Text>
 								</div>
 
-								<Text color="secondary" size={4}>
-									{Liferay.Language.get(
-										'define-which-email-domains-can-request-access-to-this-workspace'
-									)}
-								</Text>
+								<Form.Group>
+									<div>
+										<Text size={6} weight="semi-bold">
+											{Liferay.Language.get(
+												'set-a-friendly-workspace-url'
+											)}
+										</Text>
+									</div>
 
-								<div className="mb-1">
 									<Text color="secondary" size={4}>
-										{sub(
-											Liferay.Language.get('e.g.-x'),
-											[
-												<React.Fragment key="EMAIL_DOMAIN">
-													<span>{'user.name@'}</span>
-													<strong>
-														{'company-domain.com'}
-													</strong>
-												</React.Fragment>,
-											],
-											false
+										{Liferay.Language.get(
+											'define-a-friendly-url-that-others-can-use-to-access-and-share-this-workspace.-this-value-cannot-be-changed-after-it-is-set'
 										)}
 									</Text>
-								</div>
 
-								<Form.InputList
-									disabled={disabled}
-									errorMessage={Liferay.Language.get(
-										'please-enter-the-domain-in-this-format-domain-com'
-									)}
-									name="emailAddressDomains"
-									onChangeInputList={setEmailAddressDomains}
-									text={{
-										content: '@',
-										position: 'prepend',
-									}}
-									validate={(items: string[]) =>
-										validateEmailDomainArr(
-											items,
-											emailAddressDomains
-										)
-									}
-									validationFn={validateEmailDomain}
-								/>
-							</Form.Group>
+									<div className="mb-1">
+										<Text color="secondary" size={4}>
+											{sub(
+												Liferay.Language.get('e.g.-x'),
+												[
+													<React.Fragment key="WORKSPACE_URL">
+														<span>{`${faroURL}/web`}</span>
+														<strong>
+															{'/workspace-name'}
+														</strong>
+													</React.Fragment>,
+												],
+												false
+											)}
+										</Text>
+									</div>
+
+									<Form.Input
+										data-testid="friendly-url-input"
+										disabled={
+											disabled ||
+											(project && project.friendlyURL)
+										}
+										name="friendlyURL"
+										text={{
+											content: '/',
+											position: 'prepend',
+										}}
+										validate={sequence([
+											validateMinLength(2),
+											validateMaxLength(255),
+											validatePattern(
+												/^(?=.*[a-z])[a-z0-9._-]+$/,
+												sub(
+													Liferay.Language.get(
+														'workspace-url-must-only-contain-x-and-at-least-one-letter'
+													),
+													["a-z, 0-9, '.', '_', '-'"]
+												) as string
+											),
+										])}
+									/>
+								</Form.Group>
+
+								<Form.Group className="mb-0">
+									<div>
+										<Text size={6} weight="semi-bold">
+											{Liferay.Language.get(
+												'allowed-email-domains'
+											)}
+										</Text>
+									</div>
+
+									<Text color="secondary" size={4}>
+										{Liferay.Language.get(
+											'define-which-email-domains-can-request-access-to-this-workspace'
+										)}
+									</Text>
+
+									<div className="mb-1">
+										<Text color="secondary" size={4}>
+											{sub(
+												Liferay.Language.get('e.g.-x'),
+												[
+													<React.Fragment key="EMAIL_DOMAIN">
+														<span>
+															{'user.name@'}
+														</span>
+														<strong>
+															{
+																'company-domain.com'
+															}
+														</strong>
+													</React.Fragment>,
+												],
+												false
+											)}
+										</Text>
+									</div>
+
+									<Form.InputList
+										disabled={disabled}
+										errorMessage={Liferay.Language.get(
+											'please-enter-the-domain-in-this-format-domain-com'
+										)}
+										name="emailAddressDomains"
+										onChangeInputList={
+											setEmailAddressDomains
+										}
+										text={{
+											content: '@',
+											position: 'prepend',
+										}}
+										validate={(items: string[]) =>
+											validateEmailDomainArr(
+												items,
+												emailAddressDomains
+											)
+										}
+										validationFn={validateEmailDomain}
+									/>
+								</Form.Group>
+							</Form.Form>
 						</ClayModal.Body>
 
 						<ClayModal.Footer
@@ -289,6 +302,7 @@ const ConfigureWorkspaceWithEmailAddressDomains: React.FC<
 											!!errors.friendlyURL
 										}
 										displayType="primary"
+										form={FORM_ID}
 										type="submit"
 									>
 										{isSubmitting && (
@@ -300,7 +314,7 @@ const ConfigureWorkspaceWithEmailAddressDomains: React.FC<
 								</ClayButton.Group>
 							}
 						/>
-					</Form.Form>
+					</>
 				)}
 			</Form>
 		</>
