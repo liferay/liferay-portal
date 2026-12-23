@@ -1,3 +1,4 @@
+import AutocompleteInput from 'shared/components/AutocompleteInput';
 import DateInput from 'shared/components/DateInput';
 import DateRangeInput, {DateRange} from 'shared/components/DateRangeInput';
 import DurationInput from 'shared/components/DurationInput';
@@ -14,6 +15,7 @@ import {DataTypes} from 'shared/types/DataTypes';
 import {FunctionalOperators} from '../../../utils/constants';
 import {isValid} from '../../../utils/utils';
 import {Icon, Option, Picker} from '@clayui/core';
+import {PaginatedDataSourceFn} from 'shared/hooks/usePaginatedRequest';
 
 interface IValueInputProps {
 	dataType: DataTypes;
@@ -26,6 +28,8 @@ interface IValueInputProps {
 	touched: boolean;
 	valid: boolean;
 	value: string | number | BetweenNumber | DateRange;
+	valuesDataSourceFn?: PaginatedDataSourceFn;
+	valuesDataSourceKey?: string;
 }
 
 const ValueInput: React.FC<IValueInputProps> = ({
@@ -35,6 +39,8 @@ const ValueInput: React.FC<IValueInputProps> = ({
 	touched,
 	valid,
 	value,
+	valuesDataSourceFn,
+	valuesDataSourceKey,
 }) => {
 	const handleAttributeValueBlur = () => {
 		onChange({
@@ -187,6 +193,39 @@ const ValueInput: React.FC<IValueInputProps> = ({
 			);
 		case DataTypes.String:
 		default:
+			if (valuesDataSourceFn) {
+				return (
+					<Form.GroupItem
+						className={getCN({
+							'has-error': !valid && touched,
+						})}
+						shrink
+					>
+						<AutocompleteInput
+							aria-invalid={(!valid && touched) || undefined}
+							dataSourceKey={valuesDataSourceKey}
+							onBlur={handleAttributeValueBlur}
+							onChange={(value) => {
+								onChange({
+									criterion: {value},
+									touched: {attributeValue: true},
+									valid: {
+										attributeValue: validateAttributeValue(
+											value,
+											dataType
+										),
+									},
+								});
+							}}
+							paginatedDataSourceFn={valuesDataSourceFn}
+							value={value as string}
+						/>
+
+						{requiredFeedback}
+					</Form.GroupItem>
+				);
+			}
+
 			return (
 				<Form.GroupItem
 					className={getCN({

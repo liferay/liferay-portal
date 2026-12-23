@@ -76,6 +76,7 @@ export enum CustomFunctionOperators {
 	ActivitiesFilterByCount = 'activities-filter-by-count',
 	CampaignsFilter = 'campaigns-filter',
 	EventsFilterByCount = 'events-filter-by-count',
+	IndividualActivitiesFilterByCount = 'individual-activities-filter-by-count',
 	InterestsFilter = 'interests-filter',
 	OrganizationsFilter = 'organizations-filter',
 	SearchTermsFilter = 'search-terms-filter',
@@ -102,6 +103,7 @@ export enum NotOperators {
 	NotCampaignsFilter = 'not-campaigns-filter',
 	NotContains = 'not-contains',
 	NotEventsFilterByCount = 'not-events-filter-by-count',
+	NotIndividualActivitiesFilterByCount = 'not-individual-activities-filter-by-count',
 	NotOrganizationsFilter = 'not-organizations-filter',
 	NotSessionsFilter = 'not-sessions-filter',
 	NotTagsFilter = 'not-tags-filter',
@@ -137,6 +139,7 @@ export enum PropertyTypes {
 	DateTime = 'date-time',
 	Duration = 'duration',
 	Event = 'event',
+	IndividualActivity = 'individual-activity',
 	Interest = 'interest',
 	Number = 'number',
 	OrganizationBoolean = 'organization-boolean',
@@ -170,6 +173,8 @@ export const CUSTOM_FUNCTION_OPERATOR_KEY_MAP = {
 		CustomFunctionOperators.ActivitiesFilterByCount,
 	['campaigns.filter']: CustomFunctionOperators.CampaignsFilter,
 	['events.filterByCount']: CustomFunctionOperators.EventsFilterByCount,
+	['individualActivities.filterByCount']:
+		CustomFunctionOperators.IndividualActivitiesFilterByCount,
 	['interests.filter']: CustomFunctionOperators.InterestsFilter,
 	['organizations.filter']: CustomFunctionOperators.OrganizationsFilter,
 	['searchTerms.filter']: CustomFunctionOperators.SearchTermsFilter,
@@ -343,6 +348,18 @@ export const SUPPORTED_OPERATORS_MAP = {
 			key: NotOperators.NotEventsFilterByCount,
 			label: Liferay.Language.get('has-not').toLowerCase(),
 			name: NotOperators.NotEventsFilterByCount,
+		},
+	],
+	[PropertyTypes.IndividualActivity]: [
+		{
+			key: CustomFunctionOperators.IndividualActivitiesFilterByCount,
+			label: Liferay.Language.get('has').toLowerCase(),
+			name: CustomFunctionOperators.IndividualActivitiesFilterByCount,
+		},
+		{
+			key: NotOperators.NotIndividualActivitiesFilterByCount,
+			label: Liferay.Language.get('has-not').toLowerCase(),
+			name: NotOperators.NotIndividualActivitiesFilterByCount,
 		},
 	],
 	[PropertyTypes.Interest]: [
@@ -597,6 +614,10 @@ export const SUPPORTED_PROPERTY_TYPES_MAP = {
 		CustomFunctionOperators.EventsFilterByCount,
 		NotOperators.NotActivitiesFilterByCount,
 	],
+	[PropertyTypes.IndividualActivity]: [
+		CustomFunctionOperators.IndividualActivitiesFilterByCount,
+		NotOperators.NotIndividualActivitiesFilterByCount,
+	],
 	[PropertyTypes.Interest]: [CustomFunctionOperators.InterestsFilter],
 	[PropertyTypes.SearchTerm]: [CustomFunctionOperators.SearchTermsFilter],
 	[PropertyTypes.Number]: [
@@ -734,8 +755,10 @@ export const TIME_CONJUNCTION_OPTIONS = [
 
 export const ACQUISITION_PARAMETER_PROPERTY_PREFIX = 'context/';
 export const ACTIVITY_KEY = 'activityKey';
+export const ACTIVITY_TYPE_KEY = 'activityType';
 export const ATTRIBUTE_PROPERTY_PREFIX = 'attribute/';
 export const EVENT_KEY = 'eventId';
+export const INDIVIDUAL_ACTIVITY_PROPERTY_KEY = 'individual-activity';
 
 export const ASSET_TYPE_APPLICATION_ID_MAP: Record<string, string> = {
 	blogs: 'Blog',

@@ -1,5 +1,6 @@
 import AttributeConjunctionInput, {
 	AttributesDataSourceFn,
+	AttributeValuesDataSourceFn,
 } from './attribute-conjunction-input';
 import Form from 'shared/components/form';
 import getCN from 'classnames';
@@ -12,9 +13,12 @@ import {
 } from '../../utils/types';
 
 interface IAttributeFilterBoxProps {
+	attributeValuesDataSourceFn?: AttributeValuesDataSourceFn;
 	attributes: Attribute[];
 	attributesDataSourceFn: AttributesDataSourceFn;
 	conjunctionCriterion: Criterion;
+	entityLabel?: string;
+	label?: string;
 	onChange: (params: AttributeConjunctionChangeParams) => void;
 	onClear: () => void;
 	touched: AttributeFilterState;
@@ -22,9 +26,12 @@ interface IAttributeFilterBoxProps {
 }
 
 const AttributeFilterBox: React.FC<IAttributeFilterBoxProps> = ({
+	attributeValuesDataSourceFn,
 	attributes,
 	attributesDataSourceFn,
 	conjunctionCriterion,
+	entityLabel,
+	label = Liferay.Language.get('where-event-attribute'),
 	onChange,
 	onClear,
 	touched,
@@ -47,13 +54,15 @@ const AttributeFilterBox: React.FC<IAttributeFilterBoxProps> = ({
 				label
 				shrink
 			>
-				{Liferay.Language.get('where-event-attribute').toLowerCase()}
+				{label.toLowerCase()}
 			</Form.GroupItem>
 
 			<AttributeConjunctionInput
 				attributes={attributes}
 				attributesDataSourceFn={attributesDataSourceFn}
+				attributeValuesDataSourceFn={attributeValuesDataSourceFn}
 				conjunctionCriterion={conjunctionCriterion}
+				entityLabel={entityLabel}
 				onChange={onChange}
 				onClear={onClear}
 				small

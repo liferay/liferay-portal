@@ -5,6 +5,7 @@ import {
 	getPropertyNameFromRaw,
 } from '../utils/utils';
 import {FieldOwnerTypes} from 'shared/util/constants';
+import {INDIVIDUAL_ACTIVITY_PROPERTY_KEY} from '../utils/constants';
 import {Map} from 'immutable';
 import {Property, Segment} from 'shared/util/records';
 
@@ -89,6 +90,14 @@ export const referencedPropertiesReducer = (
 			else if (payload.propertyKey === 'event') {
 				return state.setIn(
 					[payload.propertyKey, payload.name],
+					payload
+				);
+			}
+			else if (
+				payload.propertyKey === INDIVIDUAL_ACTIVITY_PROPERTY_KEY
+			) {
+				return state.setIn(
+					[INDIVIDUAL_ACTIVITY_PROPERTY_KEY, payload.name],
 					payload
 				);
 			}

@@ -33,6 +33,10 @@ import {PaginatedDataSourceFn} from 'shared/hooks/usePaginatedRequest';
 
 export type AttributesDataSourceFn = PaginatedDataSourceFn<Attribute>;
 
+export type AttributeValuesDataSourceFn = (
+	attribute: Attribute
+) => PaginatedDataSourceFn;
+
 const toFilterPickerItem = ({
 	displayName,
 	name,
@@ -43,9 +47,11 @@ const toFilterPickerItem = ({
 
 interface IAttributeFilterConjunctionInputProps {
 	addEntity: AddEntity;
+	attributeValuesDataSourceFn?: AttributeValuesDataSourceFn;
 	attributes: Attribute[];
 	attributesDataSourceFn: AttributesDataSourceFn;
 	conjunctionCriterion: Criterion;
+	entityLabel?: string;
 	onChange: (params: AttributeConjunctionChangeParams) => void;
 	onClear?: () => void;
 	referencedEntities: ReferencedEntities;
@@ -58,9 +64,11 @@ const AttributeFilterConjunctionInput: React.FC<
 	IAttributeFilterConjunctionInputProps
 > = ({
 	addEntity,
+	attributeValuesDataSourceFn,
 	attributes,
 	attributesDataSourceFn,
 	conjunctionCriterion,
+	entityLabel = Liferay.Language.get('event-attributes'),
 	onChange,
 	onClear,
 	referencedEntities,
@@ -170,7 +178,7 @@ const AttributeFilterConjunctionInput: React.FC<
 				<FilterPicker
 					className={small ? 'form-control-sm' : undefined}
 					displayType="select"
-					entityLabel={Liferay.Language.get('event-attributes')}
+					entityLabel={entityLabel}
 					onFilterChange={handleAttributeChange}
 					pageSize={ATTRIBUTES_PAGE_SIZE}
 					paginatedDataSourceFn={fetchAttributeItems}
@@ -215,6 +223,8 @@ const AttributeFilterConjunctionInput: React.FC<
 				touched={touched.attributeValue}
 				valid={valid.attributeValue}
 				value={value}
+				valuesDataSourceFn={attributeValuesDataSourceFn?.(attribute)}
+				valuesDataSourceKey={attribute.name}
 			/>
 
 			{onClear && (

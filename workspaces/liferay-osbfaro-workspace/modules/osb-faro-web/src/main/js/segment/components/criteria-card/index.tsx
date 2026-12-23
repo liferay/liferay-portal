@@ -8,6 +8,7 @@ import {ReferencedObjectsContext} from 'segment/segment-editor/dynamic/context/r
 import {ReportContainer} from 'shared/components/download-report/DownloadPDFReport';
 import {SegmentCategories, SegmentTypes} from 'shared/util/constants';
 import {translateQueryToCriteria} from 'segment/segment-editor/dynamic/utils/odata';
+import {useIndividualActivityTypeProperties} from 'segment/segment-editor/dynamic/criteria-sidebar/useIndividualActivityTypeProperties';
 
 interface ICriteriaCardProps {
 	channelId?: string;
@@ -38,6 +39,8 @@ const CriteriaCard: React.FC<ICriteriaCardProps> = ({
 		() => translateQueryToCriteria(criteriaString),
 		[criteriaString]
 	);
+
+	useIndividualActivityTypeProperties({channelId, criteria});
 
 	useEffect(() => {
 		if (!channelId || !groupId || !addProperty) {

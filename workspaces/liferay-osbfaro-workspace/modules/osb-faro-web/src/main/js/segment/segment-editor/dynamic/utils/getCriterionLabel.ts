@@ -232,7 +232,8 @@ function getOccurrenceParts(
  */
 function getAttributeFilterParts(
 	valueIMap: CustomValue,
-	referencedEntities: ReferencedEntities = Map()
+	referencedEntities: ReferencedEntities = Map(),
+	label: string = Liferay.Language.get('where-event-attribute')
 ): Part[] {
 	const attributeCriterionIMap = getFilterCriterionIMapByPropertyNamePrefix(
 		valueIMap,
@@ -251,7 +252,7 @@ function getAttributeFilterParts(
 	}
 
 	return [
-		Liferay.Language.get('where-event-attribute').toLowerCase(),
+		label.toLowerCase(),
 		labels.displayName,
 		labels.operatorLabel,
 		labels.displayValue,
@@ -273,12 +274,23 @@ function getActivityLabelParts(
 	const {operatorName, value} = criterion;
 	const {label, type} = property;
 
+	const isIndividualActivity = type === PropertyTypes.IndividualActivity;
+
+	let verb = Liferay.Language.get('triggered').toLowerCase();
+
+	if (segmentCategory === SegmentCategories.Account) {
+		verb = isIndividualActivity
+			? Liferay.Language.get('at-least-one-individual-who-performed')
+			: Liferay.Language.get('at-least-one-individual-who-triggered');
+	}
+	else if (isIndividualActivity) {
+		verb = Liferay.Language.get('performed').toLowerCase();
+	}
+
 	const parts: Part[] = [
 		getSegmentCategoryLabel(segmentCategory),
 		getOperatorLabel(operatorName ?? '', type),
-		segmentCategory === SegmentCategories.Account
-			? Liferay.Language.get('at-least-one-individual-who-triggered')
-			: Liferay.Language.get('triggered').toLowerCase(),
+		verb,
 		label,
 	];
 
@@ -298,7 +310,7 @@ function getActivityLabelParts(
 		parts.push(
 			...getOccurrenceParts(
 				valueIMap,
-				isBehavior
+				isBehavior || isIndividualActivity
 					? getFilterCriterionIMapByPropertyName(valueIMap, 'day')
 					: getFilterCriterionIMap(valueIMap, 2)
 			)
@@ -307,7 +319,13 @@ function getActivityLabelParts(
 
 	return [
 		...parts,
-		...getAttributeFilterParts(valueIMap, referencedEntities),
+		...getAttributeFilterParts(
+			valueIMap,
+			referencedEntities,
+			isIndividualActivity
+				? Liferay.Language.get('where-activity-attribute')
+				: undefined
+		),
 	];
 }
 
@@ -333,7 +351,11 @@ export function getCriterionLabel(
 		return Liferay.Language.get('custom-event-no-longer-exists');
 	}
 
-	if (type === PropertyTypes.Behavior || type === PropertyTypes.Event) {
+	if (
+		type === PropertyTypes.Behavior ||
+		type === PropertyTypes.Event ||
+		type === PropertyTypes.IndividualActivity
+	) {
 		return joinParts(getActivityLabelParts(criterion, property, options));
 	}
 

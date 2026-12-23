@@ -3,6 +3,7 @@ import CampaignsEmptyState from './CampaignsEmptyState';
 import ClayButton from '@clayui/button';
 import ClayDropDown from '@clayui/drop-down';
 import CriteriaSidebarCollapse from './CriteriaSidebarCollapse';
+import CriteriaSidebarDataSourceEmptyState from './CriteriaSidebarDataSourceEmptyState';
 import CriteriaSidebarSearchBar from './CriteriaSidebarSearchBar';
 import EmptyState from '@clayui/empty-state';
 import EventsCriteriaTabs from './EventsCriteriaTabs';
@@ -13,6 +14,7 @@ import useCriteriaItemsNavigation from './useCriteriaItemsNavigation';
 import {extractRemoteCriterionEntries} from '../criterion-types/extract';
 import {FieldOwnerTypes, SegmentTypes} from 'shared/util/constants';
 import {getPaginatedSection} from './paginatedSections';
+import {INDIVIDUAL_ACTIVITY_PROPERTY_KEY} from '../utils/constants';
 import {List, Map} from 'immutable';
 import {Option, Picker} from '@clayui/core';
 import {CAMPAIGN_PROPERTY} from '../utils/properties';
@@ -22,6 +24,7 @@ import {
 	ReferencedObjectsContext,
 } from '../context/referencedObjects';
 import {translateQueryToCriteria} from '../utils/odata';
+import {useIndividualActivityTypeProperties} from './useIndividualActivityTypeProperties';
 import {usePaginatedProperties} from './usePaginatedProperties';
 
 const REMOTE_PAGE_SIZE = 12;
@@ -32,6 +35,7 @@ const PROPERTY_KEY_TO_GROUP: Record<string, string> = {
 	account: 'attributes',
 	campaign: 'behavioral',
 	individual: 'attributes',
+	'individual-activity': 'behavioral',
 	interest: 'intent-signals',
 	organization: 'attributes',
 	'search-term': 'intent-signals',
@@ -125,16 +129,26 @@ export default function CriteriaSidebar({
 		}
 	}, [remoteItems]);
 
+	const criteria = useMemo(
+		() =>
+			type === SegmentTypes.Batch && criteriaString
+				? translateQueryToCriteria(criteriaString)
+				: null,
+		[criteriaString, type]
+	);
+
+	useIndividualActivityTypeProperties({channelId, criteria});
+
 	useEffect(() => {
 		if (type !== SegmentTypes.Batch || !criteriaString || !addProperty) {
 			return;
 		}
 
-		extractRemoteCriterionEntries(
-			translateQueryToCriteria(criteriaString)
-		).forEach(({criterionType, id, name}) => {
-			addProperty(criterionType.createProperty({id, name}));
-		});
+		extractRemoteCriterionEntries(criteria).forEach(
+			({criterionType, id, name}) => {
+				addProperty(criterionType.createProperty({id, name}));
+			}
+		);
 	}, []);
 
 	const effectivePropertyGroupsIList = useMemo(
@@ -267,6 +281,38 @@ export default function CriteriaSidebar({
 			}
 
 			return <CampaignsEmptyState />;
+		}
+
+		if (
+			selectedPropertyKey === INDIVIDUAL_ACTIVITY_PROPERTY_KEY &&
+			remoteItems.isEmpty()
+		) {
+			if (remoteKeywords) {
+				return (
+					<div className="empty-message">
+						<EmptyState
+							className="text-center"
+							description={Liferay.Language.get(
+								'review-your-search-and-try-again'
+							)}
+							title={Liferay.Language.get(
+								'no-results-were-found'
+							)}
+						/>
+					</div>
+				);
+			}
+
+			return (
+				<CriteriaSidebarDataSourceEmptyState
+					description={Liferay.Language.get(
+						'connect-a-marketo-data-source-to-sync-its-activities'
+					)}
+					title={Liferay.Language.get(
+						'no-marketo-activities-have-been-synced'
+					)}
+				/>
+			);
 		}
 
 		return (

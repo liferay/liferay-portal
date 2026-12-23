@@ -1,5 +1,7 @@
 import {getRemoteCriterionTypeByPropertyKey} from '../criterion-types/registry';
 import {campaignPagination} from './campaignPagination';
+import {INDIVIDUAL_ACTIVITY_PROPERTY_KEY} from '../utils/constants';
+import {individualActivityTypesPagination} from './individualActivityTypesPagination';
 import {PaginatedSource} from '../criterion-types/RemoteCriterionType';
 import {searchTermPagination} from './searchTermPagination';
 
@@ -9,6 +11,7 @@ import {searchTermPagination} from './searchTermPagination';
 
 const PAGINATED_SIDEBAR_SECTIONS: Record<string, PaginatedSource> = {
 	campaign: campaignPagination,
+	[INDIVIDUAL_ACTIVITY_PROPERTY_KEY]: individualActivityTypesPagination,
 	'search-term': searchTermPagination,
 };
 

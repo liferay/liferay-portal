@@ -2,6 +2,7 @@ import AccountDisplay from './AccountDisplay';
 import BehaviorDisplay from './BehaviorDisplay';
 import CampaignDisplay from './CampaignDisplay';
 import EventDisplay from './EventDisplay';
+import IndividualActivityDisplay from './IndividualActivityDisplay';
 import IndividualDisplay from './IndividualDisplay';
 import InterestDisplay from './InterestDisplay';
 import OrganizationDisplay from './OrganizationDisplay';
@@ -16,6 +17,7 @@ const NON_REMOTE_DISPLAYS: Record<string, React.ComponentType<any>> = {
 	campaign: CampaignDisplay,
 	event: EventDisplay,
 	individual: IndividualDisplay,
+	'individual-activity': IndividualActivityDisplay,
 	interest: InterestDisplay,
 	organization: OrganizationDisplay,
 	'search-term': SearchTermDisplay,

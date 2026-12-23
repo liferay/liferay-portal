@@ -5,11 +5,15 @@ import {ReferencedObjectsContext} from 'segment/segment-editor/dynamic/context/r
 
 interface IAttributeConjunctionDisplayProps {
 	conjunctionCriterion: Criterion;
+	label?: string;
 }
 
 const AttributeConjunctionDisplay: React.FC<
 	IAttributeConjunctionDisplayProps
-> = ({conjunctionCriterion}) => {
+> = ({
+	conjunctionCriterion,
+	label = Liferay.Language.get('where-event-attribute'),
+}) => {
 	const {referencedEntities} = useContext(ReferencedObjectsContext);
 
 	const labels = getAttributeConditionLabels(
@@ -29,9 +33,7 @@ const AttributeConjunctionDisplay: React.FC<
 
 	return (
 		<>
-			<span className="text-nowrap">
-				{Liferay.Language.get('where-event-attribute').toLowerCase()}
-			</span>
+			<span className="text-nowrap">{label.toLowerCase()}</span>
 
 			<b className="text-secondary">{displayName}</b>
 

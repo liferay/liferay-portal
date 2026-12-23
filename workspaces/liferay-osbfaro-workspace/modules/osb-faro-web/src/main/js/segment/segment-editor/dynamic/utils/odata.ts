@@ -1,4 +1,5 @@
 import {
+	ACTIVITY_TYPE_KEY,
 	ATTRIBUTE_PROPERTY_PREFIX,
 	Conjunctions,
 	CUSTOM_FUNCTION_OPERATOR_KEY_MAP,
@@ -19,7 +20,12 @@ import {
 } from './types';
 import {CustomValue} from 'shared/util/records';
 import {fromJS, Map} from 'immutable';
-import {generateGroupId, generateRowId, isCriterionGroup} from './utils';
+import {
+	generateGroupId,
+	generateRowId,
+	getIndividualActivityType,
+	isCriterionGroup,
+} from './utils';
 import {get, invert, isFinite, isNull, isString, isUndefined} from 'lodash';
 import {getPropertyValue, setPropertyValue} from './custom-inputs';
 import {
@@ -960,35 +966,10 @@ const buildInnerFilterItems = (
 		}
 	}
 
-	// A date range is a function call, not a relational comparison, so it needs
-	// its own pattern. Without it the day item is dropped on reload and the
-	// conjunction falls back to "ever".
+	const dayItem = parseDayFilterItem(innerFilter);
 
-	const dayBetweenMatch = innerFilter.match(
-		/between\(day,'([^']*)','([^']*)'\)/
-	);
-
-	const dayMatch = innerFilter.match(/day (gt|ge|lt|le|eq|ne) '([^']+)'/);
-
-	if (dayBetweenMatch) {
-		items.push({
-			operatorName: FunctionalOperators.Between,
-			propertyName: 'day',
-			rowId: generateRowId(),
-			touched: false,
-			valid: true,
-			value: {end: dayBetweenMatch[2], start: dayBetweenMatch[1]},
-		} as unknown as Criterion);
-	}
-	else if (dayMatch) {
-		items.push({
-			operatorName: dayMatch[1],
-			propertyName: 'day',
-			rowId: generateRowId(),
-			touched: false,
-			valid: true,
-			value: dayMatch[2],
-		} as unknown as Criterion);
+	if (dayItem) {
+		items.push(dayItem);
 	}
 
 	const attributeItem = parseAttributeFilterItem(innerFilter);
@@ -998,6 +979,43 @@ const buildInnerFilterItems = (
 	}
 
 	return {entityId, items, matchedType};
+};
+
+const parseDayFilterItem = (innerFilter: string): Criterion | undefined => {
+
+	// A date range is a function call, not a relational comparison, so it needs
+	// its own pattern. Without it the day item is dropped on reload and the
+	// conjunction falls back to "ever".
+
+	const dayBetweenMatch = innerFilter.match(
+		/between\(day,'([^']*)','([^']*)'\)/
+	);
+
+	if (dayBetweenMatch) {
+		return {
+			operatorName: FunctionalOperators.Between,
+			propertyName: 'day',
+			rowId: generateRowId(),
+			touched: false,
+			valid: true,
+			value: {end: dayBetweenMatch[2], start: dayBetweenMatch[1]},
+		} as unknown as Criterion;
+	}
+
+	const dayMatch = innerFilter.match(/day (gt|ge|lt|le|eq|ne) '([^']+)'/);
+
+	if (dayMatch) {
+		return {
+			operatorName: dayMatch[1],
+			propertyName: 'day',
+			rowId: generateRowId(),
+			touched: false,
+			valid: true,
+			value: dayMatch[2],
+		} as unknown as Criterion;
+	}
+
+	return undefined;
 };
 
 const buildAttributeCriterion = (
@@ -1018,7 +1036,7 @@ const parseAttributeFilterItem = (
 	innerFilter: string
 ): Criterion | undefined => {
 	const containsMatch = innerFilter.match(
-		/(not\s+)?contains\(attribute\/([^\s,]+),\s*'([^']*)'\)/
+		/(not\s+)?contains\(attribute\/([^\s,]+),\s*'((?:[^']|'')*)'\)/
 	);
 
 	if (containsMatch) {
@@ -1027,7 +1045,7 @@ const parseAttributeFilterItem = (
 		return buildAttributeCriterion(
 			attributeId,
 			notPrefix ? NotOperators.NotContains : FunctionalOperators.Contains,
-			value
+			unescapeSingleQuotes(value)
 		);
 	}
 
@@ -1046,7 +1064,7 @@ const parseAttributeFilterItem = (
 	}
 
 	const relationalMatch = innerFilter.match(
-		/attribute\/([^\s,]+) (eq|ne|gt|lt|ge|le) (?:'([^']*)'|(-?\d+(?:\.\d+)?))/
+		/attribute\/([^\s,]+) (eq|ne|gt|lt|ge|le) (?:'((?:[^']|'')*)'|(-?\d+(?:\.\d+)?))/
 	);
 
 	if (relationalMatch) {
@@ -1056,11 +1074,40 @@ const parseAttributeFilterItem = (
 		return buildAttributeCriterion(
 			attributeId,
 			operatorName,
-			quotedValue !== undefined ? quotedValue : Number(numericValue)
+			quotedValue !== undefined
+				? unescapeSingleQuotes(quotedValue)
+				: Number(numericValue)
 		);
 	}
 
 	return undefined;
+};
+
+const parseIndividualActivitiesFilterGroup = (innerFilter: string) => {
+	const activityTypeMatch = innerFilter.match(
+		new RegExp(`${ACTIVITY_TYPE_KEY} eq '((?:[^']|'')*)'`)
+	);
+
+	if (!activityTypeMatch) {
+		return null;
+	}
+
+	return fromJS({
+		conjunctionName: Conjunctions.And,
+		criteriaGroupId: generateGroupId(),
+		items: [
+			{
+				operatorName: RelationalOperators.EQ,
+				propertyName: ACTIVITY_TYPE_KEY,
+				rowId: generateRowId(),
+				touched: false,
+				valid: true,
+				value: unescapeSingleQuotes(activityTypeMatch[1]),
+			},
+			parseAttributeFilterItem(innerFilter),
+			parseDayFilterItem(innerFilter),
+		].filter(Boolean),
+	});
 };
 
 const parseRemoteFilterByCount = (
@@ -1476,6 +1523,10 @@ const transformCustomFunctionNode = ({oDataASTNode}: Context): Criterion[] => {
 		getOperatorNameFromFunctionName(name, namespace) ===
 		CustomFunctionOperators.CampaignsFilter;
 
+	const individualActivitiesFilter =
+		getOperatorNameFromFunctionName(name, namespace) ===
+		CustomFunctionOperators.IndividualActivitiesFilterByCount;
+
 	let detectedFilterType: 'tag' | 'vocabulary' | null = null;
 	let detectedEntityId: string | null = null;
 	let detectedEntityName: string | null = null;
@@ -1501,6 +1552,17 @@ const transformCustomFunctionNode = ({oDataASTNode}: Context): Criterion[] => {
 
 				if (campaignsGroup) {
 					return accIMap.set('criterionGroup', campaignsGroup);
+				}
+
+				const individualActivitiesGroup =
+					individualActivitiesFilter &&
+					parseIndividualActivitiesFilterGroup(rawFilter);
+
+				if (individualActivitiesGroup) {
+					return accIMap.set(
+						'criterionGroup',
+						individualActivitiesGroup
+					);
 				}
 
 				const innerResult = buildInnerFilterItems(rawFilter);
@@ -1575,11 +1637,17 @@ const transformCustomFunctionNode = ({oDataASTNode}: Context): Criterion[] => {
 			? CustomFunctionOperators.TagsFilter
 			: getOperatorNameFromFunctionName(name, namespace);
 
-	const propertyName =
-		isVocabularyFilter || isTagFilter
-			? customValue.getIn(['criterionGroup', 'items', 0, 'value']) ??
-				detectedEntityId
-			: firstItemPropertyName;
+	let propertyName = firstItemPropertyName;
+
+	if (isVocabularyFilter || isTagFilter) {
+		propertyName =
+			customValue.getIn(['criterionGroup', 'items', 0, 'value']) ??
+			detectedEntityId;
+	}
+	else if (individualActivitiesFilter) {
+		propertyName =
+			getIndividualActivityType(customValue) ?? firstItemPropertyName;
+	}
 
 	let touched: boolean | BehaviorCriterionState | EventCriterionState = false;
 	let valid: boolean | BehaviorCriterionState | EventCriterionState = true;
@@ -1605,7 +1673,12 @@ const transformCustomFunctionNode = ({oDataASTNode}: Context): Criterion[] => {
 		};
 	}
 	else if (
-		SUPPORTED_PROPERTY_TYPES_MAP[PropertyTypes.Event].includes(operatorName)
+		SUPPORTED_PROPERTY_TYPES_MAP[PropertyTypes.Event].includes(
+			operatorName
+		) ||
+		SUPPORTED_PROPERTY_TYPES_MAP[PropertyTypes.IndividualActivity].includes(
+			operatorName
+		)
 	) {
 		touched = {
 			attribute: false,

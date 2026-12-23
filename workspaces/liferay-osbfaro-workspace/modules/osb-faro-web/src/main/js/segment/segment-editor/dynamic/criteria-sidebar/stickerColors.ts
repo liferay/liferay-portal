@@ -8,6 +8,7 @@ const STICKER_COLORS: Record<string, [string, string]> = {
 	campaign: ['orange-l5', 'orange'],
 	event: ['teal-l5', 'teal'],
 	individual: ['indigo-l5', 'indigo'],
+	'individual-activity': ['green-l5', 'green'],
 	interest: ['red-l5', 'red'],
 	organization: ['cyan-l5', 'cyan'],
 	'search-term': ['pink-l5', 'pink'],
