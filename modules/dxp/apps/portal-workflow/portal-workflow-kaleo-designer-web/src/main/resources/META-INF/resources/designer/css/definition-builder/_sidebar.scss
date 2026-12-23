@@ -3,6 +3,11 @@
 	border-left: 1px solid var(--c-divider-color, $gray-300);
 	width: 368px;
 
+	&.sidebar-node-properties {
+		flex-shrink: 0;
+		width: 480px;
+	}
+
 	.tab-pane {
 		padding: 10px;
 	}

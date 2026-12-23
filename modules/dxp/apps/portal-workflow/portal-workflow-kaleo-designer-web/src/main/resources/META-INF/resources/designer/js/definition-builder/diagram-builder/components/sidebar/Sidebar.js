@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import classNames from 'classnames';
 import React, {useContext, useEffect, useState} from 'react';
 import {isEdge, isNode} from 'react-flow-renderer';
 
@@ -290,8 +291,15 @@ export default function Sidebar() {
 	const content = contents[contentName];
 	const title = content?.title ?? Liferay.Language.get('nodes');
 
+	const isNodeProperties =
+		!!content && contentName !== 'transition' && !showDefinitionInfo;
+
 	return (
-		<div className="sidebar">
+		<div
+			className={classNames('sidebar', {
+				'sidebar-node-properties': isNodeProperties,
+			})}
+		>
 			<SidebarHeader
 				backButtonFunction={
 					content?.backButton?.(setContentName, selectedItem?.type) ||
