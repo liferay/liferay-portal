@@ -94,11 +94,11 @@ describe('activities', () => {
 	it('maps each interval of the event metric histogram into a point', () => {
 		expect(
 			mapEventMetricToActivityHistory({
+				totalActivitiesMetric: {
+					histogram: {metrics: [{key: '2026-09-07T00:00:00Z', value: 7}]}
+				},
 				totalCampaignActivitiesMetric: {
 					histogram: {metrics: [{value: 5}]}
-				},
-				totalEventsMetric: {
-					histogram: {metrics: [{key: '2026-09-07T00:00:00Z', value: 7}]}
 				},
 				totalSessionsMetric: {histogram: {metrics: [{value: 3}]}}
 			})
