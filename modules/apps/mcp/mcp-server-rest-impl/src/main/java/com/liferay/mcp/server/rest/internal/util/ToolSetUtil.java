@@ -179,9 +179,9 @@ public class ToolSetUtil {
 
 		_validateSearch(search);
 
-		try {
-			long companyId = PortalUtil.getCompanyId(httpServletRequest);
+		long companyId = PortalUtil.getCompanyId(httpServletRequest);
 
+		try {
 			MCPToolIndexWriter mcpToolIndexWriter =
 				_mcpToolIndexWriterSnapshot.get();
 
