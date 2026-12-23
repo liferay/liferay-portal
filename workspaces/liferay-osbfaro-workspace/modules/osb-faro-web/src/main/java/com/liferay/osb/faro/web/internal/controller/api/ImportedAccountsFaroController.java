@@ -47,22 +47,22 @@ import org.osgi.service.component.annotations.Component;
 /**
  * @author Leslie Wong
  */
-@Component(service = StarredAccountsFaroController.class)
-@Path("/starred_accounts")
+@Component(service = ImportedAccountsFaroController.class)
+@Path("/imported_accounts")
 @Produces(MediaType.APPLICATION_JSON)
-@RequiresScope(ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE)
-public class StarredAccountsFaroController extends BaseFaroController {
+@RequiresScope(ApiApplication.OAuth2ScopeAliases.IMPORTEDACCOUNTS_WRITE)
+public class ImportedAccountsFaroController extends BaseFaroController {
 
 	@GET
 	@Path("/{dataSourceId}/requests/{requestId}")
-	public Map<String, Object> getStarredAccountsRequest(
+	public Map<String, Object> getImportedAccountsRequest(
 			@PathParam("dataSourceId") String dataSourceId,
 			@Context GroupInfo groupInfo,
 			@PathParam("requestId") String requestId)
 		throws Exception {
 
 		try {
-			return contactsEngineClient.getStarredAccountsRequest(
+			return contactsEngineClient.getImportedAccountsRequest(
 				faroProjectLocalService.getFaroProjectByGroupId(
 					groupInfo.getGroupId()),
 				dataSourceId, requestId);
@@ -82,7 +82,7 @@ public class StarredAccountsFaroController extends BaseFaroController {
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Path("/{dataSourceId}")
 	@POST
-	public Response postStarredAccounts(
+	public Response postImportedAccounts(
 			@PathParam("dataSourceId") String dataSourceId,
 			@Context GroupInfo groupInfo, String requestBody)
 		throws Exception {

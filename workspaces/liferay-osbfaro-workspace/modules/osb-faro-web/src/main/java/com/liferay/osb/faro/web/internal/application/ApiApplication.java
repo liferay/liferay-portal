@@ -11,10 +11,10 @@ import com.liferay.osb.faro.web.internal.context.GroupInfoContextProvider;
 import com.liferay.osb.faro.web.internal.controller.api.DemandbaseAccountFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.GraphQLFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.HubSpotWebhookFaroController;
+import com.liferay.osb.faro.web.internal.controller.api.ImportedAccountsFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.MarketoWebhookFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.RecommendationFaroController;
 import com.liferay.osb.faro.web.internal.controller.api.ReportFaroController;
-import com.liferay.osb.faro.web.internal.controller.api.StarredAccountsFaroController;
 import com.liferay.osb.faro.web.internal.util.JSONUtil;
 
 import jakarta.ws.rs.core.Application;
@@ -48,11 +48,11 @@ public class ApiApplication extends Application {
 		singletons.add(_graphQLFaroController);
 		singletons.add(_groupInfoContextProvider);
 		singletons.add(_hubSpotWebhookFaroController);
+		singletons.add(_importedAccountsFaroController);
 		singletons.add(new JacksonJsonProvider(JSONUtil.getObjectMapper()));
 		singletons.add(_marketoWebhookFaroController);
 		singletons.add(_recommendationFaroController);
 		singletons.add(_reportFaroController);
-		singletons.add(_starredAccountsFaroController);
 
 		return singletons;
 	}
@@ -92,6 +92,9 @@ public class ApiApplication extends Application {
 	private HubSpotWebhookFaroController _hubSpotWebhookFaroController;
 
 	@Reference
+	private ImportedAccountsFaroController _importedAccountsFaroController;
+
+	@Reference
 	private MarketoWebhookFaroController _marketoWebhookFaroController;
 
 	@Reference
@@ -99,8 +102,5 @@ public class ApiApplication extends Application {
 
 	@Reference
 	private ReportFaroController _reportFaroController;
-
-	@Reference
-	private StarredAccountsFaroController _starredAccountsFaroController;
 
 }
