@@ -11,6 +11,8 @@ import {
 	Report,
 } from 'settings/channels/components/EmailReports';
 
+const FORM_ID = 'editEmailReportsForm';
+
 interface IEditEmailReportsModalProps
 	extends React.HTMLAttributes<HTMLElement> {
 	observer: Observer;
@@ -38,49 +40,53 @@ const EditEmailReportsModal: React.FC<IEditEmailReportsModalProps> = ({
 			onSubmit={onSave}
 		>
 			{({handleSubmit, isSubmitting, isValid, values}) => (
-				<Form.Form onSubmit={handleSubmit}>
+				<>
 					<ClayModal.Body>
-						<Form.Group
-							autoFit
-							className="align-items-center d-flex"
-						>
-							<div>
-								<div className="font-weight-semibold mb-2">
-									{Liferay.Language.get(
-										'enable-email-reports'
-									)}
-								</div>
+						<Form.Form id={FORM_ID} onSubmit={handleSubmit}>
+							<Form.Group
+								autoFit
+								className="align-items-center d-flex"
+							>
+								<div>
+									<div className="font-weight-semibold mb-2">
+										{Liferay.Language.get(
+											'enable-email-reports'
+										)}
+									</div>
 
-								<div className="text-secondary">
-									{Liferay.Language.get(
-										'enable-email-reports-to-configure-how-frequently-you-would-like-to-receive-notifications-about-this-property-activities.-other-users-will-not-be-affected-by-this-action'
-									)}
+									<div className="text-secondary">
+										{Liferay.Language.get(
+											'enable-email-reports-to-configure-how-frequently-you-would-like-to-receive-notifications-about-this-property-activities.-other-users-will-not-be-affected-by-this-action'
+										)}
+									</div>
 								</div>
-							</div>
-							<div>
-								<Form.GroupItem className="ml-3">
-									<Form.ToggleSwitch name="enabled" />
+								<div>
+									<Form.GroupItem className="ml-3">
+										<Form.ToggleSwitch name="enabled" />
+									</Form.GroupItem>
+								</div>
+							</Form.Group>
+							<Form.Group autoFit>
+								<Form.GroupItem>
+									<Form.Select
+										disabled={!values.enabled}
+										label={Liferay.Language.get(
+											'frequency'
+										)}
+										name="frequency"
+									>
+										{FREQUENCY_KEYS.map((frequency) => (
+											<Form.Select.Item
+												key={frequency}
+												value={frequency}
+											>
+												{FREQUENCIES[frequency]}
+											</Form.Select.Item>
+										))}
+									</Form.Select>
 								</Form.GroupItem>
-							</div>
-						</Form.Group>
-						<Form.Group autoFit>
-							<Form.GroupItem>
-								<Form.Select
-									disabled={!values.enabled}
-									label={Liferay.Language.get('frequency')}
-									name="frequency"
-								>
-									{FREQUENCY_KEYS.map((frequency) => (
-										<Form.Select.Item
-											key={frequency}
-											value={frequency}
-										>
-											{FREQUENCIES[frequency]}
-										</Form.Select.Item>
-									))}
-								</Form.Select>
-							</Form.GroupItem>
-						</Form.Group>
+							</Form.Group>
+						</Form.Form>
 					</ClayModal.Body>
 					<ClayModal.Footer
 						last={
@@ -97,6 +103,7 @@ const EditEmailReportsModal: React.FC<IEditEmailReportsModalProps> = ({
 									className="button-root"
 									disabled={isSubmitting || !isValid}
 									displayType="primary"
+									form={FORM_ID}
 									type="submit"
 								>
 									{isSubmitting && (
@@ -108,7 +115,7 @@ const EditEmailReportsModal: React.FC<IEditEmailReportsModalProps> = ({
 							</ClayButton.Group>
 						}
 					/>
-				</Form.Form>
+				</>
 			)}
 		</Form>
 	</ClayModal>
