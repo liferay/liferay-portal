@@ -188,7 +188,7 @@ export function updatePeopleFields(fields: TField[]) {
 
 export function updateSDKConfiguration(sdkVersion: string) {
 	return request('/sdk-configuration', {
-		body: JSON.stringify({SDKVersion: sdkVersion}),
+		body: JSON.stringify({selectedSDKVersion: sdkVersion}),
 		method: 'PUT',
 	});
 }

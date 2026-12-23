@@ -18,8 +18,8 @@ const SDKVersionPage: React.FC<IGenericPageProps> = ({title}) => {
 	useEffect(() => {
 		fetchSDKConfiguration().then((response) => {
 			if (!response.error) {
-				setSDKVersion(response.SDKVersion);
-				setSDKVersions(response.SDKVersions);
+				setSDKVersion(response.selectedSDKVersion);
+				setSDKVersions(response.availableSDKVersions);
 			}
 		});
 	}, []);

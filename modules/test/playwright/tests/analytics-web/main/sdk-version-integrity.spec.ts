@@ -31,7 +31,7 @@ const SDK_VERSION = '1.5.0';
 
 async function setSDKVersion(apiHelpers: ApiHelpers, sdkVersion: string) {
 	await apiHelpers.put('/o/analytics-settings-rest/v1.0/sdk-configuration', {
-		data: {SDKVersion: sdkVersion},
+		data: {selectedSDKVersion: sdkVersion},
 		failOnStatusCode: true,
 	});
 }

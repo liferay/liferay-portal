@@ -14,7 +14,10 @@ import SDKVersionPage from '../SDKVersionPage';
 describe('SDKVersionPage', () => {
 	it('saves the selected SDK version', async () => {
 		fetch.mockResponseOnce(
-			JSON.stringify({SDKVersion: 'latest', SDKVersions: ['1.5.0']})
+			JSON.stringify({
+				availableSDKVersions: ['1.5.0'],
+				selectedSDKVersion: 'latest',
+			})
 		);
 
 		render(<SDKVersionPage title="analytics-sdk-version" />);
@@ -38,7 +41,7 @@ describe('SDKVersionPage', () => {
 
 		const [, init] = fetch.mock.calls[1];
 
-		expect(init?.body).toBe(JSON.stringify({SDKVersion: '1.5.0'}));
+		expect(init?.body).toBe(JSON.stringify({selectedSDKVersion: '1.5.0'}));
 		expect(init?.method).toBe('PUT');
 	});
 });

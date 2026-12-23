@@ -29,11 +29,11 @@ public class SDKConfigurationResourceTest
 		SDKConfiguration sdkConfiguration =
 			sdkConfigurationResource.getSDKConfiguration();
 
-		Assert.assertEquals("latest", sdkConfiguration.getSDKVersion());
+		Assert.assertEquals("latest", sdkConfiguration.getSelectedSDKVersion());
 
 		Assert.assertArrayEquals(
 			_analyticsSettingsManager.getSDKVersions(),
-			sdkConfiguration.getSDKVersions());
+			sdkConfiguration.getAvailableSDKVersions());
 	}
 
 	@Ignore
@@ -59,27 +59,30 @@ public class SDKConfigurationResourceTest
 			sdkConfigurationResource.putSDKConfiguration(
 				new SDKConfiguration() {
 					{
-						setSDKVersion(sdkVersion);
+						setSelectedSDKVersion(sdkVersion);
 					}
 				});
 
 			SDKConfiguration sdkConfiguration =
 				sdkConfigurationResource.getSDKConfiguration();
 
-			Assert.assertEquals(sdkVersion, sdkConfiguration.getSDKVersion());
+			Assert.assertEquals(
+				sdkVersion, sdkConfiguration.getSelectedSDKVersion());
 
 			assertHttpResponseStatusCode(
 				400,
 				sdkConfigurationResource.putSDKConfigurationHttpResponse(
 					new SDKConfiguration() {
 						{
-							setSDKVersion(RandomTestUtil.randomString());
+							setSelectedSDKVersion(
+								RandomTestUtil.randomString());
 						}
 					}));
 
 			sdkConfiguration = sdkConfigurationResource.getSDKConfiguration();
 
-			Assert.assertEquals(sdkVersion, sdkConfiguration.getSDKVersion());
+			Assert.assertEquals(
+				sdkVersion, sdkConfiguration.getSelectedSDKVersion());
 		}
 		finally {
 			_analyticsSettingsManager.deleteCompanyConfiguration(

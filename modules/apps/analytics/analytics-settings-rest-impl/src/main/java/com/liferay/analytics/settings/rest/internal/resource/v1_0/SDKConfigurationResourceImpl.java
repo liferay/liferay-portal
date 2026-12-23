@@ -37,8 +37,9 @@ public class SDKConfigurationResourceImpl
 
 		return new SDKConfiguration() {
 			{
-				setSDKVersion(analyticsConfiguration::sdkVersion);
-				setSDKVersions(_analyticsSettingsManager::getSDKVersions);
+				setSelectedSDKVersion(analyticsConfiguration::sdkVersion);
+				setAvailableSDKVersions(
+					_analyticsSettingsManager::getSDKVersions);
 			}
 		};
 	}
@@ -47,7 +48,7 @@ public class SDKConfigurationResourceImpl
 	public void putSDKConfiguration(SDKConfiguration sdkConfiguration)
 		throws Exception {
 
-		String sdkVersion = sdkConfiguration.getSDKVersion();
+		String sdkVersion = sdkConfiguration.getSelectedSDKVersion();
 
 		if (!Objects.equals(sdkVersion, "latest") &&
 			(_analyticsSettingsManager.getSDKHash(sdkVersion) == null)) {
