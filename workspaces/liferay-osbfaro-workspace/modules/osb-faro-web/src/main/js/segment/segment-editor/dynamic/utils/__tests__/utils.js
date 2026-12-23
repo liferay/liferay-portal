@@ -18,6 +18,7 @@ import {Property} from 'shared/util/records';
 const {
 	AccountsFilter,
 	ActivitiesFilterByCount,
+	IndividualActivitiesFilterByCount,
 	InterestsFilter,
 	SearchTermsFilter,
 	SessionsFilter,
@@ -26,6 +27,27 @@ const {And} = Conjunctions;
 const {EQ, GT, NE} = RelationalOperators;
 
 describe('utils', () => {
+	describe('createIndividualActivityProperty', () => {
+		it('should create a Marketo activity Property named after its activity type', () => {
+			const property = utils.createIndividualActivityProperty({
+				id: 'emailOpened',
+				name: 'Open Email',
+			});
+
+			expect(property).toBeInstanceOf(Property);
+			expect(property.id).toBe('emailOpened');
+			expect(property.label).toBe('Open Email');
+			expect(property.name).toBe('emailOpened');
+			expect(property.propertyKey).toBe('individual-activity');
+			expect(property.type).toBe(PropertyTypes.IndividualActivity);
+
+			expect(
+				utils.createIndividualActivityProperty({id: 'emailOpened'})
+					.label
+			).toBe('emailOpened');
+		});
+	});
+
 	describe('createInterestProperty', () => {
 		it('should create an Interest Property', () => {
 			const name = 'Some Interest Property';
@@ -103,6 +125,34 @@ describe('utils', () => {
 
 			expect(childGroupIds.length).toBe(4);
 			expect(childGroupIds.includes(excluded)).toBeFalse();
+		});
+	});
+
+	describe('getIndividualActivityType', () => {
+		it('should get the activity type a Marketo activity criterion filters by', () => {
+			expect(
+				utils.getIndividualActivityType(
+					fromJS({
+						criterionGroup: {
+							items: [
+								{
+									operatorName: GT,
+									propertyName: 'day',
+									value: TimeSpans.Last24Hours,
+								},
+								{
+									operatorName: EQ,
+									propertyName: 'activityType',
+									value: 'emailOpened',
+								},
+							],
+						},
+					})
+				)
+			).toBe('emailOpened');
+
+			expect(utils.getIndividualActivityType(Map())).toBeUndefined();
+			expect(utils.getIndividualActivityType()).toBeUndefined();
 		});
 	});
 
@@ -663,6 +713,55 @@ describe('utils', () => {
 			expect(property.name).toBe('name');
 			expect(property.propertyKey).toBe('search-term');
 			expect(property.type).toBe('search-term');
+		});
+
+		it('should return the Marketo activity Property when provided with a Marketo activity Criterion', () => {
+			const criterion = data.generateCriterion({
+				operatorName: IndividualActivitiesFilterByCount,
+				propertyName: 'emailOpened',
+				value: fromJS({
+					criterionGroup: {
+						conjunctionName: And,
+						criteriaGroupId: 'group_0',
+						items: [
+							{
+								operatorName: EQ,
+								propertyName: 'activityType',
+								value: 'emailOpened',
+							},
+							{
+								operatorName: GT,
+								propertyName: 'day',
+								value: TimeSpans.Last24Hours,
+							},
+						],
+					},
+					operator: RelationalOperators.GE,
+					value: 1,
+				}),
+			});
+
+			const mockProperty = utils.createIndividualActivityProperty({
+				id: 'emailOpened',
+				name: 'Open Email',
+			});
+
+			expect(
+				utils.findPropertyByCriterion(
+					criterion,
+					fromJS({
+						'individual-activity': {emailOpened: mockProperty},
+					})
+				)
+			).toBe(mockProperty);
+
+			const property = utils.findPropertyByCriterion(criterion, Map());
+
+			expect(property).toBeInstanceOf(Property);
+			expect(property.label).toBe('emailOpened');
+			expect(property.name).toBe('emailOpened');
+			expect(property.propertyKey).toBe('individual-activity');
+			expect(property.type).toBe(PropertyTypes.IndividualActivity);
 		});
 
 		it('should return the given name Property when provided with a given name Criterion', () => {

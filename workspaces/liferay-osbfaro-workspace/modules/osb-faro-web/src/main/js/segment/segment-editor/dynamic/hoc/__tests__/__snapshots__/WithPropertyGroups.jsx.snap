@@ -10,6 +10,12 @@ exports[`WithPropertyGroups should pass propertyGroups to the WrappedComponent 1
       </div>
     </div>
     <div>
+      Marketo Activities
+      <div>
+        Marketo Activities-0: 0
+      </div>
+    </div>
+    <div>
       Individual
       <div>
         Individual-0: 7

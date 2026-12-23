@@ -125,6 +125,23 @@ describe('referencedObjects', () => {
 			).toBeTruthy();
 		});
 
+		it('should store Marketo activity property under individual-activity > name', () => {
+			const referencedProperties = referencedPropertiesReducer(
+				initialReferencedProperties,
+				{
+					payload: new Property({
+						name: 'emailOpened',
+						propertyKey: 'individual-activity'
+					}),
+					type: ACTION_TYPES.addProperty
+				}
+			);
+
+			expect(
+				referencedProperties.getIn(['individual-activity', 'emailOpened'])
+			).toBeTruthy();
+		});
+
 		it('should store event property under event > name', () => {
 			const referencedProperties = referencedPropertiesReducer(
 				initialReferencedProperties,

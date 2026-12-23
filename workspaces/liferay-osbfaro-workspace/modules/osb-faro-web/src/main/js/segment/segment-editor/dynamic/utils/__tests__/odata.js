@@ -179,6 +179,69 @@ describe('odata', () => {
 		});
 	});
 
+	describe('buildQueryString of a Marketo activity criterion', () => {
+		const buildValue = (attributeItem, dayItem) =>
+			createCustomValueMap([
+				{
+					key: 'criterionGroup',
+					value: [
+						{
+							operatorName: RelationalOperators.EQ,
+							propertyName: 'activityType',
+							value: 'emailOpened',
+						},
+						attributeItem,
+						dayItem,
+					].filter(Boolean),
+				},
+				{key: 'operator', value: RelationalOperators.GE},
+				{key: 'value', value: 1},
+			]);
+
+		it('should build an individualActivities.filterByCount call', () => {
+			expect(
+				ODataUtil.buildQueryString([
+					{
+						operatorName:
+							CustomFunctionOperators.IndividualActivitiesFilterByCount,
+						propertyName: 'emailOpened',
+						value: buildValue(
+							{
+								operatorName: RelationalOperators.EQ,
+								propertyName: `${ATTRIBUTE_PROPERTY_PREFIX}7072696d61727941747472696275746556616c7565`,
+								value: "O'Brien",
+							},
+							{
+								operatorName: RelationalOperators.GT,
+								propertyName: 'day',
+								value: 'last30Days',
+							}
+						),
+					},
+				])
+			).toEqual(
+				"individualActivities.filterByCount(filter='(activityType eq ''emailOpened'' and attribute/7072696d61727941747472696275746556616c7565 eq ''O''''Brien'' and day gt ''last30Days'')',operator='ge',value=1)"
+			);
+
+			expect(
+				ODataUtil.buildQueryString([
+					{
+						operatorName:
+							NotOperators.NotIndividualActivitiesFilterByCount,
+						propertyName: 'emailOpened',
+						value: buildValue({
+							operatorName: FunctionalOperators.Contains,
+							propertyName: ATTRIBUTE_PROPERTY_PREFIX,
+							value: '',
+						}),
+					},
+				])
+			).toEqual(
+				"(not individualActivities.filterByCount(filter='(activityType eq ''emailOpened'')',operator='ge',value=1))"
+			);
+		});
+	});
+
 	describe('escapeSingleQuotes', () => {
 		it('should escape all single quotes in a given string', () => {
 			expect(ODataUtil.escapeSingleQuotes("o'high o'hara")).toEqual(
@@ -489,6 +552,21 @@ describe('odata', () => {
 				});
 			});
 
+			it('should parse a relational attribute condition whose value has a single quote', () => {
+				expect(
+					getAttributeItem(
+						"activities.filterByCount(filter='(applicationId eq ''Document'' and eventId eq ''documentDownloaded'' and day gt ''last24Hours'' and attribute/2 eq ''o''''hara'')',operator='ge',value=1)"
+					)
+				).toEqual({
+					operatorName: 'eq',
+					propertyName: 'attribute/2',
+					rowId: 'row_01',
+					touched: false,
+					valid: true,
+					value: "o'hara",
+				});
+			});
+
 			it('should parse a relational attribute condition with a numeric value', () => {
 				expect(
 					getAttributeItem(
@@ -502,6 +580,86 @@ describe('odata', () => {
 					valid: true,
 					value: 100,
 				});
+			});
+		});
+
+		describe('Marketo activity parsing', () => {
+			const getCriterion = (query) =>
+				ODataUtil.translateQueryToCriteria(query).items[0];
+
+			it('should parse the activity type, attribute condition and time window', () => {
+				const {value, ...criterion} = getCriterion(
+					"(individualActivities.filterByCount(filter='(activityType eq ''emailOpened'' and attribute/7072696d61727941747472696275746556616c7565 eq ''O''''Brien'' and day gt ''last30Days'')',operator='ge',value=1))"
+				);
+
+				expect(criterion).toEqual({
+					operatorName:
+						CustomFunctionOperators.IndividualActivitiesFilterByCount,
+					propertyName: 'emailOpened',
+					rowId: 'row_01',
+					touched: {
+						attribute: false,
+						attributeValue: false,
+						occurenceCount: false,
+					},
+					valid: {
+						attribute: true,
+						attributeValue: true,
+						occurenceCount: true,
+					},
+				});
+
+				expect(value.getIn(['criterionGroup', 'items']).toJS()).toEqual(
+					[
+						{
+							operatorName: RelationalOperators.EQ,
+							propertyName: 'activityType',
+							rowId: 'row_01',
+							touched: false,
+							valid: true,
+							value: 'emailOpened',
+						},
+						{
+							operatorName: RelationalOperators.EQ,
+							propertyName:
+								'attribute/7072696d61727941747472696275746556616c7565',
+							rowId: 'row_01',
+							touched: false,
+							valid: true,
+							value: "O'Brien",
+						},
+						{
+							operatorName: RelationalOperators.GT,
+							propertyName: 'day',
+							rowId: 'row_01',
+							touched: false,
+							valid: true,
+							value: 'last30Days',
+						},
+					]
+				);
+				expect(value.get('operator')).toBe(RelationalOperators.GE);
+				expect(value.get('value')).toBe(1);
+			});
+
+			it('should parse a negated criterion without an attribute condition', () => {
+				const {operatorName, propertyName, value} = getCriterion(
+					"((not individualActivities.filterByCount(filter='(activityType eq ''emailOpened'' and between(day,''2020-02-02'',''2020-02-03''))',operator='le',value=3)))"
+				);
+
+				expect(operatorName).toBe(
+					NotOperators.NotIndividualActivitiesFilterByCount
+				);
+				expect(propertyName).toBe('emailOpened');
+				expect(
+					value
+						.getIn(['criterionGroup', 'items'])
+						.map((item) => item.get('propertyName'))
+						.toJS()
+				).toEqual(['activityType', 'day']);
+				expect(
+					value.getIn(['criterionGroup', 'items', 1, 'value']).toJS()
+				).toEqual({end: '2020-02-03', start: '2020-02-02'});
 			});
 		});
 
@@ -846,6 +1004,18 @@ describe('odata', () => {
 
 			testConversionToAndFrom(testQuery);
 		});
+
+		it.each([
+			"(individualActivities.filterByCount(filter='(activityType eq ''emailOpened'' and attribute/7072696d61727941747472696275746556616c7565 eq ''O''''Brien'' and day gt ''last30Days'')',operator='ge',value=1))",
+			"(individualActivities.filterByCount(filter='(activityType eq ''emailOpened'' and contains(attribute/7072696d61727941747472696275746556616c7565, ''Welcome'') and day gt ''last24Hours'')',operator='le',value=2))",
+			"(individualActivities.filterByCount(filter='(activityType eq ''emailOpened'' and between(day,''2020-02-02'',''2020-02-03''))',operator='ge',value=1))",
+			"((not individualActivities.filterByCount(filter='(activityType eq ''emailOpened'')',operator='ge',value=1)))",
+		])(
+			'should be able to translate the Marketo activity query %s to map and back to string',
+			(testQuery) => {
+				testConversionToAndFrom(testQuery);
+			}
+		);
 
 		it('should be able to translate a query string with "between" to a map and back to a string', () => {
 			const testQuery = "(between(date,'2020-2-2','2020-2-3'))";

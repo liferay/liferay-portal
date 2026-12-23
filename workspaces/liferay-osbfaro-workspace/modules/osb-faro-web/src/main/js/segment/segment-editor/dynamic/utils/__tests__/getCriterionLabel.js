@@ -359,6 +359,99 @@ describe('getCriterionLabel', () => {
 		});
 	});
 
+	describe('Marketo activity', () => {
+		const individualActivityProperty = makeProperty({
+			entityName: 'Marketo Activity',
+			label: 'Open Email',
+			name: 'emailOpened',
+			propertyKey: 'individual-activity',
+			type: PropertyTypes.IndividualActivity,
+		});
+
+		const makeIndividualActivity = (items, valueOptions) => ({
+			operatorName:
+				CustomFunctionOperators.IndividualActivitiesFilterByCount,
+			propertyName: 'emailOpened',
+			value: makeActivityValue(items, valueOptions),
+		});
+
+		it('should read the whole sentence, reading the time window by its property name', () => {
+			expect(
+				getCriterionLabel(
+					makeIndividualActivity(
+						[
+							LAST_24_HOURS,
+							{
+								operatorName: EQ,
+								propertyName: 'activityType',
+								value: 'emailOpened',
+							},
+						],
+						{value: 2}
+					),
+					individualActivityProperty,
+					{segmentType: SegmentTypes.Batch}
+				)
+			).toBe(
+				'Individual has performed Open Email at least 2 time(s) since Last 24 hours'
+			);
+		});
+
+		it('should read the account wording for an account segment', () => {
+			expect(
+				getCriterionLabel(
+					makeIndividualActivity([
+						{
+							operatorName: EQ,
+							propertyName: 'activityType',
+							value: 'emailOpened',
+						},
+					]),
+					individualActivityProperty,
+					{segmentCategory: SegmentCategories.Account}
+				)
+			).toBe(
+				'Account has at least one individual who performed Open Email'
+			);
+		});
+
+		it('should read the activity attribute filter', () => {
+			const attributeId = '7072696d61727941747472696275746556616c7565';
+
+			expect(
+				getCriterionLabel(
+					makeIndividualActivity([
+						{
+							operatorName: EQ,
+							propertyName: 'activityType',
+							value: 'emailOpened',
+						},
+						{
+							operatorName: EQ,
+							propertyName: `attribute/${attributeId}`,
+							value: 'Welcome',
+						},
+						LAST_24_HOURS,
+					]),
+					individualActivityProperty,
+					{
+						referencedEntities: Map({
+							attributes: Map({
+								[attributeId]: Map({
+									dataType: 'STRING',
+									displayName: 'Mailing ID',
+								}),
+							}),
+						}),
+						segmentType: SegmentTypes.Batch,
+					}
+				)
+			).toMatch(
+				/since Last 24 hours where activity attribute Mailing ID is "Welcome"$/
+			);
+		});
+	});
+
 	describe('account and organization attribute', () => {
 		const makeNestedCriterion = (
 			operatorName,
