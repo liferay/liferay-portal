@@ -88,6 +88,7 @@ export default function useAIChat({
 	const [feedbackGiven, setFeedbackGiven] = useState<Record<number, boolean>>(
 		{}
 	);
+	const [generatingAgents, setGeneratingAgents] = useState<string[]>([]);
 	const [generatingBalloons, setGeneratingBalloons] = useState<string[]>([]);
 	const [isGenerating, setIsGenerating] = useState<boolean>(false);
 	const [message, setMessage] = useState<string>('');
@@ -143,6 +144,7 @@ export default function useAIChat({
 
 		setMessages([]);
 		setFeedbackGiven({});
+		setGeneratingAgents([]);
 		setGeneratingBalloons([]);
 		setMessage('');
 		setReportContext(null);
@@ -237,6 +239,7 @@ export default function useAIChat({
 
 		if (
 			isGenerating ||
+			generatingAgents.length ||
 			generatingBalloons.length ||
 			!lastMessage ||
 			lastMessage.sender === 'user'
@@ -262,6 +265,7 @@ export default function useAIChat({
 
 		scrollToMessage(lastMessageRef.current);
 	}, [
+		generatingAgents,
 		generatingBalloons,
 		isGenerating,
 		messages,
@@ -285,6 +289,7 @@ export default function useAIChat({
 		const text =
 			message ?? Liferay.Language.get('an-unexpected-error-occurred');
 
+		setGeneratingAgents([]);
 		setIsGenerating(false);
 		setProgressMessage(null);
 
@@ -302,6 +307,24 @@ export default function useAIChat({
 			type: 'danger',
 		});
 	}, []);
+
+	const finishGenerating = useCallback(
+		(agentDefinitionExternalReferenceCodes: string[] = []) => {
+			setGeneratingAgents((previousGeneratingAgents) =>
+				agentDefinitionExternalReferenceCodes.length
+					? previousGeneratingAgents.filter(
+							(generatingAgent) =>
+								!agentDefinitionExternalReferenceCodes.includes(
+									generatingAgent
+								)
+						)
+					: []
+			);
+			setIsGenerating(false);
+			setProgressMessage(null);
+		},
+		[]
+	);
 
 	const sendMessage = useCallback(
 		async (text: string) => {
@@ -403,6 +426,10 @@ export default function useAIChat({
 				return;
 			}
 
+			setGeneratingAgents((previousGeneratingAgents) => [
+				...previousGeneratingAgents,
+				agentDefinitionExternalReferenceCode,
+			]);
 			setIsGenerating(true);
 
 			chatMessageSentRef.current = true;
@@ -494,10 +521,17 @@ export default function useAIChat({
 			eventSourceRef.current.addEventListener(
 				'Chat Message Sent',
 				(event) => {
+					let agentDefinitionExternalReferenceCodes:
+						| string[]
+						| undefined;
+
 					try {
 						const dataJSON: ChatMessageSentData = JSON.parse(
 							event.data
 						);
+
+						agentDefinitionExternalReferenceCodes =
+							dataJSON.agentDefinitionExternalReferenceCodes;
 
 						const assistantMessage =
 							buildAssistantMessage(dataJSON);
@@ -545,8 +579,7 @@ export default function useAIChat({
 						return;
 					}
 					finally {
-						setIsGenerating(false);
-						setProgressMessage(null);
+						finishGenerating(agentDefinitionExternalReferenceCodes);
 					}
 				}
 			);
@@ -597,12 +630,11 @@ export default function useAIChat({
 						},
 					]);
 
-					setIsGenerating(false);
-					setProgressMessage(null);
+					finishGenerating();
 				}
 			);
 		});
-	}, [sendMessage]);
+	}, [finishGenerating, sendMessage]);
 
 	const closeAIAssistantChatConnection = useCallback(() => {
 		connectionIdRef.current++;
@@ -729,7 +761,10 @@ export default function useAIChat({
 		fileUploadSelectorRef,
 		getContextRef,
 		giveThumbsUp,
-		isGenerating: isGenerating || !!generatingBalloons.length,
+		isGenerating:
+			isGenerating ||
+			!!generatingAgents.length ||
+			!!generatingBalloons.length,
 		lastMessageRef,
 		markFeedbackGiven,
 		message,
