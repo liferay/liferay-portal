@@ -148,7 +148,9 @@ public class JenkinsResultsParserUtil {
 			return;
 		}
 
-		_redactTokens.addAll(_getRedactTokenVariants(token));
+		synchronized (_redactTokens) {
+			_redactTokens.addAll(_getRedactTokenVariants(token));
+		}
 	}
 
 	public static void append(File file, String content) throws IOException {
@@ -7092,10 +7094,50 @@ public class JenkinsResultsParserUtil {
 		return "github.message.redact.token[" + index + "]";
 	}
 
+	private static Set<String> _getRedactTokenLines(String token) {
+		Set<String> redactTokenLines = new HashSet<>();
+
+		boolean insidePrivateKey = false;
+
+		Matcher matcher = _pemMarkerPattern.matcher(token);
+
+		String multiLineToken = matcher.replaceAll("\n$0\n");
+
+		for (String line : multiLineToken.split("\n")) {
+			line = line.trim();
+
+			matcher = _pemMarkerPattern.matcher(line);
+
+			if (matcher.matches()) {
+				insidePrivateKey = line.matches(
+					"-----BEGIN .*PRIVATE KEY-----");
+
+				continue;
+			}
+
+			if (line.isEmpty() ||
+				(!insidePrivateKey &&
+				 (line.length() < _REDACT_LINE_LENGTH_MIN))) {
+
+				continue;
+			}
+
+			redactTokenLines.add(line);
+		}
+
+		return redactTokenLines;
+	}
+
 	private static Set<String> _getRedactTokenVariants(String token) {
 		Set<String> redactTokenVariants = new HashSet<>();
 
 		redactTokenVariants.add(token);
+
+		String multiLineToken = token.replaceAll(
+			"(\\\\+r)?\\\\+n|\\r\\n?", "\n");
+
+		redactTokenVariants.add(multiLineToken);
+		redactTokenVariants.addAll(_getRedactTokenLines(multiLineToken));
 
 		String quotedToken = JSONObject.quote(token);
 
@@ -7307,6 +7349,8 @@ public class JenkinsResultsParserUtil {
 
 	private static final int _MILLIS_TIMEOUT_DEFAULT = 1000 * 60 * 5;
 
+	private static final int _REDACT_LINE_LENGTH_MIN = 16;
+
 	private static final int _RETRIES_SIZE_MAX_DEFAULT = 3;
 
 	private static final int _SECONDS_RETRY_PERIOD_DEFAULT = 5;
@@ -7385,6 +7429,8 @@ public class JenkinsResultsParserUtil {
 			")?((files|releases).liferay.com)");
 	private static final Pattern _nestedPropertyPattern = Pattern.compile(
 		"\\$\\{([^\\}]+)\\}");
+	private static final Pattern _pemMarkerPattern = Pattern.compile(
+		"-----(BEGIN|END) [^-\\n]+-----");
 	private static final PercentEscaper _percentEscaper = new PercentEscaper(
 		"", false);
 	private static final Pattern _portalBundleDataS3ObjectPattern =
@@ -7395,7 +7441,21 @@ public class JenkinsResultsParserUtil {
 						"\\k<portalGitCommitShort>)/data\\.json\\.gz");
 	private static final Pattern _poshiFileNamePattern = Pattern.compile(
 		".*\\.(function|macro|path|prose|testcase)");
-	private static final Set<String> _redactTokens = new HashSet<>();
+
+	private static final Set<String> _redactTokens = new TreeSet<>(
+		new Comparator<String>() {
+
+			@Override
+			public int compare(String string1, String string2) {
+				if (string1.length() != string2.length()) {
+					return Integer.compare(string2.length(), string1.length());
+				}
+
+				return string1.compareTo(string2);
+			}
+
+		});
+
 	private static final Pattern _remoteURLAuthorityPattern1 = Pattern.compile(
 		"https://(test-[0-9]+-[0])-aws.liferay.com/");
 	private static final Pattern _remoteURLAuthorityPattern2 = Pattern.compile(
