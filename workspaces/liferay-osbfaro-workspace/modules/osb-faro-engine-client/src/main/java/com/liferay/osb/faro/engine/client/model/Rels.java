@@ -177,8 +177,8 @@ public interface Rels {
 	public static final String DATA_SOURCE_METRICS_EVENTS_COUNT =
 		"data-source-metrics-events-count";
 
-	public static final String DATA_SOURCE_METRICS_IMPORTED_ACCOUNTS_COUNTS =
-		"data-source-metrics-imported-accounts-counts";
+	public static final String DATA_SOURCE_METRICS_STARRED_ACCOUNTS_COUNTS =
+		"data-source-metrics-starred-accounts-counts";
 
 	public static final String DATA_SOURCE_METRICS_USERS_COUNT =
 		"data-source-metrics-users-count";

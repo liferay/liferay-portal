@@ -230,7 +230,7 @@ public class ContactsEngineClientImplTest {
 			_faroProject, dataSourceId);
 
 		Assert.assertEquals(
-			Rels.DATA_SOURCE_METRICS_IMPORTED_ACCOUNTS_COUNTS, _type);
+			Rels.DATA_SOURCE_METRICS_STARRED_ACCOUNTS_COUNTS, _type);
 		Assert.assertEquals(dataSourceId, _uriVariables.get("dataSourceId"));
 	}
 
