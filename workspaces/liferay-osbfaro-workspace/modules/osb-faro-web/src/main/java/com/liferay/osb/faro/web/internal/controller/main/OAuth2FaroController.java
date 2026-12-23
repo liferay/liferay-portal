@@ -378,12 +378,12 @@ public class OAuth2FaroController extends BaseFaroController {
 			"hubspot",
 			Arrays.asList(ApiApplication.OAuth2ScopeAliases.HUBSPOT_WRITE)
 		).put(
+			"imported_accounts",
+			Arrays.asList(
+				ApiApplication.OAuth2ScopeAliases.IMPORTEDACCOUNTS_WRITE)
+		).put(
 			"marketo",
 			Arrays.asList(ApiApplication.OAuth2ScopeAliases.MARKETO_WRITE)
-		).put(
-			"starred_accounts",
-			Arrays.asList(
-				ApiApplication.OAuth2ScopeAliases.STARREDACCOUNTS_WRITE)
 		).build();
 
 }

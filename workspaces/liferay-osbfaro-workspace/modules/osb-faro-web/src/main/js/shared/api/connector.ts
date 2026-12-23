@@ -91,7 +91,7 @@ export function fetchEnabledProviderTypes({
 	});
 }
 
-export function fetchStarredAccountsCounts({
+export function fetchImportedAccountsCounts({
 	groupId,
 	id,
 }: {
@@ -100,7 +100,7 @@ export function fetchStarredAccountsCounts({
 }) {
 	return sendRequest({
 		method: 'GET',
-		path: `contacts/${groupId}/data-source-metrics/${id}/starred_accounts_counts`,
+		path: `contacts/${groupId}/data-source-metrics/${id}/imported_accounts_counts`,
 	});
 }
 
