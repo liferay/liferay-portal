@@ -389,7 +389,6 @@ LFRBuildReadmeCheck | [Documentation](documentation_checks.md#documentation-chec
 LPS42924Check | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java | Finds cases where `PortalUtil.getClassName*` (instead of calling `classNameLocalService` directly). |
 [LambdaCheck](check/lambda_check.md#lambdacheck) | [Styling](styling_checks.md#styling-checks) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks that `lambda` statements are as simple as possible. |
 LanguageKeysCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .java, .js, or .jsx | Finds missing language keys in `Language.properties`. |
-LibraryVulnerabilitiesCheck | [Bug Prevention](bug_prevention_checks.md#bug-prevention-checks) | .gradle, .json, .properties, or .xml | Checks the introduction of libraries and third party components with known vulnerabilities. |
 [ListLastElementCheck](check/list_last_element_check.md#listlastelementcheck) | [Styling](styling_checks.md#styling-checks) | .java | Finds calls like `list.get(list.size() - 1)` or `list.remove(list.size() - 1)` (use `list.getLast()` or `list.removeLast()` instead). |
 ListStylingCheck | [Styling](styling_checks.md#styling-checks) | .list | Applies rules to enforce consistency in code style. |
 [ListUtilCheck](check/list_util_check.md#listutilcheck) | [Styling](styling_checks.md#styling-checks) | .java, .jsp, .jspf, .jspx, .tag, .tpl, or .vm | Checks for utilization of class `ListUtil`. |

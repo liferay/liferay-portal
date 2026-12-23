@@ -116,7 +116,6 @@ Checks are configured in the following files:
    - [.gitrepo or ci-merge](src/main/resources/documentation/ci_merge_and_git_repo_source_processor_checks.md#checks-for-gitrepo-or-cimerge)
    - [.gotmpl, .tpl, .yaml, or .yml](src/main/resources/documentation/yml_source_processor_checks.md#checks-for-gotmpl-tpl-yaml-or-yml)
    - [.gradle](src/main/resources/documentation/gradle_source_processor_checks.md#checks-for-gradle)
-   - [.gradle, .json, .properties, or .xml](src/main/resources/documentation/library_source_processor_checks.md#checks-for-gradle-json-properties-or-xml)
    - [.groovy](src/main/resources/documentation/groovy_source_processor_checks.md#checks-for-groovy)
    - [.hcl or .tf](src/main/resources/documentation/tf_source_processor_checks.md#checks-for-hcl-or-tf)
    - [.html or .path](src/main/resources/documentation/html_source_processor_checks.md#checks-for-html-or-path)
