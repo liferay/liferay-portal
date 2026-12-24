@@ -150,6 +150,7 @@ public class OAuthClientEntryServiceTest {
 				Collections.singletonList(_oAuthClientEntry),
 				_oAuthClientEntryService.getCompanyOAuthClientEntries(
 					_company.getCompanyId(), 0, 1));
+
 			Assert.assertEquals(
 				1,
 				_oAuthClientEntryService.getCompanyOAuthClientEntriesCount(
