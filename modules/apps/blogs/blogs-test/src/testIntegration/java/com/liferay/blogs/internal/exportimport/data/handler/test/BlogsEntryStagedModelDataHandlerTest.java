@@ -6,12 +6,16 @@
 package com.liferay.blogs.internal.exportimport.data.handler.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.display.page.constants.AssetDisplayPageConstants;
+import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
+import com.liferay.asset.display.page.service.AssetDisplayPageEntryLocalService;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
+import com.liferay.blogs.constants.BlogsPortletKeys;
 import com.liferay.blogs.model.BlogsEntry;
 import com.liferay.blogs.service.BlogsEntryLocalServiceUtil;
 import com.liferay.blogs.test.util.BlogsTestUtil;
@@ -22,8 +26,11 @@ import com.liferay.friendly.url.model.FriendlyURLEntry;
 import com.liferay.friendly.url.service.FriendlyURLEntryLocalService;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -40,6 +47,9 @@ import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
@@ -60,6 +70,11 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceRegistration;
+
 /**
  * @author Zsolt Berentey
  * @author Roberto Díaz
@@ -74,6 +89,62 @@ public class BlogsEntryStagedModelDataHandlerTest
 		new AggregateTestRule(
 			new LiferayIntegrationTestRule(),
 			PermissionCheckerMethodTestRule.INSTANCE);
+
+	@Test
+	public void testImportedAssetDisplayPageEntry() throws Exception {
+		BlogsEntry blogsEntry = (BlogsEntry)addStagedModel(
+			stagingGroup, addDependentStagedModelsMap(stagingGroup));
+
+		AssetDisplayPageEntry assetDisplayPageEntry =
+			_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+				TestPropsValues.getUserId(), stagingGroup.getGroupId(),
+				_portal.getClassNameId(BlogsEntry.class.getName()),
+				blogsEntry.getEntryId(), 0, AssetDisplayPageConstants.TYPE_NONE,
+				ServiceContextTestUtil.getServiceContext(
+					stagingGroup.getGroupId()));
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			BlogsEntryStagedModelDataHandlerTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		ServiceRegistration<?> serviceRegistration =
+			bundleContext.registerService(
+				ModelListener.class, new AssetDisplayPageEntryModelListener(),
+				null);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.asset.display.page.internal.exportimport.data." +
+					"handler.AssetDisplayPageStagedModelDataHandler",
+				LoggerTestUtil.WARN)) {
+
+			initExport();
+
+			portletDataContext.setPortletId(BlogsPortletKeys.BLOGS);
+
+			StagedModelDataHandlerUtil.exportStagedModel(
+				portletDataContext, blogsEntry);
+
+			importStagedModel(blogsEntry);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to add asset display page", logEntry.getMessage());
+		}
+		finally {
+			serviceRegistration.unregister();
+		}
+
+		assetDisplayPageEntry =
+			_assetDisplayPageEntryLocalService.getAssetDisplayPageEntry(
+				assetDisplayPageEntry.getAssetDisplayPageEntryId());
+
+		Assert.assertEquals(
+			blogsEntry.getEntryId(), assetDisplayPageEntry.getClassPK());
+	}
 
 	@Test
 	public void testImportedCoverImage() throws Exception {
@@ -755,6 +826,10 @@ public class BlogsEntryStagedModelDataHandlerTest
 	private AssetCategoryLocalService _assetCategoryLocalService;
 
 	@Inject
+	private AssetDisplayPageEntryLocalService
+		_assetDisplayPageEntryLocalService;
+
+	@Inject
 	private AssetEntryLocalService _assetEntryLocalService;
 
 	@Inject
@@ -768,5 +843,17 @@ public class BlogsEntryStagedModelDataHandlerTest
 
 	@Inject
 	private RatingsEntryLocalService _ratingsEntryLocalService;
+
+	private class AssetDisplayPageEntryModelListener
+		extends BaseModelListener<AssetDisplayPageEntry> {
+
+		@Override
+		public void onBeforeCreate(AssetDisplayPageEntry assetDisplayPageEntry)
+			throws ModelListenerException {
+
+			throw new ModelListenerException();
+		}
+
+	}
 
 }

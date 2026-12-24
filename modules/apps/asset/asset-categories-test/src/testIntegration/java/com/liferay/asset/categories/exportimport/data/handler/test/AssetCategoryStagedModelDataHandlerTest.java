@@ -6,6 +6,9 @@
 package com.liferay.asset.categories.exportimport.data.handler.test;
 
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
+import com.liferay.asset.display.page.constants.AssetDisplayPageConstants;
+import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
+import com.liferay.asset.display.page.service.AssetDisplayPageEntryLocalService;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetVocabulary;
@@ -13,14 +16,22 @@ import com.liferay.asset.kernel.service.AssetCategoryLocalServiceUtil;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalServiceUtil;
 import com.liferay.asset.test.util.AssetTestUtil;
 import com.liferay.exportimport.test.util.lar.BaseStagedModelDataHandlerTestCase;
+import com.liferay.portal.kernel.exception.ModelListenerException;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.portal.kernel.model.StagedModel;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
+import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 
 import java.util.Collections;
@@ -35,6 +46,11 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceRegistration;
+
 /**
  * @author Máté Thurzó
  */
@@ -46,6 +62,56 @@ public class AssetCategoryStagedModelDataHandlerTest
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
+
+	@Test
+	public void testImportAssetDisplayPageEntry() throws Exception {
+		AssetCategory assetCategory = (AssetCategory)addStagedModel(
+			stagingGroup, addDependentStagedModelsMap(stagingGroup));
+
+		AssetDisplayPageEntry assetDisplayPageEntry =
+			_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+				TestPropsValues.getUserId(), stagingGroup.getGroupId(),
+				_portal.getClassNameId(AssetCategory.class),
+				assetCategory.getCategoryId(), 0,
+				AssetDisplayPageConstants.TYPE_NONE,
+				ServiceContextTestUtil.getServiceContext(
+					stagingGroup.getGroupId()));
+
+		Bundle bundle = FrameworkUtil.getBundle(
+			AssetCategoryStagedModelDataHandlerTest.class);
+
+		BundleContext bundleContext = bundle.getBundleContext();
+
+		ServiceRegistration<?> serviceRegistration =
+			bundleContext.registerService(
+				ModelListener.class, new AssetDisplayPageEntryModelListener(),
+				null);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.asset.display.page.internal.exportimport.data." +
+					"handler.AssetDisplayPageStagedModelDataHandler",
+				LoggerTestUtil.WARN)) {
+
+			exportImportStagedModel(assetCategory);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to add asset display page", logEntry.getMessage());
+		}
+		finally {
+			serviceRegistration.unregister();
+		}
+
+		assetDisplayPageEntry =
+			_assetDisplayPageEntryLocalService.getAssetDisplayPageEntry(
+				assetDisplayPageEntry.getAssetDisplayPageEntryId());
+
+		Assert.assertEquals(
+			assetCategory.getCategoryId(), assetDisplayPageEntry.getClassPK());
+	}
 
 	@Test
 	public void testImportStagedModelWithSameNameAndExternalReferenceCode()
@@ -222,6 +288,25 @@ public class AssetCategoryStagedModelDataHandlerTest
 		Assert.assertEquals(category.getTitle(), importedCategory.getTitle());
 		Assert.assertEquals(
 			category.getDescription(), importedCategory.getDescription());
+	}
+
+	@Inject
+	private AssetDisplayPageEntryLocalService
+		_assetDisplayPageEntryLocalService;
+
+	@Inject
+	private Portal _portal;
+
+	private class AssetDisplayPageEntryModelListener
+		extends BaseModelListener<AssetDisplayPageEntry> {
+
+		@Override
+		public void onBeforeCreate(AssetDisplayPageEntry assetDisplayPageEntry)
+			throws ModelListenerException {
+
+			throw new ModelListenerException();
+		}
+
 	}
 
 }
