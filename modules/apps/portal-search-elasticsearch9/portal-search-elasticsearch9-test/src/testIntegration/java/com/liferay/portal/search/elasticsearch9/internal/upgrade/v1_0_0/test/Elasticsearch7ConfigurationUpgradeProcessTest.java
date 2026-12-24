@@ -96,8 +96,8 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 			).build());
 
 		configuration = _configurationAdmin.getFactoryConfiguration(
-			_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION, _CONNECTION_ID,
-			StringPool.QUESTION);
+			_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION,
+			_CONNECTION_ID, StringPool.QUESTION);
 
 		configuration.update(
 			HashMapDictionaryBuilder.<String, Object>put(
@@ -186,7 +186,8 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 		Assert.assertNull(
 			_configurationAdmin.listConfigurations(
 				"(service.factoryPid=" +
-					_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION + ")"));
+					_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION +
+						")"));
 
 		upgradeProcess.upgrade();
 
