@@ -422,7 +422,6 @@ public class AssetCategoryStagedModelDataHandler
 
 			long assetDisplayPageEntryId = MapUtil.getLong(
 				assetDisplayPageEntries,
-				assetDisplayPageEntry.getAssetDisplayPageEntryId(),
 				assetDisplayPageEntry.getAssetDisplayPageEntryId());
 
 			AssetDisplayPageEntry existingAssetDisplayPageEntry =
