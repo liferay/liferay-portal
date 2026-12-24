@@ -595,9 +595,11 @@ public class JournalArticleLocalServiceImpl
 			serviceContext.getAssetLinkEntryIds(),
 			serviceContext.getAssetPriority());
 
-		_assetDisplayPageEntryFormProcessor.process(
-			JournalArticle.class.getName(), article.getResourcePrimKey(),
-			serviceContext);
+		if (!ExportImportThreadLocal.isImportInProcess()) {
+			_assetDisplayPageEntryFormProcessor.process(
+				JournalArticle.class.getName(), article.getResourcePrimKey(),
+				serviceContext);
+		}
 
 		// Dynamic data mapping
 
@@ -4437,9 +4439,11 @@ public class JournalArticleLocalServiceImpl
 				serviceContext.getAssetLinkEntryIds(),
 				serviceContext.getAssetPriority());
 
-			_assetDisplayPageEntryFormProcessor.process(
-				JournalArticle.class.getName(), article.getResourcePrimKey(),
-				serviceContext);
+			if (!ExportImportThreadLocal.isImportInProcess()) {
+				_assetDisplayPageEntryFormProcessor.process(
+					JournalArticle.class.getName(),
+					article.getResourcePrimKey(), serviceContext);
+			}
 		}
 
 		// Dynamic data mapping

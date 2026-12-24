@@ -1461,6 +1461,13 @@ public class JournalArticleStagedModelDataHandler
 		articleNewPrimaryKeys.put(
 			article.getResourcePrimKey(), importedArticle.getResourcePrimKey());
 
+		if (assetDisplayPageEntryElements.isEmpty()) {
+			_assetDisplayPageEntryLocalService.deleteAssetDisplayPageEntry(
+				importedArticle.getGroupId(),
+				_portal.getClassNameId(JournalArticle.class),
+				importedArticle.getResourcePrimKey());
+		}
+
 		for (Element assetDisplayPageEntryElement :
 				assetDisplayPageEntryElements) {
 
@@ -1479,7 +1486,6 @@ public class JournalArticleStagedModelDataHandler
 
 			long assetDisplayPageEntryId = MapUtil.getLong(
 				assetDisplayPageEntries,
-				assetDisplayPageEntry.getAssetDisplayPageEntryId(),
 				assetDisplayPageEntry.getAssetDisplayPageEntryId());
 
 			AssetDisplayPageEntry existingAssetDisplayPageEntry =
