@@ -49,6 +49,7 @@ import com.liferay.dynamic.data.mapping.storage.Fields;
 import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMTemplateTestUtil;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.kernel.service.StagingLocalService;
 import com.liferay.friendly.url.exception.FriendlyURLLocalizationUrlTitleException;
 import com.liferay.journal.constants.JournalArticleConstants;
@@ -335,8 +336,7 @@ public class JournalArticleLocalServiceTest {
 
 		JSONObject itemSelectorJSONObject = _addDocumentLibraryFieldValue(
 			JSONUtil.put(
-				"classNameId",
-				PortalUtil.getClassNameId(FileEntry.class.getName())
+				"classNameId", PortalUtil.getClassNameId(FileEntry.class)
 			).put(
 				"extension", fileEntry.getExtension()
 			).put(
@@ -392,7 +392,7 @@ public class JournalArticleLocalServiceTest {
 			headlessJSONObject.toMap(), itemSelectorJSONObject.toMap());
 
 		Assert.assertEquals(
-			PortalUtil.getClassNameId(FileEntry.class.getName()),
+			PortalUtil.getClassNameId(FileEntry.class),
 			itemSelectorJSONObject.getLong("classNameId"));
 		Assert.assertEquals(
 			fileEntry.getFileEntryId(),
@@ -1939,13 +1939,13 @@ public class JournalArticleLocalServiceTest {
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
 			DisplayPageTemplateTestUtil.addDisplayPageTemplate(
 				_group.getGroupId(),
-				_portal.getClassNameId(JournalArticle.class.getName()),
+				_portal.getClassNameId(JournalArticle.class),
 				journalArticle.getDDMStructureKey(), true,
 				WorkflowConstants.STATUS_APPROVED);
 
 		_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
 			journalArticle.getUserId(), _group.getGroupId(),
-			_portal.getClassNameId(JournalArticle.class.getName()),
+			_portal.getClassNameId(JournalArticle.class),
 			journalArticle.getResourcePrimKey(),
 			layoutPageTemplateEntry.getLayoutPageTemplateEntryId(),
 			AssetDisplayPageConstants.TYPE_DEFAULT,
@@ -2817,7 +2817,7 @@ public class JournalArticleLocalServiceTest {
 
 		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
 			_portal.getSiteGroupId(_group.getGroupId()),
-			_portal.getClassNameId(JournalArticle.class.getName()),
+			_portal.getClassNameId(JournalArticle.class),
 			dataDefinition.getDataDefinitionKey(), true);
 
 		JournalArticle journalArticle = _journalArticleLocalService.addArticle(
@@ -2891,7 +2891,7 @@ public class JournalArticleLocalServiceTest {
 
 		DDMStructure ddmStructure = _ddmStructureLocalService.getStructure(
 			_portal.getSiteGroupId(_group.getGroupId()),
-			_portal.getClassNameId(JournalArticle.class.getName()),
+			_portal.getClassNameId(JournalArticle.class),
 			dataDefinition.getDataDefinitionKey(), true);
 
 		JournalArticle journalArticle = _journalArticleLocalService.addArticle(
@@ -3196,6 +3196,57 @@ public class JournalArticleLocalServiceTest {
 		JournalTestUtil.updateArticle(
 			journalArticle, RandomTestUtil.randomString(),
 			journalArticle.getContent(), true, true, serviceContext);
+	}
+
+	@Test
+	@TestInfo("LPD-123106")
+	public void testUpdateArticleWithDisplayPageType() throws Exception {
+		long classNameId = _portal.getClassNameId(JournalArticle.class);
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			_group.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId());
+
+		_assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(
+			TestPropsValues.getUserId(), _group.getGroupId(), classNameId,
+			journalArticle.getResourcePrimKey(), 0,
+			AssetDisplayPageConstants.TYPE_SPECIFIC, serviceContext);
+
+		// Import
+
+		boolean portletImportInProcess =
+			ExportImportThreadLocal.isPortletImportInProcess();
+
+		try {
+			ExportImportThreadLocal.setPortletImportInProcess(true);
+
+			journalArticle = JournalTestUtil.updateArticle(
+				journalArticle, RandomTestUtil.randomString(),
+				journalArticle.getContent(), false, true, serviceContext);
+		}
+		finally {
+			ExportImportThreadLocal.setPortletImportInProcess(
+				portletImportInProcess);
+		}
+
+		Assert.assertNotNull(
+			_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
+				_group.getGroupId(), classNameId,
+				journalArticle.getResourcePrimKey()));
+
+		// Default
+
+		JournalTestUtil.updateArticle(
+			journalArticle, RandomTestUtil.randomString(),
+			journalArticle.getContent(), false, true, serviceContext);
+
+		Assert.assertNull(
+			_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
+				_group.getGroupId(), classNameId,
+				journalArticle.getResourcePrimKey()));
 	}
 
 	@Test
