@@ -76,6 +76,7 @@ import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
@@ -91,6 +92,8 @@ import jakarta.portlet.PortletPreferences;
 import java.io.InputStream;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -283,7 +286,7 @@ public class JournalArticleStagedModelDataHandlerTest
 	}
 
 	@Test
-	@TestInfo("LPD-123106")
+	@TestInfo({"LPD-21420", "LPD-123106"})
 	public void testArticleWithAssetDisplayPageEntry() throws Exception {
 		JournalArticle journalArticle = JournalTestUtil.addArticle(
 			stagingGroup.getGroupId(),
@@ -383,6 +386,22 @@ public class JournalArticleStagedModelDataHandlerTest
 
 		Assert.assertNotNull(_fetchLiveAssetDisplayPageEntry(journalArticle));
 
+		// Asset display page entry modified before the date range
+
+		assetDisplayPageEntry.setModifiedDate(new Date(0));
+
+		assetDisplayPageEntry =
+			_assetDisplayPageEntryLocalService.updateAssetDisplayPageEntry(
+				assetDisplayPageEntry);
+
+		_publishArticles(
+			Collections.singletonMap(
+				"_journal_referenced-content-behavior",
+				new String[] {"include-if-modified"}),
+			journalArticle);
+
+		Assert.assertNotNull(_fetchLiveAssetDisplayPageEntry(journalArticle));
+
 		// Import the version before the latest one last
 
 		JournalArticle updatedJournalArticle = JournalTestUtil.updateArticle(
@@ -390,7 +409,8 @@ public class JournalArticleStagedModelDataHandlerTest
 
 		JournalTestUtil.updateArticle(updatedJournalArticle);
 
-		_publishArticles(journalArticle, updatedJournalArticle);
+		_publishArticles(
+			Collections.emptyMap(), journalArticle, updatedJournalArticle);
 
 		Assert.assertNotNull(_fetchLiveAssetDisplayPageEntry(journalArticle));
 
@@ -1357,13 +1377,17 @@ public class JournalArticleStagedModelDataHandlerTest
 	}
 
 	private void _publishArticle(JournalArticle article) throws Exception {
-		_publishArticles(article);
+		_publishArticles(Collections.emptyMap(), article);
 	}
 
-	private void _publishArticles(JournalArticle... journalArticles)
+	private void _publishArticles(
+			Map<String, String[]> parameterMap,
+			JournalArticle... journalArticles)
 		throws Exception {
 
 		initExport();
+
+		MapUtil.merge(parameterMap, portletDataContext.getParameterMap());
 
 		portletDataContext.setPortletId(JournalPortletKeys.JOURNAL);
 
