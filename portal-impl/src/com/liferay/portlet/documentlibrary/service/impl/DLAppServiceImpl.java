@@ -3553,6 +3553,11 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 				folders.offer(new Folder[] {srcSubfolder, destSubfolder});
 			}
 
+			_copyResourcePermissions(
+				DLFolder.class.getName(), curSourceFolder.getRepositoryId(),
+				curSourceFolder, curTargetFolder.getRepositoryId(),
+				curTargetFolder);
+
 			Folder[] next = folders.poll();
 
 			if (next == null) {
@@ -3562,10 +3567,6 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 			curSourceFolder = next[0];
 			curTargetFolder = next[1];
 		}
-
-		_copyResourcePermissions(
-			DLFolder.class.getName(), sourceFolder.getRepositoryId(),
-			sourceFolder, targetFolder.getRepositoryId(), targetFolder);
 
 		TransactionCallbackUtil.registerCommitCallback(
 			() -> {
