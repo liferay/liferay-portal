@@ -92,11 +92,13 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 		String variableName = _getEmptyCheckVariableName(
 			literalIfDetailAST.findFirstToken(TokenTypes.EXPR));
 
-		if ((variableName != null) &&
-			variableName.equals(_getLoopVariableName(literalForDetailAST))) {
+		if ((variableName == null) ||
+			!variableName.equals(_getLoopVariableName(literalForDetailAST))) {
 
-			log(literalIfDetailAST, _MSG_REDUNDANT_LOOP_GUARD, variableName);
+			return;
 		}
+
+		log(literalIfDetailAST, _MSG_REDUNDANT_LOOP_GUARD, variableName);
 	}
 
 	private DetailAST _getBlockOwnerDetailAST(DetailAST detailAST) {
