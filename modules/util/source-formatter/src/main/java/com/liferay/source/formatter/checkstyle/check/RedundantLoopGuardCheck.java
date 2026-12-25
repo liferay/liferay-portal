@@ -49,10 +49,7 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 			return;
 		}
 
-		DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
-
-		if ((nextSiblingDetailAST.getType() != TokenTypes.LITERAL_FOR) ||
-			!TokenUtil.isOfType(
+		if (!TokenUtil.isOfType(
 				firstChildDetailAST, TokenTypes.LITERAL_CONTINUE,
 				TokenTypes.LITERAL_RETURN) ||
 			(firstChildDetailAST.getChildCount() != 1) ||
@@ -61,24 +58,30 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 			return;
 		}
 
-		DetailAST blockOwnerDetailAST = _getBlockOwnerDetailAST(
+		DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
+
+		if (nextSiblingDetailAST.getType() != TokenTypes.LITERAL_FOR) {
+			return;
+		}
+
+		DetailAST lastStatementOwnerDetailAST = _getLastStatementOwnerDetailAST(
 			nextSiblingDetailAST);
 
-		if (blockOwnerDetailAST == null) {
+		if (lastStatementOwnerDetailAST == null) {
 			return;
 		}
 
 		if (firstChildDetailAST.getType() == TokenTypes.LITERAL_CONTINUE) {
 			if (!TokenUtil.isOfType(
-					blockOwnerDetailAST, TokenTypes.LITERAL_DO,
+					lastStatementOwnerDetailAST, TokenTypes.LITERAL_DO,
 					TokenTypes.LITERAL_FOR, TokenTypes.LITERAL_WHILE)) {
 
 				return;
 			}
 		}
 		else if (!TokenUtil.isOfType(
-					blockOwnerDetailAST, TokenTypes.CTOR_DEF, TokenTypes.LAMBDA,
-					TokenTypes.METHOD_DEF)) {
+					lastStatementOwnerDetailAST, TokenTypes.CTOR_DEF,
+					TokenTypes.LAMBDA, TokenTypes.METHOD_DEF)) {
 
 			return;
 		}
@@ -101,7 +104,36 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 		log(literalIfDetailAST, _MSG_REDUNDANT_LOOP_GUARD, variableName);
 	}
 
-	private DetailAST _getBlockOwnerDetailAST(DetailAST detailAST) {
+	private String _getEmptyCheckVariableName(DetailAST exprDetailAST) {
+		DetailAST firstChildDetailAST = exprDetailAST.getFirstChild();
+
+		if (firstChildDetailAST.getType() == TokenTypes.LNOT) {
+			firstChildDetailAST = firstChildDetailAST.getFirstChild();
+		}
+
+		if (firstChildDetailAST.getType() == TokenTypes.METHOD_CALL) {
+			return _getVariableName(firstChildDetailAST, "isEmpty");
+		}
+
+		if (!TokenUtil.isOfType(
+				firstChildDetailAST, TokenTypes.EQUAL, TokenTypes.GT,
+				TokenTypes.NOT_EQUAL)) {
+
+			return null;
+		}
+
+		DetailAST lastChildDetailAST = firstChildDetailAST.getLastChild();
+
+		if ((lastChildDetailAST.getType() != TokenTypes.NUM_INT) ||
+			!Objects.equals(lastChildDetailAST.getText(), "0")) {
+
+			return null;
+		}
+
+		return _getSizeVariableName(firstChildDetailAST.getFirstChild());
+	}
+
+	private DetailAST _getLastStatementOwnerDetailAST(DetailAST detailAST) {
 		while (true) {
 			DetailAST nextSiblingDetailAST = detailAST.getNextSibling();
 
@@ -148,35 +180,6 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 
 			detailAST = parentDetailAST;
 		}
-	}
-
-	private String _getEmptyCheckVariableName(DetailAST exprDetailAST) {
-		DetailAST firstChildDetailAST = exprDetailAST.getFirstChild();
-
-		if (firstChildDetailAST.getType() == TokenTypes.LNOT) {
-			firstChildDetailAST = firstChildDetailAST.getFirstChild();
-		}
-
-		if (firstChildDetailAST.getType() == TokenTypes.METHOD_CALL) {
-			return _getVariableName(firstChildDetailAST, "isEmpty");
-		}
-
-		if (!TokenUtil.isOfType(
-				firstChildDetailAST, TokenTypes.EQUAL, TokenTypes.GT,
-				TokenTypes.NOT_EQUAL)) {
-
-			return null;
-		}
-
-		DetailAST lastChildDetailAST = firstChildDetailAST.getLastChild();
-
-		if ((lastChildDetailAST.getType() != TokenTypes.NUM_INT) ||
-			!Objects.equals(lastChildDetailAST.getText(), "0")) {
-
-			return null;
-		}
-
-		return _getSizeVariableName(firstChildDetailAST.getFirstChild());
 	}
 
 	private String _getLoopVariableName(DetailAST literalForDetailAST) {
