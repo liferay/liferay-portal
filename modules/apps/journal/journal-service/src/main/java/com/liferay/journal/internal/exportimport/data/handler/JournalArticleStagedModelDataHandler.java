@@ -1461,7 +1461,13 @@ public class JournalArticleStagedModelDataHandler
 		articleNewPrimaryKeys.put(
 			article.getResourcePrimKey(), importedArticle.getResourcePrimKey());
 
-		if (assetDisplayPageEntryElements.isEmpty()) {
+		// A reference is present even when its data was not exported
+
+		List<Element> assetDisplayPageEntryReferenceElements =
+			portletDataContext.getReferenceElements(
+				article, AssetDisplayPageEntry.class);
+
+		if (assetDisplayPageEntryReferenceElements.isEmpty()) {
 			_assetDisplayPageEntryLocalService.deleteAssetDisplayPageEntry(
 				importedArticle.getGroupId(),
 				_portal.getClassNameId(JournalArticle.class),
