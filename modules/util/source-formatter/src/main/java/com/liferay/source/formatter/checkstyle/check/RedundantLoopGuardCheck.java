@@ -44,7 +44,7 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 		DetailAST firstChildDetailAST = slistDetailAST.getFirstChild();
 
 		if (firstChildDetailAST.getType() == TokenTypes.LITERAL_FOR) {
-			_checkLoopGuard(detailAST, firstChildDetailAST, false);
+			_checkLoopGuard(detailAST, firstChildDetailAST);
 
 			return;
 		}
@@ -83,15 +83,14 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 			return;
 		}
 
-		_checkLoopGuard(detailAST, nextSiblingDetailAST, true);
+		_checkLoopGuard(detailAST, nextSiblingDetailAST);
 	}
 
 	private void _checkLoopGuard(
-		DetailAST literalIfDetailAST, DetailAST literalForDetailAST,
-		boolean empty) {
+		DetailAST literalIfDetailAST, DetailAST literalForDetailAST) {
 
 		String variableName = _getEmptyCheckVariableName(
-			literalIfDetailAST.findFirstToken(TokenTypes.EXPR), empty);
+			literalIfDetailAST.findFirstToken(TokenTypes.EXPR));
 
 		if ((variableName != null) &&
 			variableName.equals(_getLoopVariableName(literalForDetailAST))) {
@@ -149,31 +148,22 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 		}
 	}
 
-	private String _getEmptyCheckVariableName(
-		DetailAST exprDetailAST, boolean empty) {
-
+	private String _getEmptyCheckVariableName(DetailAST exprDetailAST) {
 		DetailAST firstChildDetailAST = exprDetailAST.getFirstChild();
 
-		if (empty) {
-			if (firstChildDetailAST.getType() == TokenTypes.METHOD_CALL) {
-				return _getVariableName(firstChildDetailAST, "isEmpty");
-			}
-
-			if (firstChildDetailAST.getType() != TokenTypes.EQUAL) {
-				return null;
-			}
+		if (firstChildDetailAST.getType() == TokenTypes.LNOT) {
+			firstChildDetailAST = firstChildDetailAST.getFirstChild();
 		}
-		else {
-			if (firstChildDetailAST.getType() == TokenTypes.LNOT) {
-				return _getVariableName(
-					firstChildDetailAST.getFirstChild(), "isEmpty");
-			}
 
-			if (!TokenUtil.isOfType(
-					firstChildDetailAST, TokenTypes.GT, TokenTypes.NOT_EQUAL)) {
+		if (firstChildDetailAST.getType() == TokenTypes.METHOD_CALL) {
+			return _getVariableName(firstChildDetailAST, "isEmpty");
+		}
 
-				return null;
-			}
+		if (!TokenUtil.isOfType(
+				firstChildDetailAST, TokenTypes.EQUAL, TokenTypes.GT,
+				TokenTypes.NOT_EQUAL)) {
+
+			return null;
 		}
 
 		DetailAST lastChildDetailAST = firstChildDetailAST.getLastChild();
