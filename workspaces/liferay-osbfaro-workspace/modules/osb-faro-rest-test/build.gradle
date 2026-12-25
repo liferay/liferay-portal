@@ -4,7 +4,7 @@ dependencies {
 	testIntegrationImplementation group: "com.fasterxml.jackson.core", name: "jackson-databind", version: "2.18.12"
 	testIntegrationImplementation group: "com.liferay", name: "com.liferay.arquillian.extension.junit.bridge", version: "1.0.21"
 	testIntegrationImplementation group: "com.liferay.portal", name: "com.liferay.portal.test", version: "32.6.2"
-	testIntegrationImplementation group: "com.liferay.portal", name: "release.dxp.api", version: "2026.q3.2"
+	testIntegrationImplementation group: "com.liferay.portal", name: "release.dxp.api", version: "2026.q3.11"
 	testIntegrationImplementation group: "junit", name: "junit", version: "4.13.1"
 	testIntegrationImplementation group: "org.apache.logging.log4j", name: "log4j-api", version: "2.20.0"
 	testIntegrationImplementation group: "org.apache.logging.log4j", name: "log4j-core", version: "2.20.0"
