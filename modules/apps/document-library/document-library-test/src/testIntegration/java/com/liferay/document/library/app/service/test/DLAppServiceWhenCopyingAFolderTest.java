@@ -575,6 +575,15 @@ public class DLAppServiceWhenCopyingAFolderTest extends BaseDLAppTestCase {
 		Assert.assertEquals(actionIdsMaps, _getActionIdsMaps(targetFolder));
 
 		Assert.assertEquals(
+			actionIdsMaps.subList(0, 2),
+			_getActionIdsMaps(
+				dlAppService.copyFolder(
+					group.getGroupId(), sourceFolder.getFolderId(),
+					DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+					RandomTestUtil.randomString(), StringPool.BLANK,
+					serviceContext)));
+
+		Assert.assertEquals(
 			actionIdsMaps,
 			_getActionIdsMaps(
 				dlAppService.moveFolder(
