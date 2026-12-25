@@ -56,6 +56,7 @@ import com.liferay.portal.kernel.repository.model.FileShortcut;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.repository.model.RepositoryEntry;
+import com.liferay.portal.kernel.repository.model.RepositoryModel;
 import com.liferay.portal.kernel.search.Hits;
 import com.liferay.portal.kernel.search.Query;
 import com.liferay.portal.kernel.search.SearchContext;
@@ -804,10 +805,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 			fileShortcut.getToFileEntryId(), serviceContext);
 
 		_copyResourcePermissions(
-			fileShortcut.getCompanyId(), DLFileShortcut.class.getName(),
-			fileShortcut.getRepositoryId(), fileShortcut.getFileShortcutId(),
-			targetFileShortcut.getRepositoryId(),
-			targetFileShortcut.getFileShortcutId());
+			DLFileShortcut.class.getName(), fileShortcut.getRepositoryId(),
+			fileShortcut, targetFileShortcut.getRepositoryId(),
+			targetFileShortcut);
 
 		return targetFileShortcut;
 	}
@@ -3440,10 +3440,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		}
 
 		_copyResourcePermissions(
-			fileEntry.getCompanyId(), DLFileEntry.class.getName(),
-			fileEntry.getRepositoryId(), fileEntry.getFileEntryId(),
-			targetFileEntry.getRepositoryId(),
-			targetFileEntry.getFileEntryId());
+			DLFileEntry.class.getName(), fileEntry.getRepositoryId(), fileEntry,
+			targetFileEntry.getRepositoryId(), targetFileEntry);
 
 		return targetFileEntry;
 	}
@@ -3560,9 +3558,8 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		}
 
 		_copyResourcePermissions(
-			sourceFolder.getCompanyId(), DLFolder.class.getName(),
-			sourceFolder.getRepositoryId(), sourceFolder.getFolderId(),
-			targetFolder.getRepositoryId(), targetFolder.getFolderId());
+			DLFolder.class.getName(), sourceFolder.getRepositoryId(),
+			sourceFolder, targetFolder.getRepositoryId(), targetFolder);
 
 		TransactionCallbackUtil.registerCommitCallback(
 			() -> {
@@ -3633,9 +3630,16 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 				if (targetFolder.isSupportsShortcuts()) {
 					FileShortcut fileShortcut = (FileShortcut)repositoryEntry;
 
-					toRepository.addFileShortcut(
-						null, getUserId(), targetFolder.getFolderId(),
-						fileShortcut.getToFileEntryId(), serviceContext);
+					FileShortcut targetFileShortcut =
+						toRepository.addFileShortcut(
+							null, getUserId(), targetFolder.getFolderId(),
+							fileShortcut.getToFileEntryId(), serviceContext);
+
+					_copyResourcePermissions(
+						DLFileShortcut.class.getName(),
+						fileShortcut.getRepositoryId(), fileShortcut,
+						targetFileShortcut.getRepositoryId(),
+						targetFileShortcut);
 				}
 			}
 			else if (repositoryEntry instanceof Folder) {
@@ -3666,6 +3670,10 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 					fileEntryTypeIds, groupIds, move, serviceContext);
 			}
 		}
+
+		_copyResourcePermissions(
+			DLFolder.class.getName(), sourceFolder.getRepositoryId(),
+			sourceFolder, targetFolder.getRepositoryId(), targetFolder);
 	}
 
 	protected void deleteFileEntry(
@@ -3779,9 +3787,9 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 	}
 
 	private void _copyResourcePermissions(
-			long companyId, String className, long sourceRepositoryId,
-			long sourceResourcePrimKey, long targetRepositoryId,
-			long targetResourcePrimKey)
+			String className, long sourceRepositoryId,
+			RepositoryModel<?> sourceRepositoryModel, long targetRepositoryId,
+			RepositoryModel<?> targetRepositoryModel)
 		throws PortalException {
 
 		if (RepositoryUtil.isExternalRepository(sourceRepositoryId) ||
@@ -3790,13 +3798,17 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 			return;
 		}
 
+		long companyId = sourceRepositoryModel.getCompanyId();
+		long targetPrimaryKey = targetRepositoryModel.getPrimaryKey();
+
 		for (int scope : ResourceConstants.SCOPES) {
 			_resourcePermissionLocalService.deleteResourcePermissions(
-				companyId, className, scope, targetResourcePrimKey);
+				companyId, className, scope, targetPrimaryKey);
 		}
 
 		_resourcePermissionLocalService.copyModelResourcePermissions(
-			companyId, className, sourceResourcePrimKey, targetResourcePrimKey);
+			companyId, className, sourceRepositoryModel.getPrimaryKey(),
+			targetPrimaryKey);
 	}
 
 	private long[] _getAssetCategoryIds(
