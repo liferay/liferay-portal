@@ -16,6 +16,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.FileVersion;
 import com.liferay.portal.kernel.security.auth.GuestOrUserUtil;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -59,6 +60,9 @@ public class DLAppServiceImplTest {
 		ReflectionTestUtil.setFieldValue(
 			_dlAppServiceImpl, "_resourcePermissionLocalService",
 			_resourcePermissionLocalService);
+		ReflectionTestUtil.setFieldValue(
+			_dlAppServiceImpl, "_roleLocalService",
+			Mockito.mock(RoleLocalService.class));
 	}
 
 	@After
