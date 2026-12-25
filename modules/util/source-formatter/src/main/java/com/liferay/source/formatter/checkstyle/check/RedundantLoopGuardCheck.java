@@ -52,8 +52,7 @@ public class RedundantLoopGuardCheck extends BaseCheck {
 		if (!TokenUtil.isOfType(
 				firstChildDetailAST, TokenTypes.LITERAL_CONTINUE,
 				TokenTypes.LITERAL_RETURN) ||
-			(firstChildDetailAST.getChildCount() != 1) ||
-			(getHiddenBefore(firstChildDetailAST) != null)) {
+			(firstChildDetailAST.getChildCount() != 1)) {
 
 			return;
 		}
