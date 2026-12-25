@@ -47,6 +47,9 @@ import com.liferay.portal.kernel.lock.LockManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ResourceConstants;
+import com.liferay.portal.kernel.model.ResourcePermission;
+import com.liferay.portal.kernel.model.Role;
+import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.repository.InvalidRepositoryIdException;
 import com.liferay.portal.kernel.repository.Repository;
 import com.liferay.portal.kernel.repository.RepositoryException;
@@ -68,8 +71,11 @@ import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermi
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermissionUtil;
 import com.liferay.portal.kernel.security.permission.resource.PortletResourcePermission;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
+import com.liferay.portal.kernel.service.RoleLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.persistence.RepositoryPersistence;
+import com.liferay.portal.kernel.service.persistence.ResourcePermissionPersistence;
+import com.liferay.portal.kernel.service.persistence.RolePersistence;
 import com.liferay.portal.kernel.transaction.Propagation;
 import com.liferay.portal.kernel.transaction.TransactionCallbackUtil;
 import com.liferay.portal.kernel.transaction.Transactional;
@@ -3809,6 +3815,34 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		_resourcePermissionLocalService.copyModelResourcePermissions(
 			companyId, className, sourceRepositoryModel.getPrimaryKey(),
 			targetPrimaryKey);
+
+		Role sourceRole = _roleLocalService.getDefaultGroupRole(
+			sourceRepositoryModel.getGroupId());
+		Role targetRole = _roleLocalService.getDefaultGroupRole(
+			targetRepositoryModel.getGroupId());
+
+		if (Objects.equals(sourceRole, targetRole)) {
+			return;
+		}
+
+		Role assetLibraryMemberRole = _rolePersistence.fetchByC_N(
+			companyId, "Asset Library Member");
+
+		if (assetLibraryMemberRole == null) {
+			return;
+		}
+
+		if (Objects.equals(targetRole.getName(), RoleConstants.USER)) {
+			targetRole = assetLibraryMemberRole;
+		}
+		else {
+			_moveResourcePermission(
+				className, targetPrimaryKey, assetLibraryMemberRole,
+				targetRole);
+		}
+
+		_moveResourcePermission(
+			className, targetPrimaryKey, sourceRole, targetRole);
 	}
 
 	private long[] _getAssetCategoryIds(
@@ -3893,6 +3927,48 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 		}
 
 		return false;
+	}
+
+	private void _moveResourcePermission(
+		String className, long primaryKey, Role sourceRole, Role targetRole) {
+
+		ResourcePermission sourceResourcePermission =
+			_resourcePermissionPersistence.fetchByC_N_S_P_R(
+				sourceRole.getCompanyId(), className,
+				ResourceConstants.SCOPE_INDIVIDUAL, String.valueOf(primaryKey),
+				sourceRole.getRoleId());
+
+		if (sourceResourcePermission == null) {
+			return;
+		}
+
+		ResourcePermission targetResourcePermission =
+			_resourcePermissionPersistence.fetchByC_N_S_P_R(
+				targetRole.getCompanyId(), className,
+				ResourceConstants.SCOPE_INDIVIDUAL, String.valueOf(primaryKey),
+				targetRole.getRoleId());
+
+		if (targetResourcePermission != null) {
+			targetResourcePermission.setActionIds(
+				sourceResourcePermission.getActionIds() |
+				targetResourcePermission.getActionIds());
+			targetResourcePermission.setViewActionId(
+				sourceResourcePermission.isViewActionId() ||
+				targetResourcePermission.isViewActionId());
+
+			_resourcePermissionLocalService.updateResourcePermission(
+				targetResourcePermission);
+
+			_resourcePermissionLocalService.deleteResourcePermission(
+				sourceResourcePermission);
+
+			return;
+		}
+
+		sourceResourcePermission.setRoleId(targetRole.getRoleId());
+
+		_resourcePermissionLocalService.updateResourcePermission(
+			sourceResourcePermission);
 	}
 
 	private void _populateServiceContext(
@@ -3980,5 +4056,14 @@ public class DLAppServiceImpl extends DLAppServiceBaseImpl {
 
 	@BeanReference(type = ResourcePermissionLocalService.class)
 	private ResourcePermissionLocalService _resourcePermissionLocalService;
+
+	@BeanReference(type = ResourcePermissionPersistence.class)
+	private ResourcePermissionPersistence _resourcePermissionPersistence;
+
+	@BeanReference(type = RoleLocalService.class)
+	private RoleLocalService _roleLocalService;
+
+	@BeanReference(type = RolePersistence.class)
+	private RolePersistence _rolePersistence;
 
 }
