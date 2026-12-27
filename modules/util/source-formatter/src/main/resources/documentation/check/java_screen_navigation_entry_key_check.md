@@ -34,12 +34,9 @@ public class FooScreenNavigationEntry
             HttpServletResponse httpServletResponse)
         throws IOException {
 
-        _jspRenderer.renderJSP(
+        RequestDispatcherUtil.include(
             httpServletRequest, httpServletResponse, "/foo.jsp");
     }
-
-    @Reference
-    private JSPRenderer _jspRenderer;
 
 }
 ```
@@ -58,12 +55,9 @@ public class FooScreenNavigationEntry
             HttpServletResponse httpServletResponse)
         throws IOException {
 
-        _jspRenderer.renderJSP(
+        RequestDispatcherUtil.include(
             httpServletRequest, httpServletResponse, "/foo.jsp");
     }
-
-    @Reference
-    private JSPRenderer _jspRenderer;
 
 }
 ```
