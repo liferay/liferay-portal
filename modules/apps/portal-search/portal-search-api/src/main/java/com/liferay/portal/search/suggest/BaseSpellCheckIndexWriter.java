@@ -17,7 +17,7 @@ import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.SearchException;
 import com.liferay.portal.kernel.search.suggest.SpellCheckIndexWriter;
 import com.liferay.portal.kernel.search.suggest.SuggestionConstants;
-import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.Base64;
 import com.liferay.portal.kernel.util.DigesterUtil;
@@ -34,8 +34,6 @@ import java.nio.CharBuffer;
 import java.nio.charset.CharsetEncoder;
 
 import java.util.List;
-
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Michael C. Han
@@ -296,7 +294,7 @@ public abstract class BaseSpellCheckIndexWriter
 			searchContext, 0, languageId, dictionaryFileNames, keywordFieldName,
 			typeFieldValue, maxNGramLength);
 
-		List<Group> groups = groupLocalService.getLiveGroups();
+		List<Group> groups = GroupLocalServiceUtil.getLiveGroups();
 
 		for (Group group : groups) {
 			String[] groupDictionaryFileNames = PropsUtil.getArray(
@@ -313,9 +311,6 @@ public abstract class BaseSpellCheckIndexWriter
 				maxNGramLength);
 		}
 	}
-
-	@Reference
-	protected GroupLocalService groupLocalService;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		BaseSpellCheckIndexWriter.class);
