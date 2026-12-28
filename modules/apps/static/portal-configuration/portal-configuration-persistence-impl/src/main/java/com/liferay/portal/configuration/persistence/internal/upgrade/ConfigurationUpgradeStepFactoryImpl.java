@@ -14,6 +14,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeException;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -24,6 +25,8 @@ import java.nio.file.Files;
 
 import java.util.Dictionary;
 import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
@@ -41,6 +44,9 @@ public class ConfigurationUpgradeStepFactoryImpl
 	public UpgradeStep createUpgradeStep(String oldPid, String newPid) {
 		return () -> {
 			try {
+				Map<String, Dictionary<String, String>> dictionaries =
+					new HashMap<>();
+
 				Enumeration<Dictionary<String, String>> enumeration =
 					_reloadablePersistenceManager.getDictionaries();
 
@@ -50,13 +56,17 @@ public class ConfigurationUpgradeStepFactoryImpl
 
 					String oldServicePid = dictionary.get("service.pid");
 
+					if (!oldPid.equals(oldServicePid) &&
+						!oldPid.equals(dictionary.get("service.factoryPid"))) {
+
+						continue;
+					}
+
+					dictionary = HashMapDictionaryBuilder.putAll(
+						dictionary
+					).build();
+
 					if (!oldPid.equals(oldServicePid)) {
-						if (!oldPid.equals(
-								dictionary.get("service.factoryPid"))) {
-
-							continue;
-						}
-
 						dictionary.put("service.factoryPid", newPid);
 					}
 
@@ -77,13 +87,7 @@ public class ConfigurationUpgradeStepFactoryImpl
 					_reloadablePersistenceManager.store(
 						newServicePid, dictionary);
 
-					_reloadablePersistenceManager.delete(oldServicePid);
-
-					Configuration configuration =
-						_configurationAdmin.getConfiguration(
-							newServicePid, StringPool.QUESTION);
-
-					configuration.update(dictionary);
+					dictionaries.put(oldServicePid, dictionary);
 				}
 
 				File configResourcesDir = new File(
@@ -115,6 +119,20 @@ public class ConfigurationUpgradeStepFactoryImpl
 					}
 
 					Files.move(file.toPath(), newFile.toPath());
+				}
+
+				for (Map.Entry<String, Dictionary<String, String>> entry :
+						dictionaries.entrySet()) {
+
+					Dictionary<String, String> dictionary = entry.getValue();
+
+					Configuration configuration =
+						_configurationAdmin.getConfiguration(
+							dictionary.get("service.pid"), StringPool.QUESTION);
+
+					configuration.update(dictionary);
+
+					_reloadablePersistenceManager.delete(entry.getKey());
 				}
 			}
 			catch (IOException ioException) {
