@@ -117,6 +117,18 @@ const BaseEditor = ({
 							setDisabled(isReadOnly)
 					);
 
+					// Source editing only updates the editor data when the data
+					// is read, so read it when the source area loses focus
+
+					editor.ui.view.element?.addEventListener(
+						'focusout',
+						({target}) => {
+							if (target instanceof HTMLTextAreaElement) {
+								editor.getData();
+							}
+						}
+					);
+
 					onReady?.(editor);
 				}}
 			/>
