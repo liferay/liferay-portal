@@ -72,11 +72,15 @@ public class ConfigurationTrackerMapImpl<K, V>
 
 	@Override
 	public synchronized void close() {
-		if (_opened && !_closed) {
-			_release();
+		if (_closed) {
+			return;
 		}
 
 		_closed = true;
+
+		if (_opened) {
+			_release();
+		}
 	}
 
 	@Override
@@ -233,8 +237,9 @@ public class ConfigurationTrackerMapImpl<K, V>
 			_managedServiceServiceRegistration.unregister();
 		}
 
-		_entries.clear();
 		_keysMap.clear();
+
+		_entries.clear();
 		_systemService = null;
 	}
 
@@ -288,7 +293,7 @@ public class ConfigurationTrackerMapImpl<K, V>
 			ConfigurationTrackerMapImpl.class, ConfigurationAdmin.class);
 
 	private final BundleContext _bundleContext;
-	private boolean _closed;
+	private volatile boolean _closed;
 	private final ConfigurationMapper<K> _configurationMapper;
 	private volatile Set<String> _deliveredPids;
 	private final Map<K, Map.Entry<String, V>> _entries =
@@ -311,6 +316,10 @@ public class ConfigurationTrackerMapImpl<K, V>
 			_keysMap.compute(
 				_pid,
 				(pid, keys) -> {
+					if (_closed) {
+						return null;
+					}
+
 					_markDelivered(pid);
 
 					_systemService = _apply(dictionary);
@@ -351,6 +360,10 @@ public class ConfigurationTrackerMapImpl<K, V>
 			_keysMap.compute(
 				pid,
 				(curPid, keys) -> {
+					if (_closed) {
+						return null;
+					}
+
 					_markDelivered(pid);
 
 					return _update(dictionary, keys, pid);
