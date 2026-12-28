@@ -24,13 +24,13 @@ import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.TreeMapBuilder;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 
 import java.io.Serializable;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -157,11 +157,7 @@ public class LayoutLaunchEntryManagerTest
 
 	@Override
 	protected Map<String, String> getSelectedItemData(long classPK) {
-		return TreeMapBuilder.<String, String>create(
-			String.CASE_INSENSITIVE_ORDER
-		).put(
-			"plid", String.valueOf(classPK)
-		).build();
+		return Collections.singletonMap("plid", String.valueOf(classPK));
 	}
 
 	@Override

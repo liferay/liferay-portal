@@ -22,13 +22,13 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
-import com.liferay.portal.kernel.util.TreeMapBuilder;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
 
 import java.io.Serializable;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -129,11 +129,7 @@ public class JournalArticleLaunchEntryManagerTest
 
 	@Override
 	protected Map<String, String> getSelectedItemData(long classPK) {
-		return TreeMapBuilder.<String, String>create(
-			String.CASE_INSENSITIVE_ORDER
-		).put(
-			"classPK", String.valueOf(classPK)
-		).build();
+		return Collections.singletonMap("classPK", String.valueOf(classPK));
 	}
 
 	@Override

@@ -21,8 +21,8 @@ import jakarta.portlet.ResourceResponse;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.TreeMap;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -62,8 +62,7 @@ public class ResolveLaunchEntryMVCResourceCommand
 
 		JSONObject jsonObject = _jsonFactory.createJSONObject(selectedItemData);
 
-		Map<String, String> selectedItemDataMap = new TreeMap<>(
-			String.CASE_INSENSITIVE_ORDER);
+		Map<String, String> selectedItemDataMap = new HashMap<>();
 
 		for (String key : jsonObject.keySet()) {
 			selectedItemDataMap.put(key, jsonObject.getString(key));
