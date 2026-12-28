@@ -112,7 +112,8 @@ public class AccountRoleSearchPermissionFilterContributor
 						setAccountEntryIdWithSafeCloseable(accountEntryId)) {
 
 				for (AccountRole accountRole : accountRoles) {
-					if (accountRoleIds.contains(accountRole.getRoleId()) ||
+					if (accountRoleIds.contains(
+							accountRole.getAccountRoleId()) ||
 						!_accountRoleModelResourcePermission.contains(
 							permissionChecker, accountRole.getAccountRoleId(),
 							ActionKeys.VIEW)) {
