@@ -26,20 +26,6 @@ import java.util.Map;
  */
 public class WorkflowTaskManagerUtil {
 
-	public static WorkflowTask assignWorkflowTaskToRole(
-			long companyId, long userId, long workflowTaskId, long roleId,
-			String comment, Date dueDate,
-			Map<String, Serializable> workflowContext)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.assignWorkflowTaskToRole(
-			companyId, userId, workflowTaskId, roleId, comment, dueDate,
-			workflowContext);
-	}
-
 	public static WorkflowTask assignWorkflowTaskToUser(
 			long companyId, long userId, long workflowTaskId,
 			long assigneeUserId, String comment, Date dueDate,
@@ -66,21 +52,6 @@ public class WorkflowTaskManagerUtil {
 		return workflowTaskManager.completeWorkflowTask(
 			companyId, userId, workflowTaskId, transitionName, comment,
 			workflowContext);
-	}
-
-	public static WorkflowTask completeWorkflowTask(
-			long companyId, long userId, long workflowTaskId,
-			String transitionName, String comment,
-			Map<String, Serializable> workflowContext,
-			boolean waitForCompletion)
-		throws PortalException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.completeWorkflowTask(
-			companyId, userId, workflowTaskId, transitionName, comment,
-			workflowContext, waitForCompletion);
 	}
 
 	public static WorkflowTask fetchWorkflowTask(long workflowTaskId)
@@ -112,15 +83,6 @@ public class WorkflowTaskManagerUtil {
 			userId, workflowTaskId);
 	}
 
-	public static List<User> getNotifiableUsers(long workflowTaskId)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.getNotifiableUsers(workflowTaskId);
-	}
-
 	public static WorkflowTask getWorkflowTask(
 			long companyId, long workflowTaskId)
 		throws WorkflowException {
@@ -149,17 +111,6 @@ public class WorkflowTaskManagerUtil {
 
 		return workflowTaskManager.getWorkflowTaskCountByRole(
 			companyId, roleId, completed);
-	}
-
-	public static int getWorkflowTaskCountBySubmittingUser(
-			long companyId, long userId, Boolean completed)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.getWorkflowTaskCountBySubmittingUser(
-			companyId, userId, completed);
 	}
 
 	public static int getWorkflowTaskCountByUser(
@@ -206,30 +157,6 @@ public class WorkflowTaskManagerUtil {
 
 		return workflowTaskManager.getWorkflowTaskCountByWorkflowInstance(
 			companyId, userId, workflowInstanceId, completed);
-	}
-
-	public static List<WorkflowTask> getWorkflowTasks(
-			long companyId, Boolean completed, int start, int end,
-			OrderByComparator<WorkflowTask> orderByComparator)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.getWorkflowTasks(
-			companyId, completed, start, end, orderByComparator);
-	}
-
-	public static List<WorkflowTask> getWorkflowTasksByRole(
-			long companyId, long roleId, Boolean completed, int start, int end,
-			OrderByComparator<WorkflowTask> orderByComparator)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.getWorkflowTasksByRole(
-			companyId, roleId, completed, start, end, orderByComparator);
 	}
 
 	public static List<WorkflowTask> getWorkflowTasksBySubmittingUser(
@@ -312,45 +239,6 @@ public class WorkflowTaskManagerUtil {
 			workflowTaskId);
 	}
 
-	public static List<WorkflowTask> search(
-			long companyId, long userId, String assetTitle, String[] taskNames,
-			String[] assetTypes, Long[] assetPrimaryKeys,
-			String assigneeClassName, Long[] assigneeUserIds, Date dueDateGT,
-			Date dueDateLT, Boolean completed, Boolean searchByUserRoles,
-			Long workflowDefinitionId, Long[] workflowInstanceIds,
-			Boolean andOperator, int start, int end,
-			OrderByComparator<WorkflowTask> orderByComparator)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.search(
-			companyId, userId, assetTitle, taskNames, assetTypes,
-			assetPrimaryKeys, assigneeClassName, assigneeUserIds, dueDateGT,
-			dueDateLT, completed, searchByUserRoles, workflowDefinitionId,
-			workflowInstanceIds, andOperator, start, end, orderByComparator);
-	}
-
-	public static int searchCount(
-			long companyId, long userId, String assetTitle, String[] taskNames,
-			String[] assetTypes, Long[] assetPrimaryKeys,
-			String assigneeClassName, Long[] assigneeUserIds, Date dueDateGT,
-			Date dueDateLT, Boolean completed, Boolean searchByUserRoles,
-			Long workflowDefinitionId, Long[] workflowInstanceIds,
-			Boolean andOperator)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.searchCount(
-			companyId, userId, assetTitle, taskNames, assetTypes,
-			assetPrimaryKeys, assigneeClassName, assigneeUserIds, dueDateGT,
-			dueDateLT, completed, searchByUserRoles, workflowDefinitionId,
-			workflowInstanceIds, andOperator);
-	}
-
 	public static WorkflowModelSearchResult<WorkflowTask> searchWorkflowTasks(
 			long companyId, long userId, String assetTitle, String[] taskNames,
 			String[] assetTypes, Long[] assetPrimaryKeys,
@@ -371,18 +259,6 @@ public class WorkflowTaskManagerUtil {
 			dueDateLT, completed, searchByActivatedWorkflowHandlers,
 			searchByUserRoles, workflowDefinitionId, workflowInstanceIds,
 			andOperator, start, end, orderByComparator);
-	}
-
-	public static WorkflowTask updateDueDate(
-			long companyId, long userId, long workflowTaskId, String comment,
-			Date dueDate)
-		throws WorkflowException {
-
-		WorkflowTaskManager workflowTaskManager =
-			_workflowTaskManagerSnapshot.get();
-
-		return workflowTaskManager.updateDueDate(
-			companyId, userId, workflowTaskId, comment, dueDate);
 	}
 
 	private static final Snapshot<WorkflowTaskManager>

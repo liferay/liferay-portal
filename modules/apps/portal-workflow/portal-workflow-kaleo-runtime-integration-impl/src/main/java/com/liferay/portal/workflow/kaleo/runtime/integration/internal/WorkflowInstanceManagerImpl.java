@@ -69,16 +69,6 @@ public class WorkflowInstanceManagerImpl implements WorkflowInstanceManager {
 	}
 
 	@Override
-	public List<String> getNextTransitionNames(
-			long companyId, long userId, long workflowInstanceId)
-		throws WorkflowException {
-
-		return TransformUtil.transform(
-			getNextWorkflowTransitions(companyId, userId, workflowInstanceId),
-			WorkflowTransition::getName);
-	}
-
-	@Override
 	public List<WorkflowTransition> getNextWorkflowTransitions(
 			long companyId, long userId, long workflowInstanceId)
 		throws WorkflowException {
@@ -157,25 +147,6 @@ public class WorkflowInstanceManagerImpl implements WorkflowInstanceManager {
 			return _kaleoInstanceLocalService.getKaleoInstancesCount(
 				userId, assetClassName, assetClassPK, completed,
 				serviceContext);
-		}
-		catch (Exception exception) {
-			throw new WorkflowException(exception);
-		}
-	}
-
-	@Override
-	public int getWorkflowInstanceCount(
-			long companyId, Long userId, String[] assetClassNames,
-			Boolean completed)
-		throws WorkflowException {
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setCompanyId(companyId);
-
-		try {
-			return _kaleoInstanceLocalService.getKaleoInstancesCount(
-				userId, assetClassNames, completed, serviceContext);
 		}
 		catch (Exception exception) {
 			throw new WorkflowException(exception);

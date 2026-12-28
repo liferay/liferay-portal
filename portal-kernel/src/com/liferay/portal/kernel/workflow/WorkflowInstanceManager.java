@@ -31,10 +31,6 @@ public interface WorkflowInstanceManager {
 	public void deleteWorkflowInstance(long companyId, long workflowInstanceId)
 		throws WorkflowException;
 
-	public List<String> getNextTransitionNames(
-			long companyId, long userId, long workflowInstanceId)
-		throws WorkflowException;
-
 	public List<WorkflowTransition> getNextWorkflowTransitions(
 			long companyId, long userId, long workflowInstanceId)
 		throws WorkflowException;
@@ -59,11 +55,6 @@ public interface WorkflowInstanceManager {
 	public int getWorkflowInstanceCount(
 			long companyId, Long userId, String assetClassName,
 			Long assetClassPK, Boolean completed)
-		throws WorkflowException;
-
-	public int getWorkflowInstanceCount(
-			long companyId, Long userId, String[] assetClassNames,
-			Boolean completed)
 		throws WorkflowException;
 
 	public int getWorkflowInstanceCount(
