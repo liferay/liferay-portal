@@ -23,12 +23,19 @@ import com.liferay.portal.json.JSONFactoryImpl;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoader;
+import com.liferay.portal.kernel.resource.bundle.ResourceBundleLoaderUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.PortalUtil;
+import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import org.junit.Assert;
@@ -53,9 +60,12 @@ public class DataLayoutUtilTest {
 	public void setUp() {
 		_setUpJSONFactoryUtil();
 		_setUpLanguageUtil();
+		_setUpPortalUtil();
+		_setUpResourceBundleLoaderUtil();
 	}
 
 	@Test
+	@TestInfo("LPD-74433")
 	public void testToDDMFormLayoutEquals() throws Exception {
 		Locale locale = LocaleUtil.US;
 
@@ -186,6 +196,46 @@ public class DataLayoutUtilTest {
 				dataLayout, ddmForm,
 				Mockito.mock(DDMFormFieldTypeServicesRegistry.class),
 				ddmFormRuleDeserializer));
+
+		dataLayout.setDataLayoutFields(
+			HashMapBuilder.<String, Object>put(
+				"textName",
+				HashMapBuilder.<String, Object>put(
+					"predefinedValue",
+					HashMapBuilder.<String, Object>put(
+						"en_US", "enter another text"
+					).build()
+				).put(
+					"tip",
+					HashMapBuilder.<String, Object>put(
+						"en_US", "tip2"
+					).build()
+				).build()
+			).build());
+
+		ddmFormLayout = DataLayoutUtil.toDDMFormLayout(
+			dataLayout, ddmForm,
+			Mockito.mock(DDMFormFieldTypeServicesRegistry.class),
+			ddmFormRuleDeserializer);
+
+		List<DDMFormField> ddmFormFields = ddmFormLayout.getDDMFormFields();
+
+		DDMFormField ddmFormField = ddmFormFields.get(0);
+
+		Assert.assertEquals(
+			LocalizedValueUtil.toLocalizedValue(
+				HashMapBuilder.<String, Object>put(
+					"en_US", "enter another text"
+				).build(),
+				locale),
+			ddmFormField.getPredefinedValue());
+		Assert.assertEquals(
+			LocalizedValueUtil.toLocalizedValue(
+				HashMapBuilder.<String, Object>put(
+					"en_US", "tip2"
+				).build(),
+				locale),
+			ddmFormField.getTip());
 	}
 
 	private void _setUpJSONFactoryUtil() {
@@ -217,6 +267,34 @@ public class DataLayoutUtilTest {
 		LanguageUtil languageUtil = new LanguageUtil();
 
 		languageUtil.setLanguage(_language);
+	}
+
+	private void _setUpPortalUtil() {
+		PortalUtil portalUtil = new PortalUtil();
+
+		Portal portal = Mockito.mock(Portal.class);
+
+		Mockito.when(
+			portal.getResourceBundle(Mockito.any(Locale.class))
+		).thenReturn(
+			ResourceBundleUtil.EMPTY_RESOURCE_BUNDLE
+		);
+
+		portalUtil.setPortal(portal);
+	}
+
+	private void _setUpResourceBundleLoaderUtil() {
+		ResourceBundleLoader resourceBundleLoader = Mockito.mock(
+			ResourceBundleLoader.class);
+
+		Mockito.when(
+			resourceBundleLoader.loadResourceBundle(Mockito.any(Locale.class))
+		).thenReturn(
+			ResourceBundleUtil.EMPTY_RESOURCE_BUNDLE
+		);
+
+		ResourceBundleLoaderUtil.setPortalResourceBundleLoader(
+			resourceBundleLoader);
 	}
 
 	private final Language _language = Mockito.mock(Language.class);
