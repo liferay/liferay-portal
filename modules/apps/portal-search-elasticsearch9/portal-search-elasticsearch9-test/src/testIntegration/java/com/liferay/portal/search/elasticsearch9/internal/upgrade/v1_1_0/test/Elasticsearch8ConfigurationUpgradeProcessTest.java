@@ -176,6 +176,14 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 		return _configurationAdmin.getConfiguration(pid, StringPool.QUESTION);
 	}
 
+	private Object _getOriginalProperty(String key) {
+		if (_originalProperties == null) {
+			return null;
+		}
+
+		return _originalProperties.get(key);
+	}
+
 	private void _updateConfiguration(String clusterName, String pid)
 		throws Exception {
 
@@ -185,7 +193,11 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 			HashMapDictionaryBuilder.<String, Object>put(
 				"clusterName", clusterName
 			).put(
-				"productionModeEnabled", Boolean.TRUE
+				"networkHostAddresses",
+				() -> _getOriginalProperty("networkHostAddresses")
+			).put(
+				"productionModeEnabled",
+				() -> _getOriginalProperty("productionModeEnabled")
 			).build());
 	}
 
