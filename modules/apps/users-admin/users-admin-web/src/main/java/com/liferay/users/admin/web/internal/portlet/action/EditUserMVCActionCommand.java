@@ -58,6 +58,7 @@ import com.liferay.portal.kernel.service.WorkflowInstanceLinkLocalService;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.servlet.SessionMessages;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -119,6 +120,13 @@ public class EditUserMVCActionCommand
 
 		long[] deleteUserIds = StringUtil.split(
 			ParamUtil.getString(actionRequest, "deleteUserIds"), 0L);
+
+		if (!cmd.equals(Constants.RESTORE) &&
+			ArrayUtil.contains(
+				deleteUserIds, portal.getUserId(actionRequest))) {
+
+			throw new RequiredUserException();
+		}
 
 		if (cmd.equals(Constants.DEACTIVATE)) {
 			_updateUsers(
