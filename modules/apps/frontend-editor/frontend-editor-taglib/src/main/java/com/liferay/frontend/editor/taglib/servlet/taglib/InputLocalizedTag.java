@@ -6,7 +6,6 @@
 package com.liferay.frontend.editor.taglib.servlet.taglib;
 
 import com.liferay.frontend.editor.taglib.internal.servlet.ServletContextUtil;
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.editor.configuration.EditorConfiguration;
 import com.liferay.portal.kernel.editor.configuration.EditorConfigurationFactoryUtil;
@@ -17,7 +16,6 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
-import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -347,14 +345,6 @@ public class InputLocalizedTag extends IncludeTag {
 
 		Map<String, String> translationsMap = new HashMap<>();
 
-		ThemeDisplay themeDisplay =
-			(ThemeDisplay)httpServletRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
-
-		String namespace = portletDisplay.getNamespace();
-
 		for (Locale availableLocale : availableLocales) {
 			String languageId = LocaleUtil.toLanguageId(availableLocale);
 
@@ -362,11 +352,9 @@ public class InputLocalizedTag extends IncludeTag {
 				_xml, languageId, false);
 
 			if (!_ignoreRequestValue) {
-				String parameterName = StringBundler.concat(
-					namespace, _name, StringPool.UNDERLINE, languageId);
-
 				languageValue = ParamUtil.getString(
-					httpServletRequest, parameterName, languageValue);
+					httpServletRequest,
+					_name + StringPool.UNDERLINE + languageId, languageValue);
 			}
 
 			if (Validator.isNull(languageValue) &&

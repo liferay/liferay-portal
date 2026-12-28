@@ -124,6 +124,14 @@ const ckeditor5Test = mergeTests(
 	})
 );
 
+const ckeditor5AutosaveDisabledTest = mergeTests(
+	baseTest,
+	featureFlagsTest({
+		'LPD-11228': {enabled: false},
+		'LPD-11235': {enabled: false},
+	})
+);
+
 const keepTitlesUntranslated = mergeTests(baseTest);
 
 const prefixUrlTest = mergeTests(baseTest);
@@ -3204,6 +3212,44 @@ baseTest(
 				).not.toBeVisible();
 			}
 		);
+	}
+);
+
+ckeditor5AutosaveDisabledTest(
+	'Keeps the description when publishing fails on a required category',
+	{
+		tag: '@LPD-124232',
+	},
+	async ({apiHelpers, journalEditArticlePage, page, site}) => {
+		const description = getRandomString();
+		const vocabularyName = getRandomString();
+
+		await createCategories({
+			apiHelpers,
+			assetTypes: [{required: true, type: 'AllAssetTypes'}],
+			categoryNames: [{name: getRandomString()}],
+			siteId: site.id,
+			vocabularyName,
+		});
+
+		await journalEditArticlePage.goto({siteUrl: site.friendlyUrlPath});
+
+		await journalEditArticlePage.fillTitle(getRandomString());
+
+		const descriptionEditable = page.locator(
+			'#_com_liferay_journal_web_portlet_JournalPortlet_metadata .ck-content'
+		);
+
+		await descriptionEditable.fill(description);
+
+		await journalEditArticlePage.publishArticle();
+
+		await expect(
+			page.getByText(
+				`Please select at least one category for ${vocabularyName}.`
+			)
+		).toBeVisible();
+		await expect(descriptionEditable).toHaveText(description);
 	}
 );
 
