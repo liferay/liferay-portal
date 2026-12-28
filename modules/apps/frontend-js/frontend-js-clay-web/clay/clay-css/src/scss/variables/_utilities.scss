@@ -126,6 +126,10 @@ $close: map-deep-merge(
 			width: 2rem,
 			z-index: 1,
 		),
+
+		'&.sr-only-focusable:not(:focus)': (
+			transition: none,
+		),
 	),
 	$close
 );

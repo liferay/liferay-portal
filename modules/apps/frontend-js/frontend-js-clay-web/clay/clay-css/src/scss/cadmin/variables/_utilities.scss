@@ -121,6 +121,10 @@ $cadmin-close: map-deep-merge(
 			width: 32px,
 			z-index: 1,
 		),
+
+		'&.sr-only-focusable:not(:focus)': (
+			transition: none,
+		),
 	),
 	$cadmin-close
 );
