@@ -10,7 +10,6 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapper;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.osgi.util.StringPlus;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizer;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizerRegistry;
@@ -35,10 +34,14 @@ public class SegmentsFieldCustomizerRegistryImpl
 	public SegmentsFieldCustomizer getSegmentsFieldCustomizer(
 		String entityName, String fieldName) {
 
-		List<SegmentsFieldCustomizer> segmentsFieldCustomizers =
-			_getSegmentsFieldCustomizers(entityName);
+		if (Validator.isNull(entityName)) {
+			return null;
+		}
 
-		if (ListUtil.isEmpty(segmentsFieldCustomizers)) {
+		List<SegmentsFieldCustomizer> segmentsFieldCustomizers =
+			_serviceTrackerMap.getService(entityName);
+
+		if (segmentsFieldCustomizers == null) {
 			return null;
 		}
 
@@ -69,23 +72,6 @@ public class SegmentsFieldCustomizerRegistryImpl
 	@Deactivate
 	protected void deactivate() {
 		_serviceTrackerMap.close();
-	}
-
-	private List<SegmentsFieldCustomizer> _getSegmentsFieldCustomizers(
-		String name) {
-
-		if (Validator.isNull(name)) {
-			return null;
-		}
-
-		List<SegmentsFieldCustomizer> segmentsFieldCustomizers =
-			_serviceTrackerMap.getService(name);
-
-		if (segmentsFieldCustomizers == null) {
-			return Collections.emptyList();
-		}
-
-		return segmentsFieldCustomizers;
 	}
 
 	private ServiceTrackerMap<String, List<SegmentsFieldCustomizer>>
