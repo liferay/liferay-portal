@@ -190,8 +190,6 @@ public class DataLayoutUtil {
 
 				ddmFormField.setName(key);
 
-				Map<String, Object> properties = ddmFormField.getProperties();
-
 				DDMFormField ddmFormDDMFormField = ddmFormFieldsMap.get(key);
 
 				Map<String, DDMFormField> settingsDDMFormFieldsMap =
@@ -208,13 +206,14 @@ public class DataLayoutUtil {
 							settingsDDMFormFieldsMap.get(keyProperty);
 
 						if (settingsDDMFormField.isLocalizable()) {
-							properties.put(
+							ddmFormField.setProperty(
 								keyProperty,
 								LocalizedValueUtil.toLocalizedValue(
 									(Map<String, Object>)valueProperty));
 						}
 						else {
-							properties.put(keyProperty, valueProperty);
+							ddmFormField.setProperty(
+								keyProperty, valueProperty);
 						}
 					});
 
