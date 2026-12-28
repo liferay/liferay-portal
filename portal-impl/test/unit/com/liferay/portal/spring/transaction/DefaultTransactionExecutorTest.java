@@ -6,17 +6,12 @@
 package com.liferay.portal.spring.transaction;
 
 import com.liferay.petra.reflect.ReflectionUtil;
-import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.TransactionAttribute;
 import com.liferay.portal.kernel.transaction.TransactionLifecycleListener;
 import com.liferay.portal.kernel.transaction.TransactionLifecycleManager;
-import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
-
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.function.Predicate;
 
 import org.junit.After;
@@ -27,9 +22,8 @@ import org.junit.Rule;
 import org.junit.Test;
 
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
-import org.springframework.transaction.interceptor.TransactionAttribute;
+import org.springframework.transaction.interceptor.RuleBasedTransactionAttribute;
 
 /**
  * @author Shuyang Zhou
@@ -477,30 +471,14 @@ public class DefaultTransactionExecutorTest {
 		Predicate<Throwable> predicate) {
 
 		return new TransactionAttributeAdapter(
-			(TransactionAttribute)ProxyUtil.newProxyInstance(
-				TransactionAttribute.class.getClassLoader(),
-				new Class<?>[] {TransactionAttribute.class},
-				new InvocationHandler() {
+			new RuleBasedTransactionAttribute() {
 
-					@Override
-					public Object invoke(
-						Object proxy, Method method, Object[] args) {
+				@Override
+				public boolean rollbackOn(Throwable throwable) {
+					return predicate.test(throwable);
+				}
 
-						if (Objects.equals(method.getName(), "rollbackOn")) {
-							return predicate.test((Throwable)args[0]);
-						}
-
-						if (Objects.equals(
-								method.getName(), "getPropagationBehavior")) {
-
-							return TransactionDefinition.PROPAGATION_REQUIRED;
-						}
-
-						throw new UnsupportedOperationException(
-							method.toString());
-					}
-
-				}));
+			});
 	}
 
 	private final RecordTransactionLifecycleListener
@@ -512,8 +490,7 @@ public class DefaultTransactionExecutorTest {
 
 		@Override
 		public void committed(
-			com.liferay.portal.kernel.transaction.TransactionAttribute
-				transactionAttribute,
+			TransactionAttribute transactionAttribute,
 			com.liferay.portal.kernel.transaction.TransactionStatus
 				transactionStatus) {
 
@@ -522,8 +499,7 @@ public class DefaultTransactionExecutorTest {
 
 		@Override
 		public void created(
-			com.liferay.portal.kernel.transaction.TransactionAttribute
-				transactionAttribute,
+			TransactionAttribute transactionAttribute,
 			com.liferay.portal.kernel.transaction.TransactionStatus
 				transactionStatus) {
 
@@ -532,8 +508,7 @@ public class DefaultTransactionExecutorTest {
 
 		@Override
 		public void rollbacked(
-			com.liferay.portal.kernel.transaction.TransactionAttribute
-				transactionAttribute,
+			TransactionAttribute transactionAttribute,
 			com.liferay.portal.kernel.transaction.TransactionStatus
 				transactionStatus,
 			Throwable throwable) {
@@ -548,8 +523,7 @@ public class DefaultTransactionExecutorTest {
 
 		@Override
 		public void committed(
-			com.liferay.portal.kernel.transaction.TransactionAttribute
-				transactionAttribute,
+			TransactionAttribute transactionAttribute,
 			com.liferay.portal.kernel.transaction.TransactionStatus
 				transactionStatus) {
 
@@ -558,8 +532,7 @@ public class DefaultTransactionExecutorTest {
 
 		@Override
 		public void created(
-			com.liferay.portal.kernel.transaction.TransactionAttribute
-				transactionAttribute,
+			TransactionAttribute transactionAttribute,
 			com.liferay.portal.kernel.transaction.TransactionStatus
 				transactionStatus) {
 
@@ -568,8 +541,7 @@ public class DefaultTransactionExecutorTest {
 
 		@Override
 		public void rollbacked(
-			com.liferay.portal.kernel.transaction.TransactionAttribute
-				transactionAttribute,
+			TransactionAttribute transactionAttribute,
 			com.liferay.portal.kernel.transaction.TransactionStatus
 				transactionStatus,
 			Throwable throwable) {
@@ -599,17 +571,12 @@ public class DefaultTransactionExecutorTest {
 		extends TransactionAttributeAdapter {
 
 		@Override
-		public Propagation getPropagation() {
-			return Propagation.REQUIRED;
-		}
-
-		@Override
 		public boolean rollbackOn(Throwable throwable) {
 			return _rollback;
 		}
 
 		private TestTransactionAttributeAdapter(boolean rollback) {
-			super(null);
+			super(new RuleBasedTransactionAttribute());
 
 			_rollback = rollback;
 		}
