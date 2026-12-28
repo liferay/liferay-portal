@@ -190,14 +190,11 @@ public class CTCollectionResourceImpl extends BaseCTCollectionResourceImpl {
 		com.liferay.change.tracking.model.CTCollection
 			serviceBuilderCTCollection =
 				_ctCollectionLocalService.
-					fetchCTCollectionByExternalReferenceCode(
+					getCTCollectionByExternalReferenceCode(
 						externalReferenceCode, contextCompany.getCompanyId());
 
-		return _toCTCollection(
-			_ctCollectionService.updateCTCollection(
-				contextUser.getUserId(),
-				serviceBuilderCTCollection.getCtCollectionId(),
-				ctCollection.getName(), ctCollection.getDescription()));
+		return patchCTCollection(
+			serviceBuilderCTCollection.getCtCollectionId(), ctCollection);
 	}
 
 	@Override
