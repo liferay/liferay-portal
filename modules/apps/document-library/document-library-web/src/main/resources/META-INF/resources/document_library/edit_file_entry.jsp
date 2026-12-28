@@ -709,14 +709,14 @@ renderResponse.setTitle(headerTitle);
 	}
 
 	function <portlet:namespace />checkIn() {
-		Liferay.Util.setFormValues(form, {
-			<%= Constants.CMD %>: '<%= Constants.UPDATE_AND_CHECKIN %>',
-		});
-
 		if (<%= dlAdminDisplayContext.isVersioningStrategyOverridable() %>) {
 			<portlet:namespace />showVersionDetailsDialog(form);
 		}
 		else {
+			Liferay.Util.setFormValues(form, {
+				<%= Constants.CMD %>: '<%= Constants.UPDATE_AND_CHECKIN %>',
+			});
+
 			form.submit();
 		}
 	}
@@ -755,6 +755,7 @@ renderResponse.setTitle(headerTitle);
 			documentLibraryCheckinModal.open((versionIncrease, changeLog) => {
 				Liferay.Util.setFormValues(form, {
 					changeLog: changeLog,
+					<%= Constants.CMD %>: '<%= Constants.UPDATE_AND_CHECKIN %>',
 					updateVersionDetails: true,
 					versionIncrease: versionIncrease,
 				});
