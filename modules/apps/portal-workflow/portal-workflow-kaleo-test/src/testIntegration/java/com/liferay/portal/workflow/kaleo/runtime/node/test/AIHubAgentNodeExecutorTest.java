@@ -197,8 +197,8 @@ public class AIHubAgentNodeExecutorTest {
 					_nodeExecutor, "_noticeableExecutorService",
 					_getNoticeableExecutorService(callables))) {
 
-			Class<?> clazz = getClass();
 			long classPK = RandomTestUtil.randomLong();
+			Class<?> clazz = getClass();
 
 			ServiceContext serviceContext = new ServiceContext();
 
