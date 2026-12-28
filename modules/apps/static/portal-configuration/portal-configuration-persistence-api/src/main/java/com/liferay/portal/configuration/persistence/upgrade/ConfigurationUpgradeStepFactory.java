@@ -7,11 +7,21 @@ package com.liferay.portal.configuration.persistence.upgrade;
 
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
 
+import java.util.Dictionary;
+import java.util.function.Consumer;
+
+import org.osgi.annotation.versioning.ProviderType;
+
 /**
  * @author Preston Crary
  */
+@ProviderType
 public interface ConfigurationUpgradeStepFactory {
 
 	public UpgradeStep createUpgradeStep(String oldPid, String newPid);
+
+	public UpgradeStep createUpgradeStep(
+		String oldPid, String newPid,
+		Consumer<Dictionary<String, Object>> consumer);
 
 }

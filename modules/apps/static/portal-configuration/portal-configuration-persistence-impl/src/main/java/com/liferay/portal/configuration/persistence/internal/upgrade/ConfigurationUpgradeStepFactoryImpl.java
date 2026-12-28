@@ -27,6 +27,7 @@ import java.util.Dictionary;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
@@ -42,19 +43,31 @@ public class ConfigurationUpgradeStepFactoryImpl
 
 	@Override
 	public UpgradeStep createUpgradeStep(String oldPid, String newPid) {
+		return createUpgradeStep(
+			oldPid, newPid,
+			dictionary -> {
+			});
+	}
+
+	@Override
+	public UpgradeStep createUpgradeStep(
+		String oldPid, String newPid,
+		Consumer<Dictionary<String, Object>> consumer) {
+
 		return () -> {
 			try {
-				Map<String, Dictionary<String, String>> dictionaries =
+				Map<String, Dictionary<String, Object>> dictionaries =
 					new HashMap<>();
 
-				Enumeration<Dictionary<String, String>> enumeration =
+				Enumeration<Dictionary<String, Object>> enumeration =
 					_reloadablePersistenceManager.getDictionaries();
 
 				while (enumeration.hasMoreElements()) {
-					Dictionary<String, String> dictionary =
+					Dictionary<String, Object> dictionary =
 						enumeration.nextElement();
 
-					String oldServicePid = dictionary.get("service.pid");
+					String oldServicePid = (String)dictionary.get(
+						"service.pid");
 
 					if (!oldPid.equals(oldServicePid) &&
 						!oldPid.equals(dictionary.get("service.factoryPid"))) {
@@ -62,9 +75,10 @@ public class ConfigurationUpgradeStepFactoryImpl
 						continue;
 					}
 
-					dictionary = HashMapDictionaryBuilder.putAll(
-						dictionary
-					).build();
+					dictionary =
+						HashMapDictionaryBuilder.<String, Object>putAll(
+							dictionary
+						).build();
 
 					if (!oldPid.equals(oldServicePid)) {
 						dictionary.put("service.factoryPid", newPid);
@@ -75,7 +89,7 @@ public class ConfigurationUpgradeStepFactoryImpl
 
 					dictionary.put("service.pid", newServicePid);
 
-					String fileName = dictionary.get(
+					String fileName = (String)dictionary.get(
 						FileInstallConstants.FELIX_FILE_INSTALL_FILENAME);
 
 					if (fileName != null) {
@@ -83,6 +97,8 @@ public class ConfigurationUpgradeStepFactoryImpl
 							FileInstallConstants.FELIX_FILE_INSTALL_FILENAME,
 							StringUtil.replace(fileName, oldPid, newPid));
 					}
+
+					consumer.accept(dictionary);
 
 					_reloadablePersistenceManager.store(
 						newServicePid, dictionary);
@@ -121,14 +137,15 @@ public class ConfigurationUpgradeStepFactoryImpl
 					Files.move(file.toPath(), newFile.toPath());
 				}
 
-				for (Map.Entry<String, Dictionary<String, String>> entry :
+				for (Map.Entry<String, Dictionary<String, Object>> entry :
 						dictionaries.entrySet()) {
 
-					Dictionary<String, String> dictionary = entry.getValue();
+					Dictionary<String, Object> dictionary = entry.getValue();
 
 					Configuration configuration =
 						_configurationAdmin.getConfiguration(
-							dictionary.get("service.pid"), StringPool.QUESTION);
+							(String)dictionary.get("service.pid"),
+							StringPool.QUESTION);
 
 					configuration.update(dictionary);
 
