@@ -396,6 +396,8 @@ test.describe('Style Book Editor Preview', () => {
 
 			try {
 				await test.step('Deactivate the Default fragment sets', async () => {
+					await styleBooksPage.goto(site.friendlyUrlPath);
+
 					for (const name of APP_SYMBOLIC_NAMES) {
 						await appManagerPage.deactivateApp(name, true);
 					}
@@ -423,6 +425,8 @@ test.describe('Style Book Editor Preview', () => {
 			}
 			finally {
 				await test.step('Activate the Default fragment sets', async () => {
+					await styleBooksPage.goto(site.friendlyUrlPath);
+
 					for (const name of APP_SYMBOLIC_NAMES) {
 						await appManagerPage.activateApp(name, true);
 					}
