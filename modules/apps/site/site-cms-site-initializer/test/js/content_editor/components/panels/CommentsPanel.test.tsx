@@ -40,6 +40,7 @@ jest.mock('@ckeditor/ckeditor5-react', () => {
 				getData: jest.fn().mockReturnValue('mocked data'),
 				on: jest.fn(),
 				setData: jest.fn(),
+				ui: {view: {}},
 			});
 
 			useEffect(() => {
