@@ -8,6 +8,7 @@ package com.liferay.headless.admin.address.internal.dto.v1_0.converter;
 import com.liferay.headless.admin.address.dto.v1_0.Region;
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.RegionService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -44,7 +45,7 @@ public class RegionResourceDTOConverter
 
 		com.liferay.portal.kernel.model.Region serviceBuilderRegion =
 			_regionService.fetchRegionByExternalReferenceCode(
-				externalReferenceCode, _portal.getDefaultCompanyId());
+				externalReferenceCode, CompanyThreadLocal.getCompanyId());
 
 		if (serviceBuilderRegion != null) {
 			return serviceBuilderRegion;
