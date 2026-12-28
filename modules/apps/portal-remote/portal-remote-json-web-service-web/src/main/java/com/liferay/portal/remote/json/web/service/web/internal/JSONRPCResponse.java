@@ -29,18 +29,17 @@ public class JSONRPCResponse implements JSONSerializable {
 		Error error = null;
 
 		if (!_jsonrpc.equals("2.0")) {
-			error = new Error(-32700, "Invalid JSON RPC version " + _jsonrpc);
+			error = new Error(-32600, "Invalid JSON RPC version " + _jsonrpc);
 			result = null;
 		}
 		else if (exception != null) {
-			int code = -32603;
-
-			String message = "Internal error";
+			int code = -32602;
+			String message = "Invalid params";
 
 			if (exception instanceof InvocationTargetException) {
-				code = -32602;
+				code = -32603;
 
-				message = "Invalid params";
+				message = "Internal error";
 
 				if (PropsValues.JSON_SERVICE_SERIALIZE_THROWABLE) {
 					message = String.valueOf(exception.getCause());

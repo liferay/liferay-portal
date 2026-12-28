@@ -203,19 +203,19 @@ public class JSONWebServiceServiceActionTest
 		_testStatusNotFound("/foo/security-exception");
 
 		_testJSONRPCError(
-			"Internal error", ClassCastException.class, "hello",
+			"Internal error", NoSuchModelException.class,
+			"no-such-model-exception", new LinkedHashMap<>());
+		_testJSONRPCError(
+			"Internal error", PrincipalException.class, "principal-exception",
+			new LinkedHashMap<>());
+		_testJSONRPCError(
+			"Internal error", SecurityException.class, "security-exception",
+			new LinkedHashMap<>());
+		_testJSONRPCError(
+			"Invalid params", ClassCastException.class, "hello",
 			LinkedHashMapBuilder.<String, Object>put(
 				"i1", RandomTestUtil.randomString()
 			).build());
-		_testJSONRPCError(
-			"Invalid params", NoSuchModelException.class,
-			"no-such-model-exception", new LinkedHashMap<>());
-		_testJSONRPCError(
-			"Invalid params", PrincipalException.class, "principal-exception",
-			new LinkedHashMap<>());
-		_testJSONRPCError(
-			"Invalid params", SecurityException.class, "security-exception",
-			new LinkedHashMap<>());
 	}
 
 	protected MockHttpServletRequest createInvokerHttpServletRequest(
