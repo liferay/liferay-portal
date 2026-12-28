@@ -15,6 +15,7 @@ import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -42,7 +43,6 @@ public class JSONRPCRequest {
 				JSONFactoryUtil.createJSONDeserializer();
 
 			jsonDeserializer.use(null, HashMap.class);
-			jsonDeserializer.use("parameters", HashMap.class);
 
 			HashMap<Object, Object> requestBodyMap =
 				jsonDeserializer.deserialize(requestBody);
@@ -57,8 +57,13 @@ public class JSONRPCRequest {
 
 			jsonrpcRequest._jsonrpc = (String)requestBodyMap.get("jsonrpc");
 			jsonrpcRequest._method = (String)requestBodyMap.get("method");
-			jsonrpcRequest._parameters = (Map<String, ?>)requestBodyMap.get(
+
+			Map<String, ?> parameters = (Map<String, ?>)requestBodyMap.get(
 				"params");
+
+			if (parameters != null) {
+				jsonrpcRequest._parameters = parameters;
+			}
 
 			if (Validator.isNull(jsonrpcRequest._method)) {
 				return null;
@@ -122,6 +127,6 @@ public class JSONRPCRequest {
 	private Integer _id;
 	private String _jsonrpc;
 	private String _method;
-	private Map<String, ?> _parameters;
+	private Map<String, ?> _parameters = Collections.emptyMap();
 
 }
