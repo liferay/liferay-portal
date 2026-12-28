@@ -30,6 +30,7 @@ import java.lang.reflect.Modifier;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -197,6 +198,8 @@ public class AutoBatchPreparedStatementUtilTest {
 
 		doTestNotSupportBatchUpdates();
 		doTestNotSupportBatchUpdatesConcurrent();
+
+		_testAutoBatchWithForwardedSQLException();
 	}
 
 	@Test
@@ -646,6 +649,32 @@ public class AutoBatchPreparedStatementUtilTest {
 		}
 	}
 
+	private void _testAutoBatchWithForwardedSQLException() throws Exception {
+		PreparedStatementInvocationHandler preparedStatementInvocationHandler =
+			new PreparedStatementInvocationHandler(true);
+
+		SQLException sqlException1 = new SQLException();
+
+		preparedStatementInvocationHandler.setSQLException(sqlException1);
+
+		try (PreparedStatement preparedStatement =
+				AutoBatchPreparedStatementUtil.autoBatch(
+					(Connection)ProxyUtil.newProxyInstance(
+						ClassLoader.getSystemClassLoader(),
+						new Class<?>[] {Connection.class},
+						new ConnectionInvocationHandler(
+							preparedStatementInvocationHandler)),
+					StringPool.BLANK)) {
+
+			preparedStatement.execute();
+
+			Assert.fail();
+		}
+		catch (SQLException sqlException2) {
+			Assert.assertSame(sqlException1, sqlException2);
+		}
+	}
+
 	private void _testAutoBatchWithResults(boolean supportBatchUpdates)
 		throws Exception {
 
@@ -754,7 +783,7 @@ public class AutoBatchPreparedStatementUtilTest {
 
 		@Override
 		public Object invoke(Object proxy, Method method, Object[] args)
-			throws NoSuchMethodException {
+			throws NoSuchMethodException, SQLException {
 
 			_methods.add(method);
 
@@ -769,6 +798,10 @@ public class AutoBatchPreparedStatementUtilTest {
 			}
 
 			if (method.equals(PreparedStatement.class.getMethod("execute"))) {
+				if (_sqlException != null) {
+					throw _sqlException;
+				}
+
 				return false;
 			}
 
@@ -803,6 +836,10 @@ public class AutoBatchPreparedStatementUtilTest {
 			_runtimeException = runtimeException;
 		}
 
+		public void setSQLException(SQLException sqlException) {
+			_sqlException = sqlException;
+		}
+
 		private PreparedStatementInvocationHandler(
 			boolean supportBatchUpdates) {
 
@@ -813,6 +850,7 @@ public class AutoBatchPreparedStatementUtilTest {
 		private PrimitiveIntList _primitiveIntList = new PrimitiveIntList();
 		private int _rowCount;
 		private RuntimeException _runtimeException;
+		private SQLException _sqlException;
 		private final boolean _supportBatchUpdates;
 
 	}
