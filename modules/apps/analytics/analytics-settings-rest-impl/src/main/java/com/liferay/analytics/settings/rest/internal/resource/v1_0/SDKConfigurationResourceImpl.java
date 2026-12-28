@@ -37,9 +37,9 @@ public class SDKConfigurationResourceImpl
 
 		return new SDKConfiguration() {
 			{
-				setSelectedSDKVersion(analyticsConfiguration::sdkVersion);
 				setAvailableSDKVersions(
 					_analyticsSettingsManager::getSDKVersions);
+				setSelectedSDKVersion(analyticsConfiguration::sdkVersion);
 			}
 		};
 	}

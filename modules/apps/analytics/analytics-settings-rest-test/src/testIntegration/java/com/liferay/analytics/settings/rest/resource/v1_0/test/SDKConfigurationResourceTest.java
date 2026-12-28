@@ -29,11 +29,10 @@ public class SDKConfigurationResourceTest
 		SDKConfiguration sdkConfiguration =
 			sdkConfigurationResource.getSDKConfiguration();
 
-		Assert.assertEquals("latest", sdkConfiguration.getSelectedSDKVersion());
-
 		Assert.assertArrayEquals(
 			_analyticsSettingsManager.getSDKVersions(),
 			sdkConfiguration.getAvailableSDKVersions());
+		Assert.assertEquals("latest", sdkConfiguration.getSelectedSDKVersion());
 	}
 
 	@Ignore
