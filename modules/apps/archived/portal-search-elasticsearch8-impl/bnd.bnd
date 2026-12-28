@@ -146,5 +146,4 @@ Import-Package:\
 	org.joda.time.format,\
 	\
 	*
--dsannotations-options: inherit
 -fixupmessages: Classes found in the wrong directory: ...;is:=ignore
