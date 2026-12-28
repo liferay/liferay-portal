@@ -11,6 +11,7 @@ import com.liferay.headless.admin.address.internal.dto.v1_0.converter.constants.
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.CountryService;
 import com.liferay.portal.kernel.service.PermissionService;
 import com.liferay.portal.kernel.service.RegionService;
@@ -53,7 +54,7 @@ public class CountryResourceDTOConverter
 
 		com.liferay.portal.kernel.model.Country serviceBuilderCountry =
 			_countryService.fetchCountryByExternalReferenceCode(
-				externalReferenceCode, _portal.getDefaultCompanyId());
+				externalReferenceCode, CompanyThreadLocal.getCompanyId());
 
 		if (serviceBuilderCountry != null) {
 			return serviceBuilderCountry;
