@@ -7,7 +7,6 @@ package com.liferay.segments.internal.helper;
 
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.BooleanClause;
 import com.liferay.portal.kernel.search.BooleanClauseOccur;
@@ -54,62 +53,18 @@ public class IndexerHelper {
 		_segmentsEntryRelLocalService = segmentsEntryRelLocalService;
 	}
 
-	public Set<Long> getIndexableClassPKs(
-			long companyId, Set<Long> newClassPKs, long segmentEntryId)
+	public Set<Long> updateSegmentsEntryRels(
+			long companyId, long segmentsEntryId)
 		throws Exception {
 
-		return SetUtil.symmetricDifference(
-			_getOldIndexClassPKs(companyId, segmentEntryId), newClassPKs);
-	}
-
-	public Set<Long> getNewClassPKs(long segmentsEntryId)
-		throws PortalException {
-
-		return SetUtil.fromArray(
+		Set<Long> newClassPKs = SetUtil.fromArray(
 			_segmentsEntryProviderRegistry.getSegmentsEntryClassPKs(
 				segmentsEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS));
-	}
 
-	public void updateDatabase(long segmentsEntryId, Set<Long> newClassPKs)
-		throws PortalException {
+		_updateDatabase(newClassPKs, segmentsEntryId);
 
-		SegmentsEntry segmentsEntry =
-			_segmentsEntryLocalService.fetchSegmentsEntry(segmentsEntryId);
-
-		if ((segmentsEntry == null) ||
-			(segmentsEntry.getCriteriaObj() == null) || (newClassPKs == null) ||
-			newClassPKs.isEmpty()) {
-
-			return;
-		}
-
-		Set<Long> oldClassPKs = _getOldDatabaseClassPKs(segmentsEntryId);
-
-		Set<Long> addClassPKs = new HashSet<>(newClassPKs);
-		Set<Long> deleteClassPKs = new HashSet<>();
-
-		for (Long oldClassPK : oldClassPKs) {
-			if (addClassPKs.remove(oldClassPK)) {
-				continue;
-			}
-
-			deleteClassPKs.add(oldClassPK);
-		}
-
-		long classNameId = _portal.getClassNameId(User.class);
-
-		_segmentsEntryRelLocalService.deleteSegmentsEntryRels(
-			segmentsEntryId, classNameId,
-			ArrayUtil.toLongArray(deleteClassPKs));
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setScopeGroupId(segmentsEntry.getGroupId());
-		serviceContext.setUserId(segmentsEntry.getUserId());
-
-		_segmentsEntryRelLocalService.addSegmentsEntryRels(
-			segmentsEntryId, classNameId, ArrayUtil.toLongArray(addClassPKs),
-			serviceContext);
+		return SetUtil.symmetricDifference(
+			_getOldIndexClassPKs(companyId, segmentsEntryId), newClassPKs);
 	}
 
 	private BooleanQuery _getDocumentBooleanQuery(Document document) {
@@ -194,6 +149,47 @@ public class IndexerHelper {
 		}
 
 		return classPKs;
+	}
+
+	private void _updateDatabase(Set<Long> newClassPKs, long segmentsEntryId)
+		throws Exception {
+
+		SegmentsEntry segmentsEntry =
+			_segmentsEntryLocalService.fetchSegmentsEntry(segmentsEntryId);
+
+		if ((segmentsEntry == null) ||
+			(segmentsEntry.getCriteriaObj() == null) || newClassPKs.isEmpty()) {
+
+			return;
+		}
+
+		Set<Long> oldClassPKs = _getOldDatabaseClassPKs(segmentsEntryId);
+
+		Set<Long> addClassPKs = new HashSet<>(newClassPKs);
+		Set<Long> deleteClassPKs = new HashSet<>();
+
+		for (Long oldClassPK : oldClassPKs) {
+			if (addClassPKs.remove(oldClassPK)) {
+				continue;
+			}
+
+			deleteClassPKs.add(oldClassPK);
+		}
+
+		long classNameId = _portal.getClassNameId(User.class);
+
+		_segmentsEntryRelLocalService.deleteSegmentsEntryRels(
+			segmentsEntryId, classNameId,
+			ArrayUtil.toLongArray(deleteClassPKs));
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setScopeGroupId(segmentsEntry.getGroupId());
+		serviceContext.setUserId(segmentsEntry.getUserId());
+
+		_segmentsEntryRelLocalService.addSegmentsEntryRels(
+			segmentsEntryId, classNameId, ArrayUtil.toLongArray(addClassPKs),
+			serviceContext);
 	}
 
 	private final Indexer<User> _indexer;

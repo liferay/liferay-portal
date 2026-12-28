@@ -20,8 +20,6 @@ import com.liferay.segments.provider.SegmentsEntryProviderRegistry;
 import com.liferay.segments.service.SegmentsEntryLocalService;
 import com.liferay.segments.service.SegmentsEntryRelLocalService;
 
-import java.util.Set;
-
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -52,29 +50,18 @@ public class SegmentsEntryReindexMessageListener extends BaseMessageListener {
 		}
 
 		try {
-			Set<Long> newClassPKs = _indexerHelper.getNewClassPKs(
-				segmentsEntryId);
+			long companyId = message.getLong("companyId");
 
-			_indexerHelper.updateDatabase(segmentsEntryId, newClassPKs);
-
-			_updateIndex(
-				message.getLong("companyId"), newClassPKs, segmentsEntryId);
+			_bulkReindexer.reindex(
+				companyId,
+				_indexerHelper.updateSegmentsEntryRels(
+					companyId, segmentsEntryId));
 		}
 		catch (Exception exception) {
 			if (_log.isWarnEnabled()) {
 				_log.warn("Unable to index segment members", exception);
 			}
 		}
-	}
-
-	private void _updateIndex(
-			long companyId, Set<Long> newClassPKs, long segmentsEntryId)
-		throws Exception {
-
-		_bulkReindexer.reindex(
-			companyId,
-			_indexerHelper.getIndexableClassPKs(
-				companyId, newClassPKs, segmentsEntryId));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

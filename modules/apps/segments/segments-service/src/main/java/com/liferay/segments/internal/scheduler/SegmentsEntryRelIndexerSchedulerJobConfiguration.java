@@ -121,15 +121,10 @@ public class SegmentsEntryRelIndexerSchedulerJobConfiguration
 		Map<Long, Set<Long>> classPKsMap, SegmentsEntry segmentsEntry) {
 
 		try {
-			Set<Long> newClassPKs = _indexerHelper.getNewClassPKs(
-				segmentsEntry.getSegmentsEntryId());
-
-			_indexerHelper.updateDatabase(
-				segmentsEntry.getSegmentsEntryId(), newClassPKs);
-
-			Set<Long> indexableClassPKs = _indexerHelper.getIndexableClassPKs(
-				segmentsEntry.getCompanyId(), newClassPKs,
-				segmentsEntry.getSegmentsEntryId());
+			Set<Long> indexableClassPKs =
+				_indexerHelper.updateSegmentsEntryRels(
+					segmentsEntry.getCompanyId(),
+					segmentsEntry.getSegmentsEntryId());
 
 			Set<Long> classPKs = classPKsMap.computeIfAbsent(
 				segmentsEntry.getCompanyId(), companyId -> new HashSet<>());
