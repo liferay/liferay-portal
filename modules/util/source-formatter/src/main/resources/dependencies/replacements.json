@@ -2283,54 +2283,6 @@
 		"to": "CommerceInventoryReplenishmentItemAvailabilityDateComparator.getInstance(param#0#)"
 	},
 	{
-		"from": "new CommerceInventoryWarehouseCityComparator()",
-		"issueKey": "LPD-27027",
-		"skipParametersValidation": true,
-		"to": "CommerceInventoryWarehouseCityComparator.getInstance(false)"
-	},
-	{
-		"from": "new CommerceInventoryWarehouseCityComparator(boolean paramName)",
-		"issueKey": "LPD-27027",
-		"skipParametersValidation": true,
-		"to": "CommerceInventoryWarehouseCityComparator.getInstance(param#0#)"
-	},
-	{
-		"from": "new CommerceInventoryWarehouseItemQuantityComparator()",
-		"issueKey": "LPD-27027",
-		"skipParametersValidation": true,
-		"to": "CommerceInventoryWarehouseItemQuantityComparator.getInstance(false)"
-	},
-	{
-		"from": "new CommerceInventoryWarehouseItemQuantityComparator(boolean paramName)",
-		"issueKey": "LPD-27027",
-		"skipParametersValidation": true,
-		"to": "CommerceInventoryWarehouseItemQuantityComparator.getInstance(param#0#)"
-	},
-	{
-		"from": "new CommerceInventoryWarehouseItemWarehouseNameComparator()",
-		"issueKey": "LPD-27027",
-		"skipParametersValidation": true,
-		"to": "CommerceInventoryWarehouseItemWarehouseNameComparator.getInstance(false)"
-	},
-	{
-		"from": "new CommerceInventoryWarehouseItemWarehouseNameComparator(boolean paramName)",
-		"issueKey": "LPD-27027",
-		"skipParametersValidation": true,
-		"to": "CommerceInventoryWarehouseItemWarehouseNameComparator.getInstance(param#0#)"
-	},
-	{
-		"from": "new CommerceInventoryWarehouseNameComparator()",
-		"issueKey": "LPD-27027",
-		"skipParametersValidation": true,
-		"to": "CommerceInventoryWarehouseNameComparator.getInstance(false)"
-	},
-	{
-		"from": "new CommerceInventoryWarehouseNameComparator(boolean paramName)",
-		"issueKey": "LPD-27027",
-		"skipParametersValidation": true,
-		"to": "CommerceInventoryWarehouseNameComparator.getInstance(param#0#)"
-	},
-	{
 		"from": "new CommerceNotificationAttachmentCreateDateComparator()",
 		"issueKey": "LPD-27027",
 		"skipParametersValidation": true,

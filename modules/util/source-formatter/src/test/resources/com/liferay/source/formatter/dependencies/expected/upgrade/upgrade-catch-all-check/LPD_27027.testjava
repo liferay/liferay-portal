@@ -17,10 +17,6 @@ public class LPD_27027 {
 		CommerceDiscountRelCreateDateComparator.getInstance(false);
 		CommerceDiscountRuleCreateDateComparator.getInstance(false);
 		CommerceInventoryReplenishmentItemAvailabilityDateComparator.getInstance(true);
-		CommerceInventoryWarehouseCityComparator.getInstance(false);
-		CommerceInventoryWarehouseItemQuantityComparator.getInstance(false);
-		CommerceInventoryWarehouseItemWarehouseNameComparator.getInstance(false);
-		CommerceInventoryWarehouseNameComparator.getInstance(false);
 		CommerceNotificationAttachmentCreateDateComparator.getInstance(false);
 		CommerceNotificationQueueEntryPriorityComparator.getInstance(false);
 		CommerceNotificationTemplateCommerceAccountGroupRelCreateDateComparator.getInstance(false);
@@ -44,10 +40,6 @@ public class LPD_27027 {
 		CommerceDiscountRelCreateDateComparator.getInstance(showHiddenPages);
 		CommerceDiscountRuleCreateDateComparator.getInstance(showHiddenPages);
 		CommerceInventoryReplenishmentItemAvailabilityDateComparator.getInstance(showHiddenPages);
-		CommerceInventoryWarehouseCityComparator.getInstance(showHiddenPages);
-		CommerceInventoryWarehouseItemQuantityComparator.getInstance(showHiddenPages);
-		CommerceInventoryWarehouseItemWarehouseNameComparator.getInstance(showHiddenPages);
-		CommerceInventoryWarehouseNameComparator.getInstance(showHiddenPages);
 		CommerceNotificationAttachmentCreateDateComparator.getInstance(showHiddenPages);
 		CommerceNotificationQueueEntryPriorityComparator.getInstance(showHiddenPages);
 		CommerceNotificationTemplateCommerceAccountGroupRelCreateDateComparator.getInstance(showHiddenPages);

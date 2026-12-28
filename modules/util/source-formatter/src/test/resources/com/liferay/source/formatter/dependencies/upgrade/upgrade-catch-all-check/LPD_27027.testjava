@@ -17,10 +17,6 @@ public class LPD_27027 {
 		new CommerceDiscountRelCreateDateComparator();
 		new CommerceDiscountRuleCreateDateComparator();
 		new CommerceInventoryReplenishmentItemAvailabilityDateComparator();
-		new CommerceInventoryWarehouseCityComparator();
-		new CommerceInventoryWarehouseItemQuantityComparator();
-		new CommerceInventoryWarehouseItemWarehouseNameComparator();
-		new CommerceInventoryWarehouseNameComparator();
 		new CommerceNotificationAttachmentCreateDateComparator();
 		new CommerceNotificationQueueEntryPriorityComparator();
 		new CommerceNotificationTemplateCommerceAccountGroupRelCreateDateComparator();
@@ -46,11 +42,6 @@ public class LPD_27027 {
 		new CommerceDiscountRuleCreateDateComparator(showHiddenPages);
 		new CommerceInventoryReplenishmentItemAvailabilityDateComparator(
 			showHiddenPages);
-		new CommerceInventoryWarehouseCityComparator(showHiddenPages);
-		new CommerceInventoryWarehouseItemQuantityComparator(showHiddenPages);
-		new CommerceInventoryWarehouseItemWarehouseNameComparator(
-			showHiddenPages);
-		new CommerceInventoryWarehouseNameComparator(showHiddenPages);
 		new CommerceNotificationAttachmentCreateDateComparator(showHiddenPages);
 		new CommerceNotificationQueueEntryPriorityComparator(showHiddenPages);
 		new CommerceNotificationTemplateCommerceAccountGroupRelCreateDateComparator(
