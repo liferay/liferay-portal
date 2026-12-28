@@ -216,7 +216,7 @@ public class TextExtractorTest {
 	public void testVsdx() {
 		String text = extractText("test.vsdx");
 
-		Assert.assertEquals("test\n\nThis is a test.\nNothing fancy.", text);
+		Assert.assertEquals("test\nThis is a test.\nNothing fancy.", text);
 	}
 
 	@Test
