@@ -1571,14 +1571,6 @@ com/liferay/commerce/inventory/service/persistence/impl/CommerceInventoryWarehou
 com/liferay/commerce/inventory/service/persistence/impl/CommerceInventoryWarehousePersistenceImpl.getPKDBName()Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/service/persistence/impl/CommerceInventoryWarehousePersistenceImpl.getSelectSQL()Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/service/persistence/impl/CommerceInventoryWarehousePersistenceImpl.getTableColumnsMap()Ljava/util/Map;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseCityComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseCityComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseItemQuantityComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseItemQuantityComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseItemWarehouseNameComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseItemWarehouseNameComparator.getOrderByFields()[Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseNameComparator.getOrderBy()Ljava/lang/String;:SAFE
-com/liferay/commerce/inventory/util/comparator/CommerceInventoryWarehouseNameComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/util/comparator/CommerceReplenishmentAvailabilityDateComparator.getOrderBy()Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/util/comparator/CommerceReplenishmentAvailabilityDateComparator.getOrderByFields()[Ljava/lang/String;:SAFE
 com/liferay/commerce/inventory/web/internal/application/list/CommerceInventoryPanelApp.getPortletId()Ljava/lang/String;:SAFE

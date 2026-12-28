@@ -8,12 +8,6 @@ package com.liferay.commerce.util;
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.commerce.context.CommerceContext;
-import com.liferay.commerce.inventory.model.CommerceInventoryWarehouse;
-import com.liferay.commerce.inventory.model.CommerceInventoryWarehouseItem;
-import com.liferay.commerce.inventory.util.comparator.CommerceInventoryWarehouseCityComparator;
-import com.liferay.commerce.inventory.util.comparator.CommerceInventoryWarehouseItemQuantityComparator;
-import com.liferay.commerce.inventory.util.comparator.CommerceInventoryWarehouseItemWarehouseNameComparator;
-import com.liferay.commerce.inventory.util.comparator.CommerceInventoryWarehouseNameComparator;
 import com.liferay.commerce.model.CommerceAddress;
 import com.liferay.commerce.model.CommerceAddressRestriction;
 import com.liferay.commerce.model.CommerceShipment;
@@ -124,59 +118,6 @@ public class CommerceUtil {
 		}
 
 		return sort;
-	}
-
-	public static OrderByComparator<CommerceInventoryWarehouseItem>
-		getCommerceInventoryWarehouseItemOrderByComparator(
-			String orderByCol, String orderByType) {
-
-		boolean orderByAsc = false;
-
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
-		}
-
-		OrderByComparator<CommerceInventoryWarehouseItem> orderByComparator =
-			null;
-
-		if (orderByCol.equals("name")) {
-			orderByComparator =
-				CommerceInventoryWarehouseItemWarehouseNameComparator.
-					getInstance(orderByAsc);
-		}
-		else if (orderByCol.equals("quantity")) {
-			orderByComparator =
-				CommerceInventoryWarehouseItemQuantityComparator.getInstance(
-					orderByAsc);
-		}
-
-		return orderByComparator;
-	}
-
-	public static OrderByComparator<CommerceInventoryWarehouse>
-		getCommerceInventoryWarehouseOrderByComparator(
-			String orderByCol, String orderByType) {
-
-		boolean orderByAsc = false;
-
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
-		}
-
-		OrderByComparator<CommerceInventoryWarehouse> orderByComparator = null;
-
-		if (orderByCol.equals("city")) {
-			orderByComparator =
-				CommerceInventoryWarehouseCityComparator.getInstance(
-					orderByAsc);
-		}
-		else if (orderByCol.equals("name")) {
-			orderByComparator =
-				CommerceInventoryWarehouseNameComparator.getInstance(
-					orderByAsc);
-		}
-
-		return orderByComparator;
 	}
 
 	public static Sort getCommerceInventoryWarehouseSort(
