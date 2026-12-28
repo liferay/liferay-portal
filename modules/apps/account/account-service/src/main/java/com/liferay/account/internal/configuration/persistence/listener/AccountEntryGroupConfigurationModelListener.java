@@ -7,7 +7,6 @@ package com.liferay.account.internal.configuration.persistence.listener;
 
 import com.liferay.account.constants.AccountConstants;
 import com.liferay.account.internal.configuration.AccountEntryGroupConfiguration;
-import com.liferay.account.internal.settings.AccountEntryGroupSettingsImpl;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
@@ -41,7 +40,7 @@ public class AccountEntryGroupConfigurationModelListener
 			throw new ConfigurationModelListenerException(
 				"A group must allow at least one account type",
 				AccountEntryGroupConfiguration.class,
-				AccountEntryGroupSettingsImpl.class, properties);
+				AccountEntryGroupConfigurationModelListener.class, properties);
 		}
 
 		List<String> invalidAllowedTypes = TransformUtil.transformToList(
@@ -63,7 +62,7 @@ public class AccountEntryGroupConfigurationModelListener
 				"Invalid account types: " +
 					StringUtil.merge(invalidAllowedTypes),
 				AccountEntryGroupConfiguration.class,
-				AccountEntryGroupSettingsImpl.class, properties);
+				AccountEntryGroupConfigurationModelListener.class, properties);
 		}
 
 		properties.put("allowedTypes", ArrayUtil.distinct(allowedTypes));
