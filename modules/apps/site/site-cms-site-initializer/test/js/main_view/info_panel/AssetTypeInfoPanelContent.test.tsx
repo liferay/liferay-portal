@@ -584,8 +584,8 @@ describe('CMS Asset Type Info Panel', () => {
 
 			global.Liferay.Language.get = jest.fn((key: string) =>
 				key ===
-				'this-folder-is-subscribed-through-x-folder-manage-subscription-from-there'
-					? 'This folder is subscribed through {0} folder. Manage subscription from there.'
+				'this-folder-is-subscribed-through-the-x-folder-manage-the-subscription-from-there'
+					? 'This folder is subscribed through the {0} folder. Manage the subscription from there.'
 					: key
 			);
 
@@ -630,7 +630,7 @@ describe('CMS Asset Type Info Panel', () => {
 
 				expect(
 					await screen.findByText(
-						'This folder is subscribed through {0} folder. Manage subscription from there.'
+						'This folder is subscribed through the {0} folder. Manage the subscription from there.'
 					)
 				).toBeInTheDocument();
 			}

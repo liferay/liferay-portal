@@ -72,7 +72,7 @@ const InheritedSubscriptionPopover = ({
 		>
 			{sub(
 				Liferay.Language.get(
-					'this-folder-is-subscribed-through-x-folder-manage-subscription-from-there'
+					'this-folder-is-subscribed-through-the-x-folder-manage-the-subscription-from-there'
 				),
 				<SubscribedAncestorFolderLink
 					baseFolderViewURL={baseFolderViewURL}

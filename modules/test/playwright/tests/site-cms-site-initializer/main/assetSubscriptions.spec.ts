@@ -259,7 +259,7 @@ test(
 				.getByRole('button', {name: `${childFolderTitle} Actions`})
 				.click();
 
-			const inheritedSubscriptionText = `This folder is subscribed through ${parentFolderTitle} folder. Manage subscription from there.`;
+			const inheritedSubscriptionText = `This folder is subscribed through the ${parentFolderTitle} folder. Manage the subscription from there.`;
 
 			const inheritedSubscriptionAlert = page
 				.getByRole('alert')
