@@ -331,6 +331,7 @@ public class PortalWorkspaceGitRepository extends BaseWorkspaceGitRepository {
 	protected Set<String> getPropertyOptions() {
 		Set<String> propertyOptions = new HashSet<>(super.getPropertyOptions());
 
+		propertyOptions.add(getName());
 		propertyOptions.add(getUpstreamBranchName());
 
 		return propertyOptions;
