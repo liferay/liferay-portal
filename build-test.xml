@@ -13411,7 +13411,7 @@ outgoingSMTPPort="25000"
 		<if>
 			<equals arg1="${generate.license.test.properties}" arg2="true" />
 			<then>
-				<ant antfile="build-developer.xml" dir="${release.tool.dir}" inheritAll="false" target="generate-license-test-properties">
+				<ant antfile="build-developer.xml" dir="${release.tool.repository.dir}" inheritAll="false" target="generate-license-test-properties">
 					<property name="properties.file" value="${project.dir}/portal-impl/src/portal-ext.properties" />
 					<property name="release.info.version.major" value="${release.info.version.major}" />
 					<property name="release.info.version.minor" value="${release.info.version.minor}" />
@@ -14256,10 +14256,10 @@ enterprise.product.enterprise.search.enabled=false</echo>
 	</target>
 
 	<target name="prepare-release-bundle">
-		<ant antfile="build-developer.xml" dir="${release.tool.dir}" inheritAll="false" target="all" useNativeBasedir="true">
+		<ant antfile="build-developer.xml" dir="${release.tool.repository.dir}" inheritAll="false" target="all" useNativeBasedir="true">
 			<property name="build.profile" value="${build.profile}" />
 			<property name="portal.dir" value="${project.dir}" />
-			<property name="project.release.dir.native" value="${release.tool.dir}" />
+			<property name="project.release.dir.native" value="${release.tool.repository.dir}" />
 			<property name="skip.reset.git" value="true" />
 		</ant>
 
