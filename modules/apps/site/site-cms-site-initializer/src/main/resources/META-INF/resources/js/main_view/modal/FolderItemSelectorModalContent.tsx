@@ -27,6 +27,7 @@ import {
 	OBJECT_ENTRY_FOLDER_CLASS_NAME,
 	isRootFolderERC,
 } from '../../common/utils/constants';
+import isModifiedClick from '../../common/utils/isModifiedClick';
 import {openCMSModal} from '../../common/utils/openCMSModal';
 import {displayErrorToast} from '../../common/utils/toastUtil';
 import {triggerAssetBulkAction} from '../props_transformer/actions/triggerAssetBulkAction';
@@ -65,13 +66,6 @@ type Space = {
 };
 
 const SPACES_URL = `${window.location.origin}/o/headless-asset-library/v1.0/asset-libraries?filter=type eq 'Space'`;
-
-const isModifiedClick = (event: React.MouseEvent) =>
-	event.metaKey ||
-	event.ctrlKey ||
-	event.shiftKey ||
-	event.altKey ||
-	event.button !== 0;
 
 const SUCCESS_MESSAGES = {
 	copy: Liferay.Language.get('x-was-successfully-copied-to-x'),
