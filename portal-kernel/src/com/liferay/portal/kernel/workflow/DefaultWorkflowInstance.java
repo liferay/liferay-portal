@@ -7,7 +7,6 @@ package com.liferay.portal.kernel.workflow;
 
 import java.io.Serializable;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -18,23 +17,6 @@ import java.util.function.Supplier;
  * @author Brian Wing Shun Chan
  */
 public class DefaultWorkflowInstance implements Serializable, WorkflowInstance {
-
-	@Override
-	public void addChildWorkflowInstance(
-		WorkflowInstance childWorkflowInstance) {
-
-		_childrenWorkflowInstances.add(childWorkflowInstance);
-	}
-
-	@Override
-	public int getChildrenWorkflowInstanceCount() {
-		return _childrenWorkflowInstances.size();
-	}
-
-	@Override
-	public List<WorkflowInstance> getChildrenWorkflowInstances() {
-		return _childrenWorkflowInstances;
-	}
 
 	@Override
 	public List<WorkflowNode> getCurrentWorkflowNodes() {
@@ -61,20 +43,6 @@ public class DefaultWorkflowInstance implements Serializable, WorkflowInstance {
 	@Override
 	public long getGroupId() {
 		return _groupId;
-	}
-
-	@Override
-	public WorkflowInstance getParentWorkflowInstance() {
-		return _parentWorkflowInstance;
-	}
-
-	@Override
-	public long getParentWorkflowInstanceId() {
-		if (_parentWorkflowInstance != null) {
-			return _parentWorkflowInstance.getWorkflowInstanceId();
-		}
-
-		return 0;
 	}
 
 	@Override
@@ -120,12 +88,6 @@ public class DefaultWorkflowInstance implements Serializable, WorkflowInstance {
 		_active = active;
 	}
 
-	public void setChildrenWorkflowInstances(
-		List<WorkflowInstance> childrenWorkflowInstances) {
-
-		_childrenWorkflowInstances = childrenWorkflowInstances;
-	}
-
 	public void setCurrentWorkflowNodes(
 		List<WorkflowNode> currentWorkflowNodes) {
 
@@ -145,13 +107,6 @@ public class DefaultWorkflowInstance implements Serializable, WorkflowInstance {
 	@Override
 	public void setGroupId(long groupId) {
 		_groupId = groupId;
-	}
-
-	@Override
-	public void setParentWorkflowInstance(
-		WorkflowInstance parentWorkflowInstance) {
-
-		_parentWorkflowInstance = parentWorkflowInstance;
 	}
 
 	public void setStartDate(Date startDate) {
@@ -175,14 +130,11 @@ public class DefaultWorkflowInstance implements Serializable, WorkflowInstance {
 	}
 
 	private boolean _active;
-	private List<WorkflowInstance> _childrenWorkflowInstances =
-		new ArrayList<>();
 	private List<WorkflowNode> _currentWorkflowNodes;
 	private transient Supplier<List<WorkflowNode>>
 		_currentWorkflowNodesSupplier;
 	private Date _endDate;
 	private long _groupId;
-	private WorkflowInstance _parentWorkflowInstance;
 	private Date _startDate;
 	private Map<String, Serializable> _workflowContext;
 	private String _workflowDefinitionName;

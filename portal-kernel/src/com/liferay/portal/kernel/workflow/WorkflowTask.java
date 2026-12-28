@@ -55,8 +55,6 @@ public interface WorkflowTask extends WorkflowModel, WorkflowNode {
 
 	public boolean isAssignedToSingleUser();
 
-	public boolean isAsynchronous();
-
 	public boolean isCompleted();
 
 }

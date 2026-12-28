@@ -118,21 +118,12 @@ public class DefaultWorkflowTask
 	}
 
 	@Override
-	public boolean isAsynchronous() {
-		return _asynchronous;
-	}
-
-	@Override
 	public boolean isCompleted() {
 		if (_completionDate != null) {
 			return true;
 		}
 
 		return false;
-	}
-
-	public void setAsynchronous(boolean asynchronous) {
-		_asynchronous = asynchronous;
 	}
 
 	public void setCompletionDate(Date completionDate) {
@@ -199,7 +190,6 @@ public class DefaultWorkflowTask
 		_workflowTaskId = workflowTaskId;
 	}
 
-	private boolean _asynchronous;
 	private Date _completionDate;
 	private Date _createDate;
 	private String _description;

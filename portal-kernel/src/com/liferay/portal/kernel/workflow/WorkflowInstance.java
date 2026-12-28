@@ -18,22 +18,11 @@ import java.util.Map;
  */
 public interface WorkflowInstance extends WorkflowModel {
 
-	public void addChildWorkflowInstance(
-		WorkflowInstance childWorkflowInstance);
-
-	public int getChildrenWorkflowInstanceCount();
-
-	public List<WorkflowInstance> getChildrenWorkflowInstances();
-
 	public List<WorkflowNode> getCurrentWorkflowNodes();
 
 	public Date getEndDate();
 
 	public long getGroupId();
-
-	public WorkflowInstance getParentWorkflowInstance();
-
-	public long getParentWorkflowInstanceId();
 
 	public Date getStartDate();
 
@@ -52,8 +41,5 @@ public interface WorkflowInstance extends WorkflowModel {
 	public boolean isComplete();
 
 	public void setGroupId(long groupId);
-
-	public void setParentWorkflowInstance(
-		WorkflowInstance parentWorkflowInstance);
 
 }
