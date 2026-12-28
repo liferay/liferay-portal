@@ -152,7 +152,6 @@ public class KaleoWorkflowModelConverterImpl
 
 			defaultWorkflowDefinition.setGroupExternalReferenceCode(
 				group.getExternalReferenceCode());
-			defaultWorkflowDefinition.setGroupId(group.getGroupId());
 		}
 
 		defaultWorkflowDefinition.setModifiedDate(
@@ -261,7 +260,6 @@ public class KaleoWorkflowModelConverterImpl
 
 			defaultWorkflowDefinition.setGroupExternalReferenceCode(
 				group.getExternalReferenceCode());
-			defaultWorkflowDefinition.setGroupId(group.getGroupId());
 		}
 
 		defaultWorkflowDefinition.setModifiedDate(

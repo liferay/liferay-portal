@@ -8,12 +8,10 @@ package com.liferay.portal.kernel.workflow;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.LocalizationUtil;
 
-import java.io.InputStream;
 import java.io.Serializable;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Shuyang Zhou
@@ -63,16 +61,6 @@ public class DefaultWorkflowDefinition
 	}
 
 	@Override
-	public long getGroupId() {
-		return _groupId;
-	}
-
-	@Override
-	public InputStream getInputStream() {
-		return _inputStream;
-	}
-
-	@Override
 	public Date getModifiedDate() {
 		return _modifiedDate;
 	}
@@ -80,11 +68,6 @@ public class DefaultWorkflowDefinition
 	@Override
 	public String getName() {
 		return _name;
-	}
-
-	@Override
-	public Map<String, Object> getOptionalAttributes() {
-		return _optionalAttributes;
 	}
 
 	@Override
@@ -175,24 +158,12 @@ public class DefaultWorkflowDefinition
 		_groupExternalReferenceCode = groupExternalReferenceCode;
 	}
 
-	public void setGroupId(long groupId) {
-		_groupId = groupId;
-	}
-
-	public void setInputStream(InputStream inputStream) {
-		_inputStream = inputStream;
-	}
-
 	public void setModifiedDate(Date modifiedDate) {
 		_modifiedDate = modifiedDate;
 	}
 
 	public void setName(String name) {
 		_name = name;
-	}
-
-	public void setOptionalAttributes(Map<String, Object> optionalAttributes) {
-		_optionalAttributes = optionalAttributes;
 	}
 
 	public void setScope(String scope) {
@@ -237,11 +208,8 @@ public class DefaultWorkflowDefinition
 	private String _description;
 	private String _externalReferenceCode;
 	private String _groupExternalReferenceCode;
-	private long _groupId;
-	private InputStream _inputStream;
 	private Date _modifiedDate;
 	private String _name;
-	private Map<String, Object> _optionalAttributes;
 	private String _scope;
 	private boolean _system;
 	private String _title;

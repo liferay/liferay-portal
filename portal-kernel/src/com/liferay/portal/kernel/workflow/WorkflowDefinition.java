@@ -5,11 +5,8 @@
 
 package com.liferay.portal.kernel.workflow;
 
-import java.io.InputStream;
-
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Micha Kiener
@@ -43,19 +40,11 @@ public interface WorkflowDefinition extends WorkflowModel {
 		return null;
 	}
 
-	public default long getGroupId() {
-		return 0;
-	}
-
-	public InputStream getInputStream();
-
 	public default Date getModifiedDate() {
 		return null;
 	}
 
 	public String getName();
-
-	public Map<String, Object> getOptionalAttributes();
 
 	public default String getScope() {
 		return "";

@@ -9,11 +9,8 @@ import com.liferay.portal.kernel.workflow.WorkflowDefinition;
 import com.liferay.portal.kernel.workflow.WorkflowNode;
 import com.liferay.portal.kernel.workflow.WorkflowTransition;
 
-import java.io.InputStream;
-
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author Leonardo Barros
@@ -65,11 +62,6 @@ public class WorkflowDefinitionImpl implements WorkflowDefinition {
 	}
 
 	@Override
-	public InputStream getInputStream() {
-		return null;
-	}
-
-	@Override
 	public Date getModifiedDate() {
 		return _modifiedDate;
 	}
@@ -77,11 +69,6 @@ public class WorkflowDefinitionImpl implements WorkflowDefinition {
 	@Override
 	public String getName() {
 		return _name;
-	}
-
-	@Override
-	public Map<String, Object> getOptionalAttributes() {
-		return null;
 	}
 
 	@Override
