@@ -29,6 +29,7 @@ jest.mock('frontend-js-web', () => ({
 	dateUtils: {
 		getFirstDayOfWeek: jest.fn(() => 0),
 	},
+	escapeHTML: (jest.requireActual('frontend-js-web') as any).escapeHTML,
 	fetch: (...args: any[]) => (global.fetch as any)(...args),
 	sub: jest.fn((str) => str),
 	uuidv4: (jest.requireActual('frontend-js-web') as any).uuidv4,
