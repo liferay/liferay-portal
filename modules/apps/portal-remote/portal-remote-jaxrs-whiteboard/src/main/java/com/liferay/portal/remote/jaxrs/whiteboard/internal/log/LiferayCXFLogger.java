@@ -26,30 +26,31 @@ public class LiferayCXFLogger extends AbstractDelegatingLogger {
 		super(name, resourceBundleName);
 
 		_log = LogFactoryUtil.getLog(name);
-
-		if (_log.isTraceEnabled()) {
-			_level = Level.FINEST;
-		}
-		else if (_log.isDebugEnabled()) {
-			_level = Level.FINER;
-		}
-		else if (_log.isInfoEnabled()) {
-			_level = Level.INFO;
-		}
-		else if (_log.isWarnEnabled()) {
-			_level = Level.WARNING;
-		}
-		else if (_log.isErrorEnabled()) {
-			_level = Level.WARNING;
-		}
-		else {
-			_level = Level.OFF;
-		}
 	}
 
 	@Override
 	public Level getLevel() {
-		return _level;
+		if (_log.isTraceEnabled()) {
+			return Level.FINEST;
+		}
+
+		if (_log.isDebugEnabled()) {
+			return Level.FINER;
+		}
+
+		if (_log.isInfoEnabled()) {
+			return Level.INFO;
+		}
+
+		if (_log.isWarnEnabled()) {
+			return Level.WARNING;
+		}
+
+		if (_log.isErrorEnabled()) {
+			return Level.SEVERE;
+		}
+
+		return Level.OFF;
 	}
 
 	@Override
@@ -120,7 +121,6 @@ public class LiferayCXFLogger extends AbstractDelegatingLogger {
 	private static final Log _classLog = LogFactoryUtil.getLog(
 		LiferayCXFLogger.class);
 
-	private final Level _level;
 	private final Log _log;
 
 }
