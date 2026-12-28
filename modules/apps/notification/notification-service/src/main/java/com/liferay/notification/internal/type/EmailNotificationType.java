@@ -83,6 +83,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.KeyValuePair;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.ProxyFactory;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -621,7 +622,8 @@ public class EmailNotificationType extends BaseNotificationType {
 		for (TemplateContextContributor templateContextContributor :
 				_serviceTrackerList) {
 
-			templateContextContributor.prepare(template, null);
+			templateContextContributor.prepare(
+				template, _dummyHttpServletRequest);
 		}
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
@@ -839,6 +841,9 @@ public class EmailNotificationType extends BaseNotificationType {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		EmailNotificationType.class);
+
+	private static final HttpServletRequest _dummyHttpServletRequest =
+		ProxyFactory.newDummyInstance(HttpServletRequest.class);
 
 	@Reference
 	private AccountEntryLocalService _accountEntryLocalService;
