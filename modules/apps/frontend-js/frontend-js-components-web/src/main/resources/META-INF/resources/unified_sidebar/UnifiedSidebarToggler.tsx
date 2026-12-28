@@ -11,6 +11,7 @@ import React, {useLayoutEffect, useRef} from 'react';
 import {useUnifiedSidebarAnnouncement} from './useUnifiedSidebarAnnouncement';
 import {useUnifiedSidebarFocusReturn} from './useUnifiedSidebarFocusReturn';
 import {useUnifiedSidebarShortcut} from './useUnifiedSidebarShortcut';
+import {useUnifiedSidebarTogglerTabOrder} from './useUnifiedSidebarTogglerTabOrder';
 
 interface UnifiedSidebarTogglerContentProps {
 	categoryImageUrl: string;
@@ -48,6 +49,8 @@ function UnifiedSidebarTogglerContent({
 	useLayoutEffect(() => {
 		trackFocus(open);
 	}, [open, trackFocus]);
+
+	useUnifiedSidebarTogglerTabOrder({buttonRef, navigationId});
 
 	const {announceNextChange, announcement} =
 		useUnifiedSidebarAnnouncement(open);
