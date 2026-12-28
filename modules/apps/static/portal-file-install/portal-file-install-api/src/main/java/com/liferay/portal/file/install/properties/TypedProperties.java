@@ -192,9 +192,8 @@ public class TypedProperties implements ConfigurationProperties {
 			Matcher matcher = _linePattern.matcher(line);
 
 			if (!matcher.matches()) {
-				_log.error("Unable to parse config line: " + line);
-
-				return false;
+				throw new IllegalArgumentException(
+					"Unable to parse config line: " + line);
 			}
 
 			String key = matcher.group(1);

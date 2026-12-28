@@ -1161,11 +1161,8 @@ public class DirectoryWatcher extends Thread implements BundleListener {
 			}
 		}
 		catch (Throwable throwable) {
-			if (_log.isWarnEnabled()) {
-				_log.warn(
-					"Unable to update artifact " + artifact.getFile(),
-					throwable);
-			}
+			_log.error(
+				"Unable to update artifact: " + artifact.getFile(), throwable);
 		}
 
 		return bundle;

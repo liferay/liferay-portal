@@ -87,23 +87,15 @@ public class TypedPropertiesTest {
 	public void testLoadBadLine() throws IOException {
 		String line = "testKey = K\"testValue\"";
 
-		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				TypedProperties.class.getName(), LoggerTestUtil.WARN)) {
+		try {
+			_createTypedProperties(line);
 
-			TypedProperties typedProperties = _createTypedProperties(line);
-
-			List<LogEntry> logEntries = logCapture.getLogEntries();
-
-			LogEntry logEntry = logEntries.get(0);
-
+			Assert.fail();
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
 			Assert.assertEquals(
-				"Unable to parse config line: " + line, logEntry.getMessage());
-
-			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
-
-			Assert.assertEquals(null, typedProperties.get("testKey"));
-
-			_assertSave(typedProperties, StringPool.BLANK);
+				"Unable to parse config line: " + line,
+				illegalArgumentException.getMessage());
 		}
 	}
 
@@ -394,6 +386,8 @@ public class TypedPropertiesTest {
 		typedProperties.remove("testKey");
 
 		Assert.assertEquals(null, typedProperties.get("testKey"));
+
+		_assertSave(typedProperties, StringPool.BLANK);
 	}
 
 	@Test
