@@ -31,7 +31,9 @@ public class PhoneContactInfoManager extends BaseContactInfoManager<Phone> {
 	}
 
 	@Override
-	public Phone construct(ActionRequest actionRequest) {
+	public Phone construct(ActionRequest actionRequest) throws Exception {
+		Phone phone = null;
+
 		long phoneId = ParamUtil.getLong(actionRequest, "primaryKey");
 
 		String number = ParamUtil.getString(actionRequest, "phoneNumber");
@@ -39,7 +41,12 @@ public class PhoneContactInfoManager extends BaseContactInfoManager<Phone> {
 		long listTypeId = ParamUtil.getLong(actionRequest, "phoneListTypeId");
 		boolean primary = ParamUtil.getBoolean(actionRequest, "phonePrimary");
 
-		Phone phone = _phoneLocalService.createPhone(phoneId);
+		if (phoneId > 0) {
+			phone = get(phoneId);
+		}
+		else {
+			phone = _phoneLocalService.createPhone(phoneId);
+		}
 
 		phone.setNumber(number);
 		phone.setExtension(extension);

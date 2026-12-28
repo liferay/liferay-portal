@@ -36,6 +36,8 @@ public class EmailAddressContactInfoManager
 	protected EmailAddress construct(ActionRequest actionRequest)
 		throws Exception {
 
+		EmailAddress emailAddress = null;
+
 		long emailAddressId = ParamUtil.getLong(actionRequest, "primaryKey");
 
 		String address = ParamUtil.getString(
@@ -45,8 +47,13 @@ public class EmailAddressContactInfoManager
 		boolean primary = ParamUtil.getBoolean(
 			actionRequest, "emailAddressPrimary");
 
-		EmailAddress emailAddress =
-			_emailAddressLocalService.createEmailAddress(emailAddressId);
+		if (emailAddressId > 0) {
+			emailAddress = get(emailAddressId);
+		}
+		else {
+			emailAddress = _emailAddressLocalService.createEmailAddress(
+				emailAddressId);
+		}
 
 		emailAddress.setAddress(address);
 		emailAddress.setListTypeId(listTypeId);

@@ -32,13 +32,20 @@ public class WebsiteContactInfoManager extends BaseContactInfoManager<Website> {
 
 	@Override
 	protected Website construct(ActionRequest actionRequest) throws Exception {
+		Website website = null;
+
 		long websiteId = ParamUtil.getLong(actionRequest, "primaryKey");
 
 		String url = ParamUtil.getString(actionRequest, "websiteUrl");
 		long listTypeId = ParamUtil.getLong(actionRequest, "websiteListTypeId");
 		boolean primary = ParamUtil.getBoolean(actionRequest, "websitePrimary");
 
-		Website website = _websiteLocalService.createWebsite(websiteId);
+		if (websiteId > 0) {
+			website = get(websiteId);
+		}
+		else {
+			website = _websiteLocalService.createWebsite(websiteId);
+		}
 
 		website.setUrl(url);
 		website.setListTypeId(listTypeId);

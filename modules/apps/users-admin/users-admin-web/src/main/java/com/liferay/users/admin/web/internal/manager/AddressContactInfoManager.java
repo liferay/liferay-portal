@@ -47,9 +47,16 @@ public class AddressContactInfoManager extends BaseContactInfoManager<Address> {
 			return null;
 		}
 
+		Address address = null;
+
 		long addressId = ParamUtil.getLong(actionRequest, "primaryKey");
 
-		Address address = _addressLocalService.createAddress(addressId);
+		if (addressId > 0) {
+			address = get(addressId);
+		}
+		else {
+			address = _addressLocalService.createAddress(addressId);
+		}
 
 		address.setCountryId(countryId);
 		address.setListTypeId(
