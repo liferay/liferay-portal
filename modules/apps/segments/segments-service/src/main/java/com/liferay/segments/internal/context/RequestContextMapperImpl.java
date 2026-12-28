@@ -178,18 +178,16 @@ public class RequestContextMapperImpl implements RequestContextMapper {
 		Map<String, String[]> parameterMap =
 			httpServletRequest.getParameterMap();
 
-		if (parameterMap.isEmpty()) {
-			return new String[0];
-		}
+		String[] requestParameters = new String[parameterMap.size()];
 
-		List<String> requestParameters = new ArrayList<>();
+		int index = 0;
 
 		for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
-			requestParameters.add(
-				entry.getKey() + "=" + StringUtil.merge(entry.getValue()));
+			requestParameters[index++] =
+				entry.getKey() + "=" + StringUtil.merge(entry.getValue());
 		}
 
-		return requestParameters.toArray(new String[0]);
+		return requestParameters;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
