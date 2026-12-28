@@ -160,7 +160,15 @@ public class FDSSamplePortlet extends MVCPortlet {
 					ObjectFieldUtil.createObjectField(
 						ObjectFieldConstants.BUSINESS_TYPE_INTEGER,
 						ObjectFieldConstants.DB_TYPE_INTEGER, true, false, null,
-						"Position", "position", false)),
+						"Position", "position", false),
+					ObjectFieldUtil.createObjectField(
+						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
+						ObjectFieldConstants.DB_TYPE_STRING, true, false, null,
+						"State", "state", false),
+					ObjectFieldUtil.createObjectField(
+						ObjectFieldConstants.BUSINESS_TYPE_TEXT,
+						ObjectFieldConstants.DB_TYPE_STRING, true, false, null,
+						"Priority", "priority", false)),
 				Collections.emptyList(), new ServiceContext());
 
 		objectDefinition =
@@ -168,9 +176,11 @@ public class FDSSamplePortlet extends MVCPortlet {
 				user.getUserId(), objectDefinition.getObjectDefinitionId());
 
 		String[] colors = {"Blue", "Green", "Red", "Yellow"};
+		String[] priorities = {"High", "Medium", "Low"};
 		String[] sizes = {
 			"Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"
 		};
+		String[] states = {"Backlog", "Doing", "Done"};
 
 		Calendar calendar = Calendar.getInstance();
 
@@ -196,7 +206,11 @@ public class FDSSamplePortlet extends MVCPortlet {
 				).put(
 					"position", 100 - i
 				).put(
+					"priority", priorities[(i / 3) % 3]
+				).put(
 					"size", sizes[i % 6]
+				).put(
+					"state", states[i % 3]
 				).put(
 					"title", "Sample" + i
 				).build(),
