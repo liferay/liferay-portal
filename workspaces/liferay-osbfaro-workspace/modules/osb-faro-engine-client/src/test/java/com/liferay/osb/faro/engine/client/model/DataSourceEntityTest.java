@@ -55,14 +55,20 @@ public class DataSourceEntityTest {
 	public void testWriteValueAsString() throws Exception {
 		DataSourceEntity dataSourceEntity = new DataSourceEntity();
 
+		dataSourceEntity.setEnabled(true);
+
 		String entityType = RandomTestUtil.randomString();
+
+		dataSourceEntity.setEntityType(entityType);
+
 		String filterValue = RandomTestUtil.randomString();
+
+		dataSourceEntity.setFilterValues(Collections.singleton(filterValue));
+
 		String label = RandomTestUtil.randomString();
 
-		dataSourceEntity.setEnabled(true);
-		dataSourceEntity.setEntityType(entityType);
-		dataSourceEntity.setFilterValues(Collections.singleton(filterValue));
 		dataSourceEntity.setLabel(label);
+
 		dataSourceEntity.setRequiredEntityTypes(Collections.emptyList());
 
 		JSONAssert.assertEquals(
