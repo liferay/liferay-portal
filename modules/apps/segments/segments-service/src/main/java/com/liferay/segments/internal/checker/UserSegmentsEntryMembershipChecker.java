@@ -64,12 +64,8 @@ public class UserSegmentsEntryMembershipChecker {
 		Class<?> clazz = _cachedScriptClasses.get(template);
 
 		if (clazz == null) {
-			Object lock = _locks.computeIfAbsent(template, o -> new Object());
-
-			synchronized (lock) {
-				clazz = _cachedScriptClasses.computeIfAbsent(
-					template, _groovyShell.getClassLoader()::parseClass);
-			}
+			clazz = _cachedScriptClasses.computeIfAbsent(
+				template, _groovyShell.getClassLoader()::parseClass);
 		}
 
 		Script script = null;
@@ -399,7 +395,6 @@ public class UserSegmentsEntryMembershipChecker {
 	private static final Pattern _inOperationPattern = Pattern.compile(
 		"((?:customField/)?\\w+)\\s+in\\s+\\(\\s*" +
 			"('[^']*'(?:\\s*,\\s*'[^']*')*)\\s*\\)");
-	private static final Map<String, Object> _locks = new ConcurrentHashMap<>();
 	private static final Pattern _logicalExpressionPattern = Pattern.compile(
 		"(?:[\\s()!]|&&|\\|\\||#\\d+#)*");
 	private static final Pattern _logicalOperationPattern = Pattern.compile(
