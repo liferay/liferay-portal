@@ -1980,3 +1980,70 @@ test(
 		).toHaveAttribute('data-analytics-external-reference-code', uuid);
 	}
 );
+
+test(
+	'Saving a document after canceling its check in keeps it checked out',
+	{tag: '@LPD-124246'},
+	async ({
+		apiHelpers,
+		documentLibraryEditFilePage,
+		documentLibraryPage,
+		page,
+		site,
+	}) => {
+		const title = getRandomString();
+
+		await apiHelpers.headlessDelivery.postDocument(
+			site.id,
+			createReadStream(path.join(__dirname, '/dependencies/image1.jpeg')),
+			{title}
+		);
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		await documentLibraryPage.changeView('Cards');
+
+		await documentLibraryPage.goToFileEntryAction('Checkout', title);
+
+		await waitForAlert(page);
+
+		await documentLibraryPage.goToEditFileEntry(title);
+
+		const saveAndCheckInButton = page.getByRole('button', {
+			name: 'Save and Check In',
+		});
+
+		await saveAndCheckInButton.click();
+
+		const versionDialog = page.getByRole('dialog');
+
+		await expect(versionDialog).toBeVisible();
+
+		await clickAndExpectToBeHidden({
+			target: versionDialog,
+			trigger: versionDialog.getByRole('button', {name: 'Cancel'}),
+		});
+
+		await documentLibraryEditFilePage.saveButton.click();
+
+		await waitForAlert(page);
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		await documentLibraryPage.goToEditFileEntry(title);
+
+		await expect(saveAndCheckInButton).toBeVisible();
+
+		await saveAndCheckInButton.click();
+
+		await versionDialog
+			.getByRole('button', {exact: true, name: 'Save'})
+			.click();
+
+		await waitForAlert(page);
+
+		await documentLibraryPage.goto(site.friendlyUrlPath);
+
+		await documentLibraryPage.assertFileEntryAction('Checkout', title);
+	}
+);
