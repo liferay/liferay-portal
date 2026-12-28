@@ -140,6 +140,8 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 			KaleoNode currentKaleoNode, ExecutionContext executionContext)
 		throws Exception {
 
+		JSONObject responseBodyJSONObject = null;
+
 		Map<String, String> kaleoNodeSettingValues = new HashMap<>();
 
 		for (KaleoNodeSetting kaleoNodeSetting :
@@ -171,8 +173,6 @@ public class AIHubAgentNodeExecutor extends BaseNodeExecutor {
 
 			contextJSONObject.put(entry.getKey(), value);
 		}
-
-		JSONObject responseBodyJSONObject = null;
 
 		if (AIHubAgentDefinitionServiceAccountUtil.isEnabled(
 				_aiHubClient, kaleoInstanceToken.getCompanyId())) {

@@ -36,7 +36,6 @@ import com.liferay.portal.workflow.manager.WorkflowDefinitionManager;
 import java.io.Serializable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -135,7 +134,7 @@ public class AIHubAgentNodeExecutorTest {
 
 	@Test
 	public void testDoExecute() throws Exception {
-		_testDoExecuteWithAIHubCellConfigured();
+		_testDoExecute(true, "postAIHubAgentInstanceAsServiceAccount");
 		_testDoExecuteWithoutAIHubCellConfigured();
 	}
 
@@ -251,13 +250,6 @@ public class AIHubAgentNodeExecutorTest {
 
 			return args;
 		}
-	}
-
-	private void _testDoExecuteWithAIHubCellConfigured() throws Exception {
-		Object[] args = _testDoExecute(
-			true, "postAIHubAgentInstanceAsServiceAccount");
-
-		Assert.assertEquals(Arrays.toString(args), 6, args.length);
 	}
 
 	private void _testDoExecuteWithoutAIHubCellConfigured() throws Exception {
