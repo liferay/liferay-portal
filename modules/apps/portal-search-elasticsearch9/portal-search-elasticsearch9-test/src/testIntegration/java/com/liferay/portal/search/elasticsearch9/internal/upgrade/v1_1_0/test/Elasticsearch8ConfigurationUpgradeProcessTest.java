@@ -8,6 +8,7 @@ package com.liferay.portal.search.elasticsearch9.internal.upgrade.v1_1_0.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.upgrade.UpgradeStep;
@@ -65,16 +66,6 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 
 	@After
 	public void tearDown() throws Exception {
-		Configuration configuration = _getConfiguration(
-			ElasticsearchConfiguration.class.getName());
-
-		if (_originalProperties == null) {
-			configuration.delete();
-		}
-		else {
-			configuration.update(_originalProperties);
-		}
-
 		Configuration[] configurations = _configurationAdmin.listConfigurations(
 			StringBundler.concat(
 				"(|(service.pid=", _CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION,
@@ -87,13 +78,14 @@ public class Elasticsearch8ConfigurationUpgradeProcessTest {
 				ElasticsearchConnectionConfiguration.class.getName(), "~",
 				_CONNECTION_ID, "))"));
 
-		if (configurations == null) {
-			return;
+		if (configurations != null) {
+			for (Configuration configuration : configurations) {
+				configuration.delete();
+			}
 		}
 
-		for (Configuration curConfiguration : configurations) {
-			curConfiguration.delete();
-		}
+		ConfigurationTestUtil.saveConfiguration(
+			ElasticsearchConfiguration.class.getName(), _originalProperties);
 	}
 
 	@Test
