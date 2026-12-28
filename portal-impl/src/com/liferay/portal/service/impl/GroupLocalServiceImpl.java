@@ -4722,7 +4722,10 @@ public class GroupLocalServiceImpl extends GroupLocalServiceBaseImpl {
 					else if (!PropsValues.ORGANIZATIONS_MEMBERSHIP_STRICT) {
 						String treePath = organization.getTreePath();
 
-						if (treePath.contains(String.valueOf(classPK))) {
+						if (treePath.contains(
+								StringPool.SLASH + classPK +
+									StringPool.SLASH)) {
+
 							joinedGroups.add(group);
 						}
 					}
