@@ -43,11 +43,12 @@ public class WorkspacesBatchTestClassGroupTest
 
 		_portalDir = BatchTestClassGroupTestUtil.newGitWorkingDirectory(
 			temporaryFolder.newFolder());
-		_portalPrivateDir = BatchTestClassGroupTestUtil.newGitWorkingDirectory(
-			temporaryFolder.newFolder());
 
 		_modifiedWorkspaceDir = _newWorkspaceDir(_portalDir, "modified");
 		_unmodifiedWorkspaceDir = _newWorkspaceDir(_portalDir, "unmodified");
+
+		_portalPrivateDir = BatchTestClassGroupTestUtil.newGitWorkingDirectory(
+			temporaryFolder.newFolder());
 
 		_newWorkspaceDir(_portalPrivateDir, "modified");
 
