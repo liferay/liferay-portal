@@ -19,7 +19,6 @@ import com.liferay.asset.kernel.model.AssetCategoryDisplay;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
 import com.liferay.asset.kernel.model.AssetVocabularyConstants;
-import com.liferay.asset.kernel.model.AssetVocabularyDisplay;
 import com.liferay.asset.kernel.model.ClassType;
 import com.liferay.asset.kernel.model.ClassTypeReader;
 import com.liferay.asset.kernel.service.AssetCategoryLocalServiceUtil;
@@ -725,73 +724,6 @@ public class AssetCategoriesDisplayContext {
 		).build();
 	}
 
-	public SearchContainer<AssetVocabulary> getVocabulariesSearchContainer()
-		throws PortalException {
-
-		if (_vocabulariesSearchContainer != null) {
-			return _vocabulariesSearchContainer;
-		}
-
-		SearchContainer<AssetVocabulary> vocabulariesSearchContainer =
-			new SearchContainer(
-				_renderRequest, _renderResponse.createRenderURL(), null,
-				"there-are-no-vocabularies");
-
-		vocabulariesSearchContainer.setOrderByCol("create-date");
-
-		String orderByType = getOrderByType();
-
-		boolean orderByAsc = false;
-
-		if (orderByType.equals("asc")) {
-			orderByAsc = true;
-		}
-
-		vocabulariesSearchContainer.setOrderByComparator(
-			AssetVocabularyCreateDateComparator.getInstance(orderByAsc));
-		vocabulariesSearchContainer.setOrderByType(orderByType);
-
-		String keywords = _getKeywords();
-
-		if (Validator.isNotNull(keywords)) {
-			Sort sort = new Sort("createDate", Sort.LONG_TYPE, !orderByAsc);
-
-			AssetVocabularyDisplay assetVocabularyDisplay =
-				AssetVocabularyServiceUtil.searchVocabulariesDisplay(
-					_themeDisplay.getScopeGroupId(), keywords, false,
-					vocabulariesSearchContainer.getStart(),
-					vocabulariesSearchContainer.getEnd(), sort);
-
-			vocabulariesSearchContainer.setResultsAndTotal(
-				assetVocabularyDisplay::getVocabularies,
-				assetVocabularyDisplay.getTotal());
-		}
-		else {
-			vocabulariesSearchContainer.setResultsAndTotal(
-				() -> AssetVocabularyServiceUtil.getGroupVocabularies(
-					_themeDisplay.getScopeGroupId(), false,
-					vocabulariesSearchContainer.getStart(),
-					vocabulariesSearchContainer.getEnd(),
-					vocabulariesSearchContainer.getOrderByComparator()),
-				AssetVocabularyServiceUtil.getGroupVocabulariesCount(
-					_themeDisplay.getScopeGroupId()));
-
-			if (vocabulariesSearchContainer.getTotal() == 0) {
-				vocabulariesSearchContainer.setResultsAndTotal(
-					vocabulariesSearchContainer::getResults,
-					AssetVocabularyServiceUtil.getGroupVocabulariesCount(
-						_themeDisplay.getScopeGroupId()));
-			}
-		}
-
-		vocabulariesSearchContainer.setRowChecker(
-			new EmptyOnClickRowChecker(_renderResponse));
-
-		_vocabulariesSearchContainer = vocabulariesSearchContainer;
-
-		return _vocabulariesSearchContainer;
-	}
-
 	public AssetVocabulary getVocabulary() throws PortalException {
 		if (_vocabulary != null) {
 			return _vocabulary;
@@ -1153,7 +1085,6 @@ public class AssetCategoriesDisplayContext {
 	private String _selectedLanguageId;
 	private Boolean _showSelectAssetDisplayPage;
 	private final ThemeDisplay _themeDisplay;
-	private SearchContainer<AssetVocabulary> _vocabulariesSearchContainer;
 	private AssetVocabulary _vocabulary;
 	private Long _vocabularyId;
 
