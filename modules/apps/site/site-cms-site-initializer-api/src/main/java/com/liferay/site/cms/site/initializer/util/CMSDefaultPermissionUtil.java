@@ -330,7 +330,7 @@ public class CMSDefaultPermissionUtil {
 		if (Objects.equals(
 				key,
 				ObjectEntryFolderConstants.EXTERNAL_REFERENCE_CODE_CONTENTS) &&
-			ArrayUtil.contains(_CONTENTS_DOWNLOAD_ROLE_NAMES, roleName)) {
+			ArrayUtil.contains(_ROLE_NAMES, roleName)) {
 
 			return actionIds.contains(ActionKeys.VIEW);
 		}
@@ -345,7 +345,7 @@ public class CMSDefaultPermissionUtil {
 		return false;
 	}
 
-	private static final String[] _CONTENTS_DOWNLOAD_ROLE_NAMES = {
+	private static final String[] _ROLE_NAMES = {
 		DepotRolesConstants.ASSET_LIBRARY_ADMINISTRATOR,
 		DepotRolesConstants.ASSET_LIBRARY_CONTENT_REVIEWER,
 		DepotRolesConstants.ASSET_LIBRARY_MEMBER,
