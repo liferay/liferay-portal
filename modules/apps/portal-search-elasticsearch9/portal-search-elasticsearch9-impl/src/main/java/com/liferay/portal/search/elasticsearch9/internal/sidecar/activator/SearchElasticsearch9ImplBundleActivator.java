@@ -44,9 +44,14 @@ public class SearchElasticsearch9ImplBundleActivator
 	implements BundleActivator {
 
 	public static Future<ObjectValuePair<ProcessChannel<Serializable>, byte[]>>
-		getFuture() {
+		removeFuture() {
 
-		return _future;
+		Future<ObjectValuePair<ProcessChannel<Serializable>, byte[]>> future =
+			_future;
+
+		_future = null;
+
+		return future;
 	}
 
 	@Override

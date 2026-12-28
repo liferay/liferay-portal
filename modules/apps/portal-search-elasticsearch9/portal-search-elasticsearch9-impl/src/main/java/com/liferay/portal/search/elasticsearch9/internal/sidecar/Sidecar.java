@@ -127,7 +127,7 @@ public class Sidecar {
 
 		ProcessChannel<Serializable> processChannel = null;
 		Future<ObjectValuePair<ProcessChannel<Serializable>, byte[]>> future =
-			SearchElasticsearch9ImplBundleActivator.getFuture();
+			SearchElasticsearch9ImplBundleActivator.removeFuture();
 
 		if (future != null) {
 			try {
