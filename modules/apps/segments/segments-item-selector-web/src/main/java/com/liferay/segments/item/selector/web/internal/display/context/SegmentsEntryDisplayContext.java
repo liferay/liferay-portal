@@ -64,7 +64,8 @@ public class SegmentsEntryDisplayContext {
 
 		segmentEntrySearchContainer.setResultsAndTotal(
 			_segmentsEntryLocalService.searchSegmentsEntries(
-				_themeDisplay.getCompanyId(), _getGroupId(), _getKeywords(),
+				_themeDisplay.getCompanyId(), _getGroupId(),
+				ParamUtil.getString(_httpServletRequest, "keywords"),
 				LinkedHashMapBuilder.<String, Object>put(
 					"excludedSegmentsEntryIds",
 					_segmentsEntryItemSelectorCriterion.
@@ -82,29 +83,13 @@ public class SegmentsEntryDisplayContext {
 	}
 
 	private long _getGroupId() {
-		if (_groupId > 0) {
-			return _groupId;
-		}
-
 		long groupId = _segmentsEntryItemSelectorCriterion.getGroupId();
 
 		if (groupId == 0) {
-			groupId = _themeDisplay.getScopeGroupId();
+			return _themeDisplay.getScopeGroupId();
 		}
 
-		_groupId = groupId;
-
-		return _groupId;
-	}
-
-	private String _getKeywords() {
-		if (_keywords != null) {
-			return _keywords;
-		}
-
-		_keywords = ParamUtil.getString(_httpServletRequest, "keywords");
-
-		return _keywords;
+		return groupId;
 	}
 
 	private String _getOrderByCol() {
@@ -148,9 +133,7 @@ public class SegmentsEntryDisplayContext {
 		return new Sort(Field.MODIFIED_DATE, Sort.LONG_TYPE, !orderByAsc);
 	}
 
-	private long _groupId;
 	private final HttpServletRequest _httpServletRequest;
-	private String _keywords;
 	private String _orderByCol;
 	private String _orderByType;
 	private final PortletURL _portletURL;
