@@ -1832,7 +1832,7 @@ public class JenkinsResultsParserUtilTest
 	}
 
 	@Test
-	public void testRedactMultiLineToken() {
+	public void testRedactMultilineToken() {
 		String randomString1 = RandomTestUtil.randomString();
 		String randomString2 = RandomTestUtil.randomString();
 

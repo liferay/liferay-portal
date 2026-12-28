@@ -7101,9 +7101,9 @@ public class JenkinsResultsParserUtil {
 
 		Matcher matcher = _pemMarkerPattern.matcher(token);
 
-		String multiLineToken = matcher.replaceAll("\n$0\n");
+		String multilineToken = matcher.replaceAll("\n$0\n");
 
-		for (String line : multiLineToken.split("\n")) {
+		for (String line : multilineToken.split("\n")) {
 			line = line.trim();
 
 			matcher = _pemMarkerPattern.matcher(line);
@@ -7133,11 +7133,11 @@ public class JenkinsResultsParserUtil {
 
 		redactTokenVariants.add(token);
 
-		String multiLineToken = token.replaceAll(
+		String multilineToken = token.replaceAll(
 			"(\\\\+r)?\\\\+n|\\r\\n?", "\n");
 
-		redactTokenVariants.add(multiLineToken);
-		redactTokenVariants.addAll(_getRedactTokenLines(multiLineToken));
+		redactTokenVariants.add(multilineToken);
+		redactTokenVariants.addAll(_getRedactTokenLines(multilineToken));
 
 		String quotedToken = JSONObject.quote(token);
 
