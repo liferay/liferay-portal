@@ -55,31 +55,10 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 	@Before
 	public void setUp() throws Exception {
 		Configuration configuration = _getConfiguration(
-			ElasticsearchConfiguration.class.getName());
-
-		_originalProperties = configuration.getProperties();
-
-		configuration.update(
-			HashMapDictionaryBuilder.putAll(
-				configuration.getProperties()
-			).put(
-				"clusterName", "alpha"
-			).put(
-				"discoveryZenPingUnicastHostsPort", "9300-9400"
-			).put(
-				"embeddedHttpPort", 9202
-			).put(
-				"operationMode", "REMOTE"
-			).put(
-				"restClientLoggerLevel", "ERROR"
-			).put(
-				"trackTotalHits", Boolean.TRUE
-			).build());
-
-		configuration = _getConfiguration(
 			_CLASS_NAME_ELASTICSEARCH_7_CONFIGURATION);
 
-		configuration.update(
+		ConfigurationTestUtil.saveConfiguration(
+			configuration,
 			HashMapDictionaryBuilder.putAll(
 				configuration.getProperties()
 			).put(
@@ -100,11 +79,34 @@ public class Elasticsearch7ConfigurationUpgradeProcessTest {
 			_CLASS_NAME_ELASTICSEARCH_7_CONNECTION_CONFIGURATION,
 			_CONNECTION_ID, StringPool.QUESTION);
 
-		configuration.update(
+		ConfigurationTestUtil.saveConfiguration(
+			configuration,
 			HashMapDictionaryBuilder.<String, Object>put(
 				"connectionId", _CONNECTION_ID
 			).put(
 				"networkHostAddresses", new String[] {_NETWORK_HOST_ADDRESS}
+			).build());
+
+		configuration = _getConfiguration(
+			ElasticsearchConfiguration.class.getName());
+
+		_originalProperties = configuration.getProperties();
+
+		configuration.update(
+			HashMapDictionaryBuilder.putAll(
+				configuration.getProperties()
+			).put(
+				"clusterName", "alpha"
+			).put(
+				"discoveryZenPingUnicastHostsPort", "9300-9400"
+			).put(
+				"embeddedHttpPort", 9202
+			).put(
+				"operationMode", "REMOTE"
+			).put(
+				"restClientLoggerLevel", "ERROR"
+			).put(
+				"trackTotalHits", Boolean.TRUE
 			).build());
 	}
 
