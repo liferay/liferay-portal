@@ -9,7 +9,7 @@ import com.liferay.batch.engine.BatchEngineExportTaskExecutor;
 import com.liferay.batch.engine.BatchEngineImportTaskExecutor;
 import com.liferay.batch.engine.ItemClassRegistry;
 import com.liferay.batch.engine.service.BatchEngineExportTaskLocalService;
-import com.liferay.batch.engine.service.BatchEngineImportTaskService;
+import com.liferay.batch.engine.service.BatchEngineImportTaskLocalService;
 import com.liferay.changeset.service.ChangesetEntryLocalService;
 import com.liferay.exportimport.internal.constants.RemoteInstanceConstants;
 import com.liferay.exportimport.kernel.lar.ExportImportHelper;
@@ -92,7 +92,8 @@ public class BatchEnginePortletDataHandlerRegistrar {
 	private BatchEngineImportTaskExecutor _batchEngineImportTaskExecutor;
 
 	@Reference
-	private BatchEngineImportTaskService _batchEngineImportTaskService;
+	private BatchEngineImportTaskLocalService
+		_batchEngineImportTaskLocalService;
 
 	@Reference
 	private ChangesetEntryLocalService _changesetEntryLocalService;
@@ -177,7 +178,7 @@ public class BatchEnginePortletDataHandlerRegistrar {
 						_batchEngineExportTaskExecutor,
 						_batchEngineExportTaskLocalService,
 						_batchEngineImportTaskExecutor,
-						_batchEngineImportTaskService,
+						_batchEngineImportTaskLocalService,
 						_changesetEntryLocalService, _classNameLocalService,
 						_exportImportHelper, _groupLocalService,
 						_itemClassRegistry, _stagingGroupHelper);

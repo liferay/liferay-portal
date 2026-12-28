@@ -16,7 +16,7 @@ import com.liferay.batch.engine.constants.BatchEngineImportTaskConstants;
 import com.liferay.batch.engine.model.BatchEngineExportTask;
 import com.liferay.batch.engine.model.BatchEngineImportTask;
 import com.liferay.batch.engine.service.BatchEngineExportTaskLocalService;
-import com.liferay.batch.engine.service.BatchEngineImportTaskService;
+import com.liferay.batch.engine.service.BatchEngineImportTaskLocalService;
 import com.liferay.changeset.service.ChangesetEntryLocalService;
 import com.liferay.exportimport.internal.lar.ExportImportDescriptorThreadLocal;
 import com.liferay.exportimport.internal.lar.PortletDataContextImpl;
@@ -95,7 +95,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 		BatchEngineExportTaskExecutor batchEngineExportTaskExecutor,
 		BatchEngineExportTaskLocalService batchEngineExportTaskLocalService,
 		BatchEngineImportTaskExecutor batchEngineImportTaskExecutor,
-		BatchEngineImportTaskService batchEngineImportTaskService,
+		BatchEngineImportTaskLocalService batchEngineImportTaskLocalService,
 		ChangesetEntryLocalService changesetEntryLocalService,
 		ClassNameLocalService classNameLocalService,
 		ExportImportHelper exportImportHelper,
@@ -106,7 +106,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 		_batchEngineExportTaskExecutor = batchEngineExportTaskExecutor;
 		_batchEngineExportTaskLocalService = batchEngineExportTaskLocalService;
 		_batchEngineImportTaskExecutor = batchEngineImportTaskExecutor;
-		_batchEngineImportTaskService = batchEngineImportTaskService;
+		_batchEngineImportTaskLocalService = batchEngineImportTaskLocalService;
 		_changesetEntryLocalService = changesetEntryLocalService;
 		_classNameLocalService = classNameLocalService;
 		_exportImportHelper = exportImportHelper;
@@ -503,7 +503,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			}
 
 			BatchEngineImportTask batchEngineDeleteTask =
-				_batchEngineImportTaskService.addBatchEngineImportTask(
+				_batchEngineImportTaskLocalService.addBatchEngineImportTask(
 					null, portletDataContext.getCompanyId(), _getUserId(), 100,
 					null, registration.getBatchEngineClassName(),
 					_getBytes(
@@ -647,7 +647,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			}
 
 			BatchEngineImportTask batchEngineImportTask =
-				_batchEngineImportTaskService.addBatchEngineImportTask(
+				_batchEngineImportTaskLocalService.addBatchEngineImportTask(
 					null, portletDataContext.getCompanyId(), _getUserId(), 100,
 					null, registration.getBatchEngineClassName(),
 					_getBytes(normalizedFileName, inputStream), "JSON",
@@ -675,7 +675,7 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 			}
 
 			batchEngineImportTask =
-				_batchEngineImportTaskService.getBatchEngineImportTask(
+				_batchEngineImportTaskLocalService.getBatchEngineImportTask(
 					batchEngineImportTask.getBatchEngineImportTaskId());
 
 			BatchEngineTaskExecuteStatus batchEngineTaskExecuteStatus =
@@ -1147,7 +1147,8 @@ public class BatchEnginePortletDataHandler extends BasePortletDataHandler {
 	private final BatchEngineExportTaskLocalService
 		_batchEngineExportTaskLocalService;
 	private final BatchEngineImportTaskExecutor _batchEngineImportTaskExecutor;
-	private final BatchEngineImportTaskService _batchEngineImportTaskService;
+	private final BatchEngineImportTaskLocalService
+		_batchEngineImportTaskLocalService;
 	private final ChangesetEntryLocalService _changesetEntryLocalService;
 	private final ClassNameLocalService _classNameLocalService;
 	private final ExportImportHelper _exportImportHelper;
