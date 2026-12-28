@@ -48,10 +48,11 @@ public class SDKConfigurationResourceImpl
 	public void putSDKConfiguration(SDKConfiguration sdkConfiguration)
 		throws Exception {
 
-		String sdkVersion = sdkConfiguration.getSelectedSDKVersion();
+		String selectedSDKVersion = sdkConfiguration.getSelectedSDKVersion();
 
-		if (!Objects.equals(sdkVersion, "latest") &&
-			(_analyticsSettingsManager.getSDKHash(sdkVersion) == null)) {
+		if (!Objects.equals(selectedSDKVersion, "latest") &&
+			(_analyticsSettingsManager.getSDKHash(selectedSDKVersion) ==
+				null)) {
 
 			throw new ValidationException("Invalid SDK version");
 		}
@@ -59,7 +60,7 @@ public class SDKConfigurationResourceImpl
 		_analyticsSettingsManager.updateCompanyConfiguration(
 			contextCompany.getCompanyId(),
 			HashMapBuilder.<String, Object>put(
-				"sdkVersion", sdkVersion
+				"sdkVersion", selectedSDKVersion
 			).build());
 	}
 
