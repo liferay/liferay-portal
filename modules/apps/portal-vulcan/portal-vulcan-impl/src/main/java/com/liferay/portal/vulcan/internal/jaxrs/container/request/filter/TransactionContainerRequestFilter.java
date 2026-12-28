@@ -159,28 +159,26 @@ public class TransactionContainerRequestFilter
 
 		@Override
 		public void handleFault(Message message) {
-			if (!_complete) {
-				rollback("Rollback due to uncaught exception");
-			}
+			rollback("Rollback due to uncaught exception");
 		}
 
 		@Override
 		public void handleMessage(Message message) {
-			if (!_complete) {
-				rollback("Rollback due to uncaught exception");
-			}
+			rollback("Rollback due to uncaught exception");
 		}
 
 		@Override
 		public void onMessage(Message message) {
-			if (!_complete) {
-				rollback("Rollback due to uncaught exception");
-			}
+			rollback("Rollback due to uncaught exception");
 
 			_messageObserver.onMessage(message);
 		}
 
 		public void rollback(String message) {
+			if (_complete) {
+				return;
+			}
+
 			Exception exception = new Exception(message);
 
 			try {
