@@ -2825,6 +2825,52 @@ ckeditor4Test(
 );
 
 ckeditor5Test(
+	'Web Content is published with the content entered in source editing',
+	{
+		tag: ['@LPD-11235', '@LPD-124252'],
+	},
+	async ({journalEditArticlePage, page, site}) => {
+		const articleContent = getRandomString();
+		const articleTitle = getRandomString();
+
+		const contentFieldset = page.locator(
+			'#_com_liferay_journal_web_portlet_JournalPortlet_content'
+		);
+
+		const sourceButton = contentFieldset.getByRole('button', {
+			name: 'Source',
+		});
+
+		await ckeditor5Test.step(
+			'Publish article without leaving source editing',
+			async () => {
+				await journalEditArticlePage.goto({
+					siteUrl: site.friendlyUrlPath,
+				});
+
+				await journalEditArticlePage.fillTitle(articleTitle);
+
+				await sourceButton.click();
+
+				await contentFieldset
+					.getByLabel('Source code editing area')
+					.fill(`<p>${articleContent}</p>`);
+
+				await journalEditArticlePage.publishArticle();
+			}
+		);
+
+		await ckeditor5Test.step('Assert content is saved', async () => {
+			await page.getByTitle(articleTitle).click();
+
+			await expect(
+				contentFieldset.locator('.ck-content').getByText(articleContent)
+			).toBeVisible();
+		});
+	}
+);
+
+ckeditor5Test(
 	'Web Content is published with multiple translations',
 	{
 		tag: '@LPD-11235',
