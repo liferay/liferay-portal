@@ -1461,8 +1461,6 @@ public class JournalArticleStagedModelDataHandler
 		articleNewPrimaryKeys.put(
 			article.getResourcePrimKey(), importedArticle.getResourcePrimKey());
 
-		// A reference is present even when its data was not exported
-
 		List<Element> assetDisplayPageEntryReferenceElements =
 			portletDataContext.getReferenceElements(
 				article, AssetDisplayPageEntry.class);

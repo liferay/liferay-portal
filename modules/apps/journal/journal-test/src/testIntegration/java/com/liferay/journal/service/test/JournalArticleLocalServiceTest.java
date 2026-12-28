@@ -3215,8 +3215,6 @@ public class JournalArticleLocalServiceTest {
 			journalArticle.getResourcePrimKey(), 0,
 			AssetDisplayPageConstants.TYPE_SPECIFIC, serviceContext);
 
-		// Import
-
 		boolean portletImportInProcess =
 			ExportImportThreadLocal.isPortletImportInProcess();
 
@@ -3236,8 +3234,6 @@ public class JournalArticleLocalServiceTest {
 			_assetDisplayPageEntryLocalService.fetchAssetDisplayPageEntry(
 				_group.getGroupId(), classNameId,
 				journalArticle.getResourcePrimKey()));
-
-		// Default
 
 		JournalTestUtil.updateArticle(
 			journalArticle, RandomTestUtil.randomString(),

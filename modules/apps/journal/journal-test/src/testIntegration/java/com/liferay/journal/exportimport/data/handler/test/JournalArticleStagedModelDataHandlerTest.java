@@ -386,8 +386,6 @@ public class JournalArticleStagedModelDataHandlerTest
 
 		Assert.assertNotNull(_fetchLiveAssetDisplayPageEntry(journalArticle));
 
-		// Asset display page entry modified before the date range
-
 		assetDisplayPageEntry.setModifiedDate(new Date(0));
 
 		assetDisplayPageEntry =
@@ -401,8 +399,6 @@ public class JournalArticleStagedModelDataHandlerTest
 			journalArticle);
 
 		Assert.assertNotNull(_fetchLiveAssetDisplayPageEntry(journalArticle));
-
-		// Import the version before the latest one last
 
 		JournalArticle updatedJournalArticle = JournalTestUtil.updateArticle(
 			journalArticle);
@@ -421,8 +417,6 @@ public class JournalArticleStagedModelDataHandlerTest
 		Assert.assertEquals(
 			journalArticle.getResourcePrimKey(),
 			assetDisplayPageEntry.getClassPK());
-
-		// Default display page
 
 		_assetDisplayPageEntryLocalService.deleteAssetDisplayPageEntry(
 			assetDisplayPageEntry);
