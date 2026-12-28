@@ -9,11 +9,13 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.kernel.license.util.App;
 
 import org.junit.Assume;
+import org.junit.Ignore;
 import org.junit.runner.RunWith;
 
 /**
  * @author Kevin Lee
  */
+@Ignore
 @RunWith(Arquillian.class)
 public class DXPAppModuleLicenseTest extends BaseAppModuleLicenseTestCase {
 

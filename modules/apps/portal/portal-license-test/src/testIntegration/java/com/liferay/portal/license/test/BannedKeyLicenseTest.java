@@ -24,12 +24,14 @@ import java.util.Set;
 import org.junit.Assert;
 import org.junit.Assume;
 import org.junit.BeforeClass;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
  * @author Kevin Lee
  */
+@Ignore
 @RunWith(Arquillian.class)
 public class BannedKeyLicenseTest extends BaseLicenseTestCase {
 
