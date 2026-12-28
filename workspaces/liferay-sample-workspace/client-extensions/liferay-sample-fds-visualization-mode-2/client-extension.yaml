@@ -1,0 +1,9 @@
+assemble:
+    -   from: build/static
+        into: static
+liferay-sample-fds-visualization-mode-2:
+    icon: columns
+    name: Liferay Sample Frontend Data Set Kanban
+    sections: "[{\"label\": \"Status\", \"name\": \"status\", \"required\": true}, {\"label\": \"Title\", \"name\": \"title\", \"required\": true}, {\"label\": \"Description\", \"name\": \"description\"}, {\"label\": \"Assignee\", \"name\": \"assignee\"}, {\"label\": \"Priority\", \"name\": \"priority\"}, {\"label\": \"Due Date\", \"name\": \"dueDate\"}]"
+    type: fdsVisualizationMode
+    url: index.*.js

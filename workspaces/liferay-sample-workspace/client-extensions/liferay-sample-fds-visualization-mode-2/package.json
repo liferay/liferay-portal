@@ -1,0 +1,24 @@
+{
+	"dependencies": {
+		"@liferay/js-api": "1.1.0",
+		"react": "^18.2.0",
+		"react-dom": "^18.2.0"
+	},
+	"description": "Liferay Sample Frontend Data Set Visualization Mode 2",
+	"devDependencies": {
+		"@types/react": "^18.2.6",
+		"@types/react-dom": "^18.0.9",
+		"ts-loader": "9.5.1",
+		"typescript": "^5.0.4",
+		"webpack": "5.90.1",
+		"webpack-cli": "5.1.4",
+		"webpack-dev-server": "4.15.1"
+	},
+	"name": "@liferay/liferay-sample-fds-visualization-mode-2",
+	"scripts": {
+		"build": "webpack",
+		"start": "webpack serve",
+		"watch": "tsc --watch"
+	},
+	"version": "0.0.0"
+}

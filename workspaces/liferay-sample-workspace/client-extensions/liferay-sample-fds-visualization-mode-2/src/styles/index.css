@@ -1,0 +1,68 @@
+.liferay-sample-fds-kanban {
+	display: grid;
+	gap: 1rem;
+	grid-auto-columns: minmax(16rem, 1fr);
+	grid-auto-flow: column;
+	overflow-x: auto;
+	padding: 1rem 0;
+}
+
+.liferay-sample-fds-kanban[aria-busy='true'] {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.liferay-sample-fds-kanban-card {
+	margin-bottom: 0;
+}
+
+.liferay-sample-fds-kanban-card[draggable='true'] {
+	cursor: grab;
+}
+
+.liferay-sample-fds-kanban-cards {
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+	gap: 0.75rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.liferay-sample-fds-kanban-column {
+	background-color: var(--gray-100, #f7f8f9);
+	border: 2px dashed transparent;
+	border-radius: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	min-height: 12rem;
+	padding: 0.75rem;
+}
+
+.liferay-sample-fds-kanban-column-header {
+	align-items: center;
+	display: flex;
+	font-weight: 600;
+	justify-content: space-between;
+	margin-bottom: 0.75rem;
+}
+
+.liferay-sample-fds-kanban-description {
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	display: -webkit-box;
+	overflow: hidden;
+}
+
+.liferay-sample-fds-kanban-drop-target {
+	border-color: var(--primary, #0b5fff);
+}
+
+.liferay-sample-fds-kanban-dragging {
+	opacity: 0.5;
+}
+
+.liferay-sample-fds-kanban-menu {
+	position: relative;
+}
