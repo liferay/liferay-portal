@@ -184,6 +184,21 @@ public class EditUserMVCActionCommandTest {
 	}
 
 	@Test
+	public void testDeleteUsers() throws Exception {
+		PermissionChecker adminPermissionChecker =
+			PermissionCheckerFactoryUtil.create(TestPropsValues.getUser());
+
+		PermissionThreadLocal.setPermissionChecker(adminPermissionChecker);
+
+		PrincipalThreadLocal.setName(TestPropsValues.getUserId());
+
+		_user = UserTestUtil.addUser();
+
+		_testDeleteUsers(Constants.DEACTIVATE, adminPermissionChecker);
+		_testDeleteUsers(Constants.DELETE, adminPermissionChecker);
+	}
+
+	@Test
 	public void testEditUserWithPrefixAndSuffixFields() throws Exception {
 		String[] fieldEditableDomainFirstName = PropsUtil.getArray(
 			PropsKeys.FIELD_EDITABLE_DOMAINS, new Filter("firstName"));
@@ -556,6 +571,29 @@ public class EditUserMVCActionCommandTest {
 			liferayActionRequest,
 			new EditUserMVCActionCommandTest.
 				CustomMockLiferayPortletActionResponse());
+	}
+
+	private void _testDeleteUsers(
+			String cmd, PermissionChecker permissionChecker)
+		throws Exception {
+
+		_processAction(
+			"/users_admin/edit_user",
+			HashMapBuilder.put(
+				Constants.CMD, cmd
+			).put(
+				"deleteUserIds",
+				StringUtil.merge(
+					new long[] {_user.getUserId(), TestPropsValues.getUserId()})
+			).put(
+				"redirect", "/"
+			).build(),
+			permissionChecker, TestPropsValues.getUserId());
+
+		User user = _userLocalService.getUser(_user.getUserId());
+
+		Assert.assertEquals(
+			WorkflowConstants.STATUS_APPROVED, user.getStatus());
 	}
 
 	@Inject
