@@ -13,7 +13,7 @@ function main {
 		gh api \
 			--jq '.tree | map(select(.type == "blob")) | sort_by(.path) | .[] | "\(.sha) \(.path)"' \
 			"repos/${1}/git/trees/${2}:.claude/skills/pr-check?recursive=1" | \
-			git hash-object --stdin
+		git hash-object --stdin
 	fi
 }
 
