@@ -55,7 +55,9 @@ public class OpenSearchConnectionManagerImpl
 			openSearchConnection = getOpenSearchConnection(connectionId);
 		}
 
-		if (openSearchConnection != null) {
+		if ((openSearchConnection != null) &&
+			openSearchConnection.isConnected()) {
+
 			return openSearchConnection.getJsonpMapper();
 		}
 

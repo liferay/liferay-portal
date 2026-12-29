@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.opensearch2.internal.connection;
 
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
@@ -37,19 +38,7 @@ public class OpenSearchConnectionsHolderImpl
 			return;
 		}
 
-		if (openSearchConnection.isActive()) {
-			try {
-				openSearchConnection.connect();
-			}
-			catch (RuntimeException runtimeException) {
-				_log.error(
-					"OpenSearch connection could not be established. Search " +
-						"will be unavailable.",
-					runtimeException);
-
-				throw runtimeException;
-			}
-		}
+		_connect(openSearchConnection);
 
 		_openSearchConnections.put(connectionId, openSearchConnection);
 	}
@@ -91,6 +80,24 @@ public class OpenSearchConnectionsHolderImpl
 				openSearchConnections) {
 
 			openSearchConnection.close();
+		}
+	}
+
+	private void _connect(OpenSearchConnection openSearchConnection) {
+		if (!openSearchConnection.isActive()) {
+			return;
+		}
+
+		try {
+			openSearchConnection.connect();
+		}
+		catch (Exception exception) {
+			_log.error(
+				StringBundler.concat(
+					"OpenSearch connection ",
+					openSearchConnection.getConnectionId(),
+					" could not be established. Search will be unavailable."),
+				exception);
 		}
 	}
 
