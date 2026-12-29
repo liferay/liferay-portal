@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import org.dom4j.Element;
@@ -137,7 +138,8 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 				continue;
 			}
 
-			String portalGitHubURL = _getPortalGitHubURL();
+			String portalGitHubURL = StringEscapeUtils.escapeHtml4(
+				_getPortalGitHubURL());
 
 			failBuildRunner(
 				JenkinsResultsParserUtil.combine(
@@ -158,7 +160,8 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 				continue;
 			}
 
-			String portalGitHubURL = _getPortalGitHubURL();
+			String portalGitHubURL = StringEscapeUtils.escapeHtml4(
+				_getPortalGitHubURL());
 
 			failBuildRunner(
 				JenkinsResultsParserUtil.combine(
@@ -233,9 +236,9 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 
 		StringBuilder sb = new StringBuilder();
 
-		sb.append(portalBranchSHA);
+		sb.append(StringEscapeUtils.escapeHtml4(portalBranchSHA));
 		sb.append(" - ");
-		sb.append(_getBatchName());
+		sb.append(StringEscapeUtils.escapeHtml4(_getBatchName()));
 		sb.append(" - ");
 		sb.append("<a href=\"https://");
 		sb.append(portalTopLevelBuildData.getTopLevelMasterHostname());
@@ -247,7 +250,7 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 
 		for (String test : _getTestList()) {
 			sb.append("<li>");
-			sb.append(test);
+			sb.append(StringEscapeUtils.escapeHtml4(test));
 			sb.append("</li>");
 		}
 
@@ -509,14 +512,17 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 			return;
 		}
 
+		String escapedJenkinsGitHubURL = StringEscapeUtils.escapeHtml4(
+			jenkinsGitHubURL);
+
 		String failureMessage = JenkinsResultsParserUtil.combine(
 			_NAME_BUILD_PARAMETER_JENKINS_GITHUB_URL,
-			" has an invalid Jenkins GitHub URL <a href=\"", jenkinsGitHubURL,
-			"\">", jenkinsGitHubURL, "</a>");
+			" has an invalid Jenkins GitHub URL <a href=\"",
+			escapedJenkinsGitHubURL, "\">", escapedJenkinsGitHubURL, "</a>");
 
 		Matcher matcher = _portalURLPattern.matcher(jenkinsGitHubURL);
 
-		if (!matcher.find()) {
+		if (!matcher.matches()) {
 			failBuildRunner(failureMessage);
 		}
 
@@ -583,13 +589,12 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 			return;
 		}
 
-		String portalBatchName = getBuildParameter(
-			_NAME_BUILD_PARAMETER_PORTAL_BATCH);
-
 		failBuildRunner(
 			JenkinsResultsParserUtil.combine(
 				_NAME_BUILD_PARAMETER_PORTAL_BATCH_TEST_SELECTOR,
-				" is required for ", portalBatchName));
+				" is required for ",
+				StringEscapeUtils.escapeHtml4(
+					getBuildParameter(_NAME_BUILD_PARAMETER_PORTAL_BATCH))));
 	}
 
 	private void _validateBuildParameterPortalBranchSHAs() {
@@ -652,14 +657,17 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 				_NAME_BUILD_PARAMETER_PORTAL_GITHUB_URL + " is null");
 		}
 
+		String escapedPortalGitHubURL = StringEscapeUtils.escapeHtml4(
+			portalGitHubURL);
+
 		String failureMessage = JenkinsResultsParserUtil.combine(
 			_NAME_BUILD_PARAMETER_PORTAL_GITHUB_URL,
-			" has an invalid Portal GitHub URL <a href=\"", portalGitHubURL,
-			"\">", portalGitHubURL, "</a>");
+			" has an invalid Portal GitHub URL <a href=\"",
+			escapedPortalGitHubURL, "\">", escapedPortalGitHubURL, "</a>");
 
 		Matcher matcher = _portalURLPattern.matcher(portalGitHubURL);
 
-		if (!matcher.find()) {
+		if (!matcher.matches()) {
 			failBuildRunner(failureMessage);
 		}
 
@@ -732,7 +740,7 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 			}
 
 			sb.append("</ul>");
-			sb.append("or is not a valid release branch.");
+			sb.append("or is not a valid release branch");
 
 			failBuildRunner(sb.toString());
 		}
@@ -750,8 +758,7 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 
 		if (retestCount != 1) {
 			failBuildRunner(
-				JenkinsResultsParserUtil.combine(
-					"Cherry-picked SHAs may not be used when retesting."));
+				"Cherry picked SHAs may not be used when retesting");
 		}
 	}
 
@@ -770,9 +777,7 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 		}
 		catch (NumberFormatException numberFormatException) {
 			failBuildRunner(
-				JenkinsResultsParserUtil.combine(
-					_NAME_BUILD_PARAMETER_RETEST_COUNT, " parameter value: \"",
-					retestCount, "\" is not a number."));
+				_NAME_BUILD_PARAMETER_RETEST_COUNT + " must be a number");
 		}
 
 		int maxRetestCount = _getMaxRetestCount();
@@ -781,8 +786,7 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 			failBuildRunner(
 				JenkinsResultsParserUtil.combine(
 					_NAME_BUILD_PARAMETER_RETEST_COUNT,
-					" must be between 0 and ", String.valueOf(maxRetestCount),
-					"."));
+					" must be between 0 and ", String.valueOf(maxRetestCount)));
 		}
 	}
 
@@ -820,6 +824,7 @@ public class RootCauseAnalysisToolTopLevelBuildRunner
 			"/compare/(?<earliestSHA>[0-9a-f]{5,40})\\.{3}",
 			"(?<latestSHA>[0-9a-f]{5,40})"));
 	private static final Pattern _portalURLPattern = Pattern.compile(
-		"https://github.com/[^/]+/(?<repositoryName>[^/]+)/tree/.+");
+		"https://github\\.com/[\\w.-]+/(?<repositoryName>[\\w.-]+)/tree/" +
+			"[^\\s\"'<>]+");
 
 }
