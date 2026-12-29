@@ -48,12 +48,15 @@ import org.gradle.api.UncheckedIOException;
 import org.gradle.api.artifacts.Configuration;
 import org.gradle.api.artifacts.ConfigurationContainer;
 import org.gradle.api.artifacts.DependencySet;
+import org.gradle.api.attributes.AttributeContainer;
+import org.gradle.api.attributes.java.TargetJvmEnvironment;
 import org.gradle.api.file.CopySpec;
 import org.gradle.api.file.Directory;
 import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.file.FileCollection;
 import org.gradle.api.file.FileTree;
 import org.gradle.api.logging.Logger;
+import org.gradle.api.model.ObjectFactory;
 import org.gradle.api.plugins.BasePlugin;
 import org.gradle.api.plugins.ExtensionContainer;
 import org.gradle.api.plugins.ExtraPropertiesExtension;
@@ -178,6 +181,15 @@ public class PoshiRunnerPlugin implements Plugin<Project> {
 
 		Configuration configuration = GradleUtil.addConfiguration(
 			project, POSHI_RUNNER_CONFIGURATION_NAME);
+
+		AttributeContainer attributeContainer = configuration.getAttributes();
+
+		ObjectFactory objectFactory = project.getObjects();
+
+		attributeContainer.attribute(
+			TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+			objectFactory.named(
+				TargetJvmEnvironment.class, TargetJvmEnvironment.STANDARD_JVM));
 
 		configuration.defaultDependencies(
 			new Action<DependencySet>() {
