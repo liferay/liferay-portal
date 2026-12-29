@@ -2,13 +2,12 @@ import Breadcrumbs from 'shared/components/Breadcrumbs';
 import DocumentTitle from 'shared/components/DocumentTitle';
 import getCN from 'classnames';
 import MaintenanceAlert from 'shared/components/MaintenanceAlert';
-import NotificationAlertList, {
-	useNotificationsAPI,
-} from 'shared/components/NotificationAlertList';
+import NotificationAlertList from 'shared/components/NotificationAlertList';
 import React from 'react';
 import TextTruncate from 'shared/components/TextTruncate';
 import {IBreadcrumbArgs} from 'shared/util/breadcrumbs';
 import {PageActions} from 'shared/components/base-page/Header';
+import {useNotificationsAPI} from 'shared/hooks/useNotificationsAPI';
 import {usePageConfig} from 'shared/context/pageConfig';
 
 interface ISettingsBasePageProps {

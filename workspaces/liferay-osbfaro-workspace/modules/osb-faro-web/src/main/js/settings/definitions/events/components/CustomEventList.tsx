@@ -13,9 +13,7 @@ import EventDefinitionsQuery, {
 } from 'event-analysis/queries/EventDefinitionsQuery';
 import Nav from 'shared/components/Nav';
 import NoResultsDisplay from 'shared/components/NoResultsDisplay';
-import NotificationAlertList, {
-	useNotificationsAPI,
-} from 'shared/components/NotificationAlertList';
+import NotificationAlertList from 'shared/components/NotificationAlertList';
 import ConfirmationModal from 'shared/components/ConfirmationModal';
 import HideEventsModal from 'shared/components/modals/HideEventsModal';
 import React, {useState} from 'react';
@@ -44,6 +42,7 @@ import {Sizes} from 'shared/util/constants';
 import {sub} from 'shared/util/lang';
 import {useModal} from '@clayui/modal';
 import {useMutation, useQuery} from '@apollo/client';
+import {useNotificationsAPI} from 'shared/hooks/useNotificationsAPI';
 import {useQueryPagination} from 'shared/hooks/useQueryPagination';
 import {
 	useSelectionContext,

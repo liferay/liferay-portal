@@ -9,18 +9,16 @@ import {mockEventDefinitionsReq} from 'test/graphql-data';
 import {NotificationSubtypes} from 'shared/util/records/Notification';
 import {Provider} from 'react-redux';
 import {range} from 'lodash';
-import {useNotificationsAPI} from 'shared/components/NotificationAlertList';
+import {useNotificationsAPI} from 'shared/hooks/useNotificationsAPI';
 import {waitForLoadingToBeRemoved} from 'test/helpers';
 import {WorkspacePage} from 'test/mock-page-context';
 import {mockCurrentUser} from 'test/mock-page-context';
 import {UserRoleNames} from 'shared/util/constants';
 
-jest.mock('shared/components/NotificationAlertList', () => {
-	const actual = jest.requireActual('shared/components/NotificationAlertList');
+jest.mock('shared/hooks/useNotificationsAPI', () => {
+	const actual = jest.requireActual('shared/hooks/useNotificationsAPI');
 
 	return {
-		__esModule: true,
-		...actual,
 		useNotificationsAPI: jest.fn(actual.useNotificationsAPI),
 	};
 });

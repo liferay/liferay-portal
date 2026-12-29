@@ -5,11 +5,7 @@ import React from 'react';
 import TimeZoneAlert from './TimeZoneAlert';
 import {addAlert} from 'shared/util/alerts';
 import {Alert} from 'shared/types';
-import {
-	NotificationSubtypes,
-	NotificationTypes,
-} from 'shared/util/records/Notification';
-import {useRequest} from 'shared/hooks/useRequest';
+import {NotificationSubtypes} from 'shared/util/records/Notification';
 import {setUriQueryValues} from 'shared/util/url';
 import {usePageConfig} from 'shared/context/pageConfig';
 
@@ -94,23 +90,6 @@ const notificationStrategies = new Map<string, Function>([
 		}),
 	],
 ]);
-
-export const useNotificationsAPI = (groupId: string) => {
-	const {data, loading, refetch} = useRequest({
-		dataSourceFn: ({groupId, type}) =>
-			API.notifications.fetchNotifications({groupId, type}),
-		variables: {
-			groupId,
-			type: NotificationTypes.Alert,
-		},
-	});
-
-	return {
-		isLoadingNotifications: loading,
-		notifications: data,
-		refetchNotifications: refetch,
-	};
-};
 
 const NotificationAlertList: React.FC<INotificationAlertListProps> = ({
 	groupId,
