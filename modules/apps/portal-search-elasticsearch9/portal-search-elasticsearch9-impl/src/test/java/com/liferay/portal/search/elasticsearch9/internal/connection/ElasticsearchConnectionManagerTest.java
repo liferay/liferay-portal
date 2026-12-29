@@ -18,8 +18,14 @@ import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.Semaphore;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -63,6 +69,8 @@ public class ElasticsearchConnectionManagerTest {
 
 	@Before
 	public void setUp() {
+		_events.clear();
+
 		_resetAndSetUpMocks();
 
 		_elasticsearchConnectionManager = _createElasticsearchConnectionManager(
@@ -222,7 +230,9 @@ public class ElasticsearchConnectionManagerTest {
 	}
 
 	@Test
-	public void testAddConnectionWithConnectionIdAndIsActive() {
+	public void testAddConnectionWithConnectionIdAndIsActive()
+		throws Exception {
+
 		ElasticsearchConnection elasticsearchConnection = Mockito.mock(
 			ElasticsearchConnection.class);
 
@@ -253,6 +263,12 @@ public class ElasticsearchConnectionManagerTest {
 		).connect();
 
 		_testAddConnectionWithFailedConnect();
+
+		_testAddConnectionAfterFailedStart();
+
+		_testAddConnectionWhileAnotherOneConnects();
+
+		_testAddConnectionWhileTwoOthersConnect();
 	}
 
 	@Test
@@ -635,6 +651,8 @@ public class ElasticsearchConnectionManagerTest {
 		Mockito.verify(
 			_remoteElasticsearchConnection1
 		).close();
+
+		_testRemoveConnectionWhileAnotherOneIsAdded();
 	}
 
 	@Test
@@ -671,6 +689,28 @@ public class ElasticsearchConnectionManagerTest {
 			SystemBundleUtil.getBundleContext());
 
 		return elasticsearchConnectionManager;
+	}
+
+	private ElasticsearchConnection _createSidecarElasticsearchConnection(
+		String name, Runnable runnable) {
+
+		return new ElasticsearchConnection.Builder(
+			() -> new String[] {"http://localhost:9200"}
+		).active(
+			true
+		).connectionId(
+			ConnectionConstants.SIDECAR_CONNECTION_ID
+		).postCloseRunnable(
+			() -> _events.add("stopped " + name)
+		).preConnectRunnable(
+			() -> {
+				_events.add("starting " + name);
+
+				runnable.run();
+
+				_events.add("started " + name);
+			}
+		).build();
 	}
 
 	private void _enableRemoteMode() {
@@ -830,6 +870,156 @@ public class ElasticsearchConnectionManagerTest {
 		);
 	}
 
+	private void _testAddConnectionAfterFailedStart() {
+		setUp();
+
+		NoClassDefFoundError noClassDefFoundError = new NoClassDefFoundError();
+
+		_elasticsearchConnectionManager.addElasticsearchConnection(
+			_createSidecarElasticsearchConnection(
+				"1",
+				() -> {
+					throw noClassDefFoundError;
+				}));
+
+		ElasticsearchConnection elasticsearchConnection =
+			_createSidecarElasticsearchConnection(
+				"2",
+				() -> {
+				});
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ElasticsearchConnectionManager.class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_elasticsearchConnectionManager.addElasticsearchConnection(
+				elasticsearchConnection);
+
+			Assert.assertSame(
+				elasticsearchConnection,
+				_elasticsearchConnectionManager.getElasticsearchConnection(
+					ConnectionConstants.SIDECAR_CONNECTION_ID));
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to close connection", logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+
+			Throwable throwable = logEntry.getThrowable();
+
+			Assert.assertSame(noClassDefFoundError, throwable.getCause());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Assert.assertTrue(elasticsearchConnection.isConnected());
+	}
+
+	private void _testAddConnectionWhileAnotherOneConnects() throws Exception {
+		setUp();
+
+		CountDownLatch countDownLatch = new CountDownLatch(1);
+		Semaphore semaphore = new Semaphore(0);
+
+		_elasticsearchConnectionManager.addElasticsearchConnection(
+			_createSidecarElasticsearchConnection(
+				"1",
+				() -> {
+					countDownLatch.countDown();
+
+					semaphore.acquireUninterruptibly();
+				}));
+
+		countDownLatch.await();
+
+		ElasticsearchConnection elasticsearchConnection =
+			_createSidecarElasticsearchConnection(
+				"2",
+				() -> {
+				});
+
+		FutureTask<Void> futureTask = new FutureTask<>(
+			() -> _elasticsearchConnectionManager.addElasticsearchConnection(
+				elasticsearchConnection),
+			null);
+
+		Thread thread = new Thread(futureTask);
+
+		thread.start();
+
+		while ((thread.getState() != Thread.State.WAITING) &&
+			   !futureTask.isDone()) {
+
+			Thread.onSpinWait();
+		}
+
+		boolean done = futureTask.isDone();
+
+		semaphore.release();
+
+		Assert.assertTrue(done);
+
+		Assert.assertSame(
+			elasticsearchConnection,
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				ConnectionConstants.SIDECAR_CONNECTION_ID));
+
+		Assert.assertEquals(
+			Arrays.asList(
+				"starting 1", "started 1", "stopped 1", "starting 2",
+				"started 2"),
+			_events);
+	}
+
+	private void _testAddConnectionWhileTwoOthersConnect() throws Exception {
+		setUp();
+
+		CountDownLatch countDownLatch = new CountDownLatch(1);
+		Semaphore semaphore = new Semaphore(0);
+
+		_elasticsearchConnectionManager.addElasticsearchConnection(
+			_createSidecarElasticsearchConnection(
+				"1",
+				() -> {
+					countDownLatch.countDown();
+
+					semaphore.acquireUninterruptibly();
+				}));
+
+		countDownLatch.await();
+
+		_elasticsearchConnectionManager.addElasticsearchConnection(
+			_createSidecarElasticsearchConnection(
+				"2",
+				() -> {
+				}));
+
+		ElasticsearchConnection elasticsearchConnection =
+			_createSidecarElasticsearchConnection(
+				"3",
+				() -> {
+				});
+
+		_elasticsearchConnectionManager.addElasticsearchConnection(
+			elasticsearchConnection);
+
+		semaphore.release();
+
+		Assert.assertSame(
+			elasticsearchConnection,
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				ConnectionConstants.SIDECAR_CONNECTION_ID));
+
+		Assert.assertEquals(
+			Arrays.asList(
+				"starting 1", "started 1", "stopped 1", "starting 2",
+				"started 2", "stopped 2", "starting 3", "started 3"),
+			_events);
+	}
+
 	private void _testAddConnectionWithFailedConnect() {
 		String connectionId = RandomTestUtil.randomString();
 
@@ -900,6 +1090,32 @@ public class ElasticsearchConnectionManagerTest {
 				connectionId));
 	}
 
+	private void _testRemoveConnectionWhileAnotherOneIsAdded() {
+		setUp();
+
+		ElasticsearchConnection elasticsearchConnection =
+			_mockElasticsearchConnection(_REMOTE_1_CONNECTION_ID);
+
+		Mockito.doAnswer(
+			invocationOnMock -> {
+				_elasticsearchConnectionManager.addElasticsearchConnection(
+					elasticsearchConnection);
+
+				return null;
+			}
+		).when(
+			_remoteElasticsearchConnection1
+		).close();
+
+		_elasticsearchConnectionManager.removeElasticsearchConnection(
+			_REMOTE_1_CONNECTION_ID);
+
+		Assert.assertSame(
+			elasticsearchConnection,
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				_REMOTE_1_CONNECTION_ID));
+	}
+
 	private static final String _REMOTE_1_CONNECTION_ID = "remote 1";
 
 	private static final String _REMOTE_2_CONNECTION_ID = "remote 2";
@@ -916,6 +1132,8 @@ public class ElasticsearchConnectionManagerTest {
 		_elasticsearchConfigurationWrapper = Mockito.mock(
 			ElasticsearchConfigurationWrapper.class);
 	private ElasticsearchConnectionManager _elasticsearchConnectionManager;
+	private final List<String> _events = Collections.synchronizedList(
+		new ArrayList<>());
 	private final Http _http = Mockito.mock(Http.class);
 	private final ElasticsearchConnection _remoteElasticsearchConnection1 =
 		Mockito.mock(ElasticsearchConnection.class);
