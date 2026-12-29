@@ -9,17 +9,20 @@ import com.liferay.layout.seo.contributor.LayoutSetSEORobotsContributor;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.util.PortletKeys;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.osgi.service.component.annotations.Reference;
@@ -78,14 +81,23 @@ public abstract class BasePortletLayoutSetSEORobotsContributor
 				continue;
 			}
 
-			disallowURLEntries.add(
-				StringBundler.concat(
-					layout.getFriendlyURL(), "*&", parameterName,
-					StringPool.EQUAL));
-			disallowURLEntries.add(
-				StringBundler.concat(
-					layout.getFriendlyURL(), "*?", parameterName,
-					StringPool.EQUAL));
+			Set<String> friendlyURLs = SetUtil.fromArray(
+				layout.getFriendlyURL());
+
+			for (Locale locale :
+					language.getAvailableLocales(layout.getGroupId())) {
+
+				friendlyURLs.add(layout.getFriendlyURL(locale));
+			}
+
+			for (String friendlyURL : friendlyURLs) {
+				disallowURLEntries.add(
+					StringBundler.concat(
+						friendlyURL, "*&", parameterName, StringPool.EQUAL));
+				disallowURLEntries.add(
+					StringBundler.concat(
+						friendlyURL, "*?", parameterName, StringPool.EQUAL));
+			}
 		}
 
 		return disallowURLEntries;
@@ -95,6 +107,9 @@ public abstract class BasePortletLayoutSetSEORobotsContributor
 
 	protected abstract SEOPortletPreferences getSEOPortletPreferences(
 		jakarta.portlet.PortletPreferences portletPreferences);
+
+	@Reference
+	protected Language language;
 
 	@Reference
 	protected LayoutLocalService layoutLocalService;
