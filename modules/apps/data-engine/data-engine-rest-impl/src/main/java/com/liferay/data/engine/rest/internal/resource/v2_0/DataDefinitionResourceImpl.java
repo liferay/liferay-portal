@@ -815,9 +815,10 @@ public class DataDefinitionResourceImpl extends BaseDataDefinitionResourceImpl {
 		long classNameId = DataDefinitionContentTypeRegistryUtil.getClassNameId(
 			contentType);
 
-		ddmStructure = _ddmStructureLocalService.fetchStructure(
-			groupId, classNameId,
-			MapUtil.getString(properties, "externalReferenceCode"));
+		ddmStructure =
+			_ddmStructureLocalService.fetchStructureByExternalReferenceCode(
+				MapUtil.getString(properties, "externalReferenceCode"), groupId,
+				classNameId);
 
 		if (ddmStructure != null) {
 			return ddmStructure;
