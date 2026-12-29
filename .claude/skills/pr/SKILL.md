@@ -69,6 +69,8 @@ The target repository defaults to `<fork-owner>/<repository>`. When `${ARGUMENTS
 - `liferay-search`
 - `liferay-site-management`
 
+When **Repository Settings** resolve to `master` in `liferay/liferay-portal-ee`, the target repository defaults to `liferay/liferay-portal-ee` instead. Ask the user to choose one or more of the teams above as reviewers, unless the user already named them, and present the target repository together with the title and body. When the user asks to send to a team's repository, use `<team>/<repository>`.
+
 When the `pr-check` run reports that the branch sits on the forward target and `${ARGUMENTS}` names no repository, use the forward target instead of asking.
 
 The following short aliases resolve to a target repository:
@@ -91,9 +93,11 @@ The title is concise (under 72 characters) and prefixed with the key of the firs
 LPD-83847 Fix OutOfMemoryError during batch engine import
 ```
 
-The body follows this format, with one `browse` link per ticket in the set:
+The body follows this format, with one `browse` link per ticket in the set. Include the `Review` line only when the target repository is `liferay/liferay-portal-ee` and the base is `master`, with every reviewing team on it:
 
 ```markdown
+Review: @<team>
+
 https://liferay.atlassian.net/browse/TICKET-ID-1
 https://liferay.atlassian.net/browse/TICKET-ID-2
 
