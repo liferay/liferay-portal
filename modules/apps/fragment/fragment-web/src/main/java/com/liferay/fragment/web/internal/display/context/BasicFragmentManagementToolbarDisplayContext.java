@@ -51,7 +51,6 @@ import com.liferay.portal.kernel.portlet.RequestBackedPortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ResourceURL;
@@ -204,7 +203,7 @@ public class BasicFragmentManagementToolbarDisplayContext
 			"fieldTypes", _getFieldTypesJSONArray()
 		).put(
 			"fragmentCollectionId",
-			ParamUtil.getLong(liferayPortletRequest, "fragmentCollectionId")
+			fragmentDisplayContext.getFragmentCollectionId()
 		).put(
 			"fragmentTypes", _getFragmentTypesJSONArray(themeDisplay)
 		).put(

@@ -16,7 +16,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.HashMapBuilder;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ResourceURL;
@@ -106,7 +105,7 @@ public class InheritedFragmentManagementToolbarDisplayContext
 			}
 		).put(
 			"fragmentCollectionId",
-			ParamUtil.getLong(liferayPortletRequest, "fragmentCollectionId")
+			fragmentDisplayContext.getFragmentCollectionId()
 		).build();
 	}
 
