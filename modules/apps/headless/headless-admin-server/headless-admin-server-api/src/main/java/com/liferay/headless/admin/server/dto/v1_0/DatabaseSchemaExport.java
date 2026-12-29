@@ -59,7 +59,7 @@ public class DatabaseSchemaExport implements Serializable {
 	}
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "Target directory for the generated files."
+		description = "Target directory for the generated files. It must be inside the Liferay home directory."
 	)
 	public String getExportFilesPath() {
 		if (_exportFilesPathSupplier != null) {
@@ -94,7 +94,9 @@ public class DatabaseSchemaExport implements Serializable {
 		};
 	}
 
-	@GraphQLField(description = "Target directory for the generated files.")
+	@GraphQLField(
+		description = "Target directory for the generated files. It must be inside the Liferay home directory."
+	)
 	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
 	@NotEmpty
 	protected String exportFilesPath;
@@ -396,4 +398,4 @@ public class DatabaseSchemaExport implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-178838747
+// LIFERAY-REST-BUILDER-HASH:1895734181
