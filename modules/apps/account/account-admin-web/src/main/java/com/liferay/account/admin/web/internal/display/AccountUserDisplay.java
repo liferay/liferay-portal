@@ -158,7 +158,7 @@ public class AccountUserDisplay {
 
 			AccountEntry accountEntry =
 				AccountEntryLocalServiceUtil.fetchAccountEntry(
-					accountEntryUserRel.getAccountUserId());
+					accountEntryUserRel.getAccountEntryId());
 
 			if (accountEntry == null) {
 				continue;
