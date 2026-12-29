@@ -896,4 +896,4 @@ public abstract class BaseDSRecipientViewDefinitionResourceImpl
 		LogFactoryUtil.getLog(BaseDSRecipientViewDefinitionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1056757115
+// LIFERAY-REST-BUILDER-HASH:-1833696307

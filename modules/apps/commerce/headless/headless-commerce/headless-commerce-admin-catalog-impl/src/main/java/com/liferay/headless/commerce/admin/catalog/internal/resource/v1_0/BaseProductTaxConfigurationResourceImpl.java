@@ -653,4 +653,4 @@ public abstract class BaseProductTaxConfigurationResourceImpl
 		LogFactoryUtil.getLog(BaseProductTaxConfigurationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2056007815
+// LIFERAY-REST-BUILDER-HASH:-1695117879

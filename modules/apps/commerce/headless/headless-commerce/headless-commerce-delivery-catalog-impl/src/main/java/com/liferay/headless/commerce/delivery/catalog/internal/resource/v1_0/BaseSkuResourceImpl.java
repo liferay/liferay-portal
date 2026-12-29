@@ -1290,4 +1290,4 @@ public abstract class BaseSkuResourceImpl
 		LogFactoryUtil.getLog(BaseSkuResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-110886606
+// LIFERAY-REST-BUILDER-HASH:-1764438186

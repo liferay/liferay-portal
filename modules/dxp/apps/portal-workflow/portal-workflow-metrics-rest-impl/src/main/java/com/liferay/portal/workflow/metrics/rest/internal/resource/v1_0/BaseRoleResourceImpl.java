@@ -859,4 +859,4 @@ public abstract class BaseRoleResourceImpl
 		LogFactoryUtil.getLog(BaseRoleResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2120979438
+// LIFERAY-REST-BUILDER-HASH:444214496

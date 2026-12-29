@@ -524,4 +524,4 @@ public abstract class BaseUserAccountFullNameDefinitionResourceImpl
 			BaseUserAccountFullNameDefinitionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-914780989
+// LIFERAY-REST-BUILDER-HASH:2041733065

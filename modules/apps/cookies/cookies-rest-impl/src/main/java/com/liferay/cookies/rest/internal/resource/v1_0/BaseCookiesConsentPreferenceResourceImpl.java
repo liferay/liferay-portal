@@ -608,4 +608,4 @@ public abstract class BaseCookiesConsentPreferenceResourceImpl
 		LogFactoryUtil.getLog(BaseCookiesConsentPreferenceResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:495945000
+// LIFERAY-REST-BUILDER-HASH:-335711958

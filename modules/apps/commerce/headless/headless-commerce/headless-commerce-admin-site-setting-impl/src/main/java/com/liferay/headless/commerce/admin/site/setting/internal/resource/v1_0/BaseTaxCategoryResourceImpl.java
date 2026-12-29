@@ -1061,4 +1061,4 @@ public abstract class BaseTaxCategoryResourceImpl
 		LogFactoryUtil.getLog(BaseTaxCategoryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1555224522
+// LIFERAY-REST-BUILDER-HASH:-1913941334

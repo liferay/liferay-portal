@@ -833,4 +833,4 @@ public abstract class BasePortalInstanceCopyResourceImpl
 		LogFactoryUtil.getLog(BasePortalInstanceCopyResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-920974108
+// LIFERAY-REST-BUILDER-HASH:-1347370802

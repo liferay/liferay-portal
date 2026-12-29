@@ -1074,4 +1074,4 @@ public abstract class BaseConnectedSiteResourceImpl
 		LogFactoryUtil.getLog(BaseConnectedSiteResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:385683105
+// LIFERAY-REST-BUILDER-HASH:818674317

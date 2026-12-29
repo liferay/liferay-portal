@@ -889,4 +889,4 @@ public abstract class BasePaymentMethodResourceImpl
 		LogFactoryUtil.getLog(BasePaymentMethodResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-278374713
+// LIFERAY-REST-BUILDER-HASH:-100880395

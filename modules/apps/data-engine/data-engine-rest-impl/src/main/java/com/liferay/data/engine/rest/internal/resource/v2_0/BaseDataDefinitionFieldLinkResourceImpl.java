@@ -874,4 +874,4 @@ public abstract class BaseDataDefinitionFieldLinkResourceImpl
 		LogFactoryUtil.getLog(BaseDataDefinitionFieldLinkResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1698034258
+// LIFERAY-REST-BUILDER-HASH:1825507790

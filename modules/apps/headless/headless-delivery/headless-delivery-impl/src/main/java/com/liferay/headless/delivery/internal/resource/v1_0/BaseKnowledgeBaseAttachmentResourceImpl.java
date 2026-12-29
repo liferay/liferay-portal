@@ -1336,4 +1336,4 @@ public abstract class BaseKnowledgeBaseAttachmentResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1533922880
+// LIFERAY-REST-BUILDER-HASH:772150032

@@ -805,4 +805,4 @@ public abstract class BaseTransitionResourceImpl
 		LogFactoryUtil.getLog(BaseTransitionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1827464606
+// LIFERAY-REST-BUILDER-HASH:1838476270

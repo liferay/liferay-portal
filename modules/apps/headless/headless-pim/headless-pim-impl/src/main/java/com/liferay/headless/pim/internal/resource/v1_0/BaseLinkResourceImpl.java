@@ -621,4 +621,4 @@ public abstract class BaseLinkResourceImpl implements LinkResource {
 		LogFactoryUtil.getLog(BaseLinkResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1035807187
+// LIFERAY-REST-BUILDER-HASH:-1425998905

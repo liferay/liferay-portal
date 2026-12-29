@@ -1492,4 +1492,4 @@ public abstract class BaseScheduledPublishProcessResourceImpl
 		LogFactoryUtil.getLog(BaseScheduledPublishProcessResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1284571144
+// LIFERAY-REST-BUILDER-HASH:-1295772688

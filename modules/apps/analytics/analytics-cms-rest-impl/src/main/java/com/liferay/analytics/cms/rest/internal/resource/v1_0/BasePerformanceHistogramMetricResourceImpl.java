@@ -541,4 +541,4 @@ public abstract class BasePerformanceHistogramMetricResourceImpl
 		LogFactoryUtil.getLog(BasePerformanceHistogramMetricResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2050769601
+// LIFERAY-REST-BUILDER-HASH:-363511185

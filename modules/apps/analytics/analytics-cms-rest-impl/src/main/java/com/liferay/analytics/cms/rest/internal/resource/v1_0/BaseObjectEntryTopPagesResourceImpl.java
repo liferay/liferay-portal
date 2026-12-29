@@ -535,4 +535,4 @@ public abstract class BaseObjectEntryTopPagesResourceImpl
 		LogFactoryUtil.getLog(BaseObjectEntryTopPagesResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1109473252
+// LIFERAY-REST-BUILDER-HASH:711567446

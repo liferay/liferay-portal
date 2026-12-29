@@ -961,4 +961,4 @@ public abstract class BaseFormResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-441481258
+// LIFERAY-REST-BUILDER-HASH:456463622

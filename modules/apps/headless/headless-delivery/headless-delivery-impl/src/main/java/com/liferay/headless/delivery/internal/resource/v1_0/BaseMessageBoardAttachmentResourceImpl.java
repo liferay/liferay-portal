@@ -1581,4 +1581,4 @@ public abstract class BaseMessageBoardAttachmentResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:885016732
+// LIFERAY-REST-BUILDER-HASH:-1121876256

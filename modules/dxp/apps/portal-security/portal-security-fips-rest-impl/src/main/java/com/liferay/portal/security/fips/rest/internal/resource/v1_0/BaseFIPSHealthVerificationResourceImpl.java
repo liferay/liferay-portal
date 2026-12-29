@@ -509,4 +509,4 @@ public abstract class BaseFIPSHealthVerificationResourceImpl
 		LogFactoryUtil.getLog(BaseFIPSHealthVerificationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:2018401114
+// LIFERAY-REST-BUILDER-HASH:1161770630

@@ -2242,4 +2242,4 @@ public abstract class BaseKnowledgeBaseFolderResourceImpl
 		LogFactoryUtil.getLog(BaseKnowledgeBaseFolderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-897542722
+// LIFERAY-REST-BUILDER-HASH:1770250634

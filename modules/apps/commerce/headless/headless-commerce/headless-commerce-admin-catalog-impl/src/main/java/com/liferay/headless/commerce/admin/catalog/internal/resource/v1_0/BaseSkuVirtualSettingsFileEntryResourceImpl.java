@@ -1090,4 +1090,4 @@ public abstract class BaseSkuVirtualSettingsFileEntryResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1372647683
+// LIFERAY-REST-BUILDER-HASH:1925528555

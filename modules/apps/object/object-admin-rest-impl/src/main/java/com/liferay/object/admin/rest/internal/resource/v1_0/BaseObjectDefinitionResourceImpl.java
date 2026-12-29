@@ -1610,4 +1610,4 @@ public abstract class BaseObjectDefinitionResourceImpl
 		LogFactoryUtil.getLog(BaseObjectDefinitionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1097201223
+// LIFERAY-REST-BUILDER-HASH:-1068494959

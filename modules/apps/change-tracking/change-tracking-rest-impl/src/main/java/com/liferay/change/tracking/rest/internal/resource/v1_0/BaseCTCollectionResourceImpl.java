@@ -1621,4 +1621,4 @@ public abstract class BaseCTCollectionResourceImpl
 		LogFactoryUtil.getLog(BaseCTCollectionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:472847983
+// LIFERAY-REST-BUILDER-HASH:-1447129291

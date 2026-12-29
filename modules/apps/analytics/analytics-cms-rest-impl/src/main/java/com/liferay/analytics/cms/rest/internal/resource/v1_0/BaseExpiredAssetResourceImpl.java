@@ -535,4 +535,4 @@ public abstract class BaseExpiredAssetResourceImpl
 		LogFactoryUtil.getLog(BaseExpiredAssetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:846658906
+// LIFERAY-REST-BUILDER-HASH:74381858

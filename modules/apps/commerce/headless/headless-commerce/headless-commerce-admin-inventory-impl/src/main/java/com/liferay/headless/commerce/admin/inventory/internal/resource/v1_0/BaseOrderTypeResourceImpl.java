@@ -521,4 +521,4 @@ public abstract class BaseOrderTypeResourceImpl implements OrderTypeResource {
 		LogFactoryUtil.getLog(BaseOrderTypeResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1861374416
+// LIFERAY-REST-BUILDER-HASH:1053546414

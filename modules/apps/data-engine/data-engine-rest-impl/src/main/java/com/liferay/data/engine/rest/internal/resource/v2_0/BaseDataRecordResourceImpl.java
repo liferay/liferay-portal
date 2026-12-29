@@ -1604,4 +1604,4 @@ public abstract class BaseDataRecordResourceImpl
 		LogFactoryUtil.getLog(BaseDataRecordResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-260723771
+// LIFERAY-REST-BUILDER-HASH:2043878839

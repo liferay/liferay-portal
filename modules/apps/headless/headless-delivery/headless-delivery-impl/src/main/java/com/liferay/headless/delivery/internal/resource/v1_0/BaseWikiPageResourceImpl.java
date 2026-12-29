@@ -1956,4 +1956,4 @@ public abstract class BaseWikiPageResourceImpl
 		LogFactoryUtil.getLog(BaseWikiPageResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1609242601
+// LIFERAY-REST-BUILDER-HASH:1811507739

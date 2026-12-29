@@ -900,4 +900,4 @@ public abstract class BaseAssetEntryResourceImpl
 		LogFactoryUtil.getLog(BaseAssetEntryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:336426306
+// LIFERAY-REST-BUILDER-HASH:-1969302776

@@ -1117,4 +1117,4 @@ public abstract class BaseSignatureRequestResourceImpl
 		LogFactoryUtil.getLog(BaseSignatureRequestResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:332259707
+// LIFERAY-REST-BUILDER-HASH:-92477319

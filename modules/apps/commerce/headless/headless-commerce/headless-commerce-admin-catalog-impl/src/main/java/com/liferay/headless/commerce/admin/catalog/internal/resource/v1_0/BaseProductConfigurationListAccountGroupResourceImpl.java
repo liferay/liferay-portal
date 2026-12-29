@@ -1170,4 +1170,4 @@ public abstract class BaseProductConfigurationListAccountGroupResourceImpl
 			BaseProductConfigurationListAccountGroupResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1568166074
+// LIFERAY-REST-BUILDER-HASH:1724312974

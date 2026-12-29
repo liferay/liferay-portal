@@ -1585,4 +1585,4 @@ public abstract class BasePriceEntryResourceImpl
 		LogFactoryUtil.getLog(BasePriceEntryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-778753415
+// LIFERAY-REST-BUILDER-HASH:-1192406817

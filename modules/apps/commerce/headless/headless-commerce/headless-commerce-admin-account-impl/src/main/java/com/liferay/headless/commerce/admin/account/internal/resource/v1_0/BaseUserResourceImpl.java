@@ -526,4 +526,4 @@ public abstract class BaseUserResourceImpl implements UserResource {
 		LogFactoryUtil.getLog(BaseUserResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1915143702
+// LIFERAY-REST-BUILDER-HASH:-603707674

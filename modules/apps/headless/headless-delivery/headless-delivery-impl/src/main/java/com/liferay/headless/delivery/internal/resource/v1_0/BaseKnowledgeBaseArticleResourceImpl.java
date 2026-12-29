@@ -2995,4 +2995,4 @@ public abstract class BaseKnowledgeBaseArticleResourceImpl
 		LogFactoryUtil.getLog(BaseKnowledgeBaseArticleResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1232326609
+// LIFERAY-REST-BUILDER-HASH:903994853

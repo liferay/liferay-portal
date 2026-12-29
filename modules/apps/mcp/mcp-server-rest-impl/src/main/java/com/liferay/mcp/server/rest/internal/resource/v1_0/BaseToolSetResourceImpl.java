@@ -508,4 +508,4 @@ public abstract class BaseToolSetResourceImpl implements ToolSetResource {
 		LogFactoryUtil.getLog(BaseToolSetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:251242733
+// LIFERAY-REST-BUILDER-HASH:1348258805

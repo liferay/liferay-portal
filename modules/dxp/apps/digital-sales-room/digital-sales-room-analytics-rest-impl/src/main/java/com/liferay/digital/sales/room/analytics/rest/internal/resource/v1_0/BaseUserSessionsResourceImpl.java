@@ -575,4 +575,4 @@ public abstract class BaseUserSessionsResourceImpl
 		LogFactoryUtil.getLog(BaseUserSessionsResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-864646624
+// LIFERAY-REST-BUILDER-HASH:472708982

@@ -1792,4 +1792,4 @@ public abstract class BaseSiteResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1680806123
+// LIFERAY-REST-BUILDER-HASH:1413463597

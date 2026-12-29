@@ -591,4 +591,4 @@ public abstract class BaseInventoryAnalysisResourceImpl
 		LogFactoryUtil.getLog(BaseInventoryAnalysisResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:878000343
+// LIFERAY-REST-BUILDER-HASH:-873910041

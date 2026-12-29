@@ -3100,4 +3100,4 @@ public abstract class BaseStructuredContentFolderResourceImpl
 		LogFactoryUtil.getLog(BaseStructuredContentFolderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:2107465657
+// LIFERAY-REST-BUILDER-HASH:-329037631

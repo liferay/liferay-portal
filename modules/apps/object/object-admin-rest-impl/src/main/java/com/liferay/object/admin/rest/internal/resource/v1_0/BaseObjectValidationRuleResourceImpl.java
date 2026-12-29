@@ -1504,4 +1504,4 @@ public abstract class BaseObjectValidationRuleResourceImpl
 		LogFactoryUtil.getLog(BaseObjectValidationRuleResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1480170234
+// LIFERAY-REST-BUILDER-HASH:1242636212

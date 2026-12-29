@@ -1319,4 +1319,4 @@ public abstract class BaseObjectFolderResourceImpl
 		LogFactoryUtil.getLog(BaseObjectFolderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1871518488
+// LIFERAY-REST-BUILDER-HASH:-427586968

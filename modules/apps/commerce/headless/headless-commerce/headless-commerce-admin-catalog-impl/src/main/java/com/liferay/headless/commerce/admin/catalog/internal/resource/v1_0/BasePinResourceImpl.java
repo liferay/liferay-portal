@@ -1149,4 +1149,4 @@ public abstract class BasePinResourceImpl
 		LogFactoryUtil.getLog(BasePinResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2117290429
+// LIFERAY-REST-BUILDER-HASH:387353173

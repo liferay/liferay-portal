@@ -1612,4 +1612,4 @@ public abstract class BaseCollaboratorResourceImpl
 		LogFactoryUtil.getLog(BaseCollaboratorResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:489006261
+// LIFERAY-REST-BUILDER-HASH:-2104811075

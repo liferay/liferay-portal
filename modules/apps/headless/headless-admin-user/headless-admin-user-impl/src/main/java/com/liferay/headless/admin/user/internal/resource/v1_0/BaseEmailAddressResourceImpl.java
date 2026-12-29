@@ -1496,4 +1496,4 @@ public abstract class BaseEmailAddressResourceImpl
 		LogFactoryUtil.getLog(BaseEmailAddressResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:998655230
+// LIFERAY-REST-BUILDER-HASH:1683026104

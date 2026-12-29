@@ -518,4 +518,4 @@ public abstract class BaseRoomResourceImpl implements RoomResource {
 		LogFactoryUtil.getLog(BaseRoomResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-377649430
+// LIFERAY-REST-BUILDER-HASH:1245192370

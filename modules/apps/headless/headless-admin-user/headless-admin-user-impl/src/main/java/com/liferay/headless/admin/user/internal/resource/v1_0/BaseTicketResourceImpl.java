@@ -554,4 +554,4 @@ public abstract class BaseTicketResourceImpl implements TicketResource {
 		LogFactoryUtil.getLog(BaseTicketResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-239575553
+// LIFERAY-REST-BUILDER-HASH:1634631935

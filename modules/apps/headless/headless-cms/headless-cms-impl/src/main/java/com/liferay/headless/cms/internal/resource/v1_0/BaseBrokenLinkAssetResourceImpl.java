@@ -554,4 +554,4 @@ public abstract class BaseBrokenLinkAssetResourceImpl
 		LogFactoryUtil.getLog(BaseBrokenLinkAssetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1802068798
+// LIFERAY-REST-BUILDER-HASH:-2084268654

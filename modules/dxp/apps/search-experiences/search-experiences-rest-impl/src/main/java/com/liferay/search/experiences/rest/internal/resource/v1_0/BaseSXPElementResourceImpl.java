@@ -1486,4 +1486,4 @@ public abstract class BaseSXPElementResourceImpl
 		LogFactoryUtil.getLog(BaseSXPElementResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1624765037
+// LIFERAY-REST-BUILDER-HASH:391590075

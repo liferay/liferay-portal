@@ -1437,4 +1437,4 @@ public abstract class BaseObjectRelationshipResourceImpl
 		LogFactoryUtil.getLog(BaseObjectRelationshipResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1940907027
+// LIFERAY-REST-BUILDER-HASH:1256529415

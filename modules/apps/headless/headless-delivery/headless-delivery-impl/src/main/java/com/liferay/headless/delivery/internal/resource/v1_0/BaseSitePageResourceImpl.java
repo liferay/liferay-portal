@@ -635,9 +635,7 @@ public abstract class BaseSitePageResourceImpl
 			Serializable siteId = parameters.get("siteId");
 
 			if (siteId != null) {
-				if (!FeatureFlagManagerUtil.isEnabled(
-						CompanyThreadLocal.getCompanyId(), "LPS-178052")) {
-
+				if (!_isFeatureFlagEnabled("LPS-178052")) {
 					throw new NotFoundException();
 				}
 
@@ -684,9 +682,7 @@ public abstract class BaseSitePageResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPS-178052")) {
-
+		if (_isFeatureFlagEnabled("LPS-178052")) {
 			createStrategies.add("INSERT");
 		}
 
@@ -1330,8 +1326,20 @@ public abstract class BaseSitePageResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseSitePageResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:551217533
+// LIFERAY-REST-BUILDER-HASH:1579143736

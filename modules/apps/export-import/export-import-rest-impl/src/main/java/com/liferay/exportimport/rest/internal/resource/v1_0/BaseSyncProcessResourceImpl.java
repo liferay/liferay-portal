@@ -520,4 +520,4 @@ public abstract class BaseSyncProcessResourceImpl
 		LogFactoryUtil.getLog(BaseSyncProcessResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1568839767
+// LIFERAY-REST-BUILDER-HASH:-1300258593

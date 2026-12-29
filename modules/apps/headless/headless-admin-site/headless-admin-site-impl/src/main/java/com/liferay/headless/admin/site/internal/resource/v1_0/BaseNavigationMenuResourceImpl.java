@@ -1716,4 +1716,4 @@ public abstract class BaseNavigationMenuResourceImpl
 		LogFactoryUtil.getLog(BaseNavigationMenuResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-2050310571
+// LIFERAY-REST-BUILDER-HASH:-1145065961

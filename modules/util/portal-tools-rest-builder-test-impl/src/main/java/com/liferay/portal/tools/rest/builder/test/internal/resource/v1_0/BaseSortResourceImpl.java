@@ -797,4 +797,4 @@ public abstract class BaseSortResourceImpl
 		LogFactoryUtil.getLog(BaseSortResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-574542966
+// LIFERAY-REST-BUILDER-HASH:472948152

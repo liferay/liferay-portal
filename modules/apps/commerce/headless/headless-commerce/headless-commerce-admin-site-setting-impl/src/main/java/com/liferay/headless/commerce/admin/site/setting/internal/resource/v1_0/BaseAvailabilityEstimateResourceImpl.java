@@ -1994,4 +1994,4 @@ public abstract class BaseAvailabilityEstimateResourceImpl
 		LogFactoryUtil.getLog(BaseAvailabilityEstimateResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:132487206
+// LIFERAY-REST-BUILDER-HASH:1138628486

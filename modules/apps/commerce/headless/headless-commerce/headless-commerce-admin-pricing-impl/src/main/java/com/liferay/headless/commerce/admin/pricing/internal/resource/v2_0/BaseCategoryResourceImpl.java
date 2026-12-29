@@ -556,4 +556,4 @@ public abstract class BaseCategoryResourceImpl implements CategoryResource {
 		LogFactoryUtil.getLog(BaseCategoryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:322478886
+// LIFERAY-REST-BUILDER-HASH:761230940

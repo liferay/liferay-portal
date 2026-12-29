@@ -522,4 +522,4 @@ public abstract class BaseAccountGroupResourceImpl
 		LogFactoryUtil.getLog(BaseAccountGroupResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:657666523
+// LIFERAY-REST-BUILDER-HASH:-272121233

@@ -215,9 +215,7 @@ public abstract class BaseFeatureFlagApplicationTestEntityResourceImpl
 			Map<String, Serializable> parameters, String search)
 		throws Exception {
 
-		if (!FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "APPLICATION-123")) {
-
+		if (!_isFeatureFlagEnabled("APPLICATION-123")) {
 			throw new NotFoundException();
 		}
 
@@ -829,9 +827,21 @@ public abstract class BaseFeatureFlagApplicationTestEntityResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(
 			BaseFeatureFlagApplicationTestEntityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:485785985
+// LIFERAY-REST-BUILDER-HASH:603582363

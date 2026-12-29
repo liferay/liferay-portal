@@ -554,4 +554,4 @@ public abstract class BaseUnlinkedAssetResourceImpl
 		LogFactoryUtil.getLog(BaseUnlinkedAssetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1727412642
+// LIFERAY-REST-BUILDER-HASH:-955452600

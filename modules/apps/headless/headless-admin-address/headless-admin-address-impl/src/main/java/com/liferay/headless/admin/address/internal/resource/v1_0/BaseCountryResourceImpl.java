@@ -1685,4 +1685,4 @@ public abstract class BaseCountryResourceImpl
 		LogFactoryUtil.getLog(BaseCountryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1063325575
+// LIFERAY-REST-BUILDER-HASH:-845216525

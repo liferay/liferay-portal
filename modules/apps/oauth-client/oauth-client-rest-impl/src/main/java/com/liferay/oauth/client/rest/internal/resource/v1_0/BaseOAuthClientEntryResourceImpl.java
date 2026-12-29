@@ -344,9 +344,7 @@ public abstract class BaseOAuthClientEntryResourceImpl
 			"createStrategy", "INSERT");
 
 		if (StringUtil.equalsIgnoreCase(createStrategy, "INSERT")) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-49855")) {
-
+			if (!_isFeatureFlagEnabled("LPD-49855")) {
 				throw new NotFoundException();
 			}
 
@@ -362,9 +360,7 @@ public abstract class BaseOAuthClientEntryResourceImpl
 				oAuthClientEntryUnsafeFunction = oAuthClientEntry -> {
 					OAuthClientEntry persistedOAuthClientEntry = null;
 
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-49855")) {
-
+					if (!_isFeatureFlagEnabled("LPD-49855")) {
 						throw new NotFoundException();
 					}
 
@@ -408,9 +404,7 @@ public abstract class BaseOAuthClientEntryResourceImpl
 		UnsafeFunction<OAuthClientEntry, OAuthClientEntry, Exception>
 			oAuthClientEntryUnsafeFunction = oAuthClientEntry -> {
 				if (oAuthClientEntry.getExternalReferenceCode() != null) {
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-49855")) {
-
+					if (!_isFeatureFlagEnabled("LPD-49855")) {
 						throw new NotFoundException();
 					}
 
@@ -442,9 +436,7 @@ public abstract class BaseOAuthClientEntryResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-49855")) {
-
+		if (_isFeatureFlagEnabled("LPD-49855")) {
 			createStrategies.add("INSERT");
 			createStrategies.add("UPSERT");
 		}
@@ -480,9 +472,7 @@ public abstract class BaseOAuthClientEntryResourceImpl
 			Map<String, Serializable> parameters, String search)
 		throws Exception {
 
-		if (!FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-49855")) {
-
+		if (!_isFeatureFlagEnabled("LPD-49855")) {
 			throw new NotFoundException();
 		}
 
@@ -1089,8 +1079,20 @@ public abstract class BaseOAuthClientEntryResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseOAuthClientEntryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1132678582
+// LIFERAY-REST-BUILDER-HASH:1576913988

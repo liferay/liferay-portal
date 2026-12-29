@@ -3739,4 +3739,4 @@ public abstract class BaseObjectEntryResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:806851429
+// LIFERAY-REST-BUILDER-HASH:-1208019365

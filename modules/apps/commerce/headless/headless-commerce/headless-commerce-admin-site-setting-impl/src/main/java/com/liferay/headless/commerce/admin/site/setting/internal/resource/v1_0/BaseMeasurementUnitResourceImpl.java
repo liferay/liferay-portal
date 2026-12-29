@@ -1554,4 +1554,4 @@ public abstract class BaseMeasurementUnitResourceImpl
 		LogFactoryUtil.getLog(BaseMeasurementUnitResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1434303794
+// LIFERAY-REST-BUILDER-HASH:444851708

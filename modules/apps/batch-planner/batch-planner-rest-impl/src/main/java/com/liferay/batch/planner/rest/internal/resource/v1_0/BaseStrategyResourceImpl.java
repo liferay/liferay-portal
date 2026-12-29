@@ -518,4 +518,4 @@ public abstract class BaseStrategyResourceImpl implements StrategyResource {
 		LogFactoryUtil.getLog(BaseStrategyResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:770542595
+// LIFERAY-REST-BUILDER-HASH:600964841

@@ -845,4 +845,4 @@ public abstract class BaseSharedAssetResourceImpl
 		LogFactoryUtil.getLog(BaseSharedAssetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1850114254
+// LIFERAY-REST-BUILDER-HASH:-1591192206

@@ -1073,4 +1073,4 @@ public abstract class BaseContentElementResourceImpl
 		LogFactoryUtil.getLog(BaseContentElementResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1230100527
+// LIFERAY-REST-BUILDER-HASH:-1432566917

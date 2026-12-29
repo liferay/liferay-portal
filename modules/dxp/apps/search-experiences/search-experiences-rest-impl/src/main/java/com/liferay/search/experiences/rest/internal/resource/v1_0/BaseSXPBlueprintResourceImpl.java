@@ -1466,4 +1466,4 @@ public abstract class BaseSXPBlueprintResourceImpl
 		LogFactoryUtil.getLog(BaseSXPBlueprintResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1840811484
+// LIFERAY-REST-BUILDER-HASH:-1705739142

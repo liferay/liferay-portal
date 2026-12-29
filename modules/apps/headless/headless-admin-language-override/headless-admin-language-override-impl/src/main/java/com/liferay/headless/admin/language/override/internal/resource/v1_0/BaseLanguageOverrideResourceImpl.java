@@ -391,9 +391,7 @@ public abstract class BaseLanguageOverrideResourceImpl
 			"createStrategy", "INSERT");
 
 		if (StringUtil.equalsIgnoreCase(createStrategy, "INSERT")) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-49852")) {
-
+			if (!_isFeatureFlagEnabled("LPD-49852")) {
 				throw new NotFoundException();
 			}
 
@@ -409,9 +407,7 @@ public abstract class BaseLanguageOverrideResourceImpl
 				languageOverrideUnsafeFunction = languageOverride -> {
 					LanguageOverride persistedLanguageOverride = null;
 
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-49852")) {
-
+					if (!_isFeatureFlagEnabled("LPD-49852")) {
 						throw new NotFoundException();
 					}
 
@@ -455,9 +451,7 @@ public abstract class BaseLanguageOverrideResourceImpl
 		UnsafeFunction<LanguageOverride, LanguageOverride, Exception>
 			languageOverrideUnsafeFunction = languageOverride -> {
 				if (languageOverride.getExternalReferenceCode() != null) {
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-49852")) {
-
+					if (!_isFeatureFlagEnabled("LPD-49852")) {
 						throw new NotFoundException();
 					}
 
@@ -489,9 +483,7 @@ public abstract class BaseLanguageOverrideResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-49852")) {
-
+		if (_isFeatureFlagEnabled("LPD-49852")) {
 			createStrategies.add("INSERT");
 			createStrategies.add("UPSERT");
 		}
@@ -527,9 +519,7 @@ public abstract class BaseLanguageOverrideResourceImpl
 			Map<String, Serializable> parameters, String search)
 		throws Exception {
 
-		if (!FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-49852")) {
-
+		if (!_isFeatureFlagEnabled("LPD-49852")) {
 			throw new NotFoundException();
 		}
 
@@ -1136,8 +1126,20 @@ public abstract class BaseLanguageOverrideResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseLanguageOverrideResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-695575187
+// LIFERAY-REST-BUILDER-HASH:1502334461

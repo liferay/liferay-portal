@@ -1541,4 +1541,4 @@ public abstract class BaseImportUploadResourceImpl
 		LogFactoryUtil.getLog(BaseImportUploadResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-716274118
+// LIFERAY-REST-BUILDER-HASH:1850379480

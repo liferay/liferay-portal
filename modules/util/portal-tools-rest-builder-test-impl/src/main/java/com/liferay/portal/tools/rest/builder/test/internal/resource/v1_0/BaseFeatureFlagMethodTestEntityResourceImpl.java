@@ -711,9 +711,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 			Serializable siteId = parameters.get("siteId");
 
 			if (siteId != null) {
-				if (!FeatureFlagManagerUtil.isEnabled(
-						CompanyThreadLocal.getCompanyId(), "METHOD-126")) {
-
+				if (!_isFeatureFlagEnabled("METHOD-126")) {
 					throw new NotFoundException();
 				}
 
@@ -745,10 +743,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 							persistedFeatureFlagMethodTestEntity = null;
 
 						try {
-							if (!FeatureFlagManagerUtil.isEnabled(
-									CompanyThreadLocal.getCompanyId(),
-									"METHOD-124")) {
-
+							if (!_isFeatureFlagEnabled("METHOD-124")) {
 								throw new NotFoundException();
 							}
 
@@ -757,10 +752,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 									featureFlagMethodTestEntity.
 										getExternalReferenceCode());
 
-							if (!FeatureFlagManagerUtil.isEnabled(
-									CompanyThreadLocal.getCompanyId(),
-									"METHOD-123")) {
-
+							if (!_isFeatureFlagEnabled("METHOD-123")) {
 								throw new NotFoundException();
 							}
 
@@ -771,10 +763,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 						}
 						catch (NoSuchModelException noSuchModelException) {
 							if (siteId != null) {
-								if (!FeatureFlagManagerUtil.isEnabled(
-										CompanyThreadLocal.getCompanyId(),
-										"METHOD-126")) {
-
+								if (!_isFeatureFlagEnabled("METHOD-126")) {
 									throw new NotFoundException();
 								}
 
@@ -800,10 +789,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 						FeatureFlagMethodTestEntity
 							persistedFeatureFlagMethodTestEntity = null;
 
-						if (!FeatureFlagManagerUtil.isEnabled(
-								CompanyThreadLocal.getCompanyId(),
-								"METHOD-125")) {
-
+						if (!_isFeatureFlagEnabled("METHOD-125")) {
 							throw new NotFoundException();
 						}
 
@@ -858,10 +844,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 			 Exception> featureFlagMethodTestEntityUnsafeFunction =
 				featureFlagMethodTestEntity -> {
 					if (featureFlagMethodTestEntity.getId() != null) {
-						if (!FeatureFlagManagerUtil.isEnabled(
-								CompanyThreadLocal.getCompanyId(),
-								"METHOD-123")) {
-
+						if (!_isFeatureFlagEnabled("METHOD-123")) {
 							throw new NotFoundException();
 						}
 
@@ -876,10 +859,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 									getExternalReferenceCode() != null) {
 
 								if (siteId != null) {
-									if (!FeatureFlagManagerUtil.isEnabled(
-											CompanyThreadLocal.getCompanyId(),
-											"METHOD-126")) {
-
+									if (!_isFeatureFlagEnabled("METHOD-126")) {
 										throw new NotFoundException();
 									}
 
@@ -896,10 +876,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 						}
 					}
 					else if (siteId != null) {
-						if (!FeatureFlagManagerUtil.isEnabled(
-								CompanyThreadLocal.getCompanyId(),
-								"METHOD-126")) {
-
+						if (!_isFeatureFlagEnabled("METHOD-126")) {
 							throw new NotFoundException();
 						}
 
@@ -938,16 +915,12 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray("INSERT");
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "METHOD-125")) {
-
+		if (_isFeatureFlagEnabled("METHOD-125")) {
 			createStrategies.add("UPSERT");
 		}
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "METHOD-124") &&
-			FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "METHOD-123")) {
+		if (_isFeatureFlagEnabled("METHOD-124") &&
+			_isFeatureFlagEnabled("METHOD-123")) {
 
 			createStrategies.add("UPSERT");
 		}
@@ -958,9 +931,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 	public Set<String> getAvailableUpdateStrategies() {
 		Set<String> updateStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "METHOD-123")) {
-
+		if (_isFeatureFlagEnabled("METHOD-123")) {
 			updateStrategies.add("PARTIAL_UPDATE");
 		}
 
@@ -994,18 +965,14 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 		Serializable siteId = parameters.get("siteId");
 
 		if (siteId != null) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "METHOD-126")) {
-
+			if (!_isFeatureFlagEnabled("METHOD-126")) {
 				throw new NotFoundException();
 			}
 
 			return getSiteFeatureFlagMethodTestEntitiesPage((Long)siteId);
 		}
 		else {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "METHOD-123")) {
-
+			if (!_isFeatureFlagEnabled("METHOD-123")) {
 				throw new NotFoundException();
 			}
 
@@ -1059,9 +1026,7 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 			"updateStrategy", "UPDATE");
 
 		if (StringUtil.equalsIgnoreCase(updateStrategy, "PARTIAL_UPDATE")) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "METHOD-123")) {
-
+			if (!_isFeatureFlagEnabled("METHOD-123")) {
 				throw new NotFoundException();
 			}
 
@@ -1660,9 +1625,21 @@ public abstract class BaseFeatureFlagMethodTestEntityResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(
 			BaseFeatureFlagMethodTestEntityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:878670975
+// LIFERAY-REST-BUILDER-HASH:1169865601

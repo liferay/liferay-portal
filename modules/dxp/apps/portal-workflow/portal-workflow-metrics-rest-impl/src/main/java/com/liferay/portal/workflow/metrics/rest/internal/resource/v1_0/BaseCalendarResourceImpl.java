@@ -800,4 +800,4 @@ public abstract class BaseCalendarResourceImpl
 		LogFactoryUtil.getLog(BaseCalendarResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:664591487
+// LIFERAY-REST-BUILDER-HASH:-889029469

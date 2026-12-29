@@ -3000,4 +3000,4 @@ public abstract class BaseMessageBoardMessageResourceImpl
 		LogFactoryUtil.getLog(BaseMessageBoardMessageResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1657583738
+// LIFERAY-REST-BUILDER-HASH:35608632

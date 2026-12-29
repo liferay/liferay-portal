@@ -1662,4 +1662,4 @@ public abstract class BaseScopedTestEntityResourceImpl
 		LogFactoryUtil.getLog(BaseScopedTestEntityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1061630651
+// LIFERAY-REST-BUILDER-HASH:-1043948725

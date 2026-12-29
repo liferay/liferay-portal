@@ -527,4 +527,4 @@ public abstract class BaseSiteVisitorBehaviorMetricResourceImpl
 		LogFactoryUtil.getLog(BaseSiteVisitorBehaviorMetricResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-454409197
+// LIFERAY-REST-BUILDER-HASH:601553709

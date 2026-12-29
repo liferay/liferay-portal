@@ -527,4 +527,4 @@ public abstract class BaseTaxonomyCategoryResourceImpl
 		LogFactoryUtil.getLog(BaseTaxonomyCategoryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:404084249
+// LIFERAY-REST-BUILDER-HASH:-432355829

@@ -555,4 +555,4 @@ public abstract class BaseMostActiveVisitorsResourceImpl
 		LogFactoryUtil.getLog(BaseMostActiveVisitorsResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1586202174
+// LIFERAY-REST-BUILDER-HASH:-1674859808

@@ -798,4 +798,4 @@ public abstract class BaseSchemaResourceImpl
 		LogFactoryUtil.getLog(BaseSchemaResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1225717242
+// LIFERAY-REST-BUILDER-HASH:533181038

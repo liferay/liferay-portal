@@ -1197,4 +1197,4 @@ public abstract class BaseSkuUnitOfMeasureResourceImpl
 		LogFactoryUtil.getLog(BaseSkuUnitOfMeasureResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:2080146812
+// LIFERAY-REST-BUILDER-HASH:-1878670250

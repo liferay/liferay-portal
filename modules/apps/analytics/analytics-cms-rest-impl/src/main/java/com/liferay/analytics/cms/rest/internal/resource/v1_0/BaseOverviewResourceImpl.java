@@ -600,4 +600,4 @@ public abstract class BaseOverviewResourceImpl implements OverviewResource {
 		LogFactoryUtil.getLog(BaseOverviewResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1093897775
+// LIFERAY-REST-BUILDER-HASH:-847982967

@@ -1719,4 +1719,4 @@ public abstract class BaseERCAssetLibraryTestEntityResourceImpl
 		LogFactoryUtil.getLog(BaseERCAssetLibraryTestEntityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1061173086
+// LIFERAY-REST-BUILDER-HASH:-2081138888

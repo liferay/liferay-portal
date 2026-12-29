@@ -2414,4 +2414,4 @@ public abstract class BaseBlogPostingResourceImpl
 		LogFactoryUtil.getLog(BaseBlogPostingResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1617433673
+// LIFERAY-REST-BUILDER-HASH:-1417155707

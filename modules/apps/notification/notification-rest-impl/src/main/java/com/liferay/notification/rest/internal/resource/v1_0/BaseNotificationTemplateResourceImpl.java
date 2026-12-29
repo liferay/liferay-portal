@@ -1593,4 +1593,4 @@ public abstract class BaseNotificationTemplateResourceImpl
 		LogFactoryUtil.getLog(BaseNotificationTemplateResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:348513457
+// LIFERAY-REST-BUILDER-HASH:-792823585

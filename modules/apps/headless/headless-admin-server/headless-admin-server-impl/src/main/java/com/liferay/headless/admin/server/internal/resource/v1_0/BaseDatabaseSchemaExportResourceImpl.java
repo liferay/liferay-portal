@@ -514,4 +514,4 @@ public abstract class BaseDatabaseSchemaExportResourceImpl
 		LogFactoryUtil.getLog(BaseDatabaseSchemaExportResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1415527333
+// LIFERAY-REST-BUILDER-HASH:-2064802271

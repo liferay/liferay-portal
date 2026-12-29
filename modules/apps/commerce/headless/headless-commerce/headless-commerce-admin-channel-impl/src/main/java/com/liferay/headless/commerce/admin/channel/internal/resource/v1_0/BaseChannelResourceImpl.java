@@ -2068,4 +2068,4 @@ public abstract class BaseChannelResourceImpl
 		LogFactoryUtil.getLog(BaseChannelResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:472658596
+// LIFERAY-REST-BUILDER-HASH:2139057712

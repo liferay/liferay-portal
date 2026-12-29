@@ -532,4 +532,4 @@ public abstract class BaseRecommendationConfigurationResourceImpl
 			BaseRecommendationConfigurationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1134511907
+// LIFERAY-REST-BUILDER-HASH:1245341259

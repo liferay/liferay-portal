@@ -859,4 +859,4 @@ public abstract class BaseFormDocumentResourceImpl
 		LogFactoryUtil.getLog(BaseFormDocumentResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:2101446973
+// LIFERAY-REST-BUILDER-HASH:-948737913

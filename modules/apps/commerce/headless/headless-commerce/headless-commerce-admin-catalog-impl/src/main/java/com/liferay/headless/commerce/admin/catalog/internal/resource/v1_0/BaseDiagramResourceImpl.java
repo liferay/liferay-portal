@@ -1013,4 +1013,4 @@ public abstract class BaseDiagramResourceImpl
 		LogFactoryUtil.getLog(BaseDiagramResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-793987066
+// LIFERAY-REST-BUILDER-HASH:13449902

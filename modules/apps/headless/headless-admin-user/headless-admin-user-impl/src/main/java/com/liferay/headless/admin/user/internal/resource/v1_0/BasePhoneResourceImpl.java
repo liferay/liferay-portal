@@ -1475,4 +1475,4 @@ public abstract class BasePhoneResourceImpl
 		LogFactoryUtil.getLog(BasePhoneResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-612451691
+// LIFERAY-REST-BUILDER-HASH:-276322987

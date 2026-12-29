@@ -1161,4 +1161,4 @@ public abstract class BaseNotificationQueueEntryResourceImpl
 		LogFactoryUtil.getLog(BaseNotificationQueueEntryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1956263474
+// LIFERAY-REST-BUILDER-HASH:1215719276

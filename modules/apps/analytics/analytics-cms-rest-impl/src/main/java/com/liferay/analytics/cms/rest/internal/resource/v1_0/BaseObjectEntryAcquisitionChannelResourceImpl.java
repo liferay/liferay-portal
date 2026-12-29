@@ -539,4 +539,4 @@ public abstract class BaseObjectEntryAcquisitionChannelResourceImpl
 			BaseObjectEntryAcquisitionChannelResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1536133176
+// LIFERAY-REST-BUILDER-HASH:-2045165720

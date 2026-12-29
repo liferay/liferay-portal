@@ -539,4 +539,4 @@ public abstract class BaseVisitFrequencyResourceImpl
 		LogFactoryUtil.getLog(BaseVisitFrequencyResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1299688702
+// LIFERAY-REST-BUILDER-HASH:-1424117942

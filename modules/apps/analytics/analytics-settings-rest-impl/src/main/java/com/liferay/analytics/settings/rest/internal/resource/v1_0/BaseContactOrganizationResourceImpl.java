@@ -548,4 +548,4 @@ public abstract class BaseContactOrganizationResourceImpl
 		LogFactoryUtil.getLog(BaseContactOrganizationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1833585501
+// LIFERAY-REST-BUILDER-HASH:-668403471

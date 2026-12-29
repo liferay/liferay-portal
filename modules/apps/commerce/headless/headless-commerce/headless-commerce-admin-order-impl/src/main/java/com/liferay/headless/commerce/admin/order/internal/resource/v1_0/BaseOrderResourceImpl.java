@@ -1711,4 +1711,4 @@ public abstract class BaseOrderResourceImpl
 		LogFactoryUtil.getLog(BaseOrderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-595221661
+// LIFERAY-REST-BUILDER-HASH:-1539375609

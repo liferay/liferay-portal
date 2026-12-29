@@ -626,4 +626,4 @@ public abstract class BaseTermResourceImpl implements TermResource {
 		LogFactoryUtil.getLog(BaseTermResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-361966944
+// LIFERAY-REST-BUILDER-HASH:-19054018

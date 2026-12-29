@@ -1226,4 +1226,4 @@ public abstract class BaseCTRemoteResourceImpl
 		LogFactoryUtil.getLog(BaseCTRemoteResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:165865904
+// LIFERAY-REST-BUILDER-HASH:-830618268

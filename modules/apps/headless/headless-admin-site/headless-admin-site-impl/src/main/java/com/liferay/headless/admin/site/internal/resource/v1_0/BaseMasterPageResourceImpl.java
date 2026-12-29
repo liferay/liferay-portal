@@ -2497,4 +2497,4 @@ public abstract class BaseMasterPageResourceImpl
 		LogFactoryUtil.getLog(BaseMasterPageResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-166315706
+// LIFERAY-REST-BUILDER-HASH:1818521986

@@ -1511,4 +1511,4 @@ public abstract class BaseDocumentDataDefinitionTypeResourceImpl
 		LogFactoryUtil.getLog(BaseDocumentDataDefinitionTypeResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1360252822
+// LIFERAY-REST-BUILDER-HASH:1868570624

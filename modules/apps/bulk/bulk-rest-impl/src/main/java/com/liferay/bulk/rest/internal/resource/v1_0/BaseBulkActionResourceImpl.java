@@ -661,4 +661,4 @@ public abstract class BaseBulkActionResourceImpl
 		LogFactoryUtil.getLog(BaseBulkActionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-74541643
+// LIFERAY-REST-BUILDER-HASH:1123593793

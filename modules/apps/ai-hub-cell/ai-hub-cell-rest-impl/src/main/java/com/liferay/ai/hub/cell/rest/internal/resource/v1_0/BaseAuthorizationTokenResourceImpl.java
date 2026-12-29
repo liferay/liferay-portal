@@ -151,9 +151,7 @@ public abstract class BaseAuthorizationTokenResourceImpl
 			"createStrategy", "INSERT");
 
 		if (StringUtil.equalsIgnoreCase(createStrategy, "INSERT")) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-62272")) {
-
+			if (!_isFeatureFlagEnabled("LPD-62272")) {
 				throw new NotFoundException();
 			}
 
@@ -195,9 +193,7 @@ public abstract class BaseAuthorizationTokenResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-62272")) {
-
+		if (_isFeatureFlagEnabled("LPD-62272")) {
 			createStrategies.add("INSERT");
 		}
 
@@ -836,8 +832,20 @@ public abstract class BaseAuthorizationTokenResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseAuthorizationTokenResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1033562877
+// LIFERAY-REST-BUILDER-HASH:2106125572

@@ -590,4 +590,4 @@ public abstract class BaseAccountResourceImpl implements AccountResource {
 		LogFactoryUtil.getLog(BaseAccountResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1056685601
+// LIFERAY-REST-BUILDER-HASH:1789711975

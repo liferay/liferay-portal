@@ -566,4 +566,4 @@ public abstract class BaseSuggestionResourceImpl implements SuggestionResource {
 		LogFactoryUtil.getLog(BaseSuggestionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-422121185
+// LIFERAY-REST-BUILDER-HASH:948014799

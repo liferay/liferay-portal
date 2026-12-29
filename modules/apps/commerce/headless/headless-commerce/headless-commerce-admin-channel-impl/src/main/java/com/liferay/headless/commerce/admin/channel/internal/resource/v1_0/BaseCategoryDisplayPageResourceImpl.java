@@ -1219,4 +1219,4 @@ public abstract class BaseCategoryDisplayPageResourceImpl
 		LogFactoryUtil.getLog(BaseCategoryDisplayPageResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1941443054
+// LIFERAY-REST-BUILDER-HASH:-1906340958

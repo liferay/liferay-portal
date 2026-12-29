@@ -982,4 +982,4 @@ public abstract class BaseWishListItemResourceImpl
 		LogFactoryUtil.getLog(BaseWishListItemResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-757686100
+// LIFERAY-REST-BUILDER-HASH:959945354

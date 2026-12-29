@@ -385,9 +385,7 @@ public abstract class BaseSiteConfigurationResourceImpl
 				"siteExternalReferenceCode");
 
 			if (siteExternalReferenceCode != null) {
-				if (!FeatureFlagManagerUtil.isEnabled(
-						CompanyThreadLocal.getCompanyId(), "LPD-65399")) {
-
+				if (!_isFeatureFlagEnabled("LPD-65399")) {
 					throw new NotFoundException();
 				}
 
@@ -413,10 +411,7 @@ public abstract class BaseSiteConfigurationResourceImpl
 					SiteConfiguration persistedSiteConfiguration = null;
 
 					if (siteExternalReferenceCode != null) {
-						if (!FeatureFlagManagerUtil.isEnabled(
-								CompanyThreadLocal.getCompanyId(),
-								"LPD-65399")) {
-
+						if (!_isFeatureFlagEnabled("LPD-65399")) {
 							throw new NotFoundException();
 						}
 
@@ -469,9 +464,7 @@ public abstract class BaseSiteConfigurationResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-65399")) {
-
+		if (_isFeatureFlagEnabled("LPD-65399")) {
 			createStrategies.add("INSERT");
 			createStrategies.add("UPSERT");
 		}
@@ -511,9 +504,7 @@ public abstract class BaseSiteConfigurationResourceImpl
 			"siteExternalReferenceCode");
 
 		if (siteExternalReferenceCode != null) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-65399")) {
-
+			if (!_isFeatureFlagEnabled("LPD-65399")) {
 				throw new NotFoundException();
 			}
 
@@ -1126,8 +1117,20 @@ public abstract class BaseSiteConfigurationResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseSiteConfigurationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-626894159
+// LIFERAY-REST-BUILDER-HASH:486790656

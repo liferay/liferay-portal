@@ -1739,4 +1739,4 @@ public abstract class BaseRegionResourceImpl
 		LogFactoryUtil.getLog(BaseRegionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1803434758
+// LIFERAY-REST-BUILDER-HASH:1319459752

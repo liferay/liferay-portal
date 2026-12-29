@@ -1153,4 +1153,4 @@ public abstract class BaseGroupedProductResourceImpl
 		LogFactoryUtil.getLog(BaseGroupedProductResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:341266370
+// LIFERAY-REST-BUILDER-HASH:973017030

@@ -525,4 +525,4 @@ public abstract class BaseCompareRunsResourceImpl
 		LogFactoryUtil.getLog(BaseCompareRunsResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:424096715
+// LIFERAY-REST-BUILDER-HASH:1019260733

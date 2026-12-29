@@ -1253,4 +1253,4 @@ public abstract class BaseAccountChannelShippingOptionResourceImpl
 			BaseAccountChannelShippingOptionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-606867090
+// LIFERAY-REST-BUILDER-HASH:-2103938774

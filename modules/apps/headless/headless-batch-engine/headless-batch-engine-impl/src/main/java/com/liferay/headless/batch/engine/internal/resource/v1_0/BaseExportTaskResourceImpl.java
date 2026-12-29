@@ -710,4 +710,4 @@ public abstract class BaseExportTaskResourceImpl
 		LogFactoryUtil.getLog(BaseExportTaskResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1671520056
+// LIFERAY-REST-BUILDER-HASH:216945504

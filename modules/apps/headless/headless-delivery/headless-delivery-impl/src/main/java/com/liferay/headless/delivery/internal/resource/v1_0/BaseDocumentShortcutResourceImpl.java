@@ -1783,4 +1783,4 @@ public abstract class BaseDocumentShortcutResourceImpl
 		LogFactoryUtil.getLog(BaseDocumentShortcutResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-980584322
+// LIFERAY-REST-BUILDER-HASH:1242750762

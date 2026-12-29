@@ -629,9 +629,7 @@ public abstract class BaseSiteResourceImpl
 			"createStrategy", "INSERT");
 
 		if (StringUtil.equalsIgnoreCase(createStrategy, "INSERT")) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+			if (!_isFeatureFlagEnabled("LPD-118650")) {
 				throw new NotFoundException();
 			}
 
@@ -646,9 +644,7 @@ public abstract class BaseSiteResourceImpl
 				siteUnsafeFunction = site -> {
 					Site persistedSite = null;
 
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+					if (!_isFeatureFlagEnabled("LPD-118650")) {
 						throw new NotFoundException();
 					}
 
@@ -686,9 +682,7 @@ public abstract class BaseSiteResourceImpl
 
 		UnsafeFunction<Site, Site, Exception> siteUnsafeFunction = site -> {
 			if (site.getId() != null) {
-				if (!FeatureFlagManagerUtil.isEnabled(
-						CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+				if (!_isFeatureFlagEnabled("LPD-118650")) {
 					throw new NotFoundException();
 				}
 
@@ -699,10 +693,7 @@ public abstract class BaseSiteResourceImpl
 				}
 				catch (Exception exception) {
 					if (site.getExternalReferenceCode() != null) {
-						if (!FeatureFlagManagerUtil.isEnabled(
-								CompanyThreadLocal.getCompanyId(),
-								"LPD-118650")) {
-
+						if (!_isFeatureFlagEnabled("LPD-118650")) {
 							throw new NotFoundException();
 						}
 
@@ -716,9 +707,7 @@ public abstract class BaseSiteResourceImpl
 				}
 			}
 			else if (site.getExternalReferenceCode() != null) {
-				if (!FeatureFlagManagerUtil.isEnabled(
-						CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+				if (!_isFeatureFlagEnabled("LPD-118650")) {
 					throw new NotFoundException();
 				}
 
@@ -748,9 +737,7 @@ public abstract class BaseSiteResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+		if (_isFeatureFlagEnabled("LPD-118650")) {
 			createStrategies.add("INSERT");
 			createStrategies.add("UPSERT");
 		}
@@ -761,9 +748,7 @@ public abstract class BaseSiteResourceImpl
 	public Set<String> getAvailableUpdateStrategies() {
 		Set<String> updateStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+		if (_isFeatureFlagEnabled("LPD-118650")) {
 			updateStrategies.add("UPDATE");
 		}
 
@@ -794,9 +779,7 @@ public abstract class BaseSiteResourceImpl
 			Map<String, Serializable> parameters, String search)
 		throws Exception {
 
-		if (!FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+		if (!_isFeatureFlagEnabled("LPD-118650")) {
 			throw new NotFoundException();
 		}
 
@@ -847,9 +830,7 @@ public abstract class BaseSiteResourceImpl
 			"updateStrategy", "UPDATE");
 
 		if (StringUtil.equalsIgnoreCase(updateStrategy, "UPDATE")) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+			if (!_isFeatureFlagEnabled("LPD-118650")) {
 				throw new NotFoundException();
 			}
 
@@ -892,9 +873,7 @@ public abstract class BaseSiteResourceImpl
 
 	@Override
 	public Site getItem(Long id) throws Exception {
-		if (!FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+		if (!_isFeatureFlagEnabled("LPD-118650")) {
 			throw new NotFoundException();
 		}
 
@@ -1449,6 +1428,18 @@ public abstract class BaseSiteResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseSiteResourceImpl.class);
 
@@ -1473,4 +1464,4 @@ public abstract class BaseSiteResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:927678446
+// LIFERAY-REST-BUILDER-HASH:1236729395

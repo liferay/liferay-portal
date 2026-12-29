@@ -1263,4 +1263,4 @@ public abstract class BaseDataListViewResourceImpl
 		LogFactoryUtil.getLog(BaseDataListViewResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1565895269
+// LIFERAY-REST-BUILDER-HASH:1349889925

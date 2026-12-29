@@ -1418,4 +1418,4 @@ public abstract class BaseCartCommentResourceImpl
 		LogFactoryUtil.getLog(BaseCartCommentResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1751520334
+// LIFERAY-REST-BUILDER-HASH:-327994754

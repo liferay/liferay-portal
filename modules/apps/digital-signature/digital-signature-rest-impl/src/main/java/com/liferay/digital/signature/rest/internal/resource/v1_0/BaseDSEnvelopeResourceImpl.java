@@ -1061,4 +1061,4 @@ public abstract class BaseDSEnvelopeResourceImpl
 		LogFactoryUtil.getLog(BaseDSEnvelopeResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-509963243
+// LIFERAY-REST-BUILDER-HASH:-754520465

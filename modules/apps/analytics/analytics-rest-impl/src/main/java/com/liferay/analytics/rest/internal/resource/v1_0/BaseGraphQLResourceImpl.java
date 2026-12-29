@@ -505,4 +505,4 @@ public abstract class BaseGraphQLResourceImpl implements GraphQLResource {
 		LogFactoryUtil.getLog(BaseGraphQLResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-17574737
+// LIFERAY-REST-BUILDER-HASH:-1650614383

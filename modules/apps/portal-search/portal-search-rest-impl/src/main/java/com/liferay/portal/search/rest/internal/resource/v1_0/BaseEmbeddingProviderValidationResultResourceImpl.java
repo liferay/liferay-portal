@@ -514,4 +514,4 @@ public abstract class BaseEmbeddingProviderValidationResultResourceImpl
 			BaseEmbeddingProviderValidationResultResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-234399088
+// LIFERAY-REST-BUILDER-HASH:-1573612838

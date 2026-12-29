@@ -532,4 +532,4 @@ public abstract class BaseIdentityActivityResourceImpl
 		LogFactoryUtil.getLog(BaseIdentityActivityResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1069457398
+// LIFERAY-REST-BUILDER-HASH:-837451254

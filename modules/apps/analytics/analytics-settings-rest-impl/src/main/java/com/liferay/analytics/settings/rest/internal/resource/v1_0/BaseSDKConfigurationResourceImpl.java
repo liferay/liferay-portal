@@ -524,4 +524,4 @@ public abstract class BaseSDKConfigurationResourceImpl
 		LogFactoryUtil.getLog(BaseSDKConfigurationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1983656936
+// LIFERAY-REST-BUILDER-HASH:-679641946

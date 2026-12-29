@@ -1083,9 +1083,7 @@ public abstract class BaseNavigationMenuResourceImpl
 			Serializable siteId = parameters.get("siteId");
 
 			if (siteId != null) {
-				if (!FeatureFlagManagerUtil.isEnabled(
-						CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+				if (!_isFeatureFlagEnabled("LPD-118650")) {
 					throw new NotFoundException();
 				}
 
@@ -1110,10 +1108,7 @@ public abstract class BaseNavigationMenuResourceImpl
 					NavigationMenu persistedNavigationMenu = null;
 
 					if (siteId != null) {
-						if (!FeatureFlagManagerUtil.isEnabled(
-								CompanyThreadLocal.getCompanyId(),
-								"LPD-118650")) {
-
+						if (!_isFeatureFlagEnabled("LPD-118650")) {
 							throw new NotFoundException();
 						}
 
@@ -1165,9 +1160,7 @@ public abstract class BaseNavigationMenuResourceImpl
 		UnsafeFunction<NavigationMenu, NavigationMenu, Exception>
 			navigationMenuUnsafeFunction = navigationMenu -> {
 				if (navigationMenu.getId() != null) {
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+					if (!_isFeatureFlagEnabled("LPD-118650")) {
 						throw new NotFoundException();
 					}
 
@@ -1179,10 +1172,7 @@ public abstract class BaseNavigationMenuResourceImpl
 					catch (Exception exception) {
 						if (navigationMenu.getExternalReferenceCode() != null) {
 							if (siteId != null) {
-								if (!FeatureFlagManagerUtil.isEnabled(
-										CompanyThreadLocal.getCompanyId(),
-										"LPD-118650")) {
-
+								if (!_isFeatureFlagEnabled("LPD-118650")) {
 									throw new NotFoundException();
 								}
 
@@ -1198,9 +1188,7 @@ public abstract class BaseNavigationMenuResourceImpl
 					}
 				}
 				else if (siteId != null) {
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+					if (!_isFeatureFlagEnabled("LPD-118650")) {
 						throw new NotFoundException();
 					}
 
@@ -1233,9 +1221,7 @@ public abstract class BaseNavigationMenuResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+		if (_isFeatureFlagEnabled("LPD-118650")) {
 			createStrategies.add("INSERT");
 			createStrategies.add("UPSERT");
 		}
@@ -1246,9 +1232,7 @@ public abstract class BaseNavigationMenuResourceImpl
 	public Set<String> getAvailableUpdateStrategies() {
 		Set<String> updateStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+		if (_isFeatureFlagEnabled("LPD-118650")) {
 			updateStrategies.add("UPDATE");
 		}
 
@@ -1282,9 +1266,7 @@ public abstract class BaseNavigationMenuResourceImpl
 		Serializable siteId = parameters.get("siteId");
 
 		if (siteId != null) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+			if (!_isFeatureFlagEnabled("LPD-118650")) {
 				throw new NotFoundException();
 			}
 
@@ -1341,9 +1323,7 @@ public abstract class BaseNavigationMenuResourceImpl
 			"updateStrategy", "UPDATE");
 
 		if (StringUtil.equalsIgnoreCase(updateStrategy, "UPDATE")) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+			if (!_isFeatureFlagEnabled("LPD-118650")) {
 				throw new NotFoundException();
 			}
 
@@ -1381,9 +1361,7 @@ public abstract class BaseNavigationMenuResourceImpl
 
 	@Override
 	public NavigationMenu getItem(Long id) throws Exception {
-		if (!FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-118650")) {
-
+		if (!_isFeatureFlagEnabled("LPD-118650")) {
 			throw new NotFoundException();
 		}
 
@@ -2110,8 +2088,20 @@ public abstract class BaseNavigationMenuResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseNavigationMenuResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1484605447
+// LIFERAY-REST-BUILDER-HASH:-1546063936

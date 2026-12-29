@@ -3333,4 +3333,4 @@ public abstract class BaseDocumentResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1600954005
+// LIFERAY-REST-BUILDER-HASH:1032700777

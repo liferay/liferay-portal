@@ -652,9 +652,7 @@ public abstract class BaseResourceFolderResourceImpl
 				"siteExternalReferenceCode");
 
 			if (siteExternalReferenceCode != null) {
-				if (!FeatureFlagManagerUtil.isEnabled(
-						CompanyThreadLocal.getCompanyId(), "LPD-39244")) {
-
+				if (!_isFeatureFlagEnabled("LPD-39244")) {
 					throw new NotFoundException();
 				}
 
@@ -680,10 +678,7 @@ public abstract class BaseResourceFolderResourceImpl
 					ResourceFolder persistedResourceFolder = null;
 
 					if (siteExternalReferenceCode != null) {
-						if (!FeatureFlagManagerUtil.isEnabled(
-								CompanyThreadLocal.getCompanyId(),
-								"LPD-39244")) {
-
+						if (!_isFeatureFlagEnabled("LPD-39244")) {
 							throw new NotFoundException();
 						}
 
@@ -735,9 +730,7 @@ public abstract class BaseResourceFolderResourceImpl
 		UnsafeFunction<ResourceFolder, ResourceFolder, Exception>
 			resourceFolderUnsafeFunction = resourceFolder -> {
 				if (siteExternalReferenceCode != null) {
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-39244")) {
-
+					if (!_isFeatureFlagEnabled("LPD-39244")) {
 						throw new NotFoundException();
 					}
 
@@ -770,9 +763,7 @@ public abstract class BaseResourceFolderResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-39244")) {
-
+		if (_isFeatureFlagEnabled("LPD-39244")) {
 			createStrategies.add("INSERT");
 			createStrategies.add("UPSERT");
 		}
@@ -812,9 +803,7 @@ public abstract class BaseResourceFolderResourceImpl
 			"siteExternalReferenceCode");
 
 		if (siteExternalReferenceCode != null) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-39244")) {
-
+			if (!_isFeatureFlagEnabled("LPD-39244")) {
 				throw new NotFoundException();
 			}
 
@@ -1426,8 +1415,20 @@ public abstract class BaseResourceFolderResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseResourceFolderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-374418674
+// LIFERAY-REST-BUILDER-HASH:1539764818

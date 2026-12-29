@@ -811,4 +811,4 @@ public abstract class BaseAccountCategoryForecastResourceImpl
 		LogFactoryUtil.getLog(BaseAccountCategoryForecastResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:100371221
+// LIFERAY-REST-BUILDER-HASH:301819077

@@ -1095,4 +1095,4 @@ public abstract class BaseProductVirtualSettingsFileEntryResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1721882495
+// LIFERAY-REST-BUILDER-HASH:1924250095

@@ -1131,4 +1131,4 @@ public abstract class BaseAttachmentResourceImpl
 		LogFactoryUtil.getLog(BaseAttachmentResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:413496128
+// LIFERAY-REST-BUILDER-HASH:-1769459284

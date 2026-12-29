@@ -967,4 +967,4 @@ public abstract class BaseShippingFixedOptionOrderTypeResourceImpl
 			BaseShippingFixedOptionOrderTypeResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-452938538
+// LIFERAY-REST-BUILDER-HASH:931074602

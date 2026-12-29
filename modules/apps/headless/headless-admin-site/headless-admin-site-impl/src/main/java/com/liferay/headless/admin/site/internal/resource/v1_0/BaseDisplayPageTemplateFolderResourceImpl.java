@@ -2266,4 +2266,4 @@ public abstract class BaseDisplayPageTemplateFolderResourceImpl
 		LogFactoryUtil.getLog(BaseDisplayPageTemplateFolderResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1664081933
+// LIFERAY-REST-BUILDER-HASH:-2089451859

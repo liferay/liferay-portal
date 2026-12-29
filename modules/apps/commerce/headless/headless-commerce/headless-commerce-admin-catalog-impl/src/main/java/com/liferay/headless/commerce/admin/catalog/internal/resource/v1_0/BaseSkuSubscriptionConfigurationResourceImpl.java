@@ -567,4 +567,4 @@ public abstract class BaseSkuSubscriptionConfigurationResourceImpl
 			BaseSkuSubscriptionConfigurationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-826325088
+// LIFERAY-REST-BUILDER-HASH:51216094

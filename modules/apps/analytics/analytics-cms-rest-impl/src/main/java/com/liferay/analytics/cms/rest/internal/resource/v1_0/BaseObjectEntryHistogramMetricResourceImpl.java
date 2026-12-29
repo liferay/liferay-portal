@@ -542,4 +542,4 @@ public abstract class BaseObjectEntryHistogramMetricResourceImpl
 		LogFactoryUtil.getLog(BaseObjectEntryHistogramMetricResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:583390320
+// LIFERAY-REST-BUILDER-HASH:-1200925704

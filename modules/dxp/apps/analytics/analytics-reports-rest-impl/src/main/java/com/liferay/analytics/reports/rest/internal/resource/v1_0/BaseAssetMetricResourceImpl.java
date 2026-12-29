@@ -551,4 +551,4 @@ public abstract class BaseAssetMetricResourceImpl
 		LogFactoryUtil.getLog(BaseAssetMetricResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-879446318
+// LIFERAY-REST-BUILDER-HASH:601049372

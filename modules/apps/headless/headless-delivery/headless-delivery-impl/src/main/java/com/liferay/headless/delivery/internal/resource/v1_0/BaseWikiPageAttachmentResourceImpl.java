@@ -1275,4 +1275,4 @@ public abstract class BaseWikiPageAttachmentResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-353777589
+// LIFERAY-REST-BUILDER-HASH:-179728879

@@ -775,10 +775,7 @@ public abstract class BasePageSpecificationResourceImpl
 					PageSpecification persistedPageSpecification = null;
 
 					if (siteExternalReferenceCode != null) {
-						if (!FeatureFlagManagerUtil.isEnabled(
-								CompanyThreadLocal.getCompanyId(),
-								"LPD-74328")) {
-
+						if (!_isFeatureFlagEnabled("LPD-74328")) {
 							throw new NotFoundException();
 						}
 
@@ -830,9 +827,7 @@ public abstract class BasePageSpecificationResourceImpl
 		UnsafeFunction<PageSpecification, PageSpecification, Exception>
 			pageSpecificationUnsafeFunction = pageSpecification -> {
 				if (siteExternalReferenceCode != null) {
-					if (!FeatureFlagManagerUtil.isEnabled(
-							CompanyThreadLocal.getCompanyId(), "LPD-74328")) {
-
+					if (!_isFeatureFlagEnabled("LPD-74328")) {
 						throw new NotFoundException();
 					}
 
@@ -865,9 +860,7 @@ public abstract class BasePageSpecificationResourceImpl
 	public Set<String> getAvailableCreateStrategies() {
 		Set<String> createStrategies = SetUtil.fromArray();
 
-		if (FeatureFlagManagerUtil.isEnabled(
-				CompanyThreadLocal.getCompanyId(), "LPD-74328")) {
-
+		if (_isFeatureFlagEnabled("LPD-74328")) {
 			createStrategies.add("UPSERT");
 		}
 
@@ -1511,8 +1504,20 @@ public abstract class BasePageSpecificationResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BasePageSpecificationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1110244848
+// LIFERAY-REST-BUILDER-HASH:-468436906

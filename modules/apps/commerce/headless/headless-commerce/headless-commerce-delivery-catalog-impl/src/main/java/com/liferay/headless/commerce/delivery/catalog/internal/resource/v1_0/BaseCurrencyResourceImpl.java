@@ -860,4 +860,4 @@ public abstract class BaseCurrencyResourceImpl
 		LogFactoryUtil.getLog(BaseCurrencyResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1109735459
+// LIFERAY-REST-BUILDER-HASH:1247197509

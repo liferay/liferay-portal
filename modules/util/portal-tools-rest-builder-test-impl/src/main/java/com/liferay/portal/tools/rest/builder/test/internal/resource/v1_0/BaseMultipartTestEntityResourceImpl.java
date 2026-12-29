@@ -1151,4 +1151,4 @@ public abstract class BaseMultipartTestEntityResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:467257681
+// LIFERAY-REST-BUILDER-HASH:-1612317239

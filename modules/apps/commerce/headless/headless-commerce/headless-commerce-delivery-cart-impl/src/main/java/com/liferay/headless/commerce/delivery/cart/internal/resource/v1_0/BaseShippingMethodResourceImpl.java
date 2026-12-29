@@ -890,4 +890,4 @@ public abstract class BaseShippingMethodResourceImpl
 		LogFactoryUtil.getLog(BaseShippingMethodResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1383368497
+// LIFERAY-REST-BUILDER-HASH:1048028821

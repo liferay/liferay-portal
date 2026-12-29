@@ -644,4 +644,4 @@ public abstract class BaseBillingAddressResourceImpl
 		LogFactoryUtil.getLog(BaseBillingAddressResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-8759559
+// LIFERAY-REST-BUILDER-HASH:947418367

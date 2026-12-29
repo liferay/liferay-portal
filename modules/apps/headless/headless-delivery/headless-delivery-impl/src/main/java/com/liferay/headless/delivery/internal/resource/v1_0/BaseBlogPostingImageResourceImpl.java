@@ -1335,4 +1335,4 @@ public abstract class BaseBlogPostingImageResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:1590482614
+// LIFERAY-REST-BUILDER-HASH:-913344234

@@ -1950,4 +1950,4 @@ public abstract class BaseDiscountResourceImpl
 		LogFactoryUtil.getLog(BaseDiscountResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-448422826
+// LIFERAY-REST-BUILDER-HASH:513574866

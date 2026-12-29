@@ -773,4 +773,4 @@ public abstract class BaseEmbeddingModelResourceImpl
 		LogFactoryUtil.getLog(BaseEmbeddingModelResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1468195220
+// LIFERAY-REST-BUILDER-HASH:-1897379242

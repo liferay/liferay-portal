@@ -1992,4 +1992,4 @@ public abstract class BasePostalAddressResourceImpl
 		LogFactoryUtil.getLog(BasePostalAddressResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-747814587
+// LIFERAY-REST-BUILDER-HASH:1927612475

@@ -580,4 +580,4 @@ public abstract class BasePerformanceAssetConsumptionResourceImpl
 			BasePerformanceAssetConsumptionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1154097046
+// LIFERAY-REST-BUILDER-HASH:-487474642

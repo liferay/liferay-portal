@@ -1214,4 +1214,4 @@ public abstract class BaseImportTaskResourceImpl
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1872292603
+// LIFERAY-REST-BUILDER-HASH:730463457

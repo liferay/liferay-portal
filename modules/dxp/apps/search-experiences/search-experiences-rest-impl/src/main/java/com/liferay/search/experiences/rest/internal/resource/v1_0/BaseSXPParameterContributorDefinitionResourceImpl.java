@@ -825,4 +825,4 @@ public abstract class BaseSXPParameterContributorDefinitionResourceImpl
 			BaseSXPParameterContributorDefinitionResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1407847411
+// LIFERAY-REST-BUILDER-HASH:753608865

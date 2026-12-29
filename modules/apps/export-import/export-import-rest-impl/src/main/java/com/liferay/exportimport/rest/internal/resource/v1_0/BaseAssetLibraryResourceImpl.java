@@ -260,9 +260,7 @@ public abstract class BaseAssetLibraryResourceImpl
 		throws Exception {
 
 		if (parameters.get("search") != null) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-57655")) {
-
+			if (!_isFeatureFlagEnabled("LPD-57655")) {
 				throw new NotFoundException();
 			}
 
@@ -873,8 +871,20 @@ public abstract class BaseAssetLibraryResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseAssetLibraryResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-847539502
+// LIFERAY-REST-BUILDER-HASH:1672686122

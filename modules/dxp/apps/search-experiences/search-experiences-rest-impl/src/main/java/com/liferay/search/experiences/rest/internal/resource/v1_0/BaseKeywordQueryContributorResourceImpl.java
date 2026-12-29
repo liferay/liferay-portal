@@ -817,4 +817,4 @@ public abstract class BaseKeywordQueryContributorResourceImpl
 		LogFactoryUtil.getLog(BaseKeywordQueryContributorResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:595675429
+// LIFERAY-REST-BUILDER-HASH:-179459551

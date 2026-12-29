@@ -555,4 +555,4 @@ public abstract class BaseLinkReferenceResourceImpl
 		LogFactoryUtil.getLog(BaseLinkReferenceResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1304550658
+// LIFERAY-REST-BUILDER-HASH:1032603698

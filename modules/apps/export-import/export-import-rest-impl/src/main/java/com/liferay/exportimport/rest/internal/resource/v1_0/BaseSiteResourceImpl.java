@@ -245,9 +245,7 @@ public abstract class BaseSiteResourceImpl
 		throws Exception {
 
 		if (parameters.get("search") != null) {
-			if (!FeatureFlagManagerUtil.isEnabled(
-					CompanyThreadLocal.getCompanyId(), "LPD-85946")) {
-
+			if (!_isFeatureFlagEnabled("LPD-85946")) {
 				throw new NotFoundException();
 			}
 
@@ -854,8 +852,20 @@ public abstract class BaseSiteResourceImpl
 	protected VulcanBatchEngineImportTaskResource
 		vulcanBatchEngineImportTaskResource;
 
+	private boolean _isFeatureFlagEnabled(String featureFlag) {
+		if (ExportImportThreadLocal.isExportInProcess() ||
+			ExportImportThreadLocal.isImportInProcess() ||
+			ExportImportThreadLocal.isStagingInProcess()) {
+
+			return true;
+		}
+
+		return FeatureFlagManagerUtil.isEnabled(
+			CompanyThreadLocal.getCompanyId(), featureFlag);
+	}
+
 	private static final com.liferay.portal.kernel.log.Log _log =
 		LogFactoryUtil.getLog(BaseSiteResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-800652648
+// LIFERAY-REST-BUILDER-HASH:-797772382

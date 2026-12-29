@@ -809,4 +809,4 @@ public abstract class BasePageSpecificationVersionPageExperienceResourceImpl
 			BasePageSpecificationVersionPageExperienceResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-869139477
+// LIFERAY-REST-BUILDER-HASH:-396566059

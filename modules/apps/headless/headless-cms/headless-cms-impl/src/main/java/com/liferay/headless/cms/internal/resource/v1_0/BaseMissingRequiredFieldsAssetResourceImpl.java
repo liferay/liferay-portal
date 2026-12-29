@@ -556,4 +556,4 @@ public abstract class BaseMissingRequiredFieldsAssetResourceImpl
 		LogFactoryUtil.getLog(BaseMissingRequiredFieldsAssetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1818471966
+// LIFERAY-REST-BUILDER-HASH:-101192632

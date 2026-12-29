@@ -512,4 +512,4 @@ public abstract class BaseWorkflowTaskTransitionsResourceImpl
 		LogFactoryUtil.getLog(BaseWorkflowTaskTransitionsResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:844244484
+// LIFERAY-REST-BUILDER-HASH:-1042787618

@@ -1174,4 +1174,4 @@ public abstract class BaseWidgetPageWidgetInstanceResourceImpl
 		LogFactoryUtil.getLog(BaseWidgetPageWidgetInstanceResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1363340393
+// LIFERAY-REST-BUILDER-HASH:1075197671
