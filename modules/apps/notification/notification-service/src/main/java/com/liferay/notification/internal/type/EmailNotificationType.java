@@ -622,8 +622,7 @@ public class EmailNotificationType extends BaseNotificationType {
 		for (TemplateContextContributor templateContextContributor :
 				_serviceTrackerList) {
 
-			templateContextContributor.prepare(
-				template, _httpServletRequest);
+			templateContextContributor.prepare(template, _httpServletRequest);
 		}
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
