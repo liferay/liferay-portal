@@ -22,6 +22,7 @@ import com.liferay.dynamic.data.mapping.test.util.DDMFormTestUtil;
 import com.liferay.dynamic.data.mapping.test.util.DDMStructureTestUtil;
 import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.exportimport.test.util.LazyReferencingTestUtil;
+import com.liferay.fragment.constants.FragmentConstants;
 import com.liferay.fragment.constants.FragmentPortletKeys;
 import com.liferay.fragment.model.FragmentCollection;
 import com.liferay.fragment.model.FragmentEntry;
@@ -278,12 +279,13 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 
 	@Override
 	@Test
-	@TestInfo("LPD-88395")
+	@TestInfo({"LPD-88395", "LPD-124463"})
 	public void testGetSiteFragmentsPage() throws Exception {
 		super.testGetSiteFragmentsPage();
 
 		_testGetSiteFragmentsPageWithFilter();
 		_testGetSiteFragmentsPageWithFragmentSets();
+		_testGetSiteFragmentsPageWithNonexistentFragmentSet();
 		_testGetSiteFragmentsPageWithoutPermissions();
 	}
 
@@ -2242,6 +2244,58 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 		assertContains(approvedFragment2, items);
 		assertContains(draftFragment1, items);
 		assertContains(draftFragment2, items);
+	}
+
+	private void _testGetSiteFragmentsPageWithNonexistentFragmentSet()
+		throws Exception {
+
+		_postSiteFragmentSetFragment(
+			_randomFragment(true, false, _fragmentCollection),
+			_fragmentCollection.getExternalReferenceCode());
+
+		Page<Fragment> expectedPage = fragmentResource.getSiteFragmentsPage(
+			testGroup.getExternalReferenceCode(), null, null);
+
+		FragmentEntry fragmentEntry =
+			_fragmentEntryLocalService.addFragmentEntry(
+				null, TestPropsValues.getUserId(), testGroup.getGroupId(),
+				RandomTestUtil.randomLong(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
+				false, null, null, 0, false, false,
+				FragmentConstants.TYPE_COMPONENT, null,
+				WorkflowConstants.STATUS_APPROVED,
+				ServiceContextTestUtil.getServiceContext(
+					testGroup.getGroupId()));
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.headless.admin.fragment.internal.dto.v1_0." +
+					"converter.FragmentDTOConverter",
+				LoggerTestUtil.WARN)) {
+
+			Page<Fragment> page = fragmentResource.getSiteFragmentsPage(
+				testGroup.getExternalReferenceCode(), null, null);
+
+			assertEqualsIgnoringOrder(
+				(List<Fragment>)expectedPage.getItems(),
+				(List<Fragment>)page.getItems());
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to find the fragment set of the fragment " +
+					fragmentEntry.getFragmentEntryKey(),
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
+			Assert.assertNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+		finally {
+			_fragmentEntryLocalService.deleteFragmentEntry(fragmentEntry);
+		}
 	}
 
 	private void _testGetSiteFragmentsPageWithoutPermissions()
