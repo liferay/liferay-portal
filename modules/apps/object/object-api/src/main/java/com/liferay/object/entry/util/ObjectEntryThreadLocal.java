@@ -118,6 +118,14 @@ public class ObjectEntryThreadLocal {
 			skipObjectEntryResourcePermission);
 	}
 
+	public static SafeCloseable
+		setSkipObjectEntryResourcePermissionWithSafeCloseable(
+			boolean skipObjectEntryResourcePermission) {
+
+		return _skipObjectEntryResourcePermission.setWithSafeCloseable(
+			skipObjectEntryResourcePermission);
+	}
+
 	public static void setSkipObjectValidationRules(
 		boolean skipObjectValidationRules) {
 
@@ -155,7 +163,7 @@ public class ObjectEntryThreadLocal {
 		_skipObjectDefinitionCache = new CentralizedThreadLocal<>(
 			ObjectEntryThreadLocal.class + "._skipObjectDefinitionCache",
 			() -> false);
-	private static final ThreadLocal<Boolean>
+	private static final CentralizedThreadLocal<Boolean>
 		_skipObjectEntryResourcePermission = new CentralizedThreadLocal<>(
 			ObjectEntryThreadLocal.class +
 				"._skipObjectEntryResourcePermission",
