@@ -138,6 +138,7 @@ public abstract class Base${schemaName}ResourceImpl
 	<#assign
 		generateGetPermissionCheckerMethods = false
 		generateGetPermissionCheckerMethodsByExternalReferenceCode = false
+		generateIsFeatureFlagEnabledMethod = false
 		generateMultipartBodyClasses = []
 		generatePatchMethods = false
 		generateScopedGetPermissionCheckerMethodsByExternalReferenceCode = false
@@ -2008,6 +2009,16 @@ public abstract class Base${schemaName}ResourceImpl
 		protected VulcanBatchEngineImportTaskResource vulcanBatchEngineImportTaskResource;
 	</#if>
 
+	<#if generateIsFeatureFlagEnabledMethod>
+		private boolean _isFeatureFlagEnabled(String featureFlag) {
+			if (ExportImportThreadLocal.isExportInProcess() || ExportImportThreadLocal.isImportInProcess() || ExportImportThreadLocal.isStagingInProcess()) {
+				return true;
+			}
+
+			return FeatureFlagManagerUtil.isEnabled(CompanyThreadLocal.getCompanyId(), featureFlag);
+		}
+	</#if>
+
 	<#if !freeMarkerTool.isVersionCompatible(configYAML, 2)>
 		private <T, R, E extends Throwable> Object _unsafeTransformToPrimitiveArray(Collection<T> collection, UnsafeFunction<T, R, E> unsafeFunction, Class<?> clazz) throws E {
 			List<R> list = unsafeTransform(collection, unsafeFunction);
@@ -2111,7 +2122,9 @@ public abstract class Base${schemaName}ResourceImpl
 	<#local featureFlag = freeMarkerTool.getFeatureFlag(javaMethodSignature, openAPIYAML)!"" />
 
 	<#if featureFlag?has_content>
-		if (!FeatureFlagManagerUtil.isEnabled(CompanyThreadLocal.getCompanyId(), "${featureFlag}")) {
+		<#assign generateIsFeatureFlagEnabledMethod = true />
+
+		if (!_isFeatureFlagEnabled("${featureFlag}")) {
 			throw new NotFoundException();
 		}
 
@@ -2263,7 +2276,9 @@ public abstract class Base${schemaName}ResourceImpl
 			<#continue>
 		</#if>
 
-		<#local featureFlagCondition = featureFlags?map(featureFlag -> "FeatureFlagManagerUtil.isEnabled(CompanyThreadLocal.getCompanyId(), \"" + featureFlag + "\")")?join(" || ") />
+		<#local featureFlagCondition = featureFlags?map(featureFlag -> "_isFeatureFlagEnabled(\"" + featureFlag + "\")")?join(" || ") />
+
+		<#assign generateIsFeatureFlagEnabledMethod = true />
 
 		<#if (featureFlags?size > 1) && (resourceMethodTypesList?size > 1)>
 			<#local featureFlagCondition = "(" + featureFlagCondition + ")" />
