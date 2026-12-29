@@ -7,8 +7,8 @@ package com.liferay.questions.web.internal.upgrade.registry;
 
 import com.liferay.message.boards.service.MBCategoryLocalService;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
+import com.liferay.portal.kernel.model.Release;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.security.service.access.policy.service.SAPEntryService;
 import com.liferay.portal.upgrade.registry.UpgradeStepRegistrator;
 
 import org.osgi.service.cm.ConfigurationAdmin;
@@ -29,14 +29,12 @@ public class QuestionsWebUpgradeStepRegistrator
 		registry.register(
 			"0.0.1", "1.0.0",
 			new com.liferay.questions.web.internal.upgrade.v1_0_0.
-				UpdateAllowedServicesSignaturesInSAPEntryUpgradeProcess(
-					_sapEntryService));
+				UpdateAllowedServicesSignaturesInSAPEntryUpgradeProcess());
 
 		registry.register(
 			"1.0.0", "1.0.1",
 			new com.liferay.questions.web.internal.upgrade.v1_0_0.
-				UpdateAllowedServicesSignaturesInSAPEntryUpgradeProcess(
-					_sapEntryService));
+				UpdateAllowedServicesSignaturesInSAPEntryUpgradeProcess());
 
 		registry.register(
 			"1.0.1", "1.0.2",
@@ -63,7 +61,9 @@ public class QuestionsWebUpgradeStepRegistrator
 	@Reference
 	private MBCategoryLocalService _mbCategoryLocalService;
 
-	@Reference
-	private SAPEntryService _sapEntryService;
+	@Reference(
+		target = "(&(release.bundle.symbolic.name=com.liferay.portal.security.service.access.policy.service)(release.schema.version>=3.0.1))"
+	)
+	private Release _release;
 
 }
