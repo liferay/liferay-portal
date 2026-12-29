@@ -465,7 +465,9 @@ public class FragmentResourceImpl
 
 				Fragment fragment = _toFragment(fragmentEntry);
 
-				if (ArrayUtil.isEmpty(fragment.getFragmentVersions())) {
+				if ((fragment == null) ||
+					ArrayUtil.isEmpty(fragment.getFragmentVersions())) {
+
 					return null;
 				}
 

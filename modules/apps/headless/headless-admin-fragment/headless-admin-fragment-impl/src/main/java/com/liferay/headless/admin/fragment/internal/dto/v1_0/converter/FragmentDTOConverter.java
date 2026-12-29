@@ -25,13 +25,14 @@ import com.liferay.headless.admin.fragment.internal.util.FieldTypeUtil;
 import com.liferay.headless.admin.site.dto.v1_0.FragmentConfigurationFieldValue;
 import com.liferay.headless.admin.site.dto.v1_0.util.ThumbnailURLReferenceUtil;
 import com.liferay.headless.delivery.dto.v1_0.util.CreatorUtil;
-import com.liferay.petra.function.UnsafeSupplierValue;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.dto.converter.DTOConverter;
 import com.liferay.portal.vulcan.dto.converter.DTOConverterContext;
@@ -78,7 +79,21 @@ public class FragmentDTOConverter
 					fragmentEntry.getHeadId(), " that no longer exists"));
 		}
 
-		return _toFragment(headListableFragmentEntry);
+		FragmentCollection fragmentCollection =
+			_fragmentCollectionLocalService.fetchFragmentCollection(
+				headListableFragmentEntry.getFragmentCollectionId());
+
+		if (fragmentCollection == null) {
+			if (_log.isWarnEnabled()) {
+				_log.warn(
+					"Unable to find the fragment set of the fragment " +
+						headListableFragmentEntry.getFragmentEntryKey());
+			}
+
+			return null;
+		}
+
+		return _toFragment(fragmentCollection, headListableFragmentEntry);
 	}
 
 	private FragmentEntry _fetchHeadListableFragmentEntry(
@@ -103,12 +118,8 @@ public class FragmentDTOConverter
 	}
 
 	private BasicFragment _toBasicFragment(
-		FragmentEntry fragmentEntry, List<FragmentVersion> fragmentVersions) {
-
-		UnsafeSupplierValue<FragmentCollection, Exception> unsafeSupplierValue =
-			new UnsafeSupplierValue<>(
-				() -> _fragmentCollectionLocalService.getFragmentCollection(
-					fragmentEntry.getFragmentCollectionId()));
+		FragmentCollection fragmentCollection, FragmentEntry fragmentEntry,
+		List<FragmentVersion> fragmentVersions) {
 
 		BasicFragment basicFragment = new BasicFragment() {
 			{
@@ -125,14 +136,9 @@ public class FragmentDTOConverter
 					() -> NestedFieldsSupplier.supply(
 						"fragmentSet",
 						fieldName -> _fragmentSetDTOConverter.toDTO(
-							null, unsafeSupplierValue.getValue())));
+							null, fragmentCollection)));
 				setFragmentSetExternalReferenceCode(
-					() -> {
-						FragmentCollection fragmentCollection =
-							unsafeSupplierValue.getValue();
-
-						return fragmentCollection.getExternalReferenceCode();
-					});
+					fragmentCollection::getExternalReferenceCode);
 				setIcon(fragmentEntry::getIcon);
 				setKey(fragmentEntry::getFragmentEntryKey);
 				setMarketplace(fragmentEntry::isMarketplace);
@@ -156,12 +162,8 @@ public class FragmentDTOConverter
 	}
 
 	private FormFragment _toFormFragment(
-		FragmentEntry fragmentEntry, List<FragmentVersion> fragmentVersions) {
-
-		UnsafeSupplierValue<FragmentCollection, Exception> unsafeSupplierValue =
-			new UnsafeSupplierValue<>(
-				() -> _fragmentCollectionLocalService.getFragmentCollection(
-					fragmentEntry.getFragmentCollectionId()));
+		FragmentCollection fragmentCollection, FragmentEntry fragmentEntry,
+		List<FragmentVersion> fragmentVersions) {
 
 		FormFragment formFragment = new FormFragment() {
 			{
@@ -201,14 +203,9 @@ public class FragmentDTOConverter
 					() -> NestedFieldsSupplier.supply(
 						"fragmentSet",
 						fieldName -> _fragmentSetDTOConverter.toDTO(
-							null, unsafeSupplierValue.getValue())));
+							null, fragmentCollection)));
 				setFragmentSetExternalReferenceCode(
-					() -> {
-						FragmentCollection fragmentCollection =
-							unsafeSupplierValue.getValue();
-
-						return fragmentCollection.getExternalReferenceCode();
-					});
+					fragmentCollection::getExternalReferenceCode);
 				setIcon(fragmentEntry::getIcon);
 				setKey(fragmentEntry::getFragmentEntryKey);
 				setMarketplace(fragmentEntry::isMarketplace);
@@ -231,7 +228,10 @@ public class FragmentDTOConverter
 		return formFragment;
 	}
 
-	private Fragment _toFragment(FragmentEntry fragmentEntry) throws Exception {
+	private Fragment _toFragment(
+			FragmentCollection fragmentCollection, FragmentEntry fragmentEntry)
+		throws Exception {
+
 		List<FragmentVersion> fragmentVersions = new ArrayList<>();
 
 		if (fragmentEntry.isHead()) {
@@ -258,10 +258,12 @@ public class FragmentDTOConverter
 		}
 
 		if (fragmentEntry.isTypeInput()) {
-			return _toFormFragment(fragmentEntry, fragmentVersions);
+			return _toFormFragment(
+				fragmentCollection, fragmentEntry, fragmentVersions);
 		}
 
-		return _toBasicFragment(fragmentEntry, fragmentVersions);
+		return _toBasicFragment(
+			fragmentCollection, fragmentEntry, fragmentVersions);
 	}
 
 	private FragmentVersion _toFragmentVersion(
@@ -312,6 +314,9 @@ public class FragmentDTOConverter
 
 		return approvedFragmentVersion;
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		FragmentDTOConverter.class);
 
 	@Reference
 	private FragmentCollectionLocalService _fragmentCollectionLocalService;
