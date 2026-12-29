@@ -139,7 +139,6 @@ public class RolesAdminPortlet extends MVCPortlet {
 
 		try {
 			targetRole = _roleService.copyRole(
-				_portal.getUserId(actionRequest),
 				ParamUtil.getString(actionRequest, "roleName"), roleId,
 				ServiceContextFactory.getInstance(
 					Role.class.getName(), actionRequest));

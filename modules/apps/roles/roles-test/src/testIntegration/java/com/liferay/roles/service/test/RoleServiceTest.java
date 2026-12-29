@@ -339,8 +339,8 @@ public class RoleServiceTest extends BasePermissionTestCase {
 				user, PermissionCheckerFactoryUtil.create(user))) {
 
 			return _roleService.copyRole(
-				TestPropsValues.getUserId(), RandomTestUtil.randomString(),
-				sourceRole.getRoleId(), new ServiceContext());
+				RandomTestUtil.randomString(), sourceRole.getRoleId(),
+				new ServiceContext());
 		}
 	}
 

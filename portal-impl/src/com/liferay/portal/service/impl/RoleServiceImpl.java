@@ -99,8 +99,7 @@ public class RoleServiceImpl extends RoleServiceBaseImpl {
 
 	@Override
 	public Role copyRole(
-			long userId, String name, long sourceRoleId,
-			ServiceContext serviceContext)
+			String name, long sourceRoleId, ServiceContext serviceContext)
 		throws PortalException {
 
 		PortalPermissionUtil.check(getPermissionChecker(), ActionKeys.ADD_ROLE);
