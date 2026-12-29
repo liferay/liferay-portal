@@ -17,8 +17,6 @@ import java.io.File;
 
 import java.util.List;
 
-import org.json.JSONObject;
-
 import org.junit.After;
 
 /**
@@ -61,19 +59,7 @@ public abstract class BaseRelevantRuleTestCase extends Test {
 		_portalAcceptancePullRequestJob =
 			(PortalAcceptancePullRequestJob)JobFactory.newJob(
 				Job.BuildProfile.DXP,
-				"test-portal-acceptance-pullrequest(master)",
-				new JSONObject(
-				).put(
-					"build_profile", "DXP"
-				).put(
-					"git_repository_dir", "liferay-portal"
-				).put(
-					"job_name", "test-portal-acceptance-pullrequest("
-				).put(
-					"test_suite_name", "relevant"
-				).put(
-					"upstream_branch_name", "master"
-				),
+				"test-portal-acceptance-pullrequest(master)", null,
 				(PortalGitWorkingDirectory)
 					GitWorkingDirectoryFactory.newGitWorkingDirectory(
 						upstreamBranchName, getPortalDir(null), repositoryName),
