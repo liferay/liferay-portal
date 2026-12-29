@@ -5880,10 +5880,12 @@ public class JenkinsResultsParserUtil {
 		int buildNumber, String buildResult, String jobName,
 		String masterHostname) {
 
-		List<String> buildResults = Arrays.asList(
-			"ABORTED", "FAILURE", "NOT_BUILT", "SUCCESS", "UNSTABLE");
+		if (!Objects.equals(buildResult, "ABORTED") &&
+			!Objects.equals(buildResult, "FAILURE") &&
+			!Objects.equals(buildResult, "NOT_BUILT") &&
+			!Objects.equals(buildResult, "SUCCESS") &&
+			!Objects.equals(buildResult, "UNSTABLE")) {
 
-		if (!buildResults.contains(buildResult)) {
 			throw new IllegalArgumentException(
 				"Invalid build result " + buildResult);
 		}
