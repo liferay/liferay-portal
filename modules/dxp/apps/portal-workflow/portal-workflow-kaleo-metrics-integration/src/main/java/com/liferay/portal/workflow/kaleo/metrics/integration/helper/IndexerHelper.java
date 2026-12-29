@@ -13,6 +13,7 @@ import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
@@ -387,7 +388,7 @@ public class IndexerHelper {
 			return Collections.singletonList(
 				new UserAssignment(
 					firstKaleoTaskAssignmentInstance.getAssigneeClassPK(),
-					user.getFullName()));
+					(user == null) ? StringPool.BLANK : user.getFullName()));
 		}
 
 		Map<Long, List<Long>> assigneeClassPKGroupIds = new HashMap<>();
