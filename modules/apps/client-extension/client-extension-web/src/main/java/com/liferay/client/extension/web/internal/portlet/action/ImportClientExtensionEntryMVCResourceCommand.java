@@ -212,16 +212,12 @@ public class ImportClientExtensionEntryMVCResourceCommand
 			jsonObject.put("error", message);
 		}
 
-		String json = jsonObject.toString();
-
-		resourceResponse.setContentLength(json.length());
-
 		resourceResponse.setContentType(ContentTypes.APPLICATION_JSON);
 		resourceResponse.setStatus(HttpServletResponse.SC_OK);
 
 		PrintWriter printWriter = resourceResponse.getWriter();
 
-		printWriter.write(json);
+		printWriter.write(jsonObject.toString());
 	}
 
 	private void _validate(

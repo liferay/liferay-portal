@@ -110,8 +110,6 @@ public class ExportClientExtensionEntryMVCResourceCommand
 				"version", ClientExtensionAdminWebConstants.EXPORT_VERSION
 			).toString();
 
-			resourceResponse.setContentLength(json.length());
-
 			resourceResponse.setContentType(ContentTypes.APPLICATION_JSON);
 
 			LiferayPortletResponse liferayPortletResponse =
