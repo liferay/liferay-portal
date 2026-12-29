@@ -1983,10 +1983,8 @@ public class BlogsEntryLocalServiceImpl extends BlogsEntryLocalServiceBaseImpl {
 		subscriptionSender.setReplyToAddress(fromAddress);
 		subscriptionSender.setScopeGroupId(entry.getGroupId());
 
-		User user = _userLocalService.getUser(userId);
-
 		BlogsGroupServiceConfiguration blogsGroupServiceConfiguration =
-			_getBlogsGroupServiceConfiguration(user.getGroupId());
+			_getBlogsGroupServiceConfiguration(entry.getGroupId());
 
 		subscriptionSender.setSendToCurrentUser(
 			blogsGroupServiceConfiguration.
