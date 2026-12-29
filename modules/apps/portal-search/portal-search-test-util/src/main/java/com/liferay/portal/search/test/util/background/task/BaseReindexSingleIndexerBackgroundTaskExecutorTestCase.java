@@ -25,6 +25,8 @@ import com.liferay.portal.search.test.util.search.engine.SearchEngineFixture;
 
 import java.io.Serializable;
 
+import java.util.Collections;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -46,6 +48,8 @@ public abstract class BaseReindexSingleIndexerBackgroundTaskExecutorTestCase {
 		setUpBackgroundTask(companyId);
 
 		setUpIndexerRegistry();
+
+		setUpSystemIndexers();
 
 		SearchEngineFixture searchEngineFixture = getSearchEngineFixture();
 
@@ -135,6 +139,14 @@ public abstract class BaseReindexSingleIndexerBackgroundTaskExecutorTestCase {
 			_indexerRegistry.getIndexer(Mockito.anyString())
 		).thenReturn(
 			_indexer
+		);
+	}
+
+	protected void setUpSystemIndexers() {
+		Mockito.when(
+			_systemIndexers.iterator()
+		).thenReturn(
+			Collections.emptyIterator()
 		);
 	}
 
