@@ -200,6 +200,9 @@ done
 info "Configuring ${#GITREPOS[@]} GitHub repositories..."
 info
 
+LEGACY_WEBHOOK_URL="http://webhook.liferay.com"
+WEBHOOK_URL="https://webhook.liferay.com"
+
 for GITREPO in "${GITREPOS[@]}"
 do
 	BRANCH_NAME="${GITREPO%%:*}"
@@ -416,13 +419,82 @@ master-private
 			continue
 		fi
 
-		if [[ -z "$(echo "${OUTPUT}" | grep "\"url\":.*\"http://webhook.liferay.com\"")" ]]
+		HOOKS_JSON="$( \
+			echo "${OUTPUT}" | \
+			tr -d "\n " | \
+			sed -e "s/},{/} {/g" | \
+			tr " " "\n")"
+
+		LEGACY_HOOK_JSON="$(echo "${HOOKS_JSON}" | grep --max-count 1 "\"url\":\"${LEGACY_WEBHOOK_URL}\"")"
+
+		LEGACY_HOOK_ID="$(echo "${LEGACY_HOOK_JSON}" | sed -e "s/.*\"id\":\([0-9][0-9]*\).*/\1/p" -n)"
+
+		if [[ "${LEGACY_HOOK_JSON}" ]] && [[ -z "${LEGACY_HOOK_ID}" ]]
 		then
+			warn "Unable to parse webhook ID at liferay/${REPO_NAME}"
+
+			continue
+		fi
+
+		if [[ "$(echo "${HOOKS_JSON}" | grep "\"url\":\"${WEBHOOK_URL}\"")" ]]
+		then
+			if [[ "${LEGACY_HOOK_ID}" ]]
+			then
+				info "Removing duplicate webhook at liferay/${REPO_NAME}"
+
+				HTTP_CODE="$( \
+					curl \
+						--header "Authorization: token ${GITHUB_API_TOKEN}" \
+						--location \
+						--output /dev/null \
+						--request DELETE \
+						--silent \
+						--write-out "%{http_code}" \
+						"https://api.github.com/repos/liferay/${REPO_NAME}/hooks/${LEGACY_HOOK_ID}" 2>&1)"
+
+				if [[ "${HTTP_CODE}" != "204" ]]
+				then
+					warn "Unable to remove duplicate webhook at liferay/${REPO_NAME}"
+
+					warn "${HTTP_CODE}"
+
+					continue
+				fi
+			fi
+		elif [[ "${LEGACY_HOOK_ID}" ]]
+		then
+			info "Updating webhook at liferay/${REPO_NAME}"
+
+			OUTPUT="$( \
+				curl \
+					--data "{\"content_type\": \"json\", \"insecure_ssl\": \"0\", \"url\": \"${WEBHOOK_URL}\"}" \
+					--header "Authorization: token ${GITHUB_API_TOKEN}" \
+					--location \
+					--request PATCH \
+					--silent \
+					"https://api.github.com/repos/liferay/${REPO_NAME}/hooks/${LEGACY_HOOK_ID}/config" 2>&1)"
+
+			if [[ -z "$(echo "${OUTPUT}" | grep "\"url\": *\"${WEBHOOK_URL}\"")" ]]
+			then
+				warn "Unable to update webhook at liferay/${REPO_NAME}"
+
+				warn "${OUTPUT}"
+
+				continue
+			fi
+		else
 			info "Creating webhook at liferay/${REPO_NAME}."
 
-			OUTPUT="$(curl -d "{\"active\":true,\"config\":{\"url\":\"http://webhook.liferay.com\",\"content_type\":\"json\"},\"events\":[\"*\"],\"name\":\"web\"}" -H "Authorization: token ${GITHUB_API_TOKEN}" -L -s "https://api.github.com/repos/liferay/${REPO_NAME}/hooks" -X POST 2>&1)"
+			OUTPUT="$( \
+				curl \
+					--data "{\"active\": true, \"config\": {\"content_type\": \"json\", \"insecure_ssl\": \"0\", \"url\": \"${WEBHOOK_URL}\"}, \"events\": [\"*\"], \"name\": \"web\"}" \
+					--header "Authorization: token ${GITHUB_API_TOKEN}" \
+					--location \
+					--request POST \
+					--silent \
+					"https://api.github.com/repos/liferay/${REPO_NAME}/hooks" 2>&1)"
 
-			if [[ -z "$(echo "${OUTPUT}" | grep "\"url\":.*\"http://webhook.liferay.com\"")" ]]
+			if [[ -z "$(echo "${OUTPUT}" | grep "\"url\": *\"${WEBHOOK_URL}\"")" ]]
 			then
 				warn "Error creating webhook at liferay/${REPO_NAME}."
 
