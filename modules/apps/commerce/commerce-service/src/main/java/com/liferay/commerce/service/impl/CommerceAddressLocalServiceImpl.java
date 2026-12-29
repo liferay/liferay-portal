@@ -496,40 +496,6 @@ public class CommerceAddressLocalServiceImpl
 		).size();
 	}
 
-	/**
-	 * @deprecated As of Mueller (7.2.x), commerceAddress is scoped to Company. Don't need to pass groupId
-	 */
-	@Deprecated
-	@Override
-	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
-			long companyId, long groupId, String className, long classPK,
-			String keywords, int start, int end, Sort sort)
-		throws PortalException {
-
-		BaseModelSearchResult<Address> addressBaseModelSearchResult =
-			_addressLocalService.searchAddresses(
-				companyId, className, classPK, keywords,
-				LinkedHashMapBuilder.<String, Object>put(
-					"listTypeIds",
-					new long[] {
-						CommerceAddressImpl.toAddressTypeId(
-							CommerceAddressConstants.ADDRESS_TYPE_BILLING),
-						CommerceAddressImpl.toAddressTypeId(
-							CommerceAddressConstants.
-								ADDRESS_TYPE_BILLING_AND_SHIPPING),
-						CommerceAddressImpl.toAddressTypeId(
-							CommerceAddressConstants.ADDRESS_TYPE_SHIPPING)
-					}
-				).build(),
-				start, end, sort);
-
-		return new BaseModelSearchResult<>(
-			TransformUtil.transform(
-				addressBaseModelSearchResult.getBaseModels(),
-				CommerceAddressImpl::fromAddress),
-			addressBaseModelSearchResult.getLength());
-	}
-
 	@Override
 	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
 			long companyId, String className, long classPK, String keywords,

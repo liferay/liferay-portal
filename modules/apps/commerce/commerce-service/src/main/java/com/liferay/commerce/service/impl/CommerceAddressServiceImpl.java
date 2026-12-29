@@ -387,23 +387,6 @@ public class CommerceAddressServiceImpl extends CommerceAddressServiceBaseImpl {
 			companyId, className, classPK, commerceChannelId, keywords);
 	}
 
-	/**
-	 * @deprecated As of Mueller (7.2.x), commerceAddress is scoped to Company. Don't need to pass groupId
-	 */
-	@Deprecated
-	@Override
-	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
-			long companyId, long groupId, String className, long classPK,
-			String keywords, int start, int end, Sort sort)
-		throws PortalException {
-
-		_checkPermission(
-			className, classPK, true, AccountActionKeys.VIEW_ADDRESSES);
-
-		return commerceAddressLocalService.searchCommerceAddresses(
-			companyId, groupId, className, classPK, keywords, start, end, sort);
-	}
-
 	@Override
 	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
 			long companyId, String className, long classPK, String keywords,
