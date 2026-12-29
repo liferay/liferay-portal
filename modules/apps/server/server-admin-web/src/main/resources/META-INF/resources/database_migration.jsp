@@ -30,7 +30,7 @@ if (Validator.isNotNull(learnMessage.getURL())) {
 			<%= LanguageUtil.format(request, "exports-the-current-database-schema-as-sql-files-for-use-with-the-db-migration-importer-tool", new Object[] {anchorOpenTag, anchorCloseTag}, false) %>
 		</p>
 
-		<aui:input cssClass="lfr-input-text-container" label="export-files-path" name="exportFilesPath" required="<%= true %>" type="text" />
+		<aui:input cssClass="lfr-input-text-container" helpMessage="export-files-path-help" label="export-files-path" name="exportFilesPath" required="<%= true %>" type="text" />
 
 		<liferay-captcha:captcha />
 
