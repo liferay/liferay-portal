@@ -212,6 +212,8 @@ public class FragmentEntryLocalServiceTest {
 		Assert.assertEquals(
 			targetFragmentCollection.getFragmentCollectionId(),
 			fragmentEntry.getFragmentCollectionId());
+
+		_testMoveFragmentEntryWithDraft();
 	}
 
 	@Test
@@ -1195,6 +1197,62 @@ public class FragmentEntryLocalServiceTest {
 		Assert.assertEquals(
 			actualFragmentEntries.toString(),
 			originalFragmentEntries.size() + 2, actualFragmentEntries.size());
+	}
+
+	private void _testMoveFragmentEntryWithDraft() throws Exception {
+		FragmentEntry fragmentEntry =
+			FragmentEntryTestUtil.addFragmentEntryByStatus(
+				_fragmentCollection.getFragmentCollectionId(),
+				WorkflowConstants.STATUS_APPROVED);
+
+		String fileName = RandomTestUtil.randomString() + ".txt";
+
+		PortletFileRepositoryUtil.addPortletFileEntry(
+			_group.getGroupId(), TestPropsValues.getUserId(),
+			FragmentCollection.class.getName(),
+			_fragmentCollection.getFragmentCollectionId(),
+			FragmentPortletKeys.FRAGMENT,
+			_fragmentCollection.getResourcesFolderId(),
+			RandomTestUtil.randomBytes(), fileName, ContentTypes.TEXT_PLAIN,
+			false);
+
+		FragmentEntry draftFragmentEntry = _fragmentEntryLocalService.getDraft(
+			fragmentEntry);
+
+		draftFragmentEntry.setHtml("<div>[resources:" + fileName + "]</div>");
+
+		draftFragmentEntry = _fragmentEntryLocalService.updateDraft(
+			draftFragmentEntry);
+
+		FragmentCollection targetFragmentCollection =
+			FragmentTestUtil.addFragmentCollection(_group.getGroupId());
+
+		_fragmentEntryLocalService.moveFragmentEntry(
+			fragmentEntry.getFragmentEntryId(),
+			targetFragmentCollection.getFragmentCollectionId());
+
+		_fragmentEntryLocalService.updateDraft(draftFragmentEntry);
+
+		ServiceContextThreadLocal.pushServiceContext(
+			ServiceContextTestUtil.getServiceContext(
+				_group.getGroupId(), TestPropsValues.getUserId()));
+
+		try {
+			fragmentEntry = _fragmentEntryLocalService.publishDraft(
+				_fragmentEntryLocalService.getDraft(
+					fragmentEntry.getFragmentEntryId()));
+		}
+		finally {
+			ServiceContextThreadLocal.popServiceContext();
+		}
+
+		Assert.assertEquals(
+			targetFragmentCollection.getFragmentCollectionId(),
+			fragmentEntry.getFragmentCollectionId());
+		Assert.assertNotNull(
+			PortletFileRepositoryUtil.fetchPortletFileEntry(
+				_group.getGroupId(),
+				targetFragmentCollection.getResourcesFolderId(), fileName));
 	}
 
 	private void _testPublishDraftWithPreviewFileEntryId() throws Exception {
