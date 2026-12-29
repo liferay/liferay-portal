@@ -7381,10 +7381,10 @@ public class JenkinsResultsParserUtil {
 		"https://github.com/liferay/liferay-jenkins-ee/tree/master";
 
 	private static final String _URL_LOAD_BALANCER_DEFAULT =
-		"http://cloud-10-0-0-31.lax.liferay.com/osb-jenkins-web/load_balancer";
+		"http://load-balancer/osb-jenkins-web/load_balancer";
 
 	private static final String _URL_TEMP_MAP_DEFAULT =
-		"http://cloud-10-0-0-31.lax.liferay.com/osb-jenkins-web/map";
+		"http://load-balancer/osb-jenkins-web/map";
 
 	private static final Log _log = LogFactory.getLog(
 		JenkinsResultsParserUtil.class);

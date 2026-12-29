@@ -303,6 +303,54 @@ public class JenkinsResultsParserUtilTest
 	}
 
 	@Test
+	public void testGetJenkinsLoadBalancerURL() {
+		_setBuildProperty(
+			"jenkins.load.balancer.url", "http://test-1-0/load_balancer");
+
+		testEquals(
+			"http://test-1-0/load_balancer",
+			JenkinsResultsParserUtil.getJenkinsLoadBalancerURL());
+
+		_setBuildProperty(
+			"jenkins.load.balancer.url", RandomTestUtil.randomString());
+
+		testEquals(
+			"http://load-balancer/osb-jenkins-web/load_balancer",
+			JenkinsResultsParserUtil.getJenkinsLoadBalancerURL());
+
+		_setBuildProperty(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+		testEquals(
+			"http://load-balancer/osb-jenkins-web/load_balancer",
+			JenkinsResultsParserUtil.getJenkinsLoadBalancerURL());
+	}
+
+	@Test
+	public void testGetJenkinsTempMapURL() {
+		_setBuildProperty(
+			"jenkins.osb.jenkins.web.url", "http://test-1-0/osb-jenkins-web");
+
+		testEquals(
+			"http://test-1-0/osb-jenkins-web/map",
+			JenkinsResultsParserUtil.getJenkinsTempMapURL());
+
+		_setBuildProperty(
+			"jenkins.osb.jenkins.web.url", RandomTestUtil.randomString());
+
+		testEquals(
+			"http://load-balancer/osb-jenkins-web/map",
+			JenkinsResultsParserUtil.getJenkinsTempMapURL());
+
+		_setBuildProperty(
+			RandomTestUtil.randomString(), RandomTestUtil.randomString());
+
+		testEquals(
+			"http://load-balancer/osb-jenkins-web/map",
+			JenkinsResultsParserUtil.getJenkinsTempMapURL());
+	}
+
+	@Test
 	public void testGetJobVariant() {
 		String jobVariant = RandomTestUtil.randomString();
 
@@ -2236,6 +2284,14 @@ public class JenkinsResultsParserUtilTest
 		}
 
 		return parameters;
+	}
+
+	private void _setBuildProperty(String name, String value) {
+		Properties buildProperties = new Properties();
+
+		buildProperties.setProperty(name, value);
+
+		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
 	}
 
 	private void _testFetchBuildURL(
