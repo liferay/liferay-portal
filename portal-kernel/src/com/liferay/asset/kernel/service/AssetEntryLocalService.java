@@ -459,4 +459,4 @@ public interface AssetEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:984939239
+// LIFERAY-SERVICE-BUILDER-HASH:-582155328
