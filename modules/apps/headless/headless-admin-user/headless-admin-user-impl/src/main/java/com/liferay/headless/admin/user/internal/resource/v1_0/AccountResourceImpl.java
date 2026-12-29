@@ -502,7 +502,7 @@ public class AccountResourceImpl
 	@Override
 	public Account postAccount(Account account) throws Exception {
 		AccountEntry accountEntry = _accountEntryService.addAccountEntry(
-			account.getExternalReferenceCode(), contextUser.getUserId(),
+			account.getExternalReferenceCode(),
 			_getParentAccountId(
 				account, AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT),
 			account.getName(), account.getDescription(), _getDomains(account),

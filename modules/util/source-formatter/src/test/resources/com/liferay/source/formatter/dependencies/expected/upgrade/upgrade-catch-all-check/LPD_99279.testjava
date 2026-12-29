@@ -22,9 +22,12 @@ public class LPD_99279 {
 			123, parentAccountEntryId, name, description, domains, emailAddress,
 			logoBytes, taxIdNumber, type, status, serviceContext);
 		AccountEntryLocalServiceUtil.addAccountEntry(null, userId, parentAccountEntryId, name, description, domains, emailAddress, logoBytes, taxIdNumber, type, status, serviceContext);
-		AccountEntryServiceUtil.addAccountEntry(null, userId, parentAccountEntryId, name, description, domains, emailAddress, logoBytes, taxIdNumber, type, status, serviceContext);
+		AccountEntryServiceUtil.addAccountEntry(
+			123, parentAccountEntryId, name, description, domains, emailAddress,
+			logoBytes, taxIdNumber, type, status, serviceContext);
+		AccountEntryServiceUtil.addAccountEntry(null, parentAccountEntryId, name, description, domains, emailAddress, logoBytes, taxIdNumber, type, status, serviceContext);
 		_accountEntryLocalService.addAccountEntry(null, userId, parentAccountEntryId, name, description, domains, emailAddress, logoBytes, taxIdNumber, type, status, serviceContext);
-		_accountEntryService.addAccountEntry(null, userId, parentAccountEntryId, name, description, domains, emailAddress, logoBytes, taxIdNumber, type, status, serviceContext);
+		_accountEntryService.addAccountEntry(null, parentAccountEntryId, name, description, domains, emailAddress, logoBytes, taxIdNumber, type, status, serviceContext);
 	}
 
 	@Reference

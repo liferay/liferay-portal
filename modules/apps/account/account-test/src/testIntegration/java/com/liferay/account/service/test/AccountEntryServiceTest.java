@@ -86,7 +86,7 @@ public class AccountEntryServiceTest {
 				user, PermissionCheckerFactoryUtil.create(user))) {
 
 			AccountEntry accountEntry = _addAccountEntry(
-				RandomTestUtil.randomString(), _companyAdminUser.getUserId());
+				RandomTestUtil.randomString());
 
 			Assert.assertEquals(
 				user.getCompanyId(), accountEntry.getCompanyId());
@@ -112,7 +112,7 @@ public class AccountEntryServiceTest {
 
 			AccountEntry accountEntry2 = _addOrUpdateAccountEntry(
 				accountEntry1.getExternalReferenceCode(),
-				RandomTestUtil.randomString(), _companyAdminUser.getUserId());
+				RandomTestUtil.randomString());
 
 			Assert.assertNotEquals(
 				accountEntry1.getAccountEntryId(),
@@ -148,8 +148,7 @@ public class AccountEntryServiceTest {
 			String name = RandomTestUtil.randomString();
 
 			AccountEntry accountEntry5 = _addOrUpdateAccountEntry(
-				accountEntry4.getExternalReferenceCode(), name,
-				user.getUserId());
+				accountEntry4.getExternalReferenceCode(), name);
 
 			Assert.assertEquals(
 				accountEntry4.getAccountEntryId(),
@@ -242,12 +241,11 @@ public class AccountEntryServiceTest {
 		}
 	}
 
-	private AccountEntry _addAccountEntry(
-			String externalReferenceCode, long userId)
+	private AccountEntry _addAccountEntry(String externalReferenceCode)
 		throws Exception {
 
 		return _accountEntryService.addAccountEntry(
-			externalReferenceCode, userId,
+			externalReferenceCode,
 			AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT,
 			RandomTestUtil.randomString(), RandomTestUtil.randomString(), null,
 			null, null, RandomTestUtil.randomString(),
@@ -257,11 +255,11 @@ public class AccountEntryServiceTest {
 	}
 
 	private AccountEntry _addOrUpdateAccountEntry(
-			String externalReferenceCode, String name, long userId)
+			String externalReferenceCode, String name)
 		throws Exception {
 
 		return _accountEntryService.addOrUpdateAccountEntry(
-			externalReferenceCode, userId,
+			externalReferenceCode,
 			AccountConstants.PARENT_ACCOUNT_ENTRY_ID_DEFAULT, name,
 			RandomTestUtil.randomString(), null, null, null,
 			RandomTestUtil.randomString(),

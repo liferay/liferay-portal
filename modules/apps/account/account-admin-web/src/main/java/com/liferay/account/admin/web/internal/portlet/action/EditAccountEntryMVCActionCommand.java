@@ -23,7 +23,6 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.servlet.SessionErrors;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.File;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
@@ -165,9 +164,6 @@ public class EditAccountEntryMVCActionCommand
 	private AccountEntry _addAccountEntry(ActionRequest actionRequest)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		String[] domains = new String[0];
 
 		String type = ParamUtil.getString(
@@ -180,7 +176,7 @@ public class EditAccountEntryMVCActionCommand
 
 		return _accountEntryService.addAccountEntry(
 			ParamUtil.getString(actionRequest, "externalReferenceCode"),
-			themeDisplay.getUserId(), AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT,
+			AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT,
 			ParamUtil.getString(actionRequest, "name"),
 			ParamUtil.getString(actionRequest, "description"), domains,
 			ParamUtil.getString(actionRequest, "emailAddress"),

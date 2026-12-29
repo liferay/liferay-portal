@@ -225,7 +225,7 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 	public Account postAccount(Account account) throws Exception {
 		AccountEntry accountEntry =
 			_accountEntryService.addOrUpdateAccountEntry(
-				account.getExternalReferenceCode(), contextUser.getUserId(),
+				account.getExternalReferenceCode(),
 				AccountConstants.ACCOUNT_ENTRY_ID_DEFAULT, account.getName(),
 				null, null, _getEmailAddress(account, null), null,
 				account.getTaxId(),

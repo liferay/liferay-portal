@@ -175,9 +175,9 @@ public class AccountResourceImpl extends BaseAccountResourceImpl {
 		}
 
 		AccountEntry accountEntry = _accountEntryService.addAccountEntry(
-			account.getExternalReferenceCode(), contextUser.getUserId(), 0,
-			account.getName(), account.getDescription(), _getDomains(account),
-			null, _getLogoBytes(account, null, false), account.getTaxId(),
+			account.getExternalReferenceCode(), 0, account.getName(),
+			account.getDescription(), _getDomains(account), null,
+			_getLogoBytes(account, null, false), account.getTaxId(),
 			_getType(account), _getStatus(account),
 			_createServiceContext(account));
 

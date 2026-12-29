@@ -67,10 +67,9 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry addAccountEntry(
-			String externalReferenceCode, long userId,
-			long parentAccountEntryId, String name, String description,
-			String[] domains, String email, byte[] logoBytes,
-			String taxIdNumber, String type, int status,
+			String externalReferenceCode, long parentAccountEntryId,
+			String name, String description, String[] domains, String email,
+			byte[] logoBytes, String taxIdNumber, String type, int status,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -85,11 +84,10 @@ public class AccountEntryServiceImpl extends AccountEntryServiceBaseImpl {
 
 	@Override
 	public AccountEntry addOrUpdateAccountEntry(
-			String externalReferenceCode, long userId,
-			long parentAccountEntryId, String name, String description,
-			String[] domains, String emailAddress, byte[] logoBytes,
-			String taxIdNumber, String type, int status,
-			ServiceContext serviceContext)
+			String externalReferenceCode, long parentAccountEntryId,
+			String name, String description, String[] domains,
+			String emailAddress, byte[] logoBytes, String taxIdNumber,
+			String type, int status, ServiceContext serviceContext)
 		throws PortalException {
 
 		PermissionChecker permissionChecker = getPermissionChecker();
