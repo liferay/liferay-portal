@@ -256,7 +256,7 @@ do
 
 			if [[ -z "$(echo "${OUTPUT}" | grep full_name)" ]]
 			then
-				warn "Failed to create repo at liferay/${REPO_NAME}."
+				warn "Unable to create repo at liferay/${REPO_NAME}"
 
 				warn "${OUTPUT}"
 
@@ -271,7 +271,7 @@ do
 
 		if [[ -z "$(echo "${OUTPUT}" | grep '\[')" ]] || [[ -z "$(echo "${OUTPUT}" | grep '\]')" ]]
 		then
-			warn "Failed to get branches at liferay/${REPO_NAME}."
+			warn "Unable to get branches at liferay/${REPO_NAME}"
 
 			warn "${OUTPUT}"
 
@@ -284,7 +284,7 @@ do
 
 			if [[ -z "$(echo "${PROTECTED_JSON}" | grep '\[')" ]] || [[ -z "$(echo "${PROTECTED_JSON}" | grep '\]')" ]]
 			then
-				warn "Failed to get protected branches at liferay/${REPO_NAME}."
+				warn "Unable to get protected branches at liferay/${REPO_NAME}"
 
 				warn "${PROTECTED_JSON}"
 
@@ -310,13 +310,13 @@ master-private
 
 				if [[ "$(echo "${PROTECTED_BRANCHES}" | grep "^${BRANCH}\$")" ]] && [[ -z "$(echo "${PROTECTED_JSON}" | grep "\"name\":.*\"${BRANCH}\"")" ]]
 				then
-					info "Protecting branch ${BRANCH} at liferay/${REPO_NAME}."
+					info "Protecting branch ${BRANCH} at liferay/${REPO_NAME}"
 
 					OUTPUT="$(curl -d "{\"enforce_admins\":false,\"required_pull_request_reviews\":null,\"required_status_checks\":null,\"restrictions\":null}" -H "Accept: application/vnd.github.v3+json" -H "Authorization: token ${GITHUB_API_TOKEN}" -L -s "https://api.github.com/repos/liferay/${REPO_NAME}/branches/${BRANCH}/protection" -X PUT 2>&1)"
 
 					if [[ -z "$(echo "${OUTPUT}" | grep '"url"')" ]]
 					then
-						warn "Failed to protect branch ${BRANCH} at liferay/${REPO_NAME}."
+						warn "Unable to protect branch ${BRANCH} at liferay/${REPO_NAME}"
 
 						warn "${OUTPUT}"
 					fi
@@ -327,7 +327,7 @@ master-private
 
 			if [[ -z "$(echo "${OUTPUT}" | grep '"default_branch"')" ]]
 			then
-				warn "Failed to get default_branch at liferay/${REPO_NAME}."
+				warn "Unable to get \"default_branch\" at liferay/${REPO_NAME}"
 
 				warn "${OUTPUT}"
 
@@ -338,7 +338,7 @@ master-private
 
 			if [[ -z "${CURRENT_DEFAULT_BRANCH}" ]]
 			then
-				warn "Failed to parse default branch at liferay/${REPO_NAME}."
+				warn "Unable to parse default branch at liferay/${REPO_NAME}"
 
 				continue
 			fi
@@ -361,13 +361,13 @@ master-private
 
 			if [[ "${CORRECT_DEFAULT_BRANCH}" ]] && [[ "${CURRENT_DEFAULT_BRANCH}" != "${CORRECT_DEFAULT_BRANCH}" ]]
 			then
-				info "Configuring default branch at liferay/${REPO_NAME}."
+				info "Configuring default branch at liferay/${REPO_NAME}"
 
 				OUTPUT="$(curl -d "{\"name\": \"${REPO_NAME}\",\"default_branch\": \"${CORRECT_DEFAULT_BRANCH}\"}" -H "Authorization: token ${GITHUB_API_TOKEN}" -L -s "https://api.github.com/repos/liferay/${REPO_NAME}" -X PATCH 2>&1)"
 
 				if [[ -z "$(echo "${OUTPUT}" | grep "\"default_branch\":.*\"${CORRECT_DEFAULT_BRANCH}\"")" ]]
 				then
-					warn "Failed to change default branch to ${CORRECT_DEFAULT_BRANCH} at liferay/${REPO_NAME}."
+					warn "Unable to change default branch to ${CORRECT_DEFAULT_BRANCH} at liferay/${REPO_NAME}"
 
 					warn "${OUTPUT}"
 				fi
@@ -388,7 +388,7 @@ master-private
 
 		if [[ -z "$(echo "${OUTPUT}" | grep "\"name\":.*\"${REPO_NAME}\"")" ]]
 		then
-			warn "Failed to configure merging at liferay/${REPO_NAME}."
+			warn "Unable to configure merging at liferay/${REPO_NAME}"
 
 			warn "${OUTPUT}"
 
@@ -412,7 +412,7 @@ master-private
 
 		if [[ -z "$(echo "${OUTPUT}" | grep '\[')" ]] || [[ -z "$(echo "${OUTPUT}" | grep '\]')" ]]
 		then
-			warn "Failed to get webhooks at liferay/${REPO_NAME}."
+			warn "Unable to get webhooks at liferay/${REPO_NAME}"
 
 			warn "${OUTPUT}"
 
@@ -483,7 +483,7 @@ master-private
 				continue
 			fi
 		else
-			info "Creating webhook at liferay/${REPO_NAME}."
+			info "Creating webhook at liferay/${REPO_NAME}"
 
 			OUTPUT="$( \
 				curl \
@@ -496,7 +496,7 @@ master-private
 
 			if [[ -z "$(echo "${OUTPUT}" | grep "\"url\": *\"${WEBHOOK_URL}\"")" ]]
 			then
-				warn "Error creating webhook at liferay/${REPO_NAME}."
+				warn "Unable to create webhook at liferay/${REPO_NAME}"
 
 				warn "${OUTPUT}"
 
