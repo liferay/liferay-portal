@@ -20,6 +20,7 @@ import java.io.IOException;
 
 import java.lang.reflect.Modifier;
 
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -51,9 +52,23 @@ public class JavaMapBuilderGenericsCheck extends BaseJavaTermCheck {
 		Matcher matcher = _mapBuilderPattern.matcher(content);
 
 		while (matcher.find()) {
-			String[] genericTypesArray = null;
-
 			String genericTypes = matcher.group(8);
+
+			if (matcher.group(10) != null) {
+				if ((genericTypes != null) &&
+					_isInferredFromArgument(
+						fileContent, fileName, genericTypes, javaTerm,
+						matcher)) {
+
+					return StringUtil.replaceFirst(
+						content, matcher.group(7), StringPool.BLANK,
+						matcher.start());
+				}
+
+				continue;
+			}
+
+			String[] genericTypesArray = null;
 
 			if (genericTypes != null) {
 				genericTypesArray = _getGenericTypesArray(genericTypes);
@@ -96,13 +111,10 @@ public class JavaMapBuilderGenericsCheck extends BaseJavaTermCheck {
 			}
 
 			if (requiresGenerics && (genericTypes == null)) {
-				String methodName = matcher.group(9);
-
 				return StringUtil.replaceFirst(
-					content, methodName + "(",
+					content, "put(",
 					StringBundler.concat(
-						"<", keyTypeName, ", ", valueTypeName, ">", methodName,
-						"("),
+						"<", keyTypeName, ", ", valueTypeName, ">put("),
 					matcher.end(4));
 			}
 		}
@@ -214,6 +226,10 @@ public class JavaMapBuilderGenericsCheck extends BaseJavaTermCheck {
 				matcher.group(3), true, false);
 		}
 
+		return _getMapGenericTypesArray(mapTypeName);
+	}
+
+	private String[] _getMapGenericTypesArray(String mapTypeName) {
 		if (mapTypeName == null) {
 			return null;
 		}
@@ -226,6 +242,29 @@ public class JavaMapBuilderGenericsCheck extends BaseJavaTermCheck {
 
 		return _getGenericTypesArray(
 			mapTypeName.substring(x + 1, mapTypeName.length() - 1));
+	}
+
+	private boolean _isInferredFromArgument(
+		String fileContent, String fileName, String genericTypes,
+		JavaTerm javaTerm, Matcher matcher) {
+
+		String content = javaTerm.getContent();
+
+		Matcher argumentMatcher = _argumentPattern.matcher(content);
+
+		argumentMatcher.region(matcher.end(), content.length());
+
+		if (!argumentMatcher.lookingAt()) {
+			return false;
+		}
+
+		String[] argumentGenericTypesArray = _getMapGenericTypesArray(
+			getVariableTypeName(
+				content, javaTerm, fileContent, fileName,
+				argumentMatcher.group(1), true, false));
+
+		return Arrays.equals(
+			argumentGenericTypesArray, _getGenericTypesArray(genericTypes));
 	}
 
 	private boolean _isInsideLambdaStatement(String content, Matcher matcher) {
@@ -282,6 +321,8 @@ public class JavaMapBuilderGenericsCheck extends BaseJavaTermCheck {
 	private static final Log _log = LogFactoryUtil.getLog(
 		JavaMapBuilderGenericsCheck.class);
 
+	private static final Pattern _argumentPattern = Pattern.compile(
+		"\\s*(\\w+)\\s*\\)");
 	private static final Pattern _mapBuilderPattern = Pattern.compile(
 		StringBundler.concat(
 			"((return|(\\w+) =)\\s*)?\\s(ConcurrentHash|Hash|LinkedHash|Tree)",

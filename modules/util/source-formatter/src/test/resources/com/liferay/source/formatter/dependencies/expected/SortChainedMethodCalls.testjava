@@ -19,7 +19,7 @@ public class SortChainedMethodCalls {
 	public Map<String, Object> method1(
 		Map<String, Object> params1, Map<String, Object> params2) {
 
-		return HashMapBuilder.<String, Object>putAll(
+		return HashMapBuilder.putAll(
 			params1
 		).putAll(
 			params2
