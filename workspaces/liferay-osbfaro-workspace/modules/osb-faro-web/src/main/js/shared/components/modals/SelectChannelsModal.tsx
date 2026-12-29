@@ -124,6 +124,7 @@ const SelectChannelsModal: React.FC<ISelectChannelsModalProps> = ({
 					id={FORM_ID}
 					onSubmit={(event) => {
 						event.preventDefault();
+						event.stopPropagation();
 
 						if (selectedItems.isEmpty()) {
 							setShowAlert(true);
