@@ -26,7 +26,7 @@ import com.liferay.portal.kernel.security.auth.FullNameGenerator;
 import com.liferay.portal.kernel.security.auth.FullNameGeneratorFactory;
 import com.liferay.portal.kernel.security.auth.ScreenNameGenerator;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
-import com.liferay.portal.kernel.service.CountryServiceUtil;
+import com.liferay.portal.kernel.service.CountryLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
 import com.liferay.portal.kernel.service.ListTypeLocalServiceUtil;
@@ -225,7 +225,8 @@ public class SetupWizardSampleDataUtil {
 			String a3 = (String)organizationArray[1];
 			String regionCode = (String)organizationArray[2];
 
-			Country country = CountryServiceUtil.getCountryByA3(a3);
+			Country country = CountryLocalServiceUtil.getCountryByA3(
+				guestUser.getCompanyId(), a3);
 
 			long countryId = country.getCountryId();
 
