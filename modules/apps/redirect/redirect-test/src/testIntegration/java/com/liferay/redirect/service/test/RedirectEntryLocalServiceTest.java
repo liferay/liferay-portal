@@ -720,15 +720,9 @@ public class RedirectEntryLocalServiceTest {
 				RandomTestUtil.randomString(), 2,
 				RedirectEntryConstants.USER_AGENT_ALL,
 				ServiceContextTestUtil.getServiceContext()));
-
-		String userAgent = RandomTestUtil.randomString();
-
 		AssertUtils.assertFailure(
-			RedirectEntryUserAgentException.class,
-			"Invalid user agent \"" + userAgent + "\"",
-			() -> _addPatternRedirectEntry(
-				RandomTestUtil.randomString(), userAgent));
-
+			RedirectEntryUserAgentException.class, "Invalid user agent 3",
+			() -> _addPatternRedirectEntry(RandomTestUtil.randomString(), 3));
 		AssertUtils.assertFailure(
 			RequiredRedirectEntryDestinationURLException.class, null,
 			() -> _redirectEntryLocalService.addRedirectEntry(
@@ -1243,7 +1237,7 @@ public class RedirectEntryLocalServiceTest {
 	}
 
 	private RedirectEntry _addPatternRedirectEntry(
-			String sourceURL, String userAgent)
+			String sourceURL, int userAgent)
 		throws Exception {
 
 		return _redirectEntryLocalService.addRedirectEntry(

@@ -53,7 +53,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -95,15 +94,9 @@ public class RedirectEntryLocalServiceImpl
 	@Override
 	public RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, int type, String userAgent,
+			boolean permanent, String sourceURL, int type, int userAgent,
 			ServiceContext serviceContext)
 		throws PortalException {
-
-		if ((type == RedirectEntryConstants.TYPE_ALIAS) &&
-			Validator.isNull(userAgent)) {
-
-			userAgent = RedirectEntryConstants.USER_AGENT_ALL;
-		}
 
 		if ((type == RedirectEntryConstants.TYPE_PATTERN) &&
 			(expirationDate != null) &&
@@ -341,16 +334,10 @@ public class RedirectEntryLocalServiceImpl
 	@Override
 	public RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, String userAgent)
+			boolean permanent, String sourceURL, int userAgent)
 		throws PortalException {
 
 		RedirectEntry redirectEntry = getRedirectEntry(redirectEntryId);
-
-		if ((redirectEntry.getType() == RedirectEntryConstants.TYPE_ALIAS) &&
-			Validator.isNull(userAgent)) {
-
-			userAgent = RedirectEntryConstants.USER_AGENT_ALL;
-		}
 
 		sourceURL = _normalize(sourceURL, redirectEntry.getType());
 
@@ -590,7 +577,7 @@ public class RedirectEntryLocalServiceImpl
 
 	private void _validate(
 			String destinationURL, long groupId, long redirectEntryId,
-			String sourceURL, int type, String userAgent)
+			String sourceURL, int type, int userAgent)
 		throws PortalException {
 
 		if (Validator.isNull(destinationURL)) {
@@ -617,11 +604,9 @@ public class RedirectEntryLocalServiceImpl
 			_layoutLocalServiceHelper.validateFriendlyURLKeyword(
 				StringPool.SLASH + sourceURL);
 
-			if (!Objects.equals(
-					userAgent, RedirectEntryConstants.USER_AGENT_ALL)) {
-
+			if (userAgent != RedirectEntryConstants.USER_AGENT_ALL) {
 				throw new RedirectEntryUserAgentException(
-					"Invalid user agent \"" + userAgent + "\" for an alias");
+					"Invalid user agent " + userAgent + " for an alias");
 			}
 		}
 		else if (type == RedirectEntryConstants.TYPE_PATTERN) {
@@ -649,15 +634,12 @@ public class RedirectEntryLocalServiceImpl
 					sourceURL, patternSyntaxException);
 			}
 
-			if (!Objects.equals(
-					userAgent, RedirectEntryConstants.USER_AGENT_ALL) &&
-				!Objects.equals(
-					userAgent, RedirectEntryConstants.USER_AGENT_BOT) &&
-				!Objects.equals(
-					userAgent, RedirectEntryConstants.USER_AGENT_HUMAN)) {
+			if ((userAgent != RedirectEntryConstants.USER_AGENT_ALL) &&
+				(userAgent != RedirectEntryConstants.USER_AGENT_BOT) &&
+				(userAgent != RedirectEntryConstants.USER_AGENT_HUMAN)) {
 
 				throw new RedirectEntryUserAgentException(
-					"Invalid user agent \"" + userAgent + "\"");
+					"Invalid user agent " + userAgent);
 			}
 		}
 		else {

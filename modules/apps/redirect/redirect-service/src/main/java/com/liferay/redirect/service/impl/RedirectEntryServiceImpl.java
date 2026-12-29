@@ -43,7 +43,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 	@Override
 	public RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, int type, String userAgent,
+			boolean permanent, String sourceURL, int type, int userAgent,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -153,7 +153,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 	@Override
 	public RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, String userAgent)
+			boolean permanent, String sourceURL, int userAgent)
 		throws PortalException {
 
 		_redirectEntryModelResourcePermission.check(

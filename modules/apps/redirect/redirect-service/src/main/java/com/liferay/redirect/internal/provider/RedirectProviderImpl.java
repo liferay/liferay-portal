@@ -19,7 +19,6 @@ import com.liferay.redirect.service.RedirectEntryLocalService;
 
 import java.util.Date;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.service.component.annotations.Component;
@@ -107,11 +106,9 @@ public class RedirectProviderImpl implements RedirectProvider {
 	private boolean _isUserAgentMatch(
 		RedirectEntry redirectEntry, String userAgent) {
 
-		if (Validator.isNull(redirectEntry.getUserAgent()) ||
-			Validator.isNull(userAgent) ||
-			Objects.equals(
-				RedirectEntryConstants.USER_AGENT_ALL,
-				redirectEntry.getUserAgent())) {
+		if (Validator.isNull(userAgent) ||
+			(redirectEntry.getUserAgent() ==
+				RedirectEntryConstants.USER_AGENT_ALL)) {
 
 			return true;
 		}
@@ -120,17 +117,15 @@ public class RedirectProviderImpl implements RedirectProvider {
 			userAgent);
 
 		if (crawlerUserAgent &&
-			Objects.equals(
-				RedirectEntryConstants.USER_AGENT_BOT,
-				redirectEntry.getUserAgent())) {
+			(redirectEntry.getUserAgent() ==
+				RedirectEntryConstants.USER_AGENT_BOT)) {
 
 			return true;
 		}
 
 		if (!crawlerUserAgent &&
-			Objects.equals(
-				RedirectEntryConstants.USER_AGENT_HUMAN,
-				redirectEntry.getUserAgent())) {
+			(redirectEntry.getUserAgent() ==
+				RedirectEntryConstants.USER_AGENT_HUMAN)) {
 
 			return true;
 		}

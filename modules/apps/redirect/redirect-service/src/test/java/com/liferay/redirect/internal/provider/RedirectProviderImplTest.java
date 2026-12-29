@@ -58,7 +58,7 @@ public class RedirectProviderImplTest {
 		_setUpRedirectEntries(
 			_mockRedirectEntry(
 				"xyz", null, false, "^.*/control_panel/manage",
-				StringPool.BLANK));
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		Assert.assertNull(
 			_getRedirectProviderRedirect(
@@ -89,10 +89,10 @@ public class RedirectProviderImplTest {
 		_setUpRedirectEntries(
 			_mockRedirectEntry(
 				"xyz", Date.from(instant.minusSeconds(3600)), false, "^abc",
-				StringPool.BLANK),
+				RedirectEntryConstants.USER_AGENT_ALL),
 			_mockRedirectEntry(
 				"u$1w", Date.from(instant.plusSeconds(3600)), false, "^a(b)c",
-				StringPool.BLANK));
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -105,8 +105,12 @@ public class RedirectProviderImplTest {
 	@Test
 	public void testFirstReplacementPatternMatches() {
 		_setUpRedirectEntries(
-			_mockRedirectEntry("u$1w", null, false, "^a(b)c", StringPool.BLANK),
-			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK));
+			_mockRedirectEntry(
+				"u$1w", null, false, "^a(b)c",
+				RedirectEntryConstants.USER_AGENT_ALL),
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -119,9 +123,12 @@ public class RedirectProviderImplTest {
 	@Test
 	public void testFirstSimplePatternMatches() {
 		_setUpRedirectEntries(
-			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK),
 			_mockRedirectEntry(
-				"u$1w", null, false, "^a(b)c", StringPool.BLANK));
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_ALL),
+			_mockRedirectEntry(
+				"u$1w", null, false, "^a(b)c",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -134,9 +141,12 @@ public class RedirectProviderImplTest {
 	@Test
 	public void testLastReplacementPatternMatches() {
 		_setUpRedirectEntries(
-			_mockRedirectEntry("xyz", null, false, "^uvw", StringPool.BLANK),
 			_mockRedirectEntry(
-				"u$1w", null, false, "^a(b)c", StringPool.BLANK));
+				"xyz", null, false, "^uvw",
+				RedirectEntryConstants.USER_AGENT_ALL),
+			_mockRedirectEntry(
+				"u$1w", null, false, "^a(b)c",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -149,8 +159,12 @@ public class RedirectProviderImplTest {
 	@Test
 	public void testLastSimplePatternMatches() {
 		_setUpRedirectEntries(
-			_mockRedirectEntry("x$1z", null, false, "^u(v)w", StringPool.BLANK),
-			_mockRedirectEntry("123", null, false, "^abc", StringPool.BLANK));
+			_mockRedirectEntry(
+				"x$1z", null, false, "^u(v)w",
+				RedirectEntryConstants.USER_AGENT_ALL),
+			_mockRedirectEntry(
+				"123", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -163,7 +177,9 @@ public class RedirectProviderImplTest {
 	@Test
 	public void testPermanentPatternMatches() {
 		_setUpRedirectEntries(
-			_mockRedirectEntry("xyz", null, true, "^abc", StringPool.BLANK));
+			_mockRedirectEntry(
+				"xyz", null, true, "^abc",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -178,7 +194,8 @@ public class RedirectProviderImplTest {
 	public void testRewritePatternSingleMatch() {
 		_setUpRedirectEntries(
 			_mockRedirectEntry(
-				"x$1z", null, false, "^a(b)c", StringPool.BLANK));
+				"x$1z", null, false, "^a(b)c",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -192,7 +209,8 @@ public class RedirectProviderImplTest {
 	public void testRewritePatternSingleMismatch() {
 		_setUpRedirectEntries(
 			_mockRedirectEntry(
-				"x$1z", null, false, "^a(b)c", StringPool.BLANK));
+				"x$1z", null, false, "^a(b)c",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		Assert.assertNull(
 			_getRedirectProviderRedirect("123", StringPool.BLANK));
@@ -243,25 +261,6 @@ public class RedirectProviderImplTest {
 	}
 
 	@Test
-	public void testSimplePatternMatchesNoUserAgent() {
-		Mockito.when(
-			_userAgentMatcher.isCrawlerUserAgent(Mockito.anyString())
-		).thenReturn(
-			true
-		);
-
-		_setUpRedirectEntries(
-			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK));
-
-		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
-			"abc", "CrawlerBot");
-
-		Assert.assertEquals("xyz", redirect.getDestinationURL());
-
-		_verifyMockInvocations();
-	}
-
-	@Test
 	public void testSimplePatternMatchesNoUserAgentOnRedirect() {
 		_setUpRedirectEntries(
 			_mockRedirectEntry(
@@ -300,7 +299,9 @@ public class RedirectProviderImplTest {
 	@Test
 	public void testSimplePatternSingleMatch() {
 		_setUpRedirectEntries(
-			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK));
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		RedirectProvider.Redirect redirect = _getRedirectProviderRedirect(
 			"abc", StringPool.BLANK);
@@ -355,7 +356,9 @@ public class RedirectProviderImplTest {
 	@Test
 	public void testSimplePatternSingleMismatch() {
 		_setUpRedirectEntries(
-			_mockRedirectEntry("xyz", null, false, "^abc", StringPool.BLANK));
+			_mockRedirectEntry(
+				"xyz", null, false, "^abc",
+				RedirectEntryConstants.USER_AGENT_ALL));
 
 		Assert.assertNull(
 			_getRedirectProviderRedirect("123", StringPool.BLANK));
@@ -372,7 +375,7 @@ public class RedirectProviderImplTest {
 
 	private RedirectEntry _mockRedirectEntry(
 		String destinationURL, Date expirationDate, boolean permanent,
-		String sourceURL, String userAgent) {
+		String sourceURL, int userAgent) {
 
 		RedirectEntry redirectEntry = Mockito.mock(RedirectEntry.class);
 

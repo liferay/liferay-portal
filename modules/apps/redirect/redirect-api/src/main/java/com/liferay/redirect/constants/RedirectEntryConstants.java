@@ -14,10 +14,10 @@ public class RedirectEntryConstants {
 
 	public static final int TYPE_PATTERN = 1;
 
-	public static final String USER_AGENT_ALL = "all";
+	public static final int USER_AGENT_ALL = 0;
 
-	public static final String USER_AGENT_BOT = "bot";
+	public static final int USER_AGENT_BOT = 1;
 
-	public static final String USER_AGENT_HUMAN = "human";
+	public static final int USER_AGENT_HUMAN = 2;
 
 }

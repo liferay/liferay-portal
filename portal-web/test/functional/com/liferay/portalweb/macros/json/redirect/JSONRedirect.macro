@@ -27,7 +27,7 @@ definition {
 		}
 
 		if (!(isSet(userAgent))) {
-			var userAgent = "all";
+			var userAgent = 0;
 		}
 
 		if (!(isSet(userEmailAddress))) {

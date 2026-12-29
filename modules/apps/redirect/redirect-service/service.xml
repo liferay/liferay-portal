@@ -30,7 +30,7 @@
 		<column name="priority" type="int" />
 		<column name="sourceURL" type="String" />
 		<column name="type" type="int" />
-		<column name="userAgent" type="String" />
+		<column name="userAgent" type="int" />
 
 		<!-- Order -->
 
