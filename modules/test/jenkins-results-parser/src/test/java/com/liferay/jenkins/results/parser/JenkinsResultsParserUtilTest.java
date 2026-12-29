@@ -1715,11 +1715,11 @@ public class JenkinsResultsParserUtilTest
 		String jobName = RandomTestUtil.randomString();
 
 		try {
+			int buildNumber = RandomTestUtil.randomInt();
+
 			InetSocketAddress inetSocketAddress = httpServer.getAddress();
 
 			String masterHostname = "localhost:" + inetSocketAddress.getPort();
-
-			int buildNumber = RandomTestUtil.randomInt();
 
 			JenkinsResultsParserUtil.keepJenkinsBuild(
 				true, buildNumber, _GROOVY_STRING, masterHostname);
@@ -1961,11 +1961,11 @@ public class JenkinsResultsParserUtilTest
 		String buildDescription = RandomTestUtil.randomString();
 
 		try {
+			int buildNumber = RandomTestUtil.randomInt();
+
 			InetSocketAddress inetSocketAddress = httpServer.getAddress();
 
 			String masterHostname = "localhost:" + inetSocketAddress.getPort();
-
-			int buildNumber = RandomTestUtil.randomInt();
 
 			JenkinsResultsParserUtil.updateBuildDescription(
 				_GROOVY_STRING, buildNumber, _GROOVY_STRING, masterHostname);
@@ -2430,11 +2430,11 @@ public class JenkinsResultsParserUtilTest
 		String jobName = RandomTestUtil.randomString();
 
 		try {
+			int buildNumber = RandomTestUtil.randomInt();
+
 			InetSocketAddress inetSocketAddress = httpServer.getAddress();
 
 			String masterHostname = "localhost:" + inetSocketAddress.getPort();
-
-			int buildNumber = RandomTestUtil.randomInt();
 
 			if (!valid) {
 				Assert.assertThrows(
