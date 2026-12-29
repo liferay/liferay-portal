@@ -129,11 +129,13 @@ import com.liferay.object.model.ObjectAction;
 import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectFolder;
+import com.liferay.object.model.ObjectValidationRule;
 import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectFolderLocalService;
+import com.liferay.object.service.ObjectValidationRuleLocalService;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
@@ -3079,6 +3081,10 @@ public class BundleSiteInitializerTest {
 		_assertObjectActions(2, objectDefinition);
 		_assertObjectEntries(_group.getGroupId(), objectDefinition, 0);
 		_assertObjectFields(objectDefinition, 11);
+		_assertObjectValidationRule(
+			"TESTOBJECTVALIDATIONRULE1", "Test Object Validation Rule 1",
+			objectDefinition);
+		_assertObjectValidationRules(objectDefinition, 1);
 
 		objectDefinition = _objectDefinitionLocalService.fetchObjectDefinition(
 			_group.getCompanyId(), "C_TestObjectDefinition3");
@@ -3137,6 +3143,13 @@ public class BundleSiteInitializerTest {
 		_assertObjectActions(2, objectDefinition);
 		_assertObjectEntries(_group.getGroupId(), objectDefinition, 0);
 		_assertObjectFields(objectDefinition, 11);
+		_assertObjectValidationRule(
+			"TESTOBJECTVALIDATIONRULE1", "Test Object Validation Rule 1 Update",
+			objectDefinition);
+		_assertObjectValidationRule(
+			"TESTOBJECTVALIDATIONRULE2", "Test Object Validation Rule 2",
+			objectDefinition);
+		_assertObjectValidationRules(objectDefinition, 2);
 
 		objectDefinition = _objectDefinitionLocalService.fetchObjectDefinition(
 			_group.getCompanyId(), "C_TestObjectDefinition3");
@@ -3427,6 +3440,31 @@ public class BundleSiteInitializerTest {
 			existingObjectRelationship4.getType();
 
 		Assert.assertEquals("oneToMany", objectRelationshipType4.toString());
+	}
+
+	private void _assertObjectValidationRule(
+		String externalReferenceCode, String name,
+		ObjectDefinition objectDefinition) {
+
+		ObjectValidationRule objectValidationRule =
+			_objectValidationRuleLocalService.fetchObjectValidationRule(
+				externalReferenceCode,
+				objectDefinition.getObjectDefinitionId());
+
+		Assert.assertEquals(
+			name, objectValidationRule.getName(LocaleUtil.getSiteDefault()));
+	}
+
+	private void _assertObjectValidationRules(
+		ObjectDefinition objectDefinition, int objectValidationRulesCount) {
+
+		List<ObjectValidationRule> objectValidationRules =
+			_objectValidationRuleLocalService.getObjectValidationRules(
+				objectDefinition.getObjectDefinitionId());
+
+		Assert.assertEquals(
+			objectValidationRules.toString(), objectValidationRulesCount,
+			objectValidationRules.size());
 	}
 
 	private void _assertOrganizations1() throws Exception {
@@ -5302,6 +5340,9 @@ public class BundleSiteInitializerTest {
 	@Inject
 	private ObjectRelationshipResource.Factory
 		_objectRelationshipResourceFactory;
+
+	@Inject
+	private ObjectValidationRuleLocalService _objectValidationRuleLocalService;
 
 	@Inject
 	private OrderTypeResource.Factory _orderTypeResourceFactory;

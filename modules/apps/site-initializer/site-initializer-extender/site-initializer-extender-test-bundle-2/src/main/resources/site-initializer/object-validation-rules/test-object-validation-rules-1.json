@@ -1,0 +1,31 @@
+{
+	"object-validation-rules": [
+		{
+			"active": true,
+			"engine": "ddm",
+			"errorLabel": {
+				"en_US": "Field 1 is invalid."
+			},
+			"externalReferenceCode": "TESTOBJECTVALIDATIONRULE1",
+			"name": {
+				"en_US": "Test Object Validation Rule 1 Update"
+			},
+			"outputType": "fullValidation",
+			"script": "NOT(isEmpty(field1))"
+		},
+		{
+			"active": true,
+			"engine": "ddm",
+			"errorLabel": {
+				"en_US": "Field 1 is invalid."
+			},
+			"externalReferenceCode": "TESTOBJECTVALIDATIONRULE2",
+			"name": {
+				"en_US": "Test Object Validation Rule 2"
+			},
+			"outputType": "fullValidation",
+			"script": "NOT(isEmpty(field1))"
+		}
+	],
+	"objectDefinitionId": "[$OBJECT_DEFINITION_ID:TestObjectDefinition2$]"
+}
