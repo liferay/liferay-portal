@@ -142,7 +142,7 @@ function _create {
 
 	local title
 
-	title=$(_get_title "${title_file}") || _exit_with_error "Unable to use ${title_file} as the title, since it holds more than one line"
+	title=$(_get_title "${title_file}") || exit 1
 
 	if ! gh pr create \
 			--base "${base}" \
@@ -203,7 +203,7 @@ function _edit {
 	then
 		local title
 
-		title=$(_get_title "${title_file}") || _exit_with_error "Unable to use ${title_file} as the title, since it holds more than one line"
+		title=$(_get_title "${title_file}") || exit 1
 
 		edit_arguments+=(--title "${title}")
 	fi
@@ -321,7 +321,7 @@ function _get_title {
 
 	if [[ ${title} == *$'\n'* ]]
 	then
-		return 1
+		_exit_with_error "Unable to use ${1} as the title, since it holds more than one line"
 	fi
 
 	echo "${title}"
