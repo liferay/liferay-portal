@@ -13,7 +13,13 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.search.elasticsearch9.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch9.internal.connection.constants.ConnectionConstants;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import java.util.Collection;
+import java.util.List;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -245,6 +251,8 @@ public class ElasticsearchConnectionManagerTest {
 		Mockito.verify(
 			elasticsearchConnection
 		).connect();
+
+		_testAddConnectionWithFailedConnect();
 	}
 
 	@Test
@@ -676,6 +684,21 @@ public class ElasticsearchConnectionManagerTest {
 			_defaultRemoteElasticsearchConnection);
 	}
 
+	private ElasticsearchConnection _mockElasticsearchConnection(
+		String connectionId) {
+
+		ElasticsearchConnection elasticsearchConnection = Mockito.mock(
+			ElasticsearchConnection.class);
+
+		Mockito.when(
+			elasticsearchConnection.getConnectionId()
+		).thenReturn(
+			connectionId
+		);
+
+		return elasticsearchConnection;
+	}
+
 	private void _resetAndSetUpMocks() {
 		Mockito.reset(
 			_defaultRemoteElasticsearchConnection,
@@ -805,6 +828,76 @@ public class ElasticsearchConnectionManagerTest {
 		).thenReturn(
 			true
 		);
+	}
+
+	private void _testAddConnectionWithFailedConnect() {
+		String connectionId = RandomTestUtil.randomString();
+
+		ElasticsearchConnection elasticsearchConnection =
+			_mockElasticsearchConnection(connectionId);
+
+		Mockito.when(
+			elasticsearchConnection.isActive()
+		).thenReturn(
+			true
+		);
+
+		RuntimeException runtimeException = new RuntimeException();
+
+		Mockito.doThrow(
+			runtimeException
+		).when(
+			elasticsearchConnection
+		).connect();
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ElasticsearchConnectionManager.class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_elasticsearchConnectionManager.addElasticsearchConnection(
+				elasticsearchConnection);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Elasticsearch connection " + connectionId +
+					" could not be established. Search will be unavailable.",
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+			Assert.assertSame(runtimeException, logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Assert.assertSame(
+			elasticsearchConnection,
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				connectionId));
+
+		try {
+			_elasticsearchConnectionManager.getElasticsearchClient(
+				connectionId);
+
+			Assert.fail();
+		}
+		catch (ElasticsearchConnectionNotInitializedException
+					elasticsearchConnectionNotInitializedException) {
+		}
+
+		Collection<ElasticsearchConnection> elasticsearchConnections =
+			_elasticsearchConnectionManager.getElasticsearchConnections();
+
+		Assert.assertTrue(
+			elasticsearchConnections.contains(elasticsearchConnection));
+
+		_elasticsearchConnectionManager.removeElasticsearchConnection(
+			connectionId);
+
+		Assert.assertNull(
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				connectionId));
 	}
 
 	private static final String _REMOTE_1_CONNECTION_ID = "remote 1";
