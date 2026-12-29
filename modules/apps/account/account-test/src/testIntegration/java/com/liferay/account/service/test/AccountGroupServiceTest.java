@@ -82,9 +82,8 @@ public class AccountGroupServiceTest {
 				user, PermissionCheckerFactoryUtil.create(user))) {
 
 			AccountGroup accountGroup = _accountGroupService.addAccountGroup(
-				StringPool.BLANK, _companyAdminUser.getUserId(),
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				new ServiceContext());
+				StringPool.BLANK, RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), new ServiceContext());
 
 			Assert.assertEquals(
 				user.getCompanyId(), accountGroup.getCompanyId());
@@ -99,9 +98,8 @@ public class AccountGroupServiceTest {
 				user, PermissionCheckerFactoryUtil.create(user))) {
 
 			_accountGroupService.addAccountGroup(
-				StringPool.BLANK, user.getUserId(),
-				RandomTestUtil.randomString(), RandomTestUtil.randomString(),
-				new ServiceContext());
+				StringPool.BLANK, RandomTestUtil.randomString(),
+				RandomTestUtil.randomString(), new ServiceContext());
 
 			Assert.fail();
 		}

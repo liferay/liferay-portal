@@ -43,8 +43,8 @@ public class AccountGroupServiceImpl extends AccountGroupServiceBaseImpl {
 
 	@Override
 	public AccountGroup addAccountGroup(
-			String externalReferenceCode, long userId, String description,
-			String name, ServiceContext serviceContext)
+			String externalReferenceCode, String description, String name,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		PortalPermissionUtil.check(

@@ -277,8 +277,8 @@ public class AccountGroupResourceImpl
 		com.liferay.account.model.AccountGroup serviceBuilderAccountGroup =
 			_accountGroupService.addAccountGroup(
 				accountGroup.getExternalReferenceCode(),
-				contextUser.getUserId(), accountGroup.getDescription(),
-				accountGroup.getName(), _createServiceContext(accountGroup));
+				accountGroup.getDescription(), accountGroup.getName(),
+				_createServiceContext(accountGroup));
 
 		return _toAccountGroup(
 			_updateNestedResources(accountGroup, serviceBuilderAccountGroup));
@@ -308,8 +308,7 @@ public class AccountGroupResourceImpl
 			com.liferay.account.model.AccountGroup serviceBuilderAccountGroup =
 				_accountGroupService.addAccountGroup(
 					accountGroup.getExternalReferenceCode(),
-					contextUser.getUserId(), accountGroup.getDescription(),
-					accountGroup.getName(),
+					accountGroup.getDescription(), accountGroup.getName(),
 					_createServiceContext(accountGroup));
 
 			return _toAccountGroup(

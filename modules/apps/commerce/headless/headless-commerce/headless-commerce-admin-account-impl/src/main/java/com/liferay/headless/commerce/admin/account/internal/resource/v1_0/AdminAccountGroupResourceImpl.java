@@ -206,8 +206,7 @@ public class AdminAccountGroupResourceImpl
 		if (accountGroup == null) {
 			accountGroup = _accountGroupService.addAccountGroup(
 				adminAccountGroup.getExternalReferenceCode(),
-				contextUser.getUserId(), adminAccountGroup.getDescription(),
-				adminAccountGroup.getName(),
+				adminAccountGroup.getDescription(), adminAccountGroup.getName(),
 				_serviceContextHelper.getServiceContext());
 		}
 		else {
