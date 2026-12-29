@@ -61,7 +61,41 @@ public class IndexerHelper {
 			_segmentsEntryProviderRegistry.getSegmentsEntryClassPKs(
 				segmentsEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS));
 
-		_updateDatabase(newClassPKs, segmentsEntryId);
+		SegmentsEntry segmentsEntry =
+			_segmentsEntryLocalService.fetchSegmentsEntry(segmentsEntryId);
+
+		if ((segmentsEntry != null) &&
+			(segmentsEntry.getCriteriaObj() != null) &&
+			!newClassPKs.isEmpty()) {
+
+			Set<Long> oldClassPKs = _getOldDatabaseClassPKs(segmentsEntryId);
+
+			Set<Long> addClassPKs = new HashSet<>(newClassPKs);
+			Set<Long> deleteClassPKs = new HashSet<>();
+
+			for (Long oldClassPK : oldClassPKs) {
+				if (addClassPKs.remove(oldClassPK)) {
+					continue;
+				}
+
+				deleteClassPKs.add(oldClassPK);
+			}
+
+			long classNameId = _portal.getClassNameId(User.class);
+
+			_segmentsEntryRelLocalService.deleteSegmentsEntryRels(
+				segmentsEntryId, classNameId,
+				ArrayUtil.toLongArray(deleteClassPKs));
+
+			ServiceContext serviceContext = new ServiceContext();
+
+			serviceContext.setScopeGroupId(segmentsEntry.getGroupId());
+			serviceContext.setUserId(segmentsEntry.getUserId());
+
+			_segmentsEntryRelLocalService.addSegmentsEntryRels(
+				segmentsEntryId, classNameId,
+				ArrayUtil.toLongArray(addClassPKs), serviceContext);
+		}
 
 		return SetUtil.symmetricDifference(
 			_getOldIndexClassPKs(companyId, segmentsEntryId), newClassPKs);
@@ -149,47 +183,6 @@ public class IndexerHelper {
 		}
 
 		return classPKs;
-	}
-
-	private void _updateDatabase(Set<Long> newClassPKs, long segmentsEntryId)
-		throws Exception {
-
-		SegmentsEntry segmentsEntry =
-			_segmentsEntryLocalService.fetchSegmentsEntry(segmentsEntryId);
-
-		if ((segmentsEntry == null) ||
-			(segmentsEntry.getCriteriaObj() == null) || newClassPKs.isEmpty()) {
-
-			return;
-		}
-
-		Set<Long> oldClassPKs = _getOldDatabaseClassPKs(segmentsEntryId);
-
-		Set<Long> addClassPKs = new HashSet<>(newClassPKs);
-		Set<Long> deleteClassPKs = new HashSet<>();
-
-		for (Long oldClassPK : oldClassPKs) {
-			if (addClassPKs.remove(oldClassPK)) {
-				continue;
-			}
-
-			deleteClassPKs.add(oldClassPK);
-		}
-
-		long classNameId = _portal.getClassNameId(User.class);
-
-		_segmentsEntryRelLocalService.deleteSegmentsEntryRels(
-			segmentsEntryId, classNameId,
-			ArrayUtil.toLongArray(deleteClassPKs));
-
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setScopeGroupId(segmentsEntry.getGroupId());
-		serviceContext.setUserId(segmentsEntry.getUserId());
-
-		_segmentsEntryRelLocalService.addSegmentsEntryRels(
-			segmentsEntryId, classNameId, ArrayUtil.toLongArray(addClassPKs),
-			serviceContext);
 	}
 
 	private final Indexer<User> _indexer;
