@@ -703,28 +703,20 @@ public class FragmentEntryLocalServiceImpl
 	public FragmentEntry publishDraft(FragmentEntry draftFragmentEntry)
 		throws PortalException {
 
-		_validatePreviewFileEntryId(draftFragmentEntry);
-
-		long draftPreviewFileEntryId =
-			draftFragmentEntry.getPreviewFileEntryId();
-
 		FragmentEntry publishedFragmentEntry = fetchFragmentEntry(
 			draftFragmentEntry.getHeadId());
 
 		if (publishedFragmentEntry != null) {
-			draftFragmentEntry.setCacheable(
-				publishedFragmentEntry.isCacheable());
-			draftFragmentEntry.setPreviewFileEntryId(
-				publishedFragmentEntry.getPreviewFileEntryId());
+			_copyFragmentEntryResources(
+				draftFragmentEntry,
+				draftFragmentEntry.getFragmentCollectionId(),
+				publishedFragmentEntry.getFragmentCollectionId());
+
+			draftFragmentEntry.setFragmentCollectionId(
+				publishedFragmentEntry.getFragmentCollectionId());
 		}
 
-		FragmentEntry updatedPublishedFragmentEntry = _publishDraft(
-			draftFragmentEntry);
-
-		_deleteUnusedPreviewFileEntries(
-			updatedPublishedFragmentEntry, draftPreviewFileEntryId);
-
-		return updatedPublishedFragmentEntry;
+		return _publishDraft(draftFragmentEntry, publishedFragmentEntry);
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -781,7 +773,9 @@ public class FragmentEntryLocalServiceImpl
 			return updatedDraftFragmentEntry;
 		}
 
-		return publishDraft(updatedDraftFragmentEntry);
+		return _publishDraft(
+			updatedDraftFragmentEntry,
+			fetchFragmentEntry(updatedDraftFragmentEntry.getHeadId()));
 	}
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -1440,6 +1434,32 @@ public class FragmentEntryLocalServiceImpl
 
 			_propagateChanges(updatedPublishedFragmentEntry);
 		}
+
+		return updatedPublishedFragmentEntry;
+	}
+
+	private FragmentEntry _publishDraft(
+			FragmentEntry draftFragmentEntry,
+			FragmentEntry publishedFragmentEntry)
+		throws PortalException {
+
+		_validatePreviewFileEntryId(draftFragmentEntry);
+
+		long draftPreviewFileEntryId =
+			draftFragmentEntry.getPreviewFileEntryId();
+
+		if (publishedFragmentEntry != null) {
+			draftFragmentEntry.setCacheable(
+				publishedFragmentEntry.isCacheable());
+			draftFragmentEntry.setPreviewFileEntryId(
+				publishedFragmentEntry.getPreviewFileEntryId());
+		}
+
+		FragmentEntry updatedPublishedFragmentEntry = _publishDraft(
+			draftFragmentEntry);
+
+		_deleteUnusedPreviewFileEntries(
+			updatedPublishedFragmentEntry, draftPreviewFileEntryId);
 
 		return updatedPublishedFragmentEntry;
 	}
