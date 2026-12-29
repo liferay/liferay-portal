@@ -123,8 +123,8 @@ public class LayoutSetBranchServiceImpl extends LayoutSetBranchServiceBaseImpl {
 
 	@Override
 	public LayoutSetBranch updateLayoutSetBranch(
-			long groupId, long layoutSetBranchId, String name,
-			String description, ServiceContext serviceContext)
+			long layoutSetBranchId, String name, String description,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		LayoutSetBranchPermissionUtil.check(
