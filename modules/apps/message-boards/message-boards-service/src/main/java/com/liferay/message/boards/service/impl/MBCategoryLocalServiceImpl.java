@@ -688,18 +688,18 @@ public class MBCategoryLocalServiceImpl extends MBCategoryLocalServiceBaseImpl {
 		MBMailingList mailingList = _mbMailingListPersistence.fetchByG_C(
 			category.getGroupId(), category.getCategoryId());
 
-		if (mailingList != null) {
-			_mbMailingListLocalService.updateMailingList(
-				mailingList.getMailingListId(), emailAddress, inProtocol,
+		if (mailingList == null) {
+			_mbMailingListLocalService.addMailingList(
+				category.getUserId(), category.getGroupId(),
+				category.getCategoryId(), emailAddress, inProtocol,
 				inServerName, inServerPort, inUseSSL, inUserName, inPassword,
 				inReadInterval, outEmailAddress, outCustom, outServerName,
 				outServerPort, outUseSSL, outUserName, outPassword,
 				allowAnonymous, mailingListActive, serviceContext);
 		}
-		else {
-			_mbMailingListLocalService.addMailingList(
-				category.getUserId(), category.getGroupId(),
-				category.getCategoryId(), emailAddress, inProtocol,
+		else if (emailAddress != null) {
+			_mbMailingListLocalService.updateMailingList(
+				mailingList.getMailingListId(), emailAddress, inProtocol,
 				inServerName, inServerPort, inUseSSL, inUserName, inPassword,
 				inReadInterval, outEmailAddress, outCustom, outServerName,
 				outServerPort, outUseSSL, outUserName, outPassword,
