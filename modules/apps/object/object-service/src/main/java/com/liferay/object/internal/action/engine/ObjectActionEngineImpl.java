@@ -28,6 +28,7 @@ import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.petra.function.UnsafeSupplier;
+import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -89,13 +90,16 @@ public class ObjectActionEngineImpl implements ObjectActionEngine {
 		boolean clearObjectEntryIdsMap =
 			ObjectActionThreadLocal.isClearObjectEntryIdsMap();
 
-		try {
+		try (SafeCloseable safeCloseable =
+				ObjectEntryThreadLocal.
+					setSkipObjectEntryResourcePermissionWithSafeCloseable(
+						true)) {
+
 			if (clearObjectEntryIdsMap) {
 				ObjectActionThreadLocal.clearObjectEntryIdsMap();
 			}
 
 			ObjectActionThreadLocal.setClearObjectEntryIdsMap(false);
-			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
 
 			_executeObjectAction(
 				objectAction, objectDefinition, payloadJSONObject, userId,
@@ -106,7 +110,6 @@ public class ObjectActionEngineImpl implements ObjectActionEngine {
 		finally {
 			ObjectActionThreadLocal.setClearObjectEntryIdsMap(
 				clearObjectEntryIdsMap);
-			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(false);
 		}
 	}
 
@@ -150,8 +153,11 @@ public class ObjectActionEngineImpl implements ObjectActionEngine {
 		boolean skipReadOnlyObjectFieldsValidation =
 			ObjectEntryThreadLocal.isSkipReadOnlyObjectFieldsValidation();
 
-		try {
-			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
+		try (SafeCloseable safeCloseable =
+				ObjectEntryThreadLocal.
+					setSkipObjectEntryResourcePermissionWithSafeCloseable(
+						true)) {
+
 			ObjectEntryThreadLocal.setSkipReadOnlyObjectFieldsValidation(true);
 			PrincipalThreadLocal.setName(userId);
 			PermissionThreadLocal.setPermissionChecker(
@@ -179,7 +185,6 @@ public class ObjectActionEngineImpl implements ObjectActionEngine {
 			}
 		}
 		finally {
-			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(false);
 			ObjectEntryThreadLocal.setSkipReadOnlyObjectFieldsValidation(
 				skipReadOnlyObjectFieldsValidation);
 
