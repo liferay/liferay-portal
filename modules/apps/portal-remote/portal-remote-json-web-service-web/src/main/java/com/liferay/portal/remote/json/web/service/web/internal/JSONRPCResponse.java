@@ -38,6 +38,7 @@ public class JSONRPCResponse implements JSONSerializable {
 
 			if (exception instanceof InvocationTargetException) {
 				code = -32603;
+
 				message = "Internal error";
 
 				if (PropsValues.JSON_SERVICE_SERIALIZE_THROWABLE) {
