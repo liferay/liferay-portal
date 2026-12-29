@@ -234,9 +234,8 @@ public class CommerceShipmentItemServiceImpl
 
 	@Override
 	public CommerceShipmentItem updateCommerceShipmentItem(
-			long commerceShipmentId, long commerceShipmentItemId,
-			long commerceInventoryWarehouseId, BigDecimal quantity,
-			boolean validateInventory)
+			long commerceShipmentItemId, long commerceInventoryWarehouseId,
+			BigDecimal quantity, boolean validateInventory)
 		throws PortalException {
 
 		CommerceShipmentItem commerceShipmentItem =
@@ -254,8 +253,7 @@ public class CommerceShipmentItemServiceImpl
 
 	@Override
 	public CommerceShipmentItem updateExternalReferenceCode(
-			long commerceShipmentId, long commerceShipmentItemId,
-			String externalReferenceCode)
+			long commerceShipmentItemId, String externalReferenceCode)
 		throws PortalException {
 
 		CommerceShipmentItem commerceShipmentItem =

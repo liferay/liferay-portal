@@ -202,7 +202,6 @@ public class CommerceShipmentItemServiceTest {
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
 			_commerceShipmentItemService.updateCommerceShipmentItem(
-				_commerceShipmentItem1.getCommerceShipmentId(),
 				_commerceShipmentItem1.getCommerceShipmentItemId(),
 				_commerceShipmentItem1.getCommerceInventoryWarehouseId(),
 				BigDecimal.valueOf(2), false);
@@ -210,7 +209,6 @@ public class CommerceShipmentItemServiceTest {
 			Assert.assertThrows(
 				PrincipalException.class,
 				() -> _commerceShipmentItemService.updateCommerceShipmentItem(
-					_commerceShipmentItem1.getCommerceShipmentId(),
 					_commerceShipmentItem2.getCommerceShipmentItemId(),
 					_commerceShipmentItem2.getCommerceInventoryWarehouseId(),
 					BigDecimal.valueOf(2), false));
@@ -223,14 +221,12 @@ public class CommerceShipmentItemServiceTest {
 				_user, PermissionCheckerFactoryUtil.create(_user))) {
 
 			_commerceShipmentItemService.updateExternalReferenceCode(
-				_commerceShipmentItem1.getCommerceShipmentId(),
 				_commerceShipmentItem1.getCommerceShipmentItemId(),
 				RandomTestUtil.randomString());
 
 			Assert.assertThrows(
 				PrincipalException.class,
 				() -> _commerceShipmentItemService.updateExternalReferenceCode(
-					_commerceShipmentItem1.getCommerceShipmentId(),
 					_commerceShipmentItem2.getCommerceShipmentItemId(),
 					RandomTestUtil.randomString()));
 		}
