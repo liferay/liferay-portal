@@ -59,12 +59,14 @@ import com.liferay.object.admin.rest.resource.v1_0.ObjectDefinitionResource;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectFieldResource;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectFolderResource;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectRelationshipResource;
+import com.liferay.object.admin.rest.resource.v1_0.ObjectValidationRuleResource;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
+import com.liferay.object.service.ObjectValidationRuleLocalService;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.json.JSONFactory;
@@ -162,7 +164,9 @@ public class SiteInitializerFactoryImpl implements SiteInitializerFactory {
 			_objectEntryLocalService, _objectEntryManager,
 			_objectFieldLocalService, _objectFieldResourceFactory,
 			_objectfolderResourceFactory, _objectRelationshipLocalService,
-			_objectRelationshipResourceFactory, _organizationLocalService,
+			_objectRelationshipResourceFactory,
+			_objectValidationRuleLocalService,
+			_objectValidationRuleResourceFactory, _organizationLocalService,
 			_organizationResourceFactory, _ploEntryLocalService, _portal,
 			_resourceActionLocalService, _resourcePermissionLocalService,
 			_roleLocalService, _sapEntryLocalService,
@@ -392,6 +396,13 @@ public class SiteInitializerFactoryImpl implements SiteInitializerFactory {
 	@Reference
 	private ObjectRelationshipResource.Factory
 		_objectRelationshipResourceFactory;
+
+	@Reference
+	private ObjectValidationRuleLocalService _objectValidationRuleLocalService;
+
+	@Reference
+	private ObjectValidationRuleResource.Factory
+		_objectValidationRuleResourceFactory;
 
 	@Reference
 	private ObjectFolderResource.Factory _objectfolderResourceFactory;

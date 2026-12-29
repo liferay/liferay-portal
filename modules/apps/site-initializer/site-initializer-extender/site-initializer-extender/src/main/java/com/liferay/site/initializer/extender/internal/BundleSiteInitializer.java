@@ -125,11 +125,13 @@ import com.liferay.object.admin.rest.dto.v1_0.ObjectDefinition;
 import com.liferay.object.admin.rest.dto.v1_0.ObjectField;
 import com.liferay.object.admin.rest.dto.v1_0.ObjectFolder;
 import com.liferay.object.admin.rest.dto.v1_0.ObjectRelationship;
+import com.liferay.object.admin.rest.dto.v1_0.ObjectValidationRule;
 import com.liferay.object.admin.rest.dto.v1_0.util.ObjectActionUtil;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectDefinitionResource;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectFieldResource;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectFolderResource;
 import com.liferay.object.admin.rest.resource.v1_0.ObjectRelationshipResource;
+import com.liferay.object.admin.rest.resource.v1_0.ObjectValidationRuleResource;
 import com.liferay.object.rest.dto.v1_0.ObjectEntry;
 import com.liferay.object.rest.manager.v1_0.ObjectEntryManager;
 import com.liferay.object.service.ObjectActionLocalService;
@@ -137,6 +139,7 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
+import com.liferay.object.service.ObjectValidationRuleLocalService;
 import com.liferay.object.system.SystemObjectDefinitionManager;
 import com.liferay.object.system.SystemObjectDefinitionManagerRegistry;
 import com.liferay.petra.function.UnsafeRunnable;
@@ -345,6 +348,9 @@ public class BundleSiteInitializer implements SiteInitializer {
 		ObjectFolderResource.Factory objectFolderResourceFactory,
 		ObjectRelationshipLocalService objectRelationshipLocalService,
 		ObjectRelationshipResource.Factory objectRelationshipResourceFactory,
+		ObjectValidationRuleLocalService objectValidationRuleLocalService,
+		ObjectValidationRuleResource.Factory
+			objectValidationRuleResourceFactory,
 		OrganizationLocalService organizationLocalService,
 		OrganizationResource.Factory organizationResourceFactory,
 		PLOEntryLocalService ploEntryLocalService, Portal portal,
@@ -444,6 +450,9 @@ public class BundleSiteInitializer implements SiteInitializer {
 		_objectFolderResourceFactory = objectFolderResourceFactory;
 		_objectRelationshipLocalService = objectRelationshipLocalService;
 		_objectRelationshipResourceFactory = objectRelationshipResourceFactory;
+		_objectValidationRuleLocalService = objectValidationRuleLocalService;
+		_objectValidationRuleResourceFactory =
+			objectValidationRuleResourceFactory;
 		_organizationLocalService = organizationLocalService;
 		_organizationResourceFactory = organizationResourceFactory;
 		_ploEntryLocalService = ploEntryLocalService;
@@ -3692,6 +3701,91 @@ public class BundleSiteInitializer implements SiteInitializer {
 		}
 	}
 
+	private void _addOrUpdateObjectValidationRules(
+			ServiceContext serviceContext,
+			Map<String, String> stringUtilReplaceValues)
+		throws Exception {
+
+		Set<String> resourcePaths = _servletContext.getResourcePaths(
+			"/site-initializer/object-validation-rules");
+
+		if (SetUtil.isEmpty(resourcePaths)) {
+			return;
+		}
+
+		ObjectValidationRuleResource.Builder
+			objectValidationRuleResourceBuilder =
+				_objectValidationRuleResourceFactory.create();
+
+		ObjectValidationRuleResource objectValidationRuleResource =
+			objectValidationRuleResourceBuilder.user(
+				serviceContext.fetchUser()
+			).build();
+
+		for (String resourcePath : resourcePaths) {
+			String json = SiteInitializerUtil.read(
+				resourcePath, _servletContext);
+
+			json = _replace(json, stringUtilReplaceValues);
+
+			JSONObject jsonObject = _jsonFactory.createJSONObject(json);
+
+			JSONArray jsonArray = jsonObject.getJSONArray(
+				"object-validation-rules");
+
+			if (JSONUtil.isEmpty(jsonArray)) {
+				continue;
+			}
+
+			for (int i = 0; i < jsonArray.length(); i++) {
+				JSONObject objectValidationRuleJSONObject =
+					jsonArray.getJSONObject(i);
+
+				ObjectValidationRule objectValidationRule =
+					ObjectValidationRule.toDTO(
+						JSONUtil.toString(objectValidationRuleJSONObject));
+
+				if (objectValidationRule == null) {
+					_log.error(
+						"Unable to transform object validation rule from " +
+							"JSON: " + json);
+
+					continue;
+				}
+
+				if (Validator.isNull(
+						objectValidationRule.getExternalReferenceCode())) {
+
+					_log.error(
+						"Unable to add object validation rule without an " +
+							"external reference code from JSON: " + json);
+
+					continue;
+				}
+
+				com.liferay.object.model.ObjectValidationRule
+					existingObjectValidationRule =
+						_objectValidationRuleLocalService.
+							fetchObjectValidationRule(
+								objectValidationRule.getExternalReferenceCode(),
+								jsonObject.getLong("objectDefinitionId"));
+
+				if (existingObjectValidationRule == null) {
+					objectValidationRuleResource.
+						postObjectDefinitionObjectValidationRule(
+							jsonObject.getLong("objectDefinitionId"),
+							objectValidationRule);
+				}
+				else {
+					objectValidationRuleResource.putObjectValidationRule(
+						existingObjectValidationRule.
+							getObjectValidationRuleId(),
+						objectValidationRule);
+				}
+			}
+		}
+	}
+
 	private void _addOrUpdateOrganization(
 			JSONObject jsonObject, Organization parentOrganization,
 			ServiceContext serviceContext)
@@ -5532,6 +5626,10 @@ public class BundleSiteInitializer implements SiteInitializer {
 			"addOrUpdateObjectRelationships",
 			() -> _addOrUpdateObjectRelationships(
 				serviceContext, stringUtilReplaceValues));
+		R addOrUpdateObjectValidationRulesR = new R(
+			"addOrUpdateObjectValidationRules",
+			() -> _addOrUpdateObjectValidationRules(
+				serviceContext, stringUtilReplaceValues));
 		R addOrUpdateOrganizationsR = new R(
 			"addOrUpdateOrganizations",
 			() -> _addOrUpdateOrganizations(serviceContext));
@@ -5706,6 +5804,9 @@ public class BundleSiteInitializer implements SiteInitializer {
 		).put(
 			addOrUpdateObjectRelationshipsR, _dependsOn(addObjectDefinitionsR)
 		).put(
+			addOrUpdateObjectValidationRulesR,
+			_dependsOn(addOrUpdateObjectFieldsR)
+		).put(
 			addOrUpdateOrganizationsR, _dependsOn(addOrUpdateExpandoColumnsR)
 		).put(
 			addOrUpdateResourcePermissionsR,
@@ -5750,7 +5851,8 @@ public class BundleSiteInitializer implements SiteInitializer {
 		).put(
 			addWorkflowDefinitionsR, _dependsOn(addAccountsR, addOrUpdateRolesR)
 		).put(
-			publishObjectDefinitionsR, _dependsOn(addOrUpdateObjectFieldsR)
+			publishObjectDefinitionsR,
+			_dependsOn(addOrUpdateObjectValidationRulesR)
 		).put(
 			setPLOEntriesR, _dependsOn()
 		).put(
@@ -6611,6 +6713,10 @@ public class BundleSiteInitializer implements SiteInitializer {
 		_objectRelationshipLocalService;
 	private final ObjectRelationshipResource.Factory
 		_objectRelationshipResourceFactory;
+	private final ObjectValidationRuleLocalService
+		_objectValidationRuleLocalService;
+	private final ObjectValidationRuleResource.Factory
+		_objectValidationRuleResourceFactory;
 	private final OrganizationLocalService _organizationLocalService;
 	private final OrganizationResource.Factory _organizationResourceFactory;
 	private final PLOEntryLocalService _ploEntryLocalService;
