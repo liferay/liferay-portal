@@ -175,8 +175,8 @@ public abstract class BaseDLTrashHandler extends BaseTrashHandler {
 	public int getTrashModelsCount(long classPK) throws PortalException {
 		DocumentRepository documentRepository = getDocumentRepository(classPK);
 
-		return documentRepository.getFileEntriesAndFileShortcutsCount(
-			classPK, WorkflowConstants.STATUS_IN_TRASH);
+		return documentRepository.getFoldersAndFileEntriesAndFileShortcutsCount(
+			classPK, WorkflowConstants.STATUS_IN_TRASH, false);
 	}
 
 	protected DLFolder fetchDLFolder(long classPK) throws PortalException {
