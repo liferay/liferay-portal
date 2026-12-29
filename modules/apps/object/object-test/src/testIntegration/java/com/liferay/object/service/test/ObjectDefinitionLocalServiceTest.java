@@ -9,6 +9,11 @@ import com.liferay.application.list.PanelApp;
 import com.liferay.application.list.PanelAppRegistry;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
+import com.liferay.asset.kernel.model.AssetEntries_AssetTagsTable;
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.model.AssetTag;
+import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.asset.kernel.service.AssetTagLocalService;
 import com.liferay.asset.list.constants.AssetListEntryTypeConstants;
 import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.model.AssetListEntrySegmentsEntryRel;
@@ -3086,6 +3091,11 @@ public class ObjectDefinitionLocalServiceTest {
 
 		_testDeleteCustomObjectDefinitionWithAssetListEntry();
 
+		// Delete custom object definition with asset tags
+
+		_testDeleteCustomObjectDefinitionWithAssetTags(false);
+		_testDeleteCustomObjectDefinitionWithAssetTags(true);
+
 		// Delete modifiable system object definition
 
 		ObjectDefinition modifiableSystemObjectDefinition =
@@ -5428,6 +5438,25 @@ public class ObjectDefinitionLocalServiceTest {
 			className, true, label, name, pluralLabel);
 	}
 
+	private AssetEntry _addObjectEntryAssetEntry(
+			ObjectDefinition objectDefinition, String... assetTagNames)
+		throws Exception {
+
+		ServiceContext serviceContext =
+			ServiceContextTestUtil.getServiceContext();
+
+		serviceContext.setAssetTagNames(assetTagNames);
+
+		ObjectEntry objectEntry = ObjectEntryTestUtil.addObjectEntry(
+			0, objectDefinition.getObjectDefinitionId(), serviceContext,
+			HashMapBuilder.<String, Serializable>put(
+				"able", RandomTestUtil.randomString()
+			).build());
+
+		return _assetEntryLocalService.getEntry(
+			objectDefinition.getClassName(), objectEntry.getObjectEntryId());
+	}
+
 	private ObjectFolder _addObjectFolder() throws Exception {
 		return _objectFolderLocalService.addObjectFolder(
 			RandomTestUtil.randomString(), TestPropsValues.getUserId(),
@@ -5471,6 +5500,18 @@ public class ObjectDefinitionLocalServiceTest {
 				).name(
 					StringUtil.randomId()
 				).build()));
+	}
+
+	private void _assertAssetTag(AssetTag assetTag, int expectedAssetsCount)
+		throws Exception {
+
+		assetTag = _assetTagLocalService.getAssetTag(assetTag.getTagId());
+
+		Assert.assertEquals(expectedAssetsCount, assetTag.getAssetCount());
+		Assert.assertEquals(
+			expectedAssetsCount,
+			_assetEntryLocalService.getAssetTagAssetEntriesCount(
+				assetTag.getTagId()));
 	}
 
 	private void _assertAttachmentObjectFieldPLOEntries(
@@ -5713,6 +5754,17 @@ public class ObjectDefinitionLocalServiceTest {
 
 				return workflowDefinitionLink;
 			});
+	}
+
+	private int _getAssetEntriesAssetTagsCount(long[] entryIds) {
+		return _assetEntryLocalService.dslQueryCount(
+			DSLQueryFactoryUtil.count(
+			).from(
+				AssetEntries_AssetTagsTable.INSTANCE
+			).where(
+				AssetEntries_AssetTagsTable.INSTANCE.entryId.in(
+					ArrayUtil.toArray(entryIds))
+			));
 	}
 
 	private long _getClassNameId(String className) throws Exception {
@@ -6135,6 +6187,73 @@ public class ObjectDefinitionLocalServiceTest {
 			GetterUtil.getLongValues(
 				StringUtil.split(
 					unicodeProperties.getProperty("classNameIds"))));
+	}
+
+	private void _testDeleteCustomObjectDefinitionWithAssetTags(
+			boolean massDeleteMode)
+		throws Exception {
+
+		ObjectDefinition objectDefinition =
+			ObjectDefinitionTestUtil.publishObjectDefinition();
+
+		String assetTagName1 = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+		String assetTagName2 = StringUtil.toLowerCase(
+			RandomTestUtil.randomString());
+
+		AssetEntry assetEntry1 = _addObjectEntryAssetEntry(
+			objectDefinition, assetTagName1, assetTagName2);
+
+		AssetEntry assetEntry2 = _addObjectEntryAssetEntry(
+			objectDefinition, assetTagName1);
+
+		AssetEntry assetEntry3 = _assetEntryLocalService.updateEntry(
+			TestPropsValues.getUserId(), assetEntry1.getGroupId(),
+			RandomTestUtil.randomString(), RandomTestUtil.randomLong(), null,
+			new String[] {assetTagName1});
+
+		AssetTag assetTag1 = _assetTagLocalService.getTag(
+			assetEntry1.getGroupId(), assetTagName1);
+		AssetTag assetTag2 = _assetTagLocalService.getTag(
+			assetEntry1.getGroupId(), assetTagName2);
+
+		_assertAssetTag(assetTag1, 3);
+		_assertAssetTag(assetTag2, 1);
+
+		long[] entryIds = {assetEntry1.getEntryId(), assetEntry2.getEntryId()};
+
+		Assert.assertEquals(3, _getAssetEntriesAssetTagsCount(entryIds));
+
+		if (massDeleteMode) {
+			try (SafeCloseable safeCloseable =
+					MassDeleteCacheThreadLocal.openMassDeleteMode()) {
+
+				_objectDefinitionLocalService.deleteObjectDefinition(
+					objectDefinition);
+			}
+		}
+		else {
+			_objectDefinitionLocalService.deleteObjectDefinition(
+				objectDefinition);
+		}
+
+		Assert.assertNull(
+			_assetEntryLocalService.fetchEntry(assetEntry1.getEntryId()));
+		Assert.assertNull(
+			_assetEntryLocalService.fetchEntry(assetEntry2.getEntryId()));
+
+		_assertAssetTag(assetTag1, 1);
+		_assertAssetTag(assetTag2, 0);
+
+		Assert.assertEquals(0, _getAssetEntriesAssetTagsCount(entryIds));
+		Assert.assertEquals(
+			Collections.singletonList(assetTag1),
+			_assetTagLocalService.getEntryTags(assetEntry3.getEntryId()));
+
+		_assetEntryLocalService.deleteEntry(assetEntry3);
+
+		_assetTagLocalService.deleteTag(assetTag1.getTagId());
+		_assetTagLocalService.deleteTag(assetTag2.getTagId());
 	}
 
 	private void _testDeleteObjectDefinitionSystemEvent(boolean massDeleteMode)
@@ -6758,11 +6877,17 @@ public class ObjectDefinitionLocalServiceTest {
 	private static ObjectFolderLocalService _objectFolderLocalService;
 
 	@Inject
+	private AssetEntryLocalService _assetEntryLocalService;
+
+	@Inject
 	private AssetListEntryLocalService _assetListEntryLocalService;
 
 	@Inject
 	private AssetListEntrySegmentsEntryRelLocalService
 		_assetListEntrySegmentsEntryRelLocalService;
+
+	@Inject
+	private AssetTagLocalService _assetTagLocalService;
 
 	@Inject
 	private ClassNameLocalService _classNameLocalService;
