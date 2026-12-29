@@ -46,6 +46,9 @@ ServerDisplayContext serverDisplayContext = (ServerDisplayContext)request.getAtt
 		<c:when test='<%= tabs1.equals("friendly-urls") %>'>
 			<liferay-util:include page="/friendly_urls.jsp" servletContext="<%= application %>" />
 		</c:when>
+		<c:when test='<%= tabs1.equals("licenses") %>'>
+			<liferay-util:include page="/licenses.jsp" servletContext="<%= application %>" />
+		</c:when>
 		<c:when test='<%= tabs1.equals("log-levels") %>'>
 			<liferay-util:include page="/log_levels.jsp" servletContext="<%= application %>" />
 		</c:when>

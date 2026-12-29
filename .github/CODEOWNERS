@@ -193,7 +193,6 @@ modules/apps/layout/layout-utility-page-api    @liferay-page-management
 modules/apps/layout/layout-utility-page-service    @liferay-page-management
 modules/apps/layout/layout-utility-page-test    @liferay-page-management
 modules/apps/learn/
-modules/apps/license-manager/
 modules/apps/list-type/
 modules/apps/locked-items/    @liferay-content-management
 modules/apps/login/    @liferay-appsec

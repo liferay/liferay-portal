@@ -111,7 +111,6 @@ public class CMSPanelAppShowFilter implements PanelAppShowFilter {
 			"LockedLayoutsPortlet",
 		"com_liferay_layout_portlets_web_internal_portlet_" +
 			"LayoutPortletsPortlet",
-		"com_liferay_license_manager_web_portlet_LicenseManagerPortlet",
 		"com_liferay_marketplace_app_manager_web_portlet_" +
 			"MarketplaceAppManagerPortlet",
 		"com_liferay_monitoring_web_portlet_MonitoringPortlet",

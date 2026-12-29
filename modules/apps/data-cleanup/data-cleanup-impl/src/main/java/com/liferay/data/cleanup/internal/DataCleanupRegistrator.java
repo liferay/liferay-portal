@@ -23,6 +23,7 @@ import com.liferay.data.cleanup.internal.upgrade.HTMLPreviewUpgradeProcess;
 import com.liferay.data.cleanup.internal.upgrade.HelloVelocityUpgradeProcess;
 import com.liferay.data.cleanup.internal.upgrade.InvitationUpgradeProcess;
 import com.liferay.data.cleanup.internal.upgrade.LayoutClassedModelUsageOrphanDataUpgradeProcess;
+import com.liferay.data.cleanup.internal.upgrade.LicenseManagerUpgradeProcess;
 import com.liferay.data.cleanup.internal.upgrade.LoanCalculatorUpgradeProcess;
 import com.liferay.data.cleanup.internal.upgrade.MailReaderUpgradeProcess;
 import com.liferay.data.cleanup.internal.upgrade.NetworkUtilitiesUpgradeProcess;
@@ -228,6 +229,13 @@ public class DataCleanupRegistrator {
 				"clean-up-module-data-help", "clean-up-invitation-module-data",
 				"com.liferay.invitation.web", DataCleanup.MODULE_DATA_CLEANUP,
 				new InvitationUpgradeProcess()));
+		_registerDataCleanup(
+			DataCleanupAdapter.create(
+				"clean-up-module-data-help",
+				"clean-up-license-manager-module-data",
+				"com.liferay.license.manager.web",
+				DataCleanup.MODULE_DATA_CLEANUP,
+				new LicenseManagerUpgradeProcess()));
 		_registerDataCleanup(
 			DataCleanupAdapter.create(
 				"clean-up-module-data-help",
