@@ -15,17 +15,25 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.URL;
+import java.net.URLDecoder;
+
+import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.http.client.utils.URIBuilder;
 
@@ -168,6 +176,8 @@ public class JenkinsResultsParserUtilTest
 		_testFetchBuildURL(null, "");
 		_testFetchBuildURL(null, RandomTestUtil.randomString());
 
+		_testFetchBuildURLJenkinsScript();
+
 		JenkinsMaster jenkinsMaster = Mockito.mock(JenkinsMaster.class);
 		String jobName = RandomTestUtil.randomString();
 
@@ -252,6 +262,21 @@ public class JenkinsResultsParserUtilTest
 
 		testEquals("head:a&b#c is:pr", parameters.get("q"));
 		testEquals(1, parameters.size());
+	}
+
+	@Test
+	public void testGetGroovyStringExpression() {
+		_testGetGroovyStringExpression("");
+		_testGetGroovyStringExpression("$name");
+		_testGetGroovyStringExpression("${name}");
+		_testGetGroovyStringExpression("'");
+		_testGetGroovyStringExpression("\"");
+		_testGetGroovyStringExpression("\\'");
+		_testGetGroovyStringExpression("\\\"");
+		_testGetGroovyStringExpression("\u00e9\u65e5");
+		_testGetGroovyStringExpression("line 1\nline 2");
+		_testGetGroovyStringExpression(RandomTestUtil.randomString());
+		_testGetGroovyStringExpression(_GROOVY_STRING);
 	}
 
 	@Test
@@ -1682,6 +1707,37 @@ public class JenkinsResultsParserUtilTest
 	}
 
 	@Test
+	public void testKeepJenkinsBuild() throws Exception {
+		List<String> jenkinsScripts = new ArrayList<>();
+
+		HttpServer httpServer = _newJenkinsScriptHttpServer(jenkinsScripts);
+
+		String jobName = RandomTestUtil.randomString();
+
+		try {
+			InetSocketAddress inetSocketAddress = httpServer.getAddress();
+
+			String masterHostname = "localhost:" + inetSocketAddress.getPort();
+
+			int buildNumber = RandomTestUtil.randomInt();
+
+			JenkinsResultsParserUtil.keepJenkinsBuild(
+				true, buildNumber, _GROOVY_STRING, masterHostname);
+			JenkinsResultsParserUtil.keepJenkinsBuild(
+				true, buildNumber, jobName, masterHostname);
+		}
+		finally {
+			httpServer.stop(0);
+		}
+
+		_assertJenkinsScripts(
+			Arrays.asList(
+				Collections.singletonList(_GROOVY_STRING),
+				Collections.singletonList(jobName)),
+			jenkinsScripts);
+	}
+
+	@Test
 	public void testNewURIBuilder() {
 		URIBuilder uriBuilder = JenkinsResultsParserUtil.newURIBuilder(
 			"http://test-1-1/job/x/buildWithParameters",
@@ -1896,12 +1952,84 @@ public class JenkinsResultsParserUtilTest
 		testEquals("[REDACTED]", JenkinsResultsParserUtil.redact(shortLine));
 	}
 
+	@Test
+	public void testUpdateBuildDescription() throws Exception {
+		List<String> jenkinsScripts = new ArrayList<>();
+
+		HttpServer httpServer = _newJenkinsScriptHttpServer(jenkinsScripts);
+
+		String buildDescription = RandomTestUtil.randomString();
+
+		try {
+			InetSocketAddress inetSocketAddress = httpServer.getAddress();
+
+			String masterHostname = "localhost:" + inetSocketAddress.getPort();
+
+			int buildNumber = RandomTestUtil.randomInt();
+
+			JenkinsResultsParserUtil.updateBuildDescription(
+				_GROOVY_STRING, buildNumber, _GROOVY_STRING, masterHostname);
+			JenkinsResultsParserUtil.updateBuildDescription(
+				buildDescription, buildNumber, "test-job%28master%29",
+				masterHostname);
+		}
+		finally {
+			httpServer.stop(0);
+		}
+
+		_assertJenkinsScripts(
+			Arrays.asList(
+				Arrays.asList(_GROOVY_STRING, _GROOVY_STRING),
+				Arrays.asList("test-job(master)", buildDescription)),
+			jenkinsScripts);
+	}
+
+	@Test
+	public void testUpdateBuildResult() throws Exception {
+		_testUpdateBuildResult("", false);
+		_testUpdateBuildResult("ABORTED", true);
+		_testUpdateBuildResult("FAILURE", true);
+		_testUpdateBuildResult("NOT_BUILT", true);
+		_testUpdateBuildResult("SUCCESS", true);
+		_testUpdateBuildResult(
+			"SUCCESS; " + RandomTestUtil.randomString(), false);
+		_testUpdateBuildResult("UNSTABLE", true);
+		_testUpdateBuildResult("success", false);
+		_testUpdateBuildResult(RandomTestUtil.randomString(), false);
+		_testUpdateBuildResult(null, false);
+	}
+
 	protected Environment mockEnvironment() {
 		Environment environment = Mockito.mock(Environment.class);
 
 		Environment.setInstance(environment);
 
 		return environment;
+	}
+
+	private void _assertJenkinsScripts(
+		List<List<String>> expectedStrings, List<String> jenkinsScripts) {
+
+		testEquals(expectedStrings.size(), jenkinsScripts.size());
+
+		Set<String> jenkinsScriptTemplates = new HashSet<>();
+
+		for (int i = 0; i < jenkinsScripts.size(); i++) {
+			List<String> strings = new ArrayList<>();
+
+			Matcher matcher = _groovyStringExpressionPattern.matcher(
+				jenkinsScripts.get(i));
+
+			while (matcher.find()) {
+				strings.add(_decodeBase64(matcher.group(1)));
+			}
+
+			testEquals(expectedStrings.get(i), strings);
+
+			jenkinsScriptTemplates.add(matcher.replaceAll("?"));
+		}
+
+		testEquals(1, jenkinsScriptTemplates.size());
 	}
 
 	private void _awaitDeadlock(
@@ -1952,6 +2080,12 @@ public class JenkinsResultsParserUtilTest
 
 	private ServerSocket _createServerSocket() throws Exception {
 		return new ServerSocket(0, 1, InetAddress.getByName("localhost"));
+	}
+
+	private String _decodeBase64(String base64) {
+		Base64.Decoder decoder = Base64.getDecoder();
+
+		return new String(decoder.decode(base64), StandardCharsets.UTF_8);
 	}
 
 	private Properties _getBuildAwsProperties() {
@@ -2062,6 +2196,38 @@ public class JenkinsResultsParserUtilTest
 		return cloudBucketUtilMockedStatic;
 	}
 
+	private HttpServer _newJenkinsScriptHttpServer(List<String> jenkinsScripts)
+		throws Exception {
+
+		HttpServer httpServer = HttpServer.create(
+			new InetSocketAddress(InetAddress.getByName("localhost"), 0), 0);
+
+		httpServer.createContext(
+			"/script",
+			httpExchange -> {
+				String content = JenkinsResultsParserUtil.readInputStream(
+					httpExchange.getRequestBody());
+
+				jenkinsScripts.add(
+					URLDecoder.decode(
+						content.substring("script=".length()), "UTF-8"));
+
+				byte[] bytes = "<pre></pre>".getBytes();
+
+				httpExchange.sendResponseHeaders(200, bytes.length);
+
+				try (OutputStream outputStream =
+						httpExchange.getResponseBody()) {
+
+					outputStream.write(bytes);
+				}
+			});
+
+		httpServer.start();
+
+		return httpServer;
+	}
+
 	private Map<String, String> _newParameters(String... namesAndValues) {
 		Map<String, String> parameters = new LinkedHashMap<>();
 
@@ -2116,6 +2282,48 @@ public class JenkinsResultsParserUtilTest
 		finally {
 			httpServer.stop(0);
 		}
+	}
+
+	private void _testFetchBuildURLJenkinsScript() throws Exception {
+		List<String> jenkinsScripts = new ArrayList<>();
+
+		HttpServer httpServer = _newJenkinsScriptHttpServer(jenkinsScripts);
+
+		String jobName = RandomTestUtil.randomString();
+
+		try {
+			InetSocketAddress inetSocketAddress = httpServer.getAddress();
+
+			JenkinsMaster jenkinsMaster = Mockito.mock(JenkinsMaster.class);
+
+			Mockito.doReturn(
+				"localhost:" + inetSocketAddress.getPort()
+			).when(
+				jenkinsMaster
+			).getName();
+
+			JenkinsResultsParserUtil.fetchBuildURL(
+				_GROOVY_STRING, jenkinsMaster, 1);
+			JenkinsResultsParserUtil.fetchBuildURL(jobName, jenkinsMaster, 1);
+		}
+		finally {
+			httpServer.stop(0);
+		}
+
+		_assertJenkinsScripts(
+			Arrays.asList(
+				Collections.singletonList(_GROOVY_STRING),
+				Collections.singletonList(jobName)),
+			jenkinsScripts);
+	}
+
+	private void _testGetGroovyStringExpression(String string) {
+		Matcher matcher = _groovyStringExpressionPattern.matcher(
+			JenkinsResultsParserUtil.getGroovyStringExpression(string));
+
+		Assert.assertTrue(matcher.matches());
+
+		testEquals(string, _decodeBase64(matcher.group(1)));
 	}
 
 	private void _testGetJobVariant(
@@ -2211,5 +2419,62 @@ public class JenkinsResultsParserUtilTest
 
 		testEquals("[REDACTED]", JenkinsResultsParserUtil.redact(shortLine));
 	}
+
+	private void _testUpdateBuildResult(String buildResult, boolean valid)
+		throws Exception {
+
+		List<String> jenkinsScripts = new ArrayList<>();
+
+		HttpServer httpServer = _newJenkinsScriptHttpServer(jenkinsScripts);
+
+		String jobName = RandomTestUtil.randomString();
+
+		try {
+			InetSocketAddress inetSocketAddress = httpServer.getAddress();
+
+			String masterHostname = "localhost:" + inetSocketAddress.getPort();
+
+			int buildNumber = RandomTestUtil.randomInt();
+
+			if (!valid) {
+				Assert.assertThrows(
+					IllegalArgumentException.class,
+					() -> JenkinsResultsParserUtil.updateBuildResult(
+						buildNumber, buildResult, _GROOVY_STRING,
+						masterHostname));
+
+				testEquals(Collections.emptyList(), jenkinsScripts);
+
+				return;
+			}
+
+			JenkinsResultsParserUtil.updateBuildResult(
+				buildNumber, buildResult, _GROOVY_STRING, masterHostname);
+			JenkinsResultsParserUtil.updateBuildResult(
+				buildNumber, buildResult, jobName, masterHostname);
+		}
+		finally {
+			httpServer.stop(0);
+		}
+
+		_assertJenkinsScripts(
+			Arrays.asList(
+				Collections.singletonList(_GROOVY_STRING),
+				Collections.singletonList(jobName)),
+			jenkinsScripts);
+
+		String jenkinsScript = jenkinsScripts.get(0);
+
+		Assert.assertTrue(
+			jenkinsScript.endsWith("hudson.model.Result." + buildResult + ";"));
+	}
+
+	private static final String _GROOVY_STRING =
+		"$name ${name} \" ' \\\" \\' \n \u00e9\u65e5";
+
+	private static final Pattern _groovyStringExpressionPattern =
+		Pattern.compile(
+			"new String\\('([A-Za-z0-9+/=]*)'\\.decodeBase64\\(\\), " +
+				"'UTF-8'\\)");
 
 }
