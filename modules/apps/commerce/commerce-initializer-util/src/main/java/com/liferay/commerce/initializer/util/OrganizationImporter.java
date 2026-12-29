@@ -14,7 +14,7 @@ import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.service.CountryService;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -62,7 +62,7 @@ public class OrganizationImporter {
 
 		String twoLetterISOCode = jsonObject.getString("twoLetterISOCode");
 
-		Country country = _countryService.getCountryByA2(
+		Country country = _countryLocalService.getCountryByA2(
 			serviceContext.getCompanyId(), twoLetterISOCode);
 
 		organization = _organizationLocalService.addOrganization(
@@ -87,7 +87,7 @@ public class OrganizationImporter {
 	}
 
 	@Reference
-	private CountryService _countryService;
+	private CountryLocalService _countryLocalService;
 
 	@Reference
 	private ListTypeLocalService _listTypeLocalService;

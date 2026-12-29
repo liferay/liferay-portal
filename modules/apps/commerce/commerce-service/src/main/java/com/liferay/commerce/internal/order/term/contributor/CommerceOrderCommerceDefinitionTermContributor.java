@@ -42,7 +42,7 @@ import com.liferay.portal.kernel.model.Region;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
-import com.liferay.portal.kernel.service.ListTypeService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.util.FastDateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -325,7 +325,8 @@ public class CommerceOrderCommerceDefinitionTermContributor
 		long prefixListTypeId = contact.getPrefixListTypeId();
 
 		if (prefixListTypeId > 0) {
-			ListType listType = _listTypeService.getListType(prefixListTypeId);
+			ListType listType = _listTypeLocalService.getListType(
+				prefixListTypeId);
 
 			return _language.get(locale, listType.getName());
 		}
@@ -671,7 +672,7 @@ public class CommerceOrderCommerceDefinitionTermContributor
 	private LayoutLocalService _layoutLocalService;
 
 	@Reference
-	private ListTypeService _listTypeService;
+	private ListTypeLocalService _listTypeLocalService;
 
 	@Reference
 	private Portal _portal;

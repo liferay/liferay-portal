@@ -11,10 +11,10 @@ import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.model.Phone;
 import com.liferay.portal.kernel.model.Region;
-import com.liferay.portal.kernel.service.CountryServiceUtil;
-import com.liferay.portal.kernel.service.ListTypeServiceUtil;
+import com.liferay.portal.kernel.service.CountryLocalServiceUtil;
+import com.liferay.portal.kernel.service.ListTypeLocalServiceUtil;
 import com.liferay.portal.kernel.service.PhoneLocalServiceUtil;
-import com.liferay.portal.kernel.service.RegionServiceUtil;
+import com.liferay.portal.kernel.service.RegionLocalServiceUtil;
 
 import java.util.List;
 
@@ -28,7 +28,7 @@ public class AddressImpl extends AddressBaseImpl {
 		Country country = null;
 
 		try {
-			country = CountryServiceUtil.getCountry(getCountryId());
+			country = CountryLocalServiceUtil.getCountry(getCountryId());
 		}
 		catch (Exception exception) {
 			country = new CountryImpl();
@@ -46,7 +46,7 @@ public class AddressImpl extends AddressBaseImpl {
 		ListType listType = null;
 
 		try {
-			listType = ListTypeServiceUtil.getListType(getListTypeId());
+			listType = ListTypeLocalServiceUtil.getListType(getListTypeId());
 		}
 		catch (Exception exception) {
 			listType = new ListTypeImpl();
@@ -81,7 +81,7 @@ public class AddressImpl extends AddressBaseImpl {
 			return new RegionImpl();
 		}
 
-		Region region = RegionServiceUtil.fetchRegion(regionId);
+		Region region = RegionLocalServiceUtil.fetchRegion(regionId);
 
 		if (region == null) {
 			region = new RegionImpl();

@@ -16,7 +16,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.ListType;
 import com.liferay.portal.kernel.model.UserConstants;
-import com.liferay.portal.kernel.service.ListTypeServiceUtil;
+import com.liferay.portal.kernel.service.ListTypeLocalServiceUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -167,7 +167,7 @@ public class DefaultFullNameGenerator implements FullNameGenerator {
 
 		if (prefixListTypeId != 0) {
 			try {
-				ListType listType = ListTypeServiceUtil.getListType(
+				ListType listType = ListTypeLocalServiceUtil.getListType(
 					prefixListTypeId);
 
 				String prefix = listType.getName();
@@ -190,7 +190,7 @@ public class DefaultFullNameGenerator implements FullNameGenerator {
 
 		if (suffixListTypeId != 0) {
 			try {
-				ListType listType = ListTypeServiceUtil.getListType(
+				ListType listType = ListTypeLocalServiceUtil.getListType(
 					suffixListTypeId);
 
 				String suffix = listType.getName();

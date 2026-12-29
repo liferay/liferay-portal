@@ -8,7 +8,7 @@ package com.liferay.ip.geocoder.internal.segments.field.customizer;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
-import com.liferay.portal.kernel.service.CountryService;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.segments.field.Field;
 import com.liferay.segments.field.customizer.SegmentsFieldCustomizer;
@@ -55,7 +55,7 @@ public class IPGeocoderCountrySegmentsFieldCustomizer
 	public List<Field.Option> getOptions(Locale locale) {
 		return TransformUtil.transform(
 			ListUtil.sort(
-				_countryService.getCompanyCountries(
+				_countryLocalService.getCompanyCountries(
 					CompanyThreadLocal.getCompanyId()),
 				Comparator.comparing(
 					country -> country.getName(locale),
@@ -67,7 +67,7 @@ public class IPGeocoderCountrySegmentsFieldCustomizer
 	private static final List<String> _fieldNames = ListUtil.fromArray(KEY);
 
 	@Reference
-	private CountryService _countryService;
+	private CountryLocalService _countryLocalService;
 
 	@Reference
 	private Language _language;

@@ -14,8 +14,8 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Country;
 import com.liferay.portal.kernel.model.Region;
-import com.liferay.portal.kernel.service.CountryServiceUtil;
-import com.liferay.portal.kernel.service.RegionServiceUtil;
+import com.liferay.portal.kernel.service.CountryLocalServiceUtil;
+import com.liferay.portal.kernel.service.RegionLocalServiceUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -55,7 +55,7 @@ public class OrganizationSearchTerms extends OrganizationDisplayTerms {
 
 		if (countryId != 0) {
 			try {
-				Country country = CountryServiceUtil.getCountry(countryId);
+				Country country = CountryLocalServiceUtil.getCountry(countryId);
 
 				countryName = StringUtil.toLowerCase(country.getName());
 
@@ -84,7 +84,7 @@ public class OrganizationSearchTerms extends OrganizationDisplayTerms {
 
 		if (regionId != 0) {
 			try {
-				Region region = RegionServiceUtil.getRegion(regionId);
+				Region region = RegionLocalServiceUtil.getRegion(regionId);
 
 				regionName = StringUtil.toLowerCase(region.getName());
 

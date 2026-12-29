@@ -22,7 +22,7 @@ import com.liferay.portal.kernel.security.auth.FullNameDefinitionFactory;
 import com.liferay.portal.kernel.security.auth.FullNameGenerator;
 import com.liferay.portal.kernel.security.auth.FullNameGeneratorFactory;
 import com.liferay.portal.kernel.service.CompanyLocalService;
-import com.liferay.portal.kernel.service.ListTypeService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.persistence.ContactPersistence;
 import com.liferay.portal.kernel.service.persistence.UserPersistence;
@@ -336,8 +336,8 @@ public class DefaultLDAPToPortalConverter implements LDAPToPortalConverter {
 			String contactMappingsKey, String listTypeType)
 		throws Exception {
 
-		List<ListType> contactPrefixListTypes = _listTypeService.getListTypes(
-			companyId, listTypeType);
+		List<ListType> contactPrefixListTypes =
+			_listTypeLocalService.getListTypes(companyId, listTypeType);
 
 		String name = LDAPUtil.getAttributeString(
 			attributes, contactMappings, contactMappingsKey);
@@ -361,7 +361,7 @@ public class DefaultLDAPToPortalConverter implements LDAPToPortalConverter {
 	private ContactPersistence _contactPersistence;
 
 	@Reference
-	private ListTypeService _listTypeService;
+	private ListTypeLocalService _listTypeLocalService;
 
 	@Reference
 	private UserPersistence _userPersistence;

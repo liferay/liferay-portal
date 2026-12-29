@@ -29,9 +29,9 @@ import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.ReindexCacheThreadLocal;
 import com.liferay.portal.kernel.service.AddressLocalService;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
-import com.liferay.portal.kernel.service.CountryService;
+import com.liferay.portal.kernel.service.CountryLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
-import com.liferay.portal.kernel.service.RegionService;
+import com.liferay.portal.kernel.service.RegionLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.search.spi.model.index.contributor.ModelDocumentContributor;
@@ -308,7 +308,7 @@ public class OrganizationModelDocumentContributor
 
 		if (organization.getCountryId() > 0) {
 			try {
-				Country country = _countryService.getCountry(
+				Country country = _countryLocalService.getCountry(
 					organization.getCountryId());
 
 				countryNames = new ArrayList<>(
@@ -325,7 +325,7 @@ public class OrganizationModelDocumentContributor
 
 		if (organization.getRegionId() > 0) {
 			try {
-				Region region = _regionService.getRegion(
+				Region region = _regionLocalService.getRegion(
 					organization.getRegionId());
 
 				regionNames = new ArrayList<>(
@@ -364,7 +364,7 @@ public class OrganizationModelDocumentContributor
 	private ClassNameLocalService _classNameLocalService;
 
 	@Reference
-	private CountryService _countryService;
+	private CountryLocalService _countryLocalService;
 
 	@Reference
 	private Language _language;
@@ -373,7 +373,7 @@ public class OrganizationModelDocumentContributor
 	private OrganizationLocalService _organizationLocalService;
 
 	@Reference
-	private RegionService _regionService;
+	private RegionLocalService _regionLocalService;
 
 	private static class AddressData {
 

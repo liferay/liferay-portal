@@ -29,9 +29,9 @@ import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.service.CountryServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalServiceUtil;
-import com.liferay.portal.kernel.service.ListTypeServiceUtil;
+import com.liferay.portal.kernel.service.ListTypeLocalServiceUtil;
 import com.liferay.portal.kernel.service.OrganizationLocalServiceUtil;
-import com.liferay.portal.kernel.service.RegionServiceUtil;
+import com.liferay.portal.kernel.service.RegionLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
@@ -232,7 +232,7 @@ public class SetupWizardSampleDataUtil {
 			long regionId = 0;
 
 			if (regionCode != null) {
-				Region region = RegionServiceUtil.getRegion(
+				Region region = RegionLocalServiceUtil.getRegion(
 					countryId, regionCode);
 
 				regionId = region.getRegionId();
@@ -245,7 +245,7 @@ public class SetupWizardSampleDataUtil {
 					null, guestUser.getUserId(),
 					parentOrganization.getOrganizationId(), name, type,
 					regionId, countryId,
-					ListTypeServiceUtil.getListTypeId(
+					ListTypeLocalServiceUtil.getListTypeId(
 						country.getCompanyId(),
 						ListTypeConstants.ORGANIZATION_STATUS_DEFAULT,
 						ListTypeConstants.ORGANIZATION_STATUS),

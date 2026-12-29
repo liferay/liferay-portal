@@ -26,7 +26,7 @@ import com.liferay.portal.kernel.security.ldap.LDAPSettings;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptor;
 import com.liferay.portal.kernel.security.pwd.PasswordEncryptorUtil;
 import com.liferay.portal.kernel.service.ImageLocalService;
-import com.liferay.portal.kernel.service.ListTypeService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -504,7 +504,7 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 		Object attributeValue = _getValue(baseModel, fieldName);
 
 		if ((attributeValue != null) && listTypeFieldName) {
-			ListType listType = _listTypeService.getListType(
+			ListType listType = _listTypeLocalService.getListType(
 				(Long)attributeValue);
 
 			attributeValue = listType.getName();
@@ -713,7 +713,7 @@ public class DefaultPortalToLDAPConverter implements PortalToLDAPConverter {
 	private LDAPSettings _ldapSettings;
 
 	@Reference
-	private ListTypeService _listTypeService;
+	private ListTypeLocalService _listTypeLocalService;
 
 	@Reference(
 		policy = ReferencePolicy.DYNAMIC,

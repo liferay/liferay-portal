@@ -44,9 +44,9 @@ import com.liferay.portal.kernel.search.hits.HitsProcessorRegistryUtil;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
-import com.liferay.portal.kernel.service.CountryServiceUtil;
+import com.liferay.portal.kernel.service.CountryLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
-import com.liferay.portal.kernel.service.RegionServiceUtil;
+import com.liferay.portal.kernel.service.RegionLocalServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -1377,7 +1377,7 @@ public abstract class BaseIndexer<T> implements Indexer<T> {
 			try {
 				countries.addAll(
 					getLocalizedCountryNames(
-						CountryServiceUtil.getCountry(countryId)));
+						CountryLocalServiceUtil.getCountry(countryId)));
 			}
 			catch (NoSuchCountryException noSuchCountryException) {
 				if (_log.isWarnEnabled()) {
@@ -1390,7 +1390,7 @@ public abstract class BaseIndexer<T> implements Indexer<T> {
 
 		if (regionId > 0) {
 			try {
-				Region region = RegionServiceUtil.getRegion(regionId);
+				Region region = RegionLocalServiceUtil.getRegion(regionId);
 
 				regions.add(StringUtil.toLowerCase(region.getName()));
 			}

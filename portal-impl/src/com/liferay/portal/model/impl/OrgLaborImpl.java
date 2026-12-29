@@ -7,7 +7,7 @@ package com.liferay.portal.model.impl;
 
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ListType;
-import com.liferay.portal.kernel.service.ListTypeServiceUtil;
+import com.liferay.portal.kernel.service.ListTypeLocalServiceUtil;
 
 /**
  * @author Brian Wing Shun Chan
@@ -16,7 +16,7 @@ public class OrgLaborImpl extends OrgLaborBaseImpl {
 
 	@Override
 	public ListType getListType() throws PortalException {
-		return ListTypeServiceUtil.getListType(getListTypeId());
+		return ListTypeLocalServiceUtil.getListType(getListTypeId());
 	}
 
 }
