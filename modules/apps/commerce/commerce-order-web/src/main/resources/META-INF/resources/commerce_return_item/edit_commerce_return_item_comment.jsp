@@ -16,7 +16,6 @@ renderResponse.setTitle(LanguageUtil.get(request, "edit-comment"));
 %>
 
 <liferay-frontend:side-panel-content
-	screenNavigatorKey="<%= CommerceReturnItemScreenNavigationConstants.CATEGORY_KEY_COMMERCE_RETURN_ITEM_DETAIL %>"
 	title='<%= LanguageUtil.get(request, "edit-comment") %>'
 />
 
