@@ -62,7 +62,7 @@ public class MessageBoardMessageDTOConverter
 
 		Company company = _companyLocalService.getCompany(
 			mbMessage.getCompanyId());
-		User user = _userLocalService.getUser(mbMessage.getUserId());
+		User user = _userLocalService.fetchUser(mbMessage.getUserId());
 
 		return new MessageBoardMessage() {
 			{
@@ -109,7 +109,13 @@ public class MessageBoardMessageDTOConverter
 				setExternalReferenceCode(mbMessage::getExternalReferenceCode);
 				setFriendlyUrlPath(mbMessage::getUrlSubject);
 				setHasCompanyMx(
-					() -> company.hasCompanyMx(user.getEmailAddress()));
+					() -> {
+						if (user == null) {
+							return null;
+						}
+
+						return company.hasCompanyMx(user.getEmailAddress());
+					});
 				setHeadline(mbMessage::getSubject);
 				setId(mbMessage::getMessageId);
 				setKeywords(
