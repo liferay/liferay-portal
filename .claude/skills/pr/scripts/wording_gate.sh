@@ -283,7 +283,7 @@ function _get_blocked_word_patterns {
 }
 
 function _get_message {
-	git show --format=%B --no-patch "${1}"
+	git show --format=format:%B --no-patch "${1}"
 }
 
 function _get_message_hash {
