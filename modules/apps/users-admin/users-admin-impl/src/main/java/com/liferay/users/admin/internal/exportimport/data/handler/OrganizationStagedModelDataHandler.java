@@ -221,6 +221,8 @@ public class OrganizationStagedModelDataHandler
 				organization.getComments(), false, serviceContext);
 		}
 		else {
+			Group existingGroup = existingOrganization.getGroup();
+
 			importedOrganization = _organizationLocalService.updateOrganization(
 				existingOrganization.getExternalReferenceCode(),
 				portletDataContext.getCompanyId(),
@@ -228,7 +230,7 @@ public class OrganizationStagedModelDataHandler
 				organization.getName(), organization.getType(),
 				organization.getRegionId(), organization.getCountryId(),
 				organization.getStatusListTypeId(), organization.getComments(),
-				true, null, false, serviceContext);
+				true, null, existingGroup.isSite(), serviceContext);
 		}
 
 		_importAddresses(
