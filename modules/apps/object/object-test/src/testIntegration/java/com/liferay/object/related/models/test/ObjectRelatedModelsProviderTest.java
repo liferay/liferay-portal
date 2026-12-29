@@ -104,6 +104,7 @@ public class ObjectRelatedModelsProviderTest {
 
 	@BeforeClass
 	public static void setUpClass() throws Exception {
+		_originalName = PrincipalThreadLocal.getName();
 		_originalPermissionChecker =
 			PermissionThreadLocal.getPermissionChecker();
 		_role = RoleLocalServiceUtil.getRole(
@@ -155,6 +156,7 @@ public class ObjectRelatedModelsProviderTest {
 	@After
 	public void tearDown() {
 		PermissionThreadLocal.setPermissionChecker(_originalPermissionChecker);
+		PrincipalThreadLocal.setName(_originalName);
 	}
 
 	@FeatureFlag("LPD-108620")
@@ -1475,6 +1477,7 @@ public class ObjectRelatedModelsProviderTest {
 			ServiceContextTestUtil.getServiceContext());
 	}
 
+	private static String _originalName;
 	private static PermissionChecker _originalPermissionChecker;
 	private static Role _role;
 	private static User _user;
