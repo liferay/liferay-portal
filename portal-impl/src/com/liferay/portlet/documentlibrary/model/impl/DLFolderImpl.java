@@ -14,6 +14,7 @@ import com.liferay.exportimport.kernel.lar.StagedModelType;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.lock.LockManagerUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.RepositoryLocalServiceUtil;
@@ -157,7 +158,8 @@ public class DLFolderImpl extends DLFolderBaseImpl {
 
 	@Override
 	public boolean isLocked() {
-		return DLFolderServiceUtil.isFolderLocked(getFolderId());
+		return LockManagerUtil.isLocked(
+			DLFolder.class.getName(), getFolderId());
 	}
 
 	@Override
