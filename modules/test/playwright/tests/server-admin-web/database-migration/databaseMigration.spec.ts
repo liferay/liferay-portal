@@ -66,3 +66,19 @@ test(
 		);
 	}
 );
+
+test(
+	'LPD-119992 - Exporting the database schema outside the Liferay home shows an error message.',
+	{tag: '@LPD-119992'},
+	async ({databaseMigrationPage}) => {
+		await databaseMigrationPage.goto();
+
+		await databaseMigrationPage.exportSchema(
+			`/tmp/db-migration-schema-export-${getRandomInt()}`
+		);
+
+		await expect(databaseMigrationPage.errorAlert).toContainText(
+			'Unable to export the database schema. Verify the directory is writable and inside the Liferay home directory.'
+		);
+	}
+);
