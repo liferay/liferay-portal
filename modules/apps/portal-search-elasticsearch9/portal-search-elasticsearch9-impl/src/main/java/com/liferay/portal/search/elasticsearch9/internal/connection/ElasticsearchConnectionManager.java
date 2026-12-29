@@ -68,28 +68,10 @@ public class ElasticsearchConnectionManager
 
 		Supplier<ElasticsearchConnection> elasticsearchConnectionSupplier;
 
-		if (elasticsearchConnection.isActive()) {
+		if (connectionId.equals(ConnectionConstants.SIDECAR_CONNECTION_ID)) {
 			FutureTask<ElasticsearchConnection> futureTask = new FutureTask<>(
 				() -> {
-					try {
-						elasticsearchConnection.connect();
-					}
-					catch (RuntimeException runtimeException) {
-						if (connectionId.equals(
-								ConnectionConstants.SIDECAR_CONNECTION_ID)) {
-
-							_log.error(
-								StringBundler.concat(
-									"Elasticsearch sidecar could not be ",
-									"started. Search will be unavailable. ",
-									"Manual installation of Elasticsearch and ",
-									"activation of remote mode is ",
-									"recommended."),
-								runtimeException);
-						}
-
-						throw runtimeException;
-					}
+					_connect(elasticsearchConnection);
 
 					return elasticsearchConnection;
 				});
@@ -109,6 +91,8 @@ public class ElasticsearchConnectionManager
 			};
 		}
 		else {
+			_connect(elasticsearchConnection);
+
 			elasticsearchConnectionSupplier = () -> elasticsearchConnection;
 		}
 
@@ -220,7 +204,9 @@ public class ElasticsearchConnectionManager
 			elasticsearchConnection = getElasticsearchConnection(connectionId);
 		}
 
-		if (elasticsearchConnection != null) {
+		if ((elasticsearchConnection != null) &&
+			elasticsearchConnection.isConnected()) {
+
 			return elasticsearchConnection.getJsonpMapper();
 		}
 
@@ -426,6 +412,24 @@ public class ElasticsearchConnectionManager
 
 	@Reference
 	protected Http http;
+
+	private void _connect(ElasticsearchConnection elasticsearchConnection) {
+		if (!elasticsearchConnection.isActive()) {
+			return;
+		}
+
+		try {
+			elasticsearchConnection.connect();
+		}
+		catch (Exception exception) {
+			_log.error(
+				StringBundler.concat(
+					"Elasticsearch connection ",
+					elasticsearchConnection.getConnectionId(),
+					" could not be established. Search will be unavailable."),
+				exception);
+		}
+	}
 
 	private ElasticsearchConnection _createRemoteElasticsearchConnection() {
 		return new ElasticsearchConnection.Builder(
