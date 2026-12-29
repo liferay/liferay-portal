@@ -4025,12 +4025,11 @@ public class JournalArticleLocalServiceImpl
 	 * content article.
 	 *
 	 * @param  userId the primary key of the user to be subscribed
-	 * @param  groupId the primary key of the folder's group
 	 * @param  articleId the primary key of the article to unsubscribe from
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void unsubscribe(long userId, long groupId, long articleId)
+	public void unsubscribe(long userId, long articleId)
 		throws PortalException {
 
 		_subscriptionLocalService.deleteSubscription(

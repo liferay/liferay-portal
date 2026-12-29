@@ -575,7 +575,7 @@ public class JournalFolderServiceTest {
 			_assertMustHavePermission(
 				ActionKeys.ADD_ARTICLE,
 				() -> _journalArticleService.moveArticleFromTrash(
-					_group.getGroupId(), journalArticle.getResourcePrimKey(),
+					journalArticle.getResourcePrimKey(),
 					journalFolder.getFolderId(), serviceContext));
 			_assertMustHavePermission(
 				ActionKeys.ADD_ARTICLE,
@@ -1325,8 +1325,7 @@ public class JournalFolderServiceTest {
 			RandomTestUtil.randomString());
 
 		journalArticle = _journalArticleService.moveArticleFromTrash(
-			_otherGroup.getGroupId(), journalArticle.getResourcePrimKey(),
-			journalFolder.getFolderId(),
+			journalArticle.getResourcePrimKey(), journalFolder.getFolderId(),
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
 
 		Assert.assertEquals(

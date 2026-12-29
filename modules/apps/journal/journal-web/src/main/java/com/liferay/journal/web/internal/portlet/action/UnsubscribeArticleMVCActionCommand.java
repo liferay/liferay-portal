@@ -9,9 +9,7 @@ import com.liferay.journal.constants.JournalPortletKeys;
 import com.liferay.journal.service.JournalArticleService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -36,13 +34,9 @@ public class UnsubscribeArticleMVCActionCommand extends BaseMVCActionCommand {
 			ActionRequest actionRequest, ActionResponse actionResponse)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		long articleId = ParamUtil.getLong(actionRequest, "articleId");
 
-		_journalArticleService.unsubscribe(
-			themeDisplay.getScopeGroupId(), articleId);
+		_journalArticleService.unsubscribe(articleId);
 	}
 
 	@Reference

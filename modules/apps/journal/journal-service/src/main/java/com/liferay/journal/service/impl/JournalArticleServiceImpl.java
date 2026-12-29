@@ -1770,7 +1770,6 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	/**
 	 * Moves the web content article from the Recycle Bin to the folder.
 	 *
-	 * @param  groupId the primary key of the web content article's group
 	 * @param  resourcePrimKey the primary key of the resource instance
 	 * @param  newFolderId the primary key of the web content article's new
 	 *         folder
@@ -1788,7 +1787,7 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	 */
 	@Override
 	public JournalArticle moveArticleFromTrash(
-			long groupId, long resourcePrimKey, long newFolderId,
+			long resourcePrimKey, long newFolderId,
 			ServiceContext serviceContext)
 		throws PortalException {
 
@@ -2001,15 +2000,13 @@ public class JournalArticleServiceImpl extends JournalArticleServiceBaseImpl {
 	}
 
 	@Override
-	public void unsubscribe(long groupId, long articleId)
-		throws PortalException {
-
+	public void unsubscribe(long articleId) throws PortalException {
 		JournalArticle article = getLatestArticle(articleId);
 
 		_journalArticleModelResourcePermission.check(
 			getPermissionChecker(), article, ActionKeys.SUBSCRIBE);
 
-		journalArticleLocalService.unsubscribe(getUserId(), groupId, articleId);
+		journalArticleLocalService.unsubscribe(getUserId(), articleId);
 	}
 
 	/**

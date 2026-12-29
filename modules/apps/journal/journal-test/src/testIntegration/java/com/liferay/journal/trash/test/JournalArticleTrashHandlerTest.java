@@ -195,7 +195,7 @@ public class JournalArticleTrashHandlerTest
 			group, serviceContext);
 
 		JournalArticleServiceUtil.moveArticleFromTrash(
-			group.getGroupId(), getAssetClassPK(classedModel),
+			getAssetClassPK(classedModel),
 			(Long)parentBaseModel.getPrimaryKeyObj(), serviceContext);
 
 		return parentBaseModel;

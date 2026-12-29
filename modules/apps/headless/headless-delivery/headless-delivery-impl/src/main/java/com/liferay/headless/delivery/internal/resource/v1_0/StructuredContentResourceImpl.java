@@ -698,8 +698,7 @@ public class StructuredContentResourceImpl
 		JournalArticle journalArticle = _journalArticleService.getLatestArticle(
 			structuredContentId);
 
-		_journalArticleService.unsubscribe(
-			journalArticle.getGroupId(), journalArticle.getResourcePrimKey());
+		_journalArticleService.unsubscribe(journalArticle.getResourcePrimKey());
 	}
 
 	@Override
