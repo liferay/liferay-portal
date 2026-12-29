@@ -213,7 +213,7 @@ public class RedirectEntryUpgradeProcessTest {
 
 	private void _assertRedirectEntry(
 			String expectedDestinationURL, int expectedPriority,
-			String expectedSourceURL, String expectedUserAgent,
+			String expectedSourceURL, int expectedUserAgent,
 			RedirectEntry redirectEntry)
 		throws Exception {
 

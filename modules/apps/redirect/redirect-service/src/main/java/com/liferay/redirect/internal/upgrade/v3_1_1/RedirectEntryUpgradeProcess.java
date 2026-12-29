@@ -21,6 +21,7 @@ import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.uuid.PortalUUIDUtil;
 import com.liferay.redirect.constants.RedirectEntryConstants;
@@ -34,7 +35,7 @@ import java.util.Collections;
 import java.util.Dictionary;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.Set;
 
 import org.osgi.service.cm.Configuration;
@@ -62,9 +63,8 @@ public class RedirectEntryUpgradeProcess extends UpgradeProcess {
 		runSQL(
 			StringBundler.concat(
 				"update RedirectEntry set priority = 0, type_ = ",
-				RedirectEntryConstants.TYPE_ALIAS, ", userAgent = '",
-				RedirectEntryConstants.USER_AGENT_ALL,
-				"' where type_ is null"));
+				RedirectEntryConstants.TYPE_ALIAS, ", userAgent = ",
+				RedirectEntryConstants.USER_AGENT_ALL, " where type_ is null"));
 
 		dropIndexes(Collections.singletonList("IX_5040C136"), "RedirectEntry");
 
@@ -171,7 +171,7 @@ public class RedirectEntryUpgradeProcess extends UpgradeProcess {
 				preparedStatement.setString(11, sourceURL);
 				preparedStatement.setInt(
 					12, RedirectEntryConstants.TYPE_PATTERN);
-				preparedStatement.setString(13, parts[2]);
+				preparedStatement.setInt(13, _userAgents.get(parts[2]));
 
 				preparedStatement.addBatch();
 
@@ -195,12 +195,7 @@ public class RedirectEntryUpgradeProcess extends UpgradeProcess {
 
 		if ((destinationURL.length() > _MAX_LENGTH) ||
 			(sourceURL.length() > _MAX_LENGTH) ||
-			(!Objects.equals(
-				userAgent, RedirectEntryConstants.USER_AGENT_ALL) &&
-			 !Objects.equals(
-				 userAgent, RedirectEntryConstants.USER_AGENT_BOT) &&
-			 !Objects.equals(
-				 userAgent, RedirectEntryConstants.USER_AGENT_HUMAN))) {
+			!_userAgents.containsKey(userAgent)) {
 
 			return false;
 		}
@@ -235,6 +230,14 @@ public class RedirectEntryUpgradeProcess extends UpgradeProcess {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		RedirectEntryUpgradeProcess.class);
+
+	private static final Map<String, Integer> _userAgents = HashMapBuilder.put(
+		"all", RedirectEntryConstants.USER_AGENT_ALL
+	).put(
+		"bot", RedirectEntryConstants.USER_AGENT_BOT
+	).put(
+		"human", RedirectEntryConstants.USER_AGENT_HUMAN
+	).build();
 
 	private final ConfigurationAdmin _configurationAdmin;
 	private final GroupLocalService _groupLocalService;

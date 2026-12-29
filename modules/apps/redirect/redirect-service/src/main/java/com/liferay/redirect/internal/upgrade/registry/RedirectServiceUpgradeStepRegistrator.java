@@ -64,7 +64,7 @@ public class RedirectServiceUpgradeStepRegistrator
 			"3.0.4", "3.1.0",
 			UpgradeProcessFactory.addColumns(
 				"RedirectEntry", "priority INTEGER", "type_ INTEGER",
-				"userAgent VARCHAR(75) null"));
+				"userAgent INTEGER"));
 
 		registry.register(
 			"3.1.0", "3.1.1",
