@@ -382,9 +382,6 @@ public class OpenSearchConnectionManagerTest {
 				{
 					openSearchConfigurationWrapper =
 						_openSearchConfigurationWrapper;
-
-					openSearchConnectionsHolder =
-						new OpenSearchConnectionsHolderImpl();
 				}
 			};
 
@@ -513,7 +510,7 @@ public class OpenSearchConnectionManagerTest {
 		).connect();
 
 		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
-				OpenSearchConnectionsHolderImpl.class.getName(),
+				OpenSearchConnectionManagerImpl.class.getName(),
 				LoggerTestUtil.ERROR)) {
 
 			_openSearchConnectionManagerImpl.addOpenSearchConnection(

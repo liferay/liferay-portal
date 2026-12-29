@@ -7,7 +7,7 @@ package com.liferay.portal.search.opensearch2.internal.configuration.admin.defin
 
 import com.liferay.configuration.admin.definition.ConfigurationFieldOptionsProvider;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnection;
-import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionsHolder;
+import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +35,7 @@ public class ConnectionIdConfigurationFieldOptionsProvider
 		List<Option> options = new ArrayList<>();
 
 		for (OpenSearchConnection openSearchConnection :
-				_openSearchConnectionsHolder.getOpenSearchConnections()) {
+				_openSearchConnectionManager.getOpenSearchConnections()) {
 
 			if (!openSearchConnection.isActive()) {
 				continue;
@@ -64,6 +64,6 @@ public class ConnectionIdConfigurationFieldOptionsProvider
 	}
 
 	@Reference
-	private OpenSearchConnectionsHolder _openSearchConnectionsHolder;
+	private OpenSearchConnectionManager _openSearchConnectionManager;
 
 }

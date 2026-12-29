@@ -8,12 +8,10 @@ package com.liferay.portal.search.opensearch2.internal.configuration.persistence
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
-import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnection;
 import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManagerImpl;
-import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionsHolderImpl;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -50,10 +48,6 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 			_configurationAdmin;
 		_openSearchConnectionConfigurationModelListener.
 			openSearchConnectionManager = _openSearchConnectionManagerImpl;
-
-		ReflectionTestUtil.setFieldValue(
-			_openSearchConnectionManagerImpl, "openSearchConnectionsHolder",
-			_openSearchConnectionsHolderImpl);
 	}
 
 	@Test
@@ -68,9 +62,11 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 
 		_openSearchConnectionConfigurationModelListener.onBeforeDelete(pid);
 
-		Assert.assertNull(
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
-				connectionId));
+		Mockito.verify(
+			_openSearchConnectionManagerImpl
+		).removeOpenSearchConnection(
+			connectionId
+		);
 	}
 
 	@Test
@@ -101,7 +97,7 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 			"Unable to validate network host addresses", pid, properties);
 
 		Assert.assertNotNull(
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
 				connectionId));
 	}
 
@@ -118,9 +114,11 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 		_openSearchConnectionConfigurationModelListener.onBeforeSave(
 			pid, _createProperties(RandomTestUtil.randomString()));
 
-		Assert.assertNull(
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
-				connectionId));
+		Mockito.verify(
+			_openSearchConnectionManagerImpl
+		).removeOpenSearchConnection(
+			connectionId
+		);
 	}
 
 	@Test
@@ -174,12 +172,12 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 			pid, _createProperties(connectionId));
 
 		Assert.assertNotNull(
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
 				connectionId));
 	}
 
 	private void _addOpenSearchConnection(String connectionId) {
-		_openSearchConnectionsHolderImpl.addOpenSearchConnection(
+		_openSearchConnectionManagerImpl.addOpenSearchConnection(
 			new OpenSearchConnection.Builder(
 			).connectionId(
 				connectionId
@@ -264,10 +262,7 @@ public class OpenSearchConnectionConfigurationModelListenerTest {
 		_openSearchConnectionConfigurationModelListener =
 			new OpenSearchConnectionConfigurationModelListener();
 	private final OpenSearchConnectionManagerImpl
-		_openSearchConnectionManagerImpl =
-			new OpenSearchConnectionManagerImpl();
-	private final OpenSearchConnectionsHolderImpl
-		_openSearchConnectionsHolderImpl =
-			new OpenSearchConnectionsHolderImpl();
+		_openSearchConnectionManagerImpl = Mockito.spy(
+			new OpenSearchConnectionManagerImpl());
 
 }

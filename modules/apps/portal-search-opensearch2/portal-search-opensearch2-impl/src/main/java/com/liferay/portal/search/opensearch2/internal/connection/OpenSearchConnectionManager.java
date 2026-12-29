@@ -5,6 +5,8 @@
 
 package com.liferay.portal.search.opensearch2.internal.connection;
 
+import java.util.Collection;
+
 import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.opensearch.OpenSearchClient;
 
@@ -33,6 +35,8 @@ public interface OpenSearchConnectionManager {
 		boolean preferLocalCluster);
 
 	public OpenSearchConnection getOpenSearchConnection(String connectionId);
+
+	public Collection<OpenSearchConnection> getOpenSearchConnections();
 
 	public boolean isCrossClusterReplicationEnabled();
 

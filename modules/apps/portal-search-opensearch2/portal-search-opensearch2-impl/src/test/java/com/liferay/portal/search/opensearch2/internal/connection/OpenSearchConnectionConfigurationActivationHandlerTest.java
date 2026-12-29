@@ -49,9 +49,6 @@ public class OpenSearchConnectionConfigurationActivationHandlerTest {
 		).thenReturn(
 			_openSearchConnectionConfiguration
 		);
-
-		_openSearchConnectionManagerImpl.openSearchConnectionsHolder =
-			_openSearchConnectionsHolderImpl;
 	}
 
 	@After
@@ -202,7 +199,7 @@ public class OpenSearchConnectionConfigurationActivationHandlerTest {
 		_activate();
 
 		OpenSearchConnection openSearchConnection =
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
 				connectionId);
 
 		Assert.assertFalse(openSearchConnection.isActive());
@@ -278,10 +275,10 @@ public class OpenSearchConnectionConfigurationActivationHandlerTest {
 		_activate();
 
 		Assert.assertNotNull(
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
 				connectionId1));
 		Assert.assertNotNull(
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
 				connectionId2));
 	}
 
@@ -303,11 +300,14 @@ public class OpenSearchConnectionConfigurationActivationHandlerTest {
 
 		openSearchConnectionConfigurationActivationHandler.deactivate();
 
-		Assert.assertNull(
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
-				connectionId1));
+		Mockito.verify(
+			_openSearchConnectionManagerImpl
+		).removeOpenSearchConnection(
+			connectionId1
+		);
+
 		Assert.assertNotNull(
-			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
 				connectionId2));
 	}
 
@@ -350,11 +350,8 @@ public class OpenSearchConnectionConfigurationActivationHandlerTest {
 		_openSearchConnectionConfiguration = Mockito.mock(
 			OpenSearchConnectionConfiguration.class);
 	private final OpenSearchConnectionManagerImpl
-		_openSearchConnectionManagerImpl =
-			new OpenSearchConnectionManagerImpl();
-	private final OpenSearchConnectionsHolderImpl
-		_openSearchConnectionsHolderImpl =
-			new OpenSearchConnectionsHolderImpl();
+		_openSearchConnectionManagerImpl = Mockito.spy(
+			new OpenSearchConnectionManagerImpl());
 	private final SecretResolver _secretResolver = Mockito.mock(
 		SecretResolver.class);
 

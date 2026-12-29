@@ -53,9 +53,6 @@ public class TestOpenSearchConnectionManager
 		super.openSearchConfigurationWrapper =
 			_createOpenSearchConfigurationWrapper();
 
-		super.openSearchConnectionsHolder =
-			new OpenSearchConnectionsHolderImpl();
-
 		ReflectionTestUtil.setFieldValue(
 			this, "_clusterExecutor", Mockito.mock(ClusterExecutor.class));
 
