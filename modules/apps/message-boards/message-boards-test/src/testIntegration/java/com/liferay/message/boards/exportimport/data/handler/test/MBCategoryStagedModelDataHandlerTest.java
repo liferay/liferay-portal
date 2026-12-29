@@ -9,11 +9,14 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.exportimport.test.util.lar.BaseStagedModelDataHandlerTestCase;
 import com.liferay.message.boards.constants.MBCategoryConstants;
 import com.liferay.message.boards.model.MBCategory;
+import com.liferay.message.boards.model.MBMailingList;
 import com.liferay.message.boards.service.MBCategoryLocalService;
+import com.liferay.message.boards.service.MBMailingListLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.StagedModel;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
@@ -28,6 +31,7 @@ import java.util.Map;
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
@@ -41,6 +45,53 @@ public class MBCategoryStagedModelDataHandlerTest
 	@Rule
 	public static final AggregateTestRule aggregateTestRule =
 		new LiferayIntegrationTestRule();
+
+	@Test
+	@TestInfo("LPD-124525")
+	public void testImportStagedModelWithMailingList() throws Exception {
+		MBCategory category = _mbCategoryLocalService.addCategory(
+			null, TestPropsValues.getUserId(),
+			MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID,
+			RandomTestUtil.randomString(), StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		exportImportStagedModel(category);
+
+		MBCategory importedCategory = (MBCategory)getStagedModel(
+			category.getUuid(), liveGroup);
+
+		MBMailingList mailingList =
+			_mbMailingListLocalService.fetchCategoryMailingList(
+				liveGroup.getGroupId(), importedCategory.getCategoryId());
+
+		mailingList = _mbMailingListLocalService.updateMailingList(
+			mailingList.getMailingListId(), "list@liferay.com", "pop3",
+			"pop.liferay.com", 110, false, RandomTestUtil.randomString(),
+			RandomTestUtil.randomString(), 5, "list@liferay.com", false, null,
+			0, false, null, null, false, false,
+			ServiceContextTestUtil.getServiceContext(
+				liveGroup.getGroupId(), TestPropsValues.getUserId()));
+
+		category.setName(RandomTestUtil.randomString());
+
+		category = _mbCategoryLocalService.updateMBCategory(category);
+
+		exportImportStagedModel(category);
+
+		importedCategory = (MBCategory)getStagedModel(
+			category.getUuid(), liveGroup);
+
+		Assert.assertEquals(category.getName(), importedCategory.getName());
+
+		MBMailingList importedMailingList =
+			_mbMailingListLocalService.fetchCategoryMailingList(
+				liveGroup.getGroupId(), importedCategory.getCategoryId());
+
+		Assert.assertEquals(
+			mailingList.getModelAttributes(),
+			importedMailingList.getModelAttributes());
+	}
 
 	@Override
 	protected Map<String, List<StagedModel>> addDependentStagedModelsMap(
@@ -135,5 +186,8 @@ public class MBCategoryStagedModelDataHandlerTest
 
 	@Inject
 	private MBCategoryLocalService _mbCategoryLocalService;
+
+	@Inject
+	private MBMailingListLocalService _mbMailingListLocalService;
 
 }
