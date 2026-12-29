@@ -28,6 +28,8 @@ public interface TableMapper<L extends BaseModel<L>, R extends BaseModel<R>> {
 	public long[] addTableMappings(
 		long companyId, long[] leftPrimaryKeys, long rightPrimaryKey);
 
+	public void clearCache();
+
 	public boolean containsTableMapping(
 		long leftPrimaryKey, long rightPrimaryKey);
 

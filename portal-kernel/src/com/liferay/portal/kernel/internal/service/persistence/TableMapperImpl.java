@@ -184,6 +184,14 @@ public class TableMapperImpl<L extends BaseModel<L>, R extends BaseModel<R>>
 	}
 
 	@Override
+	public void clearCache() {
+		leftToRightPortalCache.removeAll();
+		rightToLeftPortalCache.removeAll();
+
+		FinderCacheUtil.clearDSLQueryCache(_tableName);
+	}
+
+	@Override
 	public boolean containsTableMapping(
 		long leftPrimaryKey, long rightPrimaryKey) {
 

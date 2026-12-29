@@ -47,6 +47,11 @@ public class ReverseTableMapper<L extends BaseModel<L>, R extends BaseModel<R>>
 	}
 
 	@Override
+	public void clearCache() {
+		_tableMapper.clearCache();
+	}
+
+	@Override
 	public boolean containsTableMapping(
 		long leftPrimaryKey, long rightPrimaryKey) {
 
