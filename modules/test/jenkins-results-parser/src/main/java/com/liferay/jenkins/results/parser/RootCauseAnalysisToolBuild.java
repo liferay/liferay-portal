@@ -10,8 +10,6 @@ import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.lang3.StringEscapeUtils;
-
 import org.dom4j.DocumentException;
 import org.dom4j.Element;
 
@@ -121,10 +119,8 @@ public class RootCauseAnalysisToolBuild extends DefaultTopLevelBuild {
 	protected Element getCommitDateCellElement(LocalGitCommit localGitCommit) {
 		return Dom4JUtil.getNewElement(
 			"td", null,
-			StringEscapeUtils.escapeXml10(
-				JenkinsResultsParserUtil.toDateString(
-					localGitCommit.getCommitDate(), _DATE_FORMAT_COMMIT,
-					"PST")));
+			JenkinsResultsParserUtil.toDateString(
+				localGitCommit.getCommitDate(), _DATE_FORMAT_COMMIT, "PST"));
 	}
 
 	protected Element getCommitDiffLinkCellElement(
@@ -327,9 +323,7 @@ public class RootCauseAnalysisToolBuild extends DefaultTopLevelBuild {
 	protected Element getCommitMessageCellElement(
 		LocalGitCommit localGitCommit) {
 
-		return Dom4JUtil.getNewElement(
-			"td", null,
-			StringEscapeUtils.escapeXml10(localGitCommit.getMessage()));
+		return Dom4JUtil.getNewElement("td", null, localGitCommit.getMessage());
 	}
 
 	protected Element getEmptyCellElement() {

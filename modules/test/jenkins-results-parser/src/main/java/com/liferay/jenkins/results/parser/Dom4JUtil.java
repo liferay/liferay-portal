@@ -162,6 +162,37 @@ public class Dom4JUtil {
 		return writer.toString();
 	}
 
+	public static String formatHTML(Element element) throws IOException {
+		Writer writer = new CharArrayWriter();
+
+		OutputFormat outputFormat = OutputFormat.createPrettyPrint();
+
+		outputFormat.setTrimText(false);
+
+		XMLWriter xmlWriter = new XMLWriter(writer, outputFormat) {
+
+			@Override
+			protected void writeElement(Element element) throws IOException {
+				String elementName = element.getName();
+
+				if (elementName.equals("script") ||
+					elementName.equals("style")) {
+
+					setEscapeText(false);
+				}
+
+				super.writeElement(element);
+
+				setEscapeText(true);
+			}
+
+		};
+
+		xmlWriter.write(element);
+
+		return writer.toString();
+	}
+
 	public static Element getNewAnchorElement(
 		String href, Element parentElement, Object... items) {
 

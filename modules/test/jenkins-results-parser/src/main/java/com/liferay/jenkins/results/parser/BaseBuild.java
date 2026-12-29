@@ -3471,9 +3471,9 @@ public abstract class BaseBuild implements Build {
 			JenkinsResultsParserUtil.combine(
 				"text-indent: ", String.valueOf(indent), "px"));
 
-		Dom4JUtil.getNewElement("td", buildInfoElement, "&nbsp;");
+		Dom4JUtil.getNewElement("td", buildInfoElement, "");
 
-		Dom4JUtil.getNewElement("td", buildInfoElement, "&nbsp;");
+		Dom4JUtil.getNewElement("td", buildInfoElement, "");
 
 		Dom4JUtil.getNewElement(
 			"td", buildInfoElement,
@@ -3484,7 +3484,7 @@ public abstract class BaseBuild implements Build {
 		Long duration = stopWatchRecord.getDuration();
 
 		if (duration == null) {
-			Dom4JUtil.getNewElement("td", buildInfoElement, "&nbsp;");
+			Dom4JUtil.getNewElement("td", buildInfoElement, "");
 		}
 		else {
 			Dom4JUtil.getNewElement(
@@ -3492,9 +3492,9 @@ public abstract class BaseBuild implements Build {
 				JenkinsResultsParserUtil.toDurationString(duration));
 		}
 
-		Dom4JUtil.getNewElement("td", buildInfoElement, "&nbsp;");
+		Dom4JUtil.getNewElement("td", buildInfoElement, "");
 
-		Dom4JUtil.getNewElement("td", buildInfoElement, "&nbsp;");
+		Dom4JUtil.getNewElement("td", buildInfoElement, "");
 
 		List<Element> jenkinsReportTableRowElements = new ArrayList<>();
 

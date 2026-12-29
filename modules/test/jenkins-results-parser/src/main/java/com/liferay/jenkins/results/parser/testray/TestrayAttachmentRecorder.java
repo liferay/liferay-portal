@@ -669,9 +669,7 @@ public class TestrayAttachmentRecorder {
 
 		try {
 			JenkinsResultsParserUtil.write(
-				jenkinsReportFile,
-				StringEscapeUtils.unescapeXml(
-					Dom4JUtil.format(jenkinsReportElement, true)));
+				jenkinsReportFile, Dom4JUtil.formatHTML(jenkinsReportElement));
 		}
 		catch (IOException ioException) {
 			throw new RuntimeException(ioException);
