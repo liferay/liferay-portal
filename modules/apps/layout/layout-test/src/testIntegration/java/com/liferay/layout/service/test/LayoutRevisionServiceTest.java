@@ -90,7 +90,6 @@ public class LayoutRevisionServiceTest {
 				_layoutSetBranch.getLayoutSetBranchId(), _layout.getPlid());
 
 		return _layoutRevisionService.addLayoutRevision(
-			RandomTestUtil.randomLong(),
 			_layoutSetBranch.getLayoutSetBranchId(),
 			layoutBranch.getLayoutBranchId(), parentLayoutRevisionId, false,
 			layout.getPlid(), portletPreferencesPlid, layout.isPrivateLayout(),

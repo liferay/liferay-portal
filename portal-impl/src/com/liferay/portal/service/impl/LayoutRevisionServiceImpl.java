@@ -33,7 +33,7 @@ public class LayoutRevisionServiceImpl extends LayoutRevisionServiceBaseImpl {
 
 	@Override
 	public LayoutRevision addLayoutRevision(
-			long userId, long layoutSetBranchId, long layoutBranchId,
+			long layoutSetBranchId, long layoutBranchId,
 			long parentLayoutRevisionId, boolean head, long plid,
 			long portletPreferencesPlid, boolean privateLayout, String name,
 			String title, String description, String keywords, String robots,
