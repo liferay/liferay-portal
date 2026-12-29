@@ -196,7 +196,7 @@ public abstract class TopLevelBuildRunner<T extends TopLevelBuildData>
 		_updateBuildData();
 
 		try {
-			String jenkinsReportString = Dom4JUtil.formatHTML(
+			String jenkinsReportHTML = Dom4JUtil.formatHTML(
 				getJenkinsReportElement());
 
 			TopLevelBuildData topLevelBuildData = getBuildData();
@@ -205,7 +205,7 @@ public abstract class TopLevelBuildRunner<T extends TopLevelBuildData>
 				topLevelBuildData.getWorkspaceDir(), "jenkins-report.html");
 
 			JenkinsResultsParserUtil.write(
-				jenkinsReportFile, jenkinsReportString);
+				jenkinsReportFile, jenkinsReportHTML);
 
 			publishToUserContentDir(jenkinsReportFile);
 		}
