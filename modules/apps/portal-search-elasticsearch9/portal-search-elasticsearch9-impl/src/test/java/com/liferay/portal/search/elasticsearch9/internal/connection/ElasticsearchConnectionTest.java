@@ -5,9 +5,17 @@
 
 package com.liferay.portal.search.elasticsearch9.internal.connection;
 
+import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import java.io.IOException;
 
 import java.util.List;
 
@@ -34,7 +42,7 @@ public class ElasticsearchConnectionTest {
 		LiferayUnitTestRule.INSTANCE;
 
 	@Test
-	public void testConnectAndClose() {
+	public void testConnectAndClose() throws Exception {
 		Runnable postCloseRunnable = Mockito.mock(Runnable.class);
 		Runnable preConnectRunnable = Mockito.mock(Runnable.class);
 
@@ -75,6 +83,8 @@ public class ElasticsearchConnectionTest {
 		Assert.assertTrue(_elasticsearchConnection.isConnected());
 
 		_assertNetworkHostAddress("127.0.0.1", 9999);
+
+		_testConnectAndCloseWithFailedClose();
 	}
 
 	private void _assertNetworkHostAddress(String hostString, int port) {
@@ -93,6 +103,52 @@ public class ElasticsearchConnectionTest {
 		Assert.assertEquals(port, httpHost.getPort());
 
 		Assert.assertEquals(nodes.toString(), 1, nodes.size());
+	}
+
+	private void _testConnectAndCloseWithFailedClose() throws Exception {
+		String connectionId = RandomTestUtil.randomString();
+
+		_elasticsearchConnection = new ElasticsearchConnection.Builder(
+			() -> new String[] {"http://localhost:9200"}
+		).connectionId(
+			connectionId
+		).build();
+
+		ElasticsearchClient elasticsearchClient = Mockito.mock(
+			ElasticsearchClient.class);
+
+		IOException ioException = new IOException();
+
+		Mockito.doThrow(
+			ioException
+		).when(
+			elasticsearchClient
+		).close();
+
+		ReflectionTestUtil.setFieldValue(
+			_elasticsearchConnection, "_elasticsearchClient",
+			elasticsearchClient);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ElasticsearchConnection.class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_elasticsearchConnection.close();
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to close connection " + connectionId,
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+			Assert.assertSame(ioException, logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Assert.assertFalse(_elasticsearchConnection.isConnected());
 	}
 
 	private ElasticsearchConnection _elasticsearchConnection;
