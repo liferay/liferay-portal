@@ -31,7 +31,8 @@ public class SanitizeLanguageTopLevelBuild
 
 			sb.append("https://github.com/");
 			sb.append(receiverUsername);
-			sb.append("/liferay-portal");
+			sb.append("/");
+			sb.append(getBaseGitRepositoryName());
 			sb.append("/pull/");
 			sb.append(pullRequestNumber);
 
@@ -41,7 +42,8 @@ public class SanitizeLanguageTopLevelBuild
 
 	@Override
 	public String getBaseGitRepositoryName() {
-		return "liferay-portal";
+		return JenkinsResultsParserUtil.getPortalRepositoryName(
+			getBranchName());
 	}
 
 	@Override
@@ -86,7 +88,7 @@ public class SanitizeLanguageTopLevelBuild
 	@Override
 	public Workspace getWorkspace() {
 		Workspace workspace = WorkspaceFactory.newWorkspace(
-			"liferay-portal", getBranchName(), "sanitize-language");
+			getBaseGitRepositoryName(), getBranchName(), "sanitize-language");
 
 		if (workspace instanceof PortalWorkspace) {
 			PortalWorkspace portalWorkspace = (PortalWorkspace)workspace;
