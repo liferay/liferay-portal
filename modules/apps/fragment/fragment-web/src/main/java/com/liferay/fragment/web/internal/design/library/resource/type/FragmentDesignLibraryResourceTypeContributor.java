@@ -221,7 +221,7 @@ public class FragmentDesignLibraryResourceTypeContributor
 		return new DesignLibraryResourceCreationItem(
 			id, LanguageUtil.get(httpServletRequest, languageKey),
 			"{AddFragmentDesignLibraryModalContent} from fragment-web",
-			HashMapBuilder.<String, Object>putAll(
+			HashMapBuilder.putAll(
 				baseModuleProps
 			).put(
 				"fragmentType", fragmentType

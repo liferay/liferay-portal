@@ -75,10 +75,9 @@ public class ConfigurationUpgradeStepFactoryImpl
 						continue;
 					}
 
-					dictionary =
-						HashMapDictionaryBuilder.<String, Object>putAll(
-							dictionary
-						).build();
+					dictionary = HashMapDictionaryBuilder.putAll(
+						dictionary
+					).build();
 
 					if (!oldPid.equals(oldServicePid)) {
 						dictionary.put("service.factoryPid", newPid);

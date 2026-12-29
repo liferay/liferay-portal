@@ -420,7 +420,7 @@ public class SiteResourceImpl
 
 		return super.read(
 			filter, pagination, sorts,
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				parameters
 			).put(
 				"externalReferenceCodes", externalReferenceCodes

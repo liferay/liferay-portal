@@ -65,7 +65,7 @@ public class CompanyIdIndexNameBuilderTest {
 		try {
 			ConfigurationTestUtil.saveConfiguration(
 				ElasticsearchConfiguration.class.getName(),
-				HashMapDictionaryBuilder.<String, Object>putAll(
+				HashMapDictionaryBuilder.putAll(
 					properties
 				).put(
 					"indexNamePrefix", indexNamePrefix2

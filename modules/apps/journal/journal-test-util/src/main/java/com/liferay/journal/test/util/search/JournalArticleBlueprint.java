@@ -156,7 +156,7 @@ public class JournalArticleBlueprint {
 			return null;
 		}
 
-		return HashMapBuilder.<String, Serializable>putAll(
+		return HashMapBuilder.putAll(
 			expandoBridgeAttributes
 		).build();
 	}

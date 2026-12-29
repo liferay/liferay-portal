@@ -118,7 +118,7 @@ public class LaunchSetErrorHelper {
 			_objectEntryLocalService.addObjectEntry(
 				0, statusByUserId, objectDefinition.getObjectDefinitionId(), 0,
 				null,
-				HashMapBuilder.<String, Serializable>putAll(
+				HashMapBuilder.putAll(
 					launchSetErrorValues
 				).put(
 					"r_launchSetToLaunchSetErrors_l_launchSetId",

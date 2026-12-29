@@ -181,7 +181,7 @@ public class CMSObjectEntrySubscribePermissionUpgradeProcess
 			_objectEntryLocalService.updateObjectEntry(
 				objectEntry.getUserId(), objectEntry.getObjectEntryId(),
 				objectEntry.getObjectEntryFolderId(),
-				HashMapBuilder.<String, Serializable>putAll(
+				HashMapBuilder.putAll(
 					values
 				).put(
 					"defaultPermissions",

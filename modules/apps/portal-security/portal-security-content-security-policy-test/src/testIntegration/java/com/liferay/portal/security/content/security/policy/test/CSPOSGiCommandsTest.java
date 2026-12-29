@@ -85,7 +85,7 @@ public class CSPOSGiCommandsTest {
 			ExtendedObjectClassDefinition.Scope scope)
 		throws Exception {
 
-		properties = HashMapDictionaryBuilder.<String, Object>putAll(
+		properties = HashMapDictionaryBuilder.putAll(
 			properties
 		).put(
 			"enabled", false

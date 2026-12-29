@@ -424,7 +424,7 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListenerTest {
 
 		_managedServiceFactory.updated(
 			pid,
-			HashMapDictionaryBuilder.<String, Object>putAll(
+			HashMapDictionaryBuilder.putAll(
 				properties
 			).put(
 				"openIdConnectClientId", clientId2
@@ -564,7 +564,7 @@ public class OpenIdConnectProviderPortalInstanceLifecycleListenerTest {
 
 		_managedServiceFactory.updated(
 			pid,
-			HashMapDictionaryBuilder.<String, Object>putAll(
+			HashMapDictionaryBuilder.putAll(
 				properties
 			).put(
 				"companyId", TestPropsValues.getCompanyId()

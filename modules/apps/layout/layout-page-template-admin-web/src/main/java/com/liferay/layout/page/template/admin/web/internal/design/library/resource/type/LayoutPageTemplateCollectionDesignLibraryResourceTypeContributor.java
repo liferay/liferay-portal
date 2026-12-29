@@ -285,7 +285,7 @@ public class LayoutPageTemplateCollectionDesignLibraryResourceTypeContributor
 			id, LanguageUtil.get(httpServletRequest, languageKey),
 			"{AddLayoutPageTemplateEntryDesignLibraryModalContent} from " +
 				"layout-page-template-admin-web",
-			HashMapBuilder.<String, Object>putAll(
+			HashMapBuilder.putAll(
 				baseModuleProps
 			).put(
 				"mode", mode

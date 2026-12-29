@@ -2837,7 +2837,7 @@ public class ObjectEntryLocalServiceTest {
 
 		ObjectEntry objectEntryAA = _addObjectEntry(
 			0, objectDefinitionAA.getObjectDefinitionId(),
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				localizedValues
 			).put(
 				"r_objectRelationship1_" +
@@ -2850,7 +2850,7 @@ public class ObjectEntryLocalServiceTest {
 
 		ObjectEntry objectEntryAAA = _addObjectEntry(
 			0, objectDefinitionAAA.getObjectDefinitionId(),
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				localizedValues
 			).put(
 				"r_objectRelationship2_" +
@@ -9920,7 +9920,7 @@ public class ObjectEntryLocalServiceTest {
 		_objectEntryLocalService.updateObjectEntry(
 			TestPropsValues.getUserId(), objectEntry.getObjectEntryId(),
 			objectEntry.getObjectEntryFolderId(),
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				requiredValues
 			).build(),
 			ServiceContextTestUtil.getServiceContext());
@@ -13599,7 +13599,7 @@ public class ObjectEntryLocalServiceTest {
 			_objectDefinition.getObjectDefinitionId(),
 			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
 			null,
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				requiredValues
 			).build(),
 			serviceContext);
@@ -13782,7 +13782,7 @@ public class ObjectEntryLocalServiceTest {
 			_objectDefinition.getObjectDefinitionId(),
 			ObjectEntryFolderConstants.PARENT_OBJECT_ENTRY_FOLDER_ID_DEFAULT,
 			null,
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				requiredValues
 			).build(),
 			serviceContext);
@@ -14146,7 +14146,7 @@ public class ObjectEntryLocalServiceTest {
 			() -> _objectEntryLocalService.moveObjectEntry(
 				TestPropsValues.getUserId(), objectEntryId,
 				objectEntryFolder.getObjectEntryFolderId(),
-				HashMapBuilder.<String, Serializable>putAll(
+				HashMapBuilder.putAll(
 					values
 				).put(
 					"textField", RandomTestUtil.randomString()
@@ -15627,7 +15627,7 @@ public class ObjectEntryLocalServiceTest {
 				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
 				HashMapBuilder.<String, Serializable>put(
 					"localizedTextField_i18n",
-					HashMapBuilder.<String, Serializable>putAll(
+					HashMapBuilder.putAll(
 						localizedTextValues
 					).put(
 						LocaleUtil.toLanguageId(LocaleUtil.BRAZIL),
@@ -15642,7 +15642,7 @@ public class ObjectEntryLocalServiceTest {
 				TestPropsValues.getUserId(), objectEntryId, objectEntryFolderId,
 				HashMapBuilder.<String, Serializable>put(
 					"localizedTextField_i18n",
-					HashMapBuilder.<String, Serializable>putAll(
+					HashMapBuilder.putAll(
 						localizedTextValues
 					).put(
 						LocaleUtil.toLanguageId(LocaleUtil.SPAIN),
@@ -15773,7 +15773,7 @@ public class ObjectEntryLocalServiceTest {
 			).build();
 
 		ObjectEntry objectEntry1 = _addObjectEntry(
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				requiredValues
 			).build());
 

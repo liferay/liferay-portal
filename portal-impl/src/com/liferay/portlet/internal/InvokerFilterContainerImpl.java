@@ -210,7 +210,7 @@ public class InvokerFilterContainerImpl
 			ServiceRegistration<PortletFilter> serviceRegistration =
 				_bundleContext.registerService(
 					PortletFilter.class, portletFilter,
-					HashMapDictionaryBuilder.<String, Object>putAll(
+					HashMapDictionaryBuilder.putAll(
 						properties
 					).put(
 						"filter.lifecycles", portletFilterModel.getLifecycles()

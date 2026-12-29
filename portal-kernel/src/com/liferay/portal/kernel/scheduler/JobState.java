@@ -36,7 +36,7 @@ public class JobState implements Cloneable, Serializable {
 		JobState jobState = new JobState(_triggerState);
 
 		if (_triggerDates != null) {
-			jobState._triggerDates = HashMapBuilder.<String, Date>putAll(
+			jobState._triggerDates = HashMapBuilder.putAll(
 				_triggerDates
 			).build();
 		}

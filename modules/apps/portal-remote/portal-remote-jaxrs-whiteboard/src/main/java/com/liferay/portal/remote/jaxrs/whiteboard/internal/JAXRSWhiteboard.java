@@ -123,7 +123,7 @@ public class JAXRSWhiteboard implements SafeCloseable {
 	private Dictionary<String, Object> _getDefaultApplicationProperties(
 		Dictionary<String, Object> configuration) {
 
-		return HashMapDictionaryBuilder.<String, Object>putAll(
+		return HashMapDictionaryBuilder.putAll(
 			configuration
 		).put(
 			Constants.SERVICE_RANKING, Integer.MIN_VALUE

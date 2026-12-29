@@ -117,12 +117,11 @@ public class MCPServerProfileObjectEntryModelListener
 			}
 
 			try {
-				Map<String, Serializable> newValues =
-					HashMapBuilder.<String, Serializable>putAll(
-						values
-					).put(
-						"deleteReason", "MCP server profile was deleted."
-					).build();
+				Map<String, Serializable> newValues = HashMapBuilder.putAll(
+					values
+				).put(
+					"deleteReason", "MCP server profile was deleted."
+				).build();
 
 				_objectEntryLocalService.updateObjectEntry(
 					mcpServerProfileDataMaskObjectEntry.getUserId(),

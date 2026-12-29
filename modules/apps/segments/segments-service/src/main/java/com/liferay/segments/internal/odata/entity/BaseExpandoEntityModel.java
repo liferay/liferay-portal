@@ -153,14 +153,13 @@ public abstract class BaseExpandoEntityModel implements EntityModel {
 	}
 
 	private EntityModel _createEntityModel() {
-		Map<String, EntityField> entityFieldsMap =
-			HashMapBuilder.<String, EntityField>putAll(
-				_entityFieldsMap
-			).put(
-				"customField",
-				new ComplexEntityField(
-					"customField", _createEntityFieldsMap(false), "customField")
-			).build();
+		Map<String, EntityField> entityFieldsMap = HashMapBuilder.putAll(
+			_entityFieldsMap
+		).put(
+			"customField",
+			new ComplexEntityField(
+				"customField", _createEntityFieldsMap(false), "customField")
+		).build();
 
 		return new EntityModel() {
 

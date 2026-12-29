@@ -291,7 +291,7 @@ public class CMSDefaultPermissionUtil {
 		ObjectEntryLocalServiceUtil.updateObjectEntry(
 			userId, objectEntry.getObjectEntryId(),
 			objectEntry.getObjectEntryFolderId(),
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				values
 			).put(
 				"classExternalReferenceCode", classExternalReferenceCode

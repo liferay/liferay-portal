@@ -184,7 +184,7 @@ public class ObjectEntryVariablesUtil {
 				contentType, objectDefinition, oldValues, payloadJSONObject);
 
 			if (variables == null) {
-				return HashMapBuilder.<String, Object>putAll(
+				return HashMapBuilder.putAll(
 					allowedVariables
 				).putAll(
 					payloadJSONObject.toMap()

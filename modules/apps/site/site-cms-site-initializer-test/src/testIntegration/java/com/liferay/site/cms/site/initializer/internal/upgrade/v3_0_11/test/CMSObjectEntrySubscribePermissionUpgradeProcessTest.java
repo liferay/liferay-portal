@@ -175,7 +175,7 @@ public class CMSObjectEntrySubscribePermissionUpgradeProcessTest {
 			TestPropsValues.getUserId(),
 			defaultPermissionObjectEntry.getObjectEntryId(),
 			defaultPermissionObjectEntry.getObjectEntryFolderId(),
-			HashMapBuilder.<String, Serializable>putAll(
+			HashMapBuilder.putAll(
 				values
 			).put(
 				"defaultPermissions", defaultPermissionsJSONObject.toString()

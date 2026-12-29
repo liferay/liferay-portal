@@ -301,7 +301,7 @@ public class ClassicDisplayTag extends BaseDisplayTag {
 	@Override
 	protected Map<String, Object> prepareProps(Map<String, Object> props) {
 		return super.prepareProps(
-			HashMapBuilder.<String, Object>putAll(
+			HashMapBuilder.putAll(
 				props
 			).put(
 				"actionParameterName",

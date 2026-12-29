@@ -67,7 +67,7 @@ public class BatchEnginePortletDataHandlerRegistrar {
 	private Dictionary<String, Object> _setEnabledCompanyId(
 		long companyId, Dictionary<String, Object> properties) {
 
-		return HashMapDictionaryBuilder.<String, Object>putAll(
+		return HashMapDictionaryBuilder.putAll(
 			properties
 		).put(
 			"companyId",

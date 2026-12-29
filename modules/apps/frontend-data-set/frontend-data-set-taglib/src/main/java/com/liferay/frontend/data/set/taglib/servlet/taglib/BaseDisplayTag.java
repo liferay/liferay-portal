@@ -229,7 +229,7 @@ public class BaseDisplayTag extends AttributesTagSupport {
 	}
 
 	protected Map<String, Object> prepareProps(Map<String, Object> props) {
-		return HashMapBuilder.<String, Object>putAll(
+		return HashMapBuilder.putAll(
 			props
 		).put(
 			"additionalProps",

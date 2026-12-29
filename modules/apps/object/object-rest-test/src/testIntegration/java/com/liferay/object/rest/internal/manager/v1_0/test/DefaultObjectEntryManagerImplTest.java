@@ -8861,7 +8861,7 @@ public class DefaultObjectEntryManagerImplTest
 				objectEntry1.getId(),
 				new ObjectEntry() {
 					{
-						properties = HashMapBuilder.<String, Object>putAll(
+						properties = HashMapBuilder.putAll(
 							objectEntryProperties
 						).put(
 							_objectRelationshipFieldName,
@@ -8871,7 +8871,7 @@ public class DefaultObjectEntryManagerImplTest
 				}),
 			new ObjectEntry() {
 				{
-					properties = HashMapBuilder.<String, Object>putAll(
+					properties = HashMapBuilder.putAll(
 						objectEntryProperties
 					).put(
 						_objectRelationshipERCObjectFieldName,
@@ -8911,7 +8911,7 @@ public class DefaultObjectEntryManagerImplTest
 				}),
 			new ObjectEntry() {
 				{
-					properties = HashMapBuilder.<String, Object>putAll(
+					properties = HashMapBuilder.putAll(
 						objectEntryProperties
 					).put(
 						_objectRelationshipERCObjectFieldName,
@@ -8943,7 +8943,7 @@ public class DefaultObjectEntryManagerImplTest
 				}),
 			new ObjectEntry() {
 				{
-					properties = HashMapBuilder.<String, Object>putAll(
+					properties = HashMapBuilder.putAll(
 						objectEntryProperties
 					).put(
 						_objectRelationshipERCObjectFieldName,
@@ -8970,7 +8970,7 @@ public class DefaultObjectEntryManagerImplTest
 				}),
 			new ObjectEntry() {
 				{
-					properties = HashMapBuilder.<String, Object>putAll(
+					properties = HashMapBuilder.putAll(
 						objectEntryProperties
 					).put(
 						_objectRelationshipERCObjectFieldName,
@@ -10551,7 +10551,7 @@ public class DefaultObjectEntryManagerImplTest
 		// Draft
 
 		Map<String, Map<String, String>> objectEntryActionsWithoutExpire =
-			HashMapBuilder.<String, Map<String, String>>putAll(
+			HashMapBuilder.putAll(
 				objectEntryActions
 			).build();
 

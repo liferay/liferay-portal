@@ -138,7 +138,7 @@ public class AnalyticsTopHeadJSPDynamicIncludeTest {
 					new CompanyConfigurationTemporarySwapper(
 						TestPropsValues.getCompanyId(),
 						AnalyticsConfiguration.class.getName(),
-						HashMapDictionaryBuilder.<String, Object>putAll(
+						HashMapDictionaryBuilder.putAll(
 							properties
 						).put(
 							"sdkVersion", "1.5.0"

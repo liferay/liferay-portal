@@ -76,7 +76,7 @@ public class ImportDataDefinitionMVCActionCommand extends BaseMVCActionCommand {
 			Map<String, Object> nameMap = dataDefinition.getName();
 
 			dataDefinition.setName(
-				() -> HashMapBuilder.<String, Object>putAll(
+				() -> HashMapBuilder.putAll(
 					nameMap
 				).put(
 					LocaleUtil.toLanguageId(

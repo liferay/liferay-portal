@@ -62,7 +62,7 @@ public class CompanyIdIndexNameBuilderTest {
 		try {
 			ConfigurationTestUtil.saveConfiguration(
 				_PID,
-				HashMapDictionaryBuilder.<String, Object>putAll(
+				HashMapDictionaryBuilder.putAll(
 					properties
 				).put(
 					"indexNamePrefix", indexNamePrefix2

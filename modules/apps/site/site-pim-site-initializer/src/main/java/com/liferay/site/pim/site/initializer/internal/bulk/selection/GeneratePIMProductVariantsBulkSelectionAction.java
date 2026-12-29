@@ -76,7 +76,7 @@ public class GeneratePIMProductVariantsBulkSelectionAction
 		catch (Exception exception) {
 			super.execute(
 				user, bulkSelection,
-				HashMapBuilder.<String, Serializable>putAll(
+				HashMapBuilder.putAll(
 					inputMap
 				).put(
 					"exception", exception

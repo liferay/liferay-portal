@@ -148,7 +148,7 @@ public class ConfigurationUtil {
 				PropsUtil.get(
 					PropsKeys.MODULE_FRAMEWORK_EXPORT_PASSWORD_ATTRIBUTES))) {
 
-			return HashMapBuilder.<String, Object>putAll(
+			return HashMapBuilder.putAll(
 				properties
 			).build();
 		}
@@ -166,7 +166,7 @@ public class ConfigurationUtil {
 			properties.remove(method.getName());
 		}
 
-		return HashMapBuilder.<String, Object>putAll(
+		return HashMapBuilder.putAll(
 			properties
 		).build();
 	}

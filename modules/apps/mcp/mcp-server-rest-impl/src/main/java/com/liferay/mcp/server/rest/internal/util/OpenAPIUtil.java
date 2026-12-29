@@ -619,7 +619,7 @@ public class OpenAPIUtil {
 			}
 		}
 
-		return HashMapBuilder.<String, Object>putAll(
+		return HashMapBuilder.putAll(
 			schema
 		).put(
 			"properties", collapsedProperties
@@ -1780,7 +1780,7 @@ public class OpenAPIUtil {
 
 		keys.removeAll(_getObjectEntrySystemPropertyNames());
 
-		return HashMapBuilder.<String, Object>putAll(
+		return HashMapBuilder.putAll(
 			schema
 		).put(
 			"properties", customProperties

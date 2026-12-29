@@ -220,7 +220,7 @@ public class ObjectFieldUtilTest {
 		ObjectFieldUtil.validateReadOnlyObjectFields(
 			_ddmExpressionFactory, values,
 			Collections.singletonList(objectField),
-			HashMapBuilder.<String, Object>putAll(
+			HashMapBuilder.putAll(
 				values
 			).put(
 				objectField.getName(), RandomTestUtil.randomString()

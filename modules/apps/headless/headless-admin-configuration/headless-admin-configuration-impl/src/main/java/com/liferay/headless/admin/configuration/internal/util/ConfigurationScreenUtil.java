@@ -68,7 +68,7 @@ public class ConfigurationScreenUtil {
 		configurationExportImportProcessor.prepareForExport(
 			configurationScreen.getKey(), properties);
 
-		return HashMapBuilder.<String, Object>putAll(
+		return HashMapBuilder.putAll(
 			properties
 		).build();
 	}
