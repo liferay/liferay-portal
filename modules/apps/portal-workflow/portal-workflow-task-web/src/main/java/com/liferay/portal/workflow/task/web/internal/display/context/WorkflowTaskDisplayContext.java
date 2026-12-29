@@ -287,8 +287,11 @@ public class WorkflowTaskDisplayContext {
 
 		User user = _getUser(workflowLog.getUserId());
 
-		return "x-assigned-the-task-to-" +
-			(user.isMale() ? "himself" : "herself");
+		if ((user == null) || user.isMale()) {
+			return "x-assigned-the-task-to-himself";
+		}
+
+		return "x-assigned-the-task-to-herself";
 	}
 
 	public Object getAssignedTheTaskToMessageArguments(
@@ -618,6 +621,10 @@ public class WorkflowTaskDisplayContext {
 
 	public String getUserFullName(WorkflowLog workflowLog) {
 		User user = _getUser(workflowLog.getUserId());
+
+		if (user == null) {
+			return String.valueOf(workflowLog.getUserId());
+		}
 
 		return HtmlUtil.escape(user.getFullName());
 	}
