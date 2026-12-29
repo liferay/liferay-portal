@@ -102,6 +102,9 @@ public class AMJournalArticleExportImportContentProcessor
 					return html;
 				});
 		}
+		catch (PortalException portalException) {
+			throw portalException;
+		}
 		catch (Exception exception) {
 			throw new PortalException(exception);
 		}
