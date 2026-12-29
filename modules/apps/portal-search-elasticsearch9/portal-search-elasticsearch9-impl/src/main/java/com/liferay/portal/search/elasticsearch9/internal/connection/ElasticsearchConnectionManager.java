@@ -66,38 +66,20 @@ public class ElasticsearchConnectionManager
 			return;
 		}
 
-		Supplier<ElasticsearchConnection> elasticsearchConnectionSupplier;
-
 		if (connectionId.equals(ConnectionConstants.SIDECAR_CONNECTION_ID)) {
-			FutureTask<ElasticsearchConnection> futureTask = new FutureTask<>(
-				() -> {
-					_connect(elasticsearchConnection);
-
-					return elasticsearchConnection;
-				});
-
-			ExecutorService executorService =
-				SystemExecutorServiceUtil.getExecutorService();
-
-			executorService.submit(futureTask);
-
-			elasticsearchConnectionSupplier = () -> {
-				try {
-					return futureTask.get();
-				}
-				catch (Exception exception) {
-					return ReflectionUtil.throwException(exception);
-				}
-			};
+			_elasticsearchConnectionSuppliers.compute(
+				connectionId,
+				(key, previousElasticsearchConnectionSupplier) ->
+					_createElasticsearchConnectionSupplier(
+						elasticsearchConnection,
+						previousElasticsearchConnectionSupplier));
 		}
 		else {
 			_connect(elasticsearchConnection);
 
-			elasticsearchConnectionSupplier = () -> elasticsearchConnection;
+			_elasticsearchConnectionSuppliers.put(
+				connectionId, () -> elasticsearchConnection);
 		}
-
-		_elasticsearchConnectionSuppliers.put(
-			connectionId, elasticsearchConnectionSupplier);
 	}
 
 	@Override
@@ -277,18 +259,11 @@ public class ElasticsearchConnectionManager
 		}
 
 		Supplier<ElasticsearchConnection> elasticsearchConnectionSupplier =
-			_elasticsearchConnectionSuppliers.get(connectionId);
+			_elasticsearchConnectionSuppliers.remove(connectionId);
 
-		if (elasticsearchConnectionSupplier == null) {
-			return;
+		if (elasticsearchConnectionSupplier != null) {
+			_close(elasticsearchConnectionSupplier);
 		}
-
-		ElasticsearchConnection elasticsearchConnection =
-			elasticsearchConnectionSupplier.get();
-
-		elasticsearchConnection.close();
-
-		_elasticsearchConnectionSuppliers.remove(connectionId);
 	}
 
 	@Activate
@@ -413,6 +388,20 @@ public class ElasticsearchConnectionManager
 	@Reference
 	protected Http http;
 
+	private void _close(
+		Supplier<ElasticsearchConnection> elasticsearchConnectionSupplier) {
+
+		try {
+			ElasticsearchConnection elasticsearchConnection =
+				elasticsearchConnectionSupplier.get();
+
+			elasticsearchConnection.close();
+		}
+		catch (Exception exception) {
+			_log.error("Unable to close connection", exception);
+		}
+	}
+
 	private void _connect(ElasticsearchConnection elasticsearchConnection) {
 		if (!elasticsearchConnection.isActive()) {
 			return;
@@ -429,6 +418,38 @@ public class ElasticsearchConnectionManager
 					" could not be established. Search will be unavailable."),
 				exception);
 		}
+	}
+
+	private Supplier<ElasticsearchConnection>
+		_createElasticsearchConnectionSupplier(
+			ElasticsearchConnection elasticsearchConnection,
+			Supplier<ElasticsearchConnection>
+				previousElasticsearchConnectionSupplier) {
+
+		FutureTask<ElasticsearchConnection> futureTask = new FutureTask<>(
+			() -> {
+				if (previousElasticsearchConnectionSupplier != null) {
+					_close(previousElasticsearchConnectionSupplier);
+				}
+
+				_connect(elasticsearchConnection);
+
+				return elasticsearchConnection;
+			});
+
+		ExecutorService executorService =
+			SystemExecutorServiceUtil.getExecutorService();
+
+		executorService.submit(futureTask);
+
+		return () -> {
+			try {
+				return futureTask.get();
+			}
+			catch (Exception exception) {
+				return ReflectionUtil.throwException(exception);
+			}
+		};
 	}
 
 	private ElasticsearchConnection _createRemoteElasticsearchConnection() {

@@ -93,38 +93,24 @@ public class SidecarManager implements ElasticsearchConfigurationObserver {
 				elasticsearchConfigurationWrapper, processExecutor,
 				_resolveHomePath(workPath), this, processFile, workPath);
 
-			ElasticsearchConnection.Builder builder =
-				new ElasticsearchConnection.Builder(
-					() -> new String[] {sidecar.getNetworkHostAddress()});
-
-			Sidecar previousSidecar = _sidecar;
-
-			builder.active(
-				true
-			).compressionEnabled(
-				elasticsearchConfigurationWrapper.compressionEnabled()
-			).connectionId(
-				ConnectionConstants.SIDECAR_CONNECTION_ID
-			).maxConnections(
-				elasticsearchConfigurationWrapper.maxConnections()
-			).maxConnectionsPerRoute(
-				elasticsearchConfigurationWrapper.maxConnectionsPerRoute()
-			).postCloseRunnable(
-				sidecar::stop
-			).preConnectRunnable(
-				() -> {
-					if (previousSidecar != null) {
-						previousSidecar.stop();
-					}
-
-					sidecar.start();
-				}
-			);
-
-			_sidecar = sidecar;
-
 			elasticsearchConnectionManager.addElasticsearchConnection(
-				builder.build());
+				new ElasticsearchConnection.Builder(
+					() -> new String[] {sidecar.getNetworkHostAddress()}
+				).active(
+					true
+				).compressionEnabled(
+					elasticsearchConfigurationWrapper.compressionEnabled()
+				).connectionId(
+					ConnectionConstants.SIDECAR_CONNECTION_ID
+				).maxConnections(
+					elasticsearchConfigurationWrapper.maxConnections()
+				).maxConnectionsPerRoute(
+					elasticsearchConfigurationWrapper.maxConnectionsPerRoute()
+				).postCloseRunnable(
+					sidecar::stop
+				).preConnectRunnable(
+					sidecar::start
+				).build());
 
 			_startupSuccessful = true;
 		}
@@ -175,7 +161,6 @@ public class SidecarManager implements ElasticsearchConfigurationObserver {
 	private static final Log _log = LogFactoryUtil.getLog(SidecarManager.class);
 
 	private BundleContext _bundleContext;
-	private Sidecar _sidecar;
 	private boolean _startupSuccessful;
 
 }
