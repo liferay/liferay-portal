@@ -470,7 +470,6 @@ describe('DataSourceList', () => {
 					'Demandbase',
 					'HubSpot',
 					'Liferay DXP',
-					'Marketo Campaign',
 					'Marketo Event Stream',
 					'Salesforce',
 				]);
