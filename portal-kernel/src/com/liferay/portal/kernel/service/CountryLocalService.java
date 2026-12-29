@@ -299,6 +299,10 @@ public interface CountryLocalService
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public Country getCountryByA3(long companyId, String a3)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public Country getCountryByExternalReferenceCode(
 			String externalReferenceCode, long companyId)
 		throws PortalException;
@@ -412,4 +416,4 @@ public interface CountryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1470156077
+// LIFERAY-SERVICE-BUILDER-HASH:894403421

@@ -370,6 +370,13 @@ public class CountryLocalServiceWrapper
 	}
 
 	@Override
+	public Country getCountryByA3(long companyId, String a3)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _countryLocalService.getCountryByA3(companyId, a3);
+	}
+
+	@Override
 	public Country getCountryByExternalReferenceCode(
 			String externalReferenceCode, long companyId)
 		throws com.liferay.portal.kernel.exception.PortalException {
@@ -576,4 +583,4 @@ public class CountryLocalServiceWrapper
 	private CountryLocalService _countryLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1758230882
+// LIFERAY-SERVICE-BUILDER-HASH:1449869304

@@ -332,6 +332,12 @@ public class CountryLocalServiceUtil {
 		return getService().getCountryByA2(companyId, a2);
 	}
 
+	public static Country getCountryByA3(long companyId, String a3)
+		throws PortalException {
+
+		return getService().getCountryByA3(companyId, a3);
+	}
+
 	public static Country getCountryByExternalReferenceCode(
 			String externalReferenceCode, long companyId)
 		throws PortalException {
@@ -491,4 +497,4 @@ public class CountryLocalServiceUtil {
 	private static volatile CountryLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-207434744
+// LIFERAY-SERVICE-BUILDER-HASH:1877955964
