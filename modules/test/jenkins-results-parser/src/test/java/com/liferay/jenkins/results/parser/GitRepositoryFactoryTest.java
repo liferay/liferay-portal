@@ -37,7 +37,7 @@ public class GitRepositoryFactoryTest extends GitRepositoryTest {
 
 		RemoteGitRepository remoteGitRepository =
 			GitRepositoryFactory.getRemoteGitRepository(
-				"github-dev.liferay.com", NAME_REPOSITORY, USERNAME_REPOSITORY);
+				"example.com", NAME_REPOSITORY, USERNAME_REPOSITORY);
 
 		if (!(remoteGitRepository instanceof DefaultRemoteGitRepository)) {
 			errorCollector.addError(

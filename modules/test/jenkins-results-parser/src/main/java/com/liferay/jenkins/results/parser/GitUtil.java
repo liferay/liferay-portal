@@ -197,42 +197,8 @@ public class GitUtil {
 				}
 			}
 
-			List<RemoteGitRef> remoteGitRefs = null;
-
-			if (remoteURL.contains(_HOSTNAME_GITHUB_CACHE_PROXY)) {
-				List<String> usedGitHubDevNodeHostnames = new ArrayList<>(3);
-
-				while ((usedGitHubDevNodeHostnames.size() < 3) &&
-					   ((remoteGitRefs == null) || remoteGitRefs.isEmpty())) {
-
-					String gitHubDevNodeHostname =
-						JenkinsResultsParserUtil.getRandomGitHubDevNodeHostname(
-							usedGitHubDevNodeHostnames);
-
-					String gitHubDevNodeRemoteURL = remoteURL.replace(
-						_HOSTNAME_GITHUB_CACHE_PROXY, gitHubDevNodeHostname);
-
-					if (gitHubDevNodeHostname.startsWith("slave-")) {
-						gitHubDevNodeRemoteURL = toSlaveGitHubDevNodeRemoteURL(
-							remoteURL, gitHubDevNodeHostname.substring(6));
-					}
-
-					try {
-						remoteGitRefs = getRemoteGitRefs(
-							remoteGitBranchName, workingDirectory,
-							gitHubDevNodeRemoteURL);
-					}
-					catch (Exception exception) {
-						exception.printStackTrace();
-					}
-
-					usedGitHubDevNodeHostnames.add(gitHubDevNodeHostname);
-				}
-			}
-			else {
-				remoteGitRefs = getRemoteGitRefs(
-					remoteGitBranchName, workingDirectory, remoteURL);
-			}
+			List<RemoteGitRef> remoteGitRefs = getRemoteGitRefs(
+				remoteGitBranchName, workingDirectory, remoteURL);
 
 			if ((remoteGitRefs == null) || remoteGitRefs.isEmpty()) {
 				if (!required) {
@@ -406,26 +372,6 @@ public class GitUtil {
 		throw new RuntimeException("Unable to run command:\n     " + command);
 	}
 
-	public static String toSlaveGitHubDevNodeRemoteURL(
-		String gitHubDevRemoteURL, String slaveGitHubDevNodeHostname) {
-
-		Matcher matcher = GitRemote.getRemoteURLMatcher(gitHubDevRemoteURL);
-
-		if ((matcher != null) && matcher.find()) {
-			String hostname = matcher.group("hostname");
-
-			if ((hostname != null) && hostname.endsWith("github-dev")) {
-				return JenkinsResultsParserUtil.combine(
-					"root@", slaveGitHubDevNodeHostname,
-					":/opt/dev/projects/github/",
-					matcher.group("gitRepositoryName"));
-			}
-		}
-
-		throw new IllegalArgumentException(
-			"Invalid github-dev remote URL " + gitHubDevRemoteURL);
-	}
-
 	public static class ExecutionResult {
 
 		public int getExitValue() {
@@ -475,68 +421,13 @@ public class GitUtil {
 		Process process = null;
 
 		int retries = 0;
-		List<String> usedGitHubDevNodeHostnames = new ArrayList<>(maxRetries);
 
 		while (retries < maxRetries) {
-			String[] modifiedCommands = Arrays.copyOf(
-				commands, commands.length);
-
-			String gitHubDevNodeHostname =
-				JenkinsResultsParserUtil.getRandomGitHubDevNodeHostname(
-					usedGitHubDevNodeHostnames);
-
-			usedGitHubDevNodeHostnames.add(gitHubDevNodeHostname);
-
-			if (gitHubDevNodeHostname.startsWith("slave-")) {
-				gitHubDevNodeHostname = gitHubDevNodeHostname.substring(6);
-
-				for (int i = 0; i < modifiedCommands.length; i++) {
-					String modifiedCommand = modifiedCommands[i];
-
-					if (!modifiedCommand.contains(
-							_HOSTNAME_GITHUB_CACHE_PROXY)) {
-
-						continue;
-					}
-
-					Matcher matcher = GitRemote.getRemoteURLMatcher(
-						modifiedCommands[i]);
-
-					if (matcher != null) {
-						while (matcher.find()) {
-							retryDelay = 0;
-
-							modifiedCommand = modifiedCommand.replaceFirst(
-								matcher.group(0),
-								toSlaveGitHubDevNodeRemoteURL(
-									matcher.group(0), gitHubDevNodeHostname));
-						}
-					}
-
-					modifiedCommands[i] = modifiedCommand;
-				}
-			}
-			else if (!gitHubDevNodeHostname.isEmpty()) {
-				for (int i = 0; i < modifiedCommands.length; i++) {
-					modifiedCommands[i] = modifiedCommands[i].replace(
-						_HOSTNAME_GITHUB_CACHE_PROXY, gitHubDevNodeHostname);
-
-					if ((retryDelay == 0) ||
-						!modifiedCommands[i].contains(
-							_HOSTNAME_GITHUB_CACHE_PROXY)) {
-
-						continue;
-					}
-
-					retryDelay = 0;
-				}
-			}
-
 			try {
 				retries++;
 
 				process = JenkinsResultsParserUtil.executeBashCommands(
-					true, workingDirectory, timeout, modifiedCommands);
+					true, workingDirectory, timeout, commands);
 			}
 			catch (IOException | TimeoutException exception) {
 				if (retries == maxRetries) {
@@ -559,8 +450,6 @@ public class GitUtil {
 					}
 
 					if (retries < maxRetries) {
-						usedGitHubDevNodeHostnames.add(gitHubDevNodeHostname);
-
 						System.out.println(
 							"Unable to execute bash commands retrying... ");
 
@@ -679,9 +568,6 @@ public class GitUtil {
 	}
 
 	private static final String _HOSTNAME_GITHUB = "github.com";
-
-	private static final String _HOSTNAME_GITHUB_CACHE_PROXY =
-		"github-dev.liferay.com";
 
 	private static final Pattern _dnsDebugPattern = Pattern.compile(
 		"Unable to resolve hostname (?<hostname>[^:]+): ");
