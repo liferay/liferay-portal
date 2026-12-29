@@ -93,7 +93,7 @@ public class PersonalMenuDisplayContextTest {
 	public void testGetNotificationsCount() throws Exception {
 		_assertNotificationsCount(0);
 
-		_sendUserNotificationEvent();
+		_sendUserNotificationEvents();
 
 		_assertNotificationsCount(1);
 
@@ -120,7 +120,7 @@ public class PersonalMenuDisplayContextTest {
 
 		Assert.assertNull(personalMenuDisplayContext.getNotificationsURL());
 
-		_sendUserNotificationEvent();
+		_sendUserNotificationEvents();
 
 		personalMenuDisplayContext = new PersonalMenuDisplayContext(
 			_mockHttpServletRequest);
@@ -169,7 +169,7 @@ public class PersonalMenuDisplayContextTest {
 			personalMenuDisplayContext.getNotificationsCount());
 	}
 
-	private void _sendUserNotificationEvent() throws Exception {
+	private void _sendUserNotificationEvents() throws Exception {
 		_userNotificationEventLocalService.sendUserNotificationEvents(
 			_user.getUserId(), RandomTestUtil.randomString(),
 			UserNotificationDeliveryConstants.TYPE_WEBSITE, false,
