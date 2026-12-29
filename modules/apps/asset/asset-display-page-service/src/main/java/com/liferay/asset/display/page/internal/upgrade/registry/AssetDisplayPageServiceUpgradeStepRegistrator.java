@@ -12,7 +12,6 @@ import com.liferay.asset.display.page.internal.upgrade.v2_2_1.AssetDisplayLayout
 import com.liferay.asset.display.page.internal.upgrade.v3_0_0.UpgradeAssetDisplayPageEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
-import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ResourceLocalService;
 import com.liferay.portal.kernel.upgrade.BaseSQLServerDatetimeUpgradeProcess;
@@ -43,8 +42,7 @@ public class AssetDisplayPageServiceUpgradeStepRegistrator
 			"2.0.0", "2.1.0",
 			new AssetDisplayLayoutUpgradeProcess(
 				_assetEntryLocalService, _layoutLocalService,
-				_layoutPageTemplateEntryLocalService,
-				_layoutPageTemplateEntryService));
+				_layoutPageTemplateEntryLocalService));
 
 		registry.register(
 			"2.1.0", "2.1.1",
@@ -99,9 +97,6 @@ public class AssetDisplayPageServiceUpgradeStepRegistrator
 	@Reference
 	private LayoutPageTemplateEntryLocalService
 		_layoutPageTemplateEntryLocalService;
-
-	@Reference
-	private LayoutPageTemplateEntryService _layoutPageTemplateEntryService;
 
 	@Reference
 	private ResourceLocalService _resourceLocalService;

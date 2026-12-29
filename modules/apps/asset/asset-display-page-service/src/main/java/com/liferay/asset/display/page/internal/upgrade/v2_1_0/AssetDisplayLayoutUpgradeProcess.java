@@ -9,7 +9,6 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalService;
-import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.jdbc.AutoBatchPreparedStatementUtil;
@@ -37,14 +36,13 @@ public class AssetDisplayLayoutUpgradeProcess extends UpgradeProcess {
 	public AssetDisplayLayoutUpgradeProcess(
 		AssetEntryLocalService assetEntryLocalService,
 		LayoutLocalService layoutLocalService,
-		LayoutPageTemplateEntryLocalService layoutPageTemplateEntryLocalService,
-		LayoutPageTemplateEntryService layoutPageTemplateEntryService) {
+		LayoutPageTemplateEntryLocalService
+			layoutPageTemplateEntryLocalService) {
 
 		_assetEntryLocalService = assetEntryLocalService;
 		_layoutLocalService = layoutLocalService;
 		_layoutPageTemplateEntryLocalService =
 			layoutPageTemplateEntryLocalService;
-		_layoutPageTemplateEntryService = layoutPageTemplateEntryService;
 	}
 
 	@Override
@@ -64,7 +62,7 @@ public class AssetDisplayLayoutUpgradeProcess extends UpgradeProcess {
 
 		if (layoutPageTemplateEntry == null) {
 			layoutPageTemplateEntry =
-				_layoutPageTemplateEntryService.
+				_layoutPageTemplateEntryLocalService.
 					fetchDefaultLayoutPageTemplateEntry(
 						groupId, assetEntry.getClassNameId(),
 						assetEntry.getClassTypeId());
@@ -172,7 +170,5 @@ public class AssetDisplayLayoutUpgradeProcess extends UpgradeProcess {
 	private final LayoutLocalService _layoutLocalService;
 	private final LayoutPageTemplateEntryLocalService
 		_layoutPageTemplateEntryLocalService;
-	private final LayoutPageTemplateEntryService
-		_layoutPageTemplateEntryService;
 
 }
