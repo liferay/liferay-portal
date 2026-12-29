@@ -392,6 +392,33 @@ public class TableMapperTest {
 	}
 
 	@Test
+	public void testClearCache() {
+		long leftPrimaryKey = 1;
+		long rightPrimaryKey = 2;
+
+		Assert.assertArrayEquals(
+			new long[0], _tableMapperImpl.getRightPrimaryKeys(leftPrimaryKey));
+		Assert.assertArrayEquals(
+			new long[0], _tableMapperImpl.getLeftPrimaryKeys(rightPrimaryKey));
+
+		_mappingStore.put(leftPrimaryKey, new long[] {rightPrimaryKey});
+
+		Assert.assertArrayEquals(
+			new long[0], _tableMapperImpl.getRightPrimaryKeys(leftPrimaryKey));
+		Assert.assertArrayEquals(
+			new long[0], _tableMapperImpl.getLeftPrimaryKeys(rightPrimaryKey));
+
+		_tableMapperImpl.clearCache();
+
+		Assert.assertArrayEquals(
+			new long[] {leftPrimaryKey},
+			_tableMapperImpl.getLeftPrimaryKeys(rightPrimaryKey));
+		Assert.assertArrayEquals(
+			new long[] {rightPrimaryKey},
+			_tableMapperImpl.getRightPrimaryKeys(leftPrimaryKey));
+	}
+
+	@Test
 	public void testConstructor() {
 		new TableMapperFactory();
 
@@ -1803,6 +1830,10 @@ public class TableMapperTest {
 		recordInvocationHandler.assertCall(
 			"addTableMappings", 0L, 2L, new long[] {1});
 
+		reverseTableMapper.clearCache();
+
+		recordInvocationHandler.assertCall("clearCache");
+
 		reverseTableMapper.containsTableMapping(1, 2);
 
 		recordInvocationHandler.assertCall("containsTableMapping", 2L, 1L);
@@ -2329,7 +2360,8 @@ public class TableMapperTest {
 
 		@Override
 		public Object invoke(Object proxy, Method method, Object[] args) {
-			_records.put(method.getName(), args);
+			_records.put(
+				method.getName(), (args == null) ? new Object[0] : args);
 
 			Class<?> returnType = method.getReturnType();
 
