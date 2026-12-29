@@ -7,7 +7,7 @@
 	<description/>
 	<groupId>com.liferay</groupId>
 	<artifactId>com.liferay.source.formatter</artifactId>
-	<version>1.0.1681</version>
+	<version>1.0.1682</version>
 	<goalPrefix>source-formatter</goalPrefix>
 	<isolatedRealm>false</isolatedRealm>
 	<inheritedByDefault>true</inheritedByDefault>
@@ -317,6 +317,12 @@
 		</dependency>
 		<dependency>
 			<groupId>org.codehaus.plexus</groupId>
+			<artifactId>plexus-utils</artifactId>
+			<type>jar</type>
+			<version>3.3.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.codehaus.plexus</groupId>
 			<artifactId>plexus-container-default</artifactId>
 			<type>jar</type>
 			<version>2.1.0</version>
@@ -338,6 +344,12 @@
 			<artifactId>plexus-component-annotations</artifactId>
 			<type>jar</type>
 			<version>2.1.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-lang3</artifactId>
+			<type>jar</type>
+			<version>3.8.1</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
@@ -416,24 +428,6 @@
 			<artifactId>ant-launcher</artifactId>
 			<type>jar</type>
 			<version>1.10.14</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.maven</groupId>
-			<artifactId>maven-artifact</artifactId>
-			<type>jar</type>
-			<version>3.3.9</version>
-		</dependency>
-		<dependency>
-			<groupId>org.codehaus.plexus</groupId>
-			<artifactId>plexus-utils</artifactId>
-			<type>jar</type>
-			<version>3.0.22</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.commons</groupId>
-			<artifactId>commons-lang3</artifactId>
-			<type>jar</type>
-			<version>3.4</version>
 		</dependency>
 		<dependency>
 			<groupId>org.dom4j</groupId>
