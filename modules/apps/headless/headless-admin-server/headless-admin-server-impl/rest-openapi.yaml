@@ -6,7 +6,7 @@ components:
             properties:
                 exportFilesPath:
                     description:
-                        Target directory for the generated files.
+                        Target directory for the generated files. It must be inside the Liferay home directory.
                     type: string
                 fileNames:
                     description:
