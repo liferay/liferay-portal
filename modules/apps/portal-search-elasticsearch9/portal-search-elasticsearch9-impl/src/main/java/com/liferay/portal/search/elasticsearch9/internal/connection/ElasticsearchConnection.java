@@ -12,8 +12,6 @@ import co.elastic.clients.transport.rest_client.RestClientTransport;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
-import java.io.IOException;
-
 import java.util.function.Supplier;
 
 /**
@@ -30,8 +28,9 @@ public class ElasticsearchConnection {
 			try {
 				_elasticsearchClient.close();
 			}
-			catch (IOException ioException) {
-				throw new RuntimeException(ioException);
+			catch (Exception exception) {
+				_log.error(
+					"Unable to close connection " + _connectionId, exception);
 			}
 
 			_elasticsearchClient = null;
