@@ -2067,6 +2067,9 @@
 				"priority": {
 					"type": "double"
 				},
+				"priority_sortable": {
+					"type": "double"
+				},
 				"projectDepotEntryGroupIds": {
 					"type": "keyword"
 				},
