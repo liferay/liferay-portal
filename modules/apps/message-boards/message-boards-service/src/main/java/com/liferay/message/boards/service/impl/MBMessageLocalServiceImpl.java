@@ -685,32 +685,14 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 	@Override
 	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
 	public MBMessage deleteMessage(MBMessage message) throws PortalException {
-
-		// Attachments
-
 		long folderId = message.getAttachmentsFolderId();
-
-		if (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-			_portletFileRepository.deletePortletFolder(folderId);
-		}
 
 		// Thread
 
 		int count = mbMessagePersistence.countByThreadId(message.getThreadId());
 
 		if (count == 1) {
-
-			// Attachments
-
-			long threadAttachmentsFolderId =
-				message.getThreadAttachmentsFolderId();
-
-			if (threadAttachmentsFolderId !=
-					DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
-
-				_portletFileRepository.deletePortletFolder(
-					threadAttachmentsFolderId);
-			}
+			folderId = message.getThreadAttachmentsFolderId();
 
 			// Subscriptions
 
@@ -890,6 +872,12 @@ public class MBMessageLocalServiceImpl extends MBMessageLocalServiceBaseImpl {
 		_workflowInstanceLinkLocalService.deleteWorkflowInstanceLinks(
 			message.getCompanyId(), message.getGroupId(),
 			message.getWorkflowClassName(), message.getMessageId());
+
+		// Attachments
+
+		if (folderId != DLFolderConstants.DEFAULT_PARENT_FOLDER_ID) {
+			_portletFileRepository.deletePortletFolder(folderId);
+		}
 
 		return message;
 	}
