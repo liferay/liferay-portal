@@ -6,6 +6,7 @@
 package com.liferay.portal.search.web.internal.seo;
 
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.PortletPreferences;
@@ -14,12 +15,15 @@ import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 
 import org.junit.After;
@@ -59,6 +63,11 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 		ReflectionTestUtil.setFieldValue(
 			_basePortletLayoutSetSEORobotsContributor, "layoutLocalService",
 			_layoutLocalService);
+
+		_portal = Mockito.mock(Portal.class);
+
+		ReflectionTestUtil.setFieldValue(
+			_basePortletLayoutSetSEORobotsContributor, "portal", _portal);
 
 		_portletPreferencesLocalService = Mockito.mock(
 			PortletPreferencesLocalService.class);
@@ -135,8 +144,14 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 			disallowURLEntries.contains("/search-page*&categoryId="));
 		Assert.assertTrue(
 			disallowURLEntries.contains("/search-page*?categoryId="));
+		Assert.assertTrue(
+			disallowURLEntries.contains(
+				"/web/search-site/search-page*&categoryId="));
+		Assert.assertTrue(
+			disallowURLEntries.contains(
+				"/web/search-site/search-page*?categoryId="));
 		Assert.assertEquals(
-			disallowURLEntries.toString(), 2, disallowURLEntries.size());
+			disallowURLEntries.toString(), 4, disallowURLEntries.size());
 	}
 
 	@Test
@@ -167,12 +182,10 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 
 		_mockSEOPortletPreferences("type", false);
 
-		Assert.assertEquals(
-			SetUtil.fromArray(
-				"/buscar*&type=", "/buscar*?type=", "/search*&type=",
-				"/search*?type="),
-			_basePortletLayoutSetSEORobotsContributor.
-				contributeDisallowURLEntries(layoutSet));
+		_assertDisallowURLEntries(
+			layoutSet, "/buscar", "/en/search", "/en/web/search-site/search",
+			"/es/buscar", "/es/web/search-site/buscar", "/search",
+			"/web/search-site/buscar", "/web/search-site/search");
 	}
 
 	@Test
@@ -205,6 +218,64 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 
 		Assert.assertTrue(
 			disallowURLEntries.toString(), disallowURLEntries.isEmpty());
+	}
+
+	@Test
+	public void testContributeDisallowURLEntriesPrivateLayout() {
+		LayoutSet layoutSet = _createLayoutSet();
+
+		_mockPortletPreferences(layoutSet, 1);
+
+		Layout layout = _mockLayout(false, "/search", 1, true, false);
+
+		Mockito.when(
+			layout.isPrivateLayout()
+		).thenReturn(
+			true
+		);
+
+		_mockSEOPortletPreferences("type", false);
+
+		_assertDisallowURLEntries(
+			layoutSet, "/group/search-site/search", "/search");
+
+		Group group = layout.getGroup();
+
+		Mockito.when(
+			group.isUser()
+		).thenReturn(
+			true
+		);
+
+		_assertDisallowURLEntries(
+			layoutSet, "/search", "/user/search-site/search");
+	}
+
+	@Test
+	public void testContributeDisallowURLEntriesPublicServletMappingDisabled() {
+		boolean layoutFriendlyURLPublicServletMappingEnabled =
+			PropsValues.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED;
+
+		try {
+			PropsValues.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED =
+				false;
+
+			LayoutSet layoutSet = _createLayoutSet();
+
+			_mockPortletPreferences(layoutSet, 1);
+
+			_mockLayout(false, "/search", 1, true, false);
+
+			_mockSEOPortletPreferences("type", false);
+
+			_assertDisallowURLEntries(
+				layoutSet, "/search", "/search-site/search",
+				"/web/search-site/search");
+		}
+		finally {
+			PropsValues.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED =
+				layoutFriendlyURLPublicServletMappingEnabled;
+		}
 	}
 
 	@Test
@@ -241,6 +312,22 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 
 		Assert.assertTrue(
 			disallowURLEntries.toString(), disallowURLEntries.isEmpty());
+	}
+
+	private void _assertDisallowURLEntries(
+		LayoutSet layoutSet, String... friendlyURLs) {
+
+		Set<String> disallowURLEntries = new HashSet<>();
+
+		for (String friendlyURL : friendlyURLs) {
+			disallowURLEntries.add(friendlyURL + "*&type=");
+			disallowURLEntries.add(friendlyURL + "*?type=");
+		}
+
+		Assert.assertEquals(
+			disallowURLEntries,
+			_basePortletLayoutSetSEORobotsContributor.
+				contributeDisallowURLEntries(layoutSet));
 	}
 
 	private LayoutSet _createLayoutSet() {
@@ -291,6 +378,20 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 			friendlyURL
 		);
 
+		Group group = Mockito.mock(Group.class);
+
+		Mockito.when(
+			group.getFriendlyURL()
+		).thenReturn(
+			"/search-site"
+		);
+
+		Mockito.when(
+			layout.getGroup()
+		).thenReturn(
+			group
+		);
+
 		Mockito.when(
 			layout.getGroupId()
 		).thenReturn(
@@ -329,6 +430,18 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 			_language.getAvailableLocales(_GROUP_ID)
 		).thenReturn(
 			SetUtil.fromArray(LocaleUtil.SPAIN, LocaleUtil.US)
+		);
+
+		Mockito.when(
+			_portal.getI18nPathLanguageId(LocaleUtil.SPAIN, "es_ES")
+		).thenReturn(
+			"es"
+		);
+
+		Mockito.when(
+			_portal.getI18nPathLanguageId(LocaleUtil.US, "en_US")
+		).thenReturn(
+			"en"
 		);
 
 		Mockito.when(
@@ -432,6 +545,7 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 		_basePortletLayoutSetSEORobotsContributor;
 	private Language _language;
 	private LayoutLocalService _layoutLocalService;
+	private Portal _portal;
 	private PortletPreferencesLocalService _portletPreferencesLocalService;
 
 }
