@@ -69,8 +69,8 @@ public class KBSuggestionListDisplayContext {
 		}
 
 		return KBCommentServiceUtil.getKBCommentsCount(
-			_groupId, KBArticleConstants.getClassName(),
-			_kbArticle.getResourcePrimKey(), status);
+			KBArticleConstants.getClassName(), _kbArticle.getResourcePrimKey(),
+			status);
 	}
 
 	public int getNewKBCommentsCount() throws PortalException {
@@ -117,20 +117,20 @@ public class KBSuggestionListDisplayContext {
 			if (status == KBCommentConstants.STATUS_ANY) {
 				searchContainer.setResultsAndTotal(
 					() -> KBCommentServiceUtil.getKBComments(
-						_groupId, KBArticleConstants.getClassName(),
+						KBArticleConstants.getClassName(),
 						_kbArticle.getResourcePrimKey(),
 						searchContainer.getStart(), searchContainer.getEnd(),
 						KBUtil.getKBCommentOrderByComparator(
 							searchContainer.getOrderByCol(),
 							searchContainer.getOrderByType())),
 					KBCommentServiceUtil.getKBCommentsCount(
-						_groupId, KBArticleConstants.getClassName(),
+						KBArticleConstants.getClassName(),
 						_kbArticle.getResourcePrimKey()));
 			}
 			else {
 				searchContainer.setResultsAndTotal(
 					() -> KBCommentServiceUtil.getKBComments(
-						_groupId, KBArticleConstants.getClassName(),
+						KBArticleConstants.getClassName(),
 						_kbArticle.getResourcePrimKey(), status,
 						searchContainer.getStart(), searchContainer.getEnd(),
 						KBUtil.getKBCommentOrderByComparator(

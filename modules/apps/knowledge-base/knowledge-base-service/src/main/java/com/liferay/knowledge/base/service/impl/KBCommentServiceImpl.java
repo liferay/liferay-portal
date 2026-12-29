@@ -118,8 +118,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end)
+			String className, long classPK, int status, int start, int end)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -134,8 +133,8 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end, OrderByComparator<KBComment> orderByComparator)
+			String className, long classPK, int status, int start, int end,
+			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -150,7 +149,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 
 	@Override
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int start, int end,
+			String className, long classPK, int start, int end,
 			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
@@ -191,7 +190,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	@Override
-	public int getKBCommentsCount(long groupId, String className, long classPK)
+	public int getKBCommentsCount(String className, long classPK)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(
@@ -204,8 +203,7 @@ public class KBCommentServiceImpl extends KBCommentServiceBaseImpl {
 	}
 
 	@Override
-	public int getKBCommentsCount(
-			long groupId, String className, long classPK, int status)
+	public int getKBCommentsCount(String className, long classPK, int status)
 		throws PortalException {
 
 		if (_containsViewSuggestionPermission(

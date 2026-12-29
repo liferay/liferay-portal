@@ -154,14 +154,13 @@ public class KBCommentServiceTest {
 			Assert.assertEquals(
 				expectedKBComments,
 				_kbCommentService.getKBComments(
-					_group1.getGroupId(), KBArticleConstants.getClassName(),
-					kbComment.getClassPK(), kbComment.getStatus(),
-					QueryUtil.ALL_POS, QueryUtil.ALL_POS));
+					KBArticleConstants.getClassName(), kbComment.getClassPK(),
+					kbComment.getStatus(), QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS));
 			Assert.assertEquals(
 				expectedKBComments.size(),
 				_kbCommentService.getKBCommentsCount(
-					_group1.getGroupId(), KBArticleConstants.getClassName(),
-					kbComment.getClassPK()));
+					KBArticleConstants.getClassName(), kbComment.getClassPK()));
 		}
 	}
 
