@@ -361,8 +361,7 @@ public class CommercePriceListServiceImpl
 
 	@Override
 	public CommercePriceList updateExternalReferenceCode(
-			CommercePriceList commercePriceList, String externalReferenceCode,
-			long companyId)
+			CommercePriceList commercePriceList, String externalReferenceCode)
 		throws PortalException {
 
 		_commercePriceListModelResourcePermission.check(

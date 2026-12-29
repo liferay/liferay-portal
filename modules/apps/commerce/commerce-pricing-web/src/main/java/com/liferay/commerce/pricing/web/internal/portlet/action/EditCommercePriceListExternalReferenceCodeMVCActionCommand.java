@@ -17,7 +17,6 @@ import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.util.ParamUtil;
-import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
@@ -82,8 +81,7 @@ public class EditCommercePriceListExternalReferenceCodeMVCActionCommand
 			actionRequest, "externalReferenceCode");
 
 		_commercePriceListService.updateExternalReferenceCode(
-			commercePriceList, externalReferenceCode,
-			_portal.getCompanyId(actionRequest));
+			commercePriceList, externalReferenceCode);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
@@ -91,8 +89,5 @@ public class EditCommercePriceListExternalReferenceCodeMVCActionCommand
 
 	@Reference
 	private CommercePriceListService _commercePriceListService;
-
-	@Reference
-	private Portal _portal;
 
 }

@@ -331,8 +331,7 @@ public class PriceListResourceImpl
 		if (catalogBaseCommercePriceListId > 0) {
 			commercePriceList =
 				_commercePriceListService.updateExternalReferenceCode(
-					commercePriceList, externalReferenceCode,
-					serviceContext.getCompanyId());
+					commercePriceList, externalReferenceCode);
 		}
 
 		// Expando
