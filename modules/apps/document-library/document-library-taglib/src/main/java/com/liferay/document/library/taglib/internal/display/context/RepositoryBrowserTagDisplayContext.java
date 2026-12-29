@@ -695,7 +695,9 @@ public class RepositoryBrowserTagDisplayContext {
 		throws PortalException {
 
 		SearchContainer<Object> searchContainer = new SearchContainer<>(
-			_liferayPortletRequest, _liferayPortletResponse.createRenderURL(),
+			_liferayPortletRequest,
+			PortletURLUtil.getCurrent(
+				_liferayPortletRequest, _liferayPortletResponse),
 			null, null);
 
 		Hits hits = _getHits(searchContainer);
