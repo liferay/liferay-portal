@@ -623,7 +623,7 @@ public class EmailNotificationType extends BaseNotificationType {
 				_serviceTrackerList) {
 
 			templateContextContributor.prepare(
-				template, _dummyHttpServletRequest);
+				template, _httpServletRequest);
 		}
 
 		ThemeDisplay themeDisplay = new ThemeDisplay();
@@ -842,7 +842,7 @@ public class EmailNotificationType extends BaseNotificationType {
 	private static final Log _log = LogFactoryUtil.getLog(
 		EmailNotificationType.class);
 
-	private static final HttpServletRequest _dummyHttpServletRequest =
+	private static final HttpServletRequest _httpServletRequest =
 		ProxyFactory.newDummyInstance(HttpServletRequest.class);
 
 	@Reference
