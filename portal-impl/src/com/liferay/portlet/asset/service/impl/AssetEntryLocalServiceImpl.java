@@ -8,6 +8,7 @@ package com.liferay.portlet.asset.service.impl;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetEntries_AssetTagsTable;
 import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.model.AssetEntryTable;
 import com.liferay.asset.kernel.model.AssetRenderer;
 import com.liferay.asset.kernel.model.AssetTag;
 import com.liferay.asset.kernel.service.AssetCategoryLocalService;
@@ -21,7 +22,9 @@ import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.lang.CentralizedThreadLocal;
 import com.liferay.petra.lang.SafeCloseable;
+import com.liferay.petra.sql.dsl.DSLFunctionFactoryUtil;
 import com.liferay.petra.sql.dsl.DSLQueryFactoryUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
@@ -30,7 +33,6 @@ import com.liferay.portal.kernel.dao.orm.Property;
 import com.liferay.portal.kernel.dao.orm.PropertyFactoryUtil;
 import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.mass.delete.MassDeleteCacheThreadLocal;
 import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.SystemEventConstants;
@@ -38,7 +40,6 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.search.Indexer;
 import com.liferay.portal.kernel.search.IndexerRegistryUtil;
-import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
@@ -46,6 +47,8 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.persistence.GroupPersistence;
 import com.liferay.portal.kernel.service.persistence.UserPersistence;
+import com.liferay.portal.kernel.service.persistence.impl.TableMapper;
+import com.liferay.portal.kernel.service.persistence.impl.TableMapperFactory;
 import com.liferay.portal.kernel.social.SocialActivityManagerUtil;
 import com.liferay.portal.kernel.systemevent.SystemEvent;
 import com.liferay.portal.kernel.transaction.Propagation;
@@ -53,7 +56,6 @@ import com.liferay.portal.kernel.transaction.Transactional;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
-import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.RenderLayoutContentThreadLocal;
@@ -67,7 +69,11 @@ import com.liferay.portlet.asset.util.DeletedAssetObjectThreadLocal;
 import com.liferay.social.kernel.model.SocialActivityConstants;
 import com.liferay.social.kernel.service.SocialActivityCounterLocalService;
 
+import java.io.Serializable;
+
+import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -156,26 +162,41 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 			actionableDynamicQuery.performActions();
 		}
 
+		_updateAssetCounts(classNameId, companyId);
+
 		Session session = assetEntryPersistence.openSession();
 
 		try {
-			String sql =
-				"delete from " + AssetEntryModelImpl.TABLE_NAME +
-					" where companyId = ? and classNameId = ?";
-
 			session.apply(
 				connection -> {
-					try (PreparedStatement preparedStatement =
-							connection.prepareStatement(sql)) {
+					int count = _executeUpdate(
+						classNameId, companyId, connection,
+						StringBundler.concat(
+							"delete from ",
+							AssetEntryModelImpl.
+								MAPPING_TABLE_ASSETENTRIES_ASSETTAGS_NAME,
+							" where entryId in (select entryId from ",
+							AssetEntryModelImpl.TABLE_NAME,
+							" where companyId = ? and classNameId = ?)"));
 
-						preparedStatement.setLong(1, companyId);
-						preparedStatement.setLong(2, classNameId);
+					if (count > 0) {
+						TableMapper<AssetEntry, AssetTag> tableMapper =
+							TableMapperFactory.getTableMapper(
+								AssetEntryModelImpl.
+									MAPPING_TABLE_ASSETENTRIES_ASSETTAGS_NAME,
+								"companyId", "entryId", "tagId",
+								assetEntryPersistence, assetTagPersistence);
 
-						int results = preparedStatement.executeUpdate();
+						tableMapper.clearCache();
+					}
 
-						if (results > 0) {
-							assetEntryPersistence.clearCache();
-						}
+					count = _executeUpdate(
+						classNameId, companyId, connection,
+						"delete from " + AssetEntryModelImpl.TABLE_NAME +
+							" where companyId = ? and classNameId = ?");
+
+					if (count > 0) {
+						assetEntryPersistence.clearCache();
 					}
 				});
 		}
@@ -794,25 +815,10 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 			AssetEntry entry, Function<AssetEntry, AssetEntry> removefunction)
 		throws PortalException {
 
-		// Tags
+		if (removefunction == null) {
 
-		Map<Long, List<Object[]>> partitionAssetEntryAssetTagIds =
-			MassDeleteCacheThreadLocal.getMassDeleteCache(
-				AssetEntryLocalServiceImpl.class.getName() + ".deleteEntry",
-				() -> MapUtil.toPartitionMap(
-					dslQuery(
-						DSLQueryFactoryUtil.select(
-							AssetEntries_AssetTagsTable.INSTANCE.entryId,
-							AssetEntries_AssetTagsTable.INSTANCE.tagId
-						).from(
-							AssetEntries_AssetTagsTable.INSTANCE
-						).where(
-							AssetEntries_AssetTagsTable.INSTANCE.companyId.eq(
-								CompanyThreadLocal.getCompanyId())
-						)),
-					ids -> (Long)ids[0]));
+			// Tags
 
-		if (partitionAssetEntryAssetTagIds == null) {
 			List<AssetTag> tags = assetEntryPersistence.getAssetTags(
 				entry.getEntryId());
 
@@ -830,23 +836,7 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 			entry = assetEntryPersistence.remove(entry);
 		}
 		else {
-			List<Object[]> assertEntryAssetTagIds =
-				partitionAssetEntryAssetTagIds.remove(entry.getEntryId());
-
-			if (assertEntryAssetTagIds != null) {
-				for (Object[] assetEntryAssetTag : assertEntryAssetTagIds) {
-					assetTagPersistence.remove((Long)assetEntryAssetTag[1]);
-				}
-			}
-
-			// Entry
-
-			if (removefunction == null) {
-				assetEntryPersistence.remove(entry);
-			}
-			else {
-				assetEntryPersistence.removeByFunction(entry, removefunction);
-			}
+			assetEntryPersistence.removeByFunction(entry, removefunction);
 		}
 
 		// View count
@@ -866,6 +856,20 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 		}
 
 		return entry;
+	}
+
+	private int _executeUpdate(
+			long classNameId, long companyId, Connection connection, String sql)
+		throws SQLException {
+
+		try (PreparedStatement preparedStatement = connection.prepareStatement(
+				sql)) {
+
+			preparedStatement.setLong(1, companyId);
+			preparedStatement.setLong(2, classNameId);
+
+			return preparedStatement.executeUpdate();
+		}
 	}
 
 	private List<AssetEntryValidator> _getAssetEntryValidators(
@@ -920,6 +924,52 @@ public class AssetEntryLocalServiceImpl extends AssetEntryLocalServiceBaseImpl {
 		}
 
 		return false;
+	}
+
+	private void _updateAssetCounts(long classNameId, long companyId) {
+		List<Object[]> results = dslQuery(
+			DSLQueryFactoryUtil.select(
+				AssetEntries_AssetTagsTable.INSTANCE.tagId,
+				DSLFunctionFactoryUtil.count(
+					AssetEntryTable.INSTANCE.entryId
+				).as(
+					"entriesCount"
+				)
+			).from(
+				AssetEntries_AssetTagsTable.INSTANCE
+			).innerJoinON(
+				AssetEntryTable.INSTANCE,
+				AssetEntryTable.INSTANCE.entryId.eq(
+					AssetEntries_AssetTagsTable.INSTANCE.entryId)
+			).where(
+				AssetEntryTable.INSTANCE.companyId.eq(
+					companyId
+				).and(
+					AssetEntryTable.INSTANCE.classNameId.eq(classNameId)
+				).and(
+					AssetEntryTable.INSTANCE.visible.eq(true)
+				)
+			).groupBy(
+				AssetEntries_AssetTagsTable.INSTANCE.tagId
+			));
+
+		Map<Serializable, Long> counts = new HashMap<>();
+
+		for (Object[] result : results) {
+			counts.put((Long)result[0], (Long)result[1]);
+		}
+
+		Map<Serializable, AssetTag> assetTags =
+			assetTagPersistence.fetchByPrimaryKeys(counts.keySet());
+
+		for (AssetTag assetTag : assetTags.values()) {
+			long count = counts.get(assetTag.getTagId());
+
+			assetTag.setAssetCount(
+				(int)Math.max(0, assetTag.getAssetCount() - count));
+
+			_assetTagLocalService.updateAssetTag(assetTag);
+		}
 	}
 
 	private static final CentralizedThreadLocal
