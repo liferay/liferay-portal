@@ -192,16 +192,6 @@ public interface CommerceAddressLocalService extends BaseLocalService {
 			long commerceChannelId, String keywords)
 		throws PortalException;
 
-	/**
-	 * @deprecated As of Mueller (7.2.x), commerceAddress is scoped to Company. Don't need to pass groupId
-	 */
-	@Deprecated
-	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
-			long companyId, long groupId, String className, long classPK,
-			String keywords, int start, int end, Sort sort)
-		throws PortalException;
-
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public BaseModelSearchResult<CommerceAddress> searchCommerceAddresses(
 			long companyId, String className, long classPK, String keywords,
@@ -218,4 +208,4 @@ public interface CommerceAddressLocalService extends BaseLocalService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1206609511
+// LIFERAY-SERVICE-BUILDER-HASH:-1346766277

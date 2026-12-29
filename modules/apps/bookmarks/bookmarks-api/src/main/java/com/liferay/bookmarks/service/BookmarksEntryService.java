@@ -134,9 +134,9 @@ public interface BookmarksEntryService extends BaseService {
 	public void unsubscribeEntry(long entryId) throws PortalException;
 
 	public BookmarksEntry updateEntry(
-			long entryId, long groupId, long folderId, String name, String url,
+			long entryId, long folderId, String name, String url,
 			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1271245148
+// LIFERAY-SERVICE-BUILDER-HASH:544064905

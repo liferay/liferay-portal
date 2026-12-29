@@ -57,12 +57,10 @@ public class RoleServiceUtil {
 	}
 
 	public static Role copyRole(
-			long userId, String name, long sourceRoleId,
-			ServiceContext serviceContext)
+			String name, long sourceRoleId, ServiceContext serviceContext)
 		throws PortalException {
 
-		return getService().copyRole(
-			userId, name, sourceRoleId, serviceContext);
+		return getService().copyRole(name, sourceRoleId, serviceContext);
 	}
 
 	/**
@@ -361,4 +359,4 @@ public class RoleServiceUtil {
 	private static volatile RoleService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1509603337
+// LIFERAY-SERVICE-BUILDER-HASH:-370318369

@@ -482,14 +482,13 @@ public class BookmarksEntryLocalServiceUtil {
 	}
 
 	public static BookmarksEntry updateEntry(
-			long userId, long entryId, long groupId, long folderId, String name,
-			String url, String description,
+			long userId, long entryId, long folderId, String name, String url,
+			String description,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().updateEntry(
-			userId, entryId, groupId, folderId, name, url, description,
-			serviceContext);
+			userId, entryId, folderId, name, url, description, serviceContext);
 	}
 
 	public static BookmarksEntry updateStatus(
@@ -509,4 +508,4 @@ public class BookmarksEntryLocalServiceUtil {
 			BookmarksEntryLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1316727282
+// LIFERAY-SERVICE-BUILDER-HASH:814494668

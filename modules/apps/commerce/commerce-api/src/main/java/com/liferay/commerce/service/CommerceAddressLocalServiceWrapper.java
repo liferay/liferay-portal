@@ -312,22 +312,6 @@ public class CommerceAddressLocalServiceWrapper
 			companyId, className, classPK, commerceChannelId, keywords);
 	}
 
-	/**
-	 * @deprecated As of Mueller (7.2.x), commerceAddress is scoped to Company. Don't need to pass groupId
-	 */
-	@Deprecated
-	@Override
-	public com.liferay.portal.kernel.search.BaseModelSearchResult
-		<com.liferay.commerce.model.CommerceAddress> searchCommerceAddresses(
-				long companyId, long groupId, String className, long classPK,
-				String keywords, int start, int end,
-				com.liferay.portal.kernel.search.Sort sort)
-			throws com.liferay.portal.kernel.exception.PortalException {
-
-		return _commerceAddressLocalService.searchCommerceAddresses(
-			companyId, groupId, className, classPK, keywords, start, end, sort);
-	}
-
 	@Override
 	public com.liferay.portal.kernel.search.BaseModelSearchResult
 		<com.liferay.commerce.model.CommerceAddress> searchCommerceAddresses(
@@ -369,4 +353,4 @@ public class CommerceAddressLocalServiceWrapper
 	private CommerceAddressLocalService _commerceAddressLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1907278027
+// LIFERAY-SERVICE-BUILDER-HASH:-1035683274

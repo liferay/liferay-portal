@@ -2343,15 +2343,14 @@ public class JournalArticleLocalServiceWrapper
 	 * content article.
 	 *
 	 * @param userId the primary key of the user to be subscribed
-	 * @param groupId the primary key of the folder's group
 	 * @param articleId the primary key of the article to unsubscribe from
 	 * @throws PortalException if a portal exception occurred
 	 */
 	@Override
-	public void unsubscribe(long userId, long groupId, long articleId)
+	public void unsubscribe(long userId, long articleId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
-		_journalArticleLocalService.unsubscribe(userId, groupId, articleId);
+		_journalArticleLocalService.unsubscribe(userId, articleId);
 	}
 
 	/**
@@ -2832,4 +2831,4 @@ public class JournalArticleLocalServiceWrapper
 	private JournalArticleLocalService _journalArticleLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-367101865
+// LIFERAY-SERVICE-BUILDER-HASH:-2063606664

@@ -241,8 +241,8 @@ public class LayoutSetBranchServiceHttp {
 
 	public static com.liferay.portal.kernel.model.LayoutSetBranch
 			updateLayoutSetBranch(
-				HttpPrincipal httpPrincipal, long groupId,
-				long layoutSetBranchId, String name, String description,
+				HttpPrincipal httpPrincipal, long layoutSetBranchId,
+				String name, String description,
 				com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -252,7 +252,7 @@ public class LayoutSetBranchServiceHttp {
 				_updateLayoutSetBranchParameterTypes5);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, layoutSetBranchId, name, description,
+				methodKey, layoutSetBranchId, name, description,
 				serviceContext);
 
 			Object returnObj = null;
@@ -305,9 +305,9 @@ public class LayoutSetBranchServiceHttp {
 		};
 	private static final Class<?>[] _updateLayoutSetBranchParameterTypes5 =
 		new Class[] {
-			long.class, long.class, String.class, String.class,
+			long.class, String.class, String.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1378538256
+// LIFERAY-SERVICE-BUILDER-HASH:1418640477

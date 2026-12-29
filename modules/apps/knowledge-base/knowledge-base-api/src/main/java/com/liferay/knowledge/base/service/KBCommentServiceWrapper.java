@@ -79,35 +79,33 @@ public class KBCommentServiceWrapper
 
 	@Override
 	public java.util.List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end)
+			String className, long classPK, int status, int start, int end)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _kbCommentService.getKBComments(
-			groupId, className, classPK, status, start, end);
+			className, classPK, status, start, end);
 	}
 
 	@Override
 	public java.util.List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end,
+			String className, long classPK, int status, int start, int end,
 			com.liferay.portal.kernel.util.OrderByComparator<KBComment>
 				orderByComparator)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _kbCommentService.getKBComments(
-			groupId, className, classPK, status, start, end, orderByComparator);
+			className, classPK, status, start, end, orderByComparator);
 	}
 
 	@Override
 	public java.util.List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int start, int end,
+			String className, long classPK, int start, int end,
 			com.liferay.portal.kernel.util.OrderByComparator<KBComment>
 				orderByComparator)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _kbCommentService.getKBComments(
-			groupId, className, classPK, start, end, orderByComparator);
+			className, classPK, start, end, orderByComparator);
 	}
 
 	@Override
@@ -125,20 +123,17 @@ public class KBCommentServiceWrapper
 	}
 
 	@Override
-	public int getKBCommentsCount(long groupId, String className, long classPK)
+	public int getKBCommentsCount(String className, long classPK)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
-		return _kbCommentService.getKBCommentsCount(
-			groupId, className, classPK);
+		return _kbCommentService.getKBCommentsCount(className, classPK);
 	}
 
 	@Override
-	public int getKBCommentsCount(
-			long groupId, String className, long classPK, int status)
+	public int getKBCommentsCount(String className, long classPK, int status)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
-		return _kbCommentService.getKBCommentsCount(
-			groupId, className, classPK, status);
+		return _kbCommentService.getKBCommentsCount(className, classPK, status);
 	}
 
 	/**
@@ -194,4 +189,4 @@ public class KBCommentServiceWrapper
 	private KBCommentService _kbCommentService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1738801932
+// LIFERAY-SERVICE-BUILDER-HASH:858587222

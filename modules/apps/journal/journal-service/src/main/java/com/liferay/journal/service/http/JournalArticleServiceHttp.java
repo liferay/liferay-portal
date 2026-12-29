@@ -2335,8 +2335,7 @@ public class JournalArticleServiceHttp {
 	}
 
 	public static com.liferay.journal.model.JournalArticle moveArticleFromTrash(
-			HttpPrincipal httpPrincipal, long groupId, long resourcePrimKey,
-			long newFolderId,
+			HttpPrincipal httpPrincipal, long resourcePrimKey, long newFolderId,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -2346,8 +2345,7 @@ public class JournalArticleServiceHttp {
 				_moveArticleFromTrashParameterTypes58);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, resourcePrimKey, newFolderId,
-				serviceContext);
+				methodKey, resourcePrimKey, newFolderId, serviceContext);
 
 			Object returnObj = null;
 
@@ -2722,8 +2720,7 @@ public class JournalArticleServiceHttp {
 		}
 	}
 
-	public static void unsubscribe(
-			HttpPrincipal httpPrincipal, long groupId, long articleId)
+	public static void unsubscribe(HttpPrincipal httpPrincipal, long articleId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -2732,7 +2729,7 @@ public class JournalArticleServiceHttp {
 				_unsubscribeParameterTypes68);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, articleId);
+				methodKey, articleId);
 
 			try {
 				TunnelUtil.invoke(httpPrincipal, methodHandler);
@@ -3341,7 +3338,7 @@ public class JournalArticleServiceHttp {
 	};
 	private static final Class<?>[] _moveArticleFromTrashParameterTypes58 =
 		new Class[] {
-			long.class, long.class, long.class,
+			long.class, long.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _moveArticleFromTrashParameterTypes59 =
@@ -3367,7 +3364,7 @@ public class JournalArticleServiceHttp {
 	private static final Class<?>[] _subscribeStructureParameterTypes67 =
 		new Class[] {long.class, long.class, long.class};
 	private static final Class<?>[] _unsubscribeParameterTypes68 = new Class[] {
-		long.class, long.class
+		long.class
 	};
 	private static final Class<?>[] _unsubscribeStructureParameterTypes69 =
 		new Class[] {long.class, long.class, long.class};
@@ -3418,4 +3415,4 @@ public class JournalArticleServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1322385238
+// LIFERAY-SERVICE-BUILDER-HASH:-909559650

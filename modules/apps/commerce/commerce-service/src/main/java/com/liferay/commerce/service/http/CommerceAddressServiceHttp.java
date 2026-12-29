@@ -1083,51 +1083,6 @@ public class CommerceAddressServiceHttp {
 
 	public static com.liferay.portal.kernel.search.BaseModelSearchResult
 		<com.liferay.commerce.model.CommerceAddress> searchCommerceAddresses(
-				HttpPrincipal httpPrincipal, long companyId, long groupId,
-				String className, long classPK, String keywords, int start,
-				int end, com.liferay.portal.kernel.search.Sort sort)
-			throws com.liferay.portal.kernel.exception.PortalException {
-
-		try {
-			MethodKey methodKey = new MethodKey(
-				CommerceAddressServiceUtil.class, "searchCommerceAddresses",
-				_searchCommerceAddressesParameterTypes24);
-
-			MethodHandler methodHandler = new MethodHandler(
-				methodKey, companyId, groupId, className, classPK, keywords,
-				start, end, sort);
-
-			Object returnObj = null;
-
-			try {
-				returnObj = TunnelUtil.invoke(httpPrincipal, methodHandler);
-			}
-			catch (Exception exception) {
-				if (exception instanceof
-						com.liferay.portal.kernel.exception.PortalException) {
-
-					throw (com.liferay.portal.kernel.exception.PortalException)
-						exception;
-				}
-
-				throw new com.liferay.portal.kernel.exception.SystemException(
-					exception);
-			}
-
-			return (com.liferay.portal.kernel.search.BaseModelSearchResult
-				<com.liferay.commerce.model.CommerceAddress>)returnObj;
-		}
-		catch (com.liferay.portal.kernel.exception.SystemException
-					systemException) {
-
-			_log.error(systemException, systemException);
-
-			throw systemException;
-		}
-	}
-
-	public static com.liferay.portal.kernel.search.BaseModelSearchResult
-		<com.liferay.commerce.model.CommerceAddress> searchCommerceAddresses(
 				HttpPrincipal httpPrincipal, long companyId, String className,
 				long classPK, String keywords, int start, int end,
 				com.liferay.portal.kernel.search.Sort sort)
@@ -1136,7 +1091,7 @@ public class CommerceAddressServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class, "searchCommerceAddresses",
-				_searchCommerceAddressesParameterTypes25);
+				_searchCommerceAddressesParameterTypes24);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, companyId, className, classPK, keywords, start, end,
@@ -1184,7 +1139,7 @@ public class CommerceAddressServiceHttp {
 		try {
 			MethodKey methodKey = new MethodKey(
 				CommerceAddressServiceUtil.class, "updateCommerceAddress",
-				_updateCommerceAddressParameterTypes26);
+				_updateCommerceAddressParameterTypes25);
 
 			MethodHandler methodHandler = new MethodHandler(
 				methodKey, externalReferenceCode, commerceAddressId, countryId,
@@ -1315,15 +1270,10 @@ public class CommerceAddressServiceHttp {
 		};
 	private static final Class<?>[] _searchCommerceAddressesParameterTypes24 =
 		new Class[] {
-			long.class, long.class, String.class, long.class, String.class,
-			int.class, int.class, com.liferay.portal.kernel.search.Sort.class
-		};
-	private static final Class<?>[] _searchCommerceAddressesParameterTypes25 =
-		new Class[] {
 			long.class, String.class, long.class, String.class, int.class,
 			int.class, com.liferay.portal.kernel.search.Sort.class
 		};
-	private static final Class<?>[] _updateCommerceAddressParameterTypes26 =
+	private static final Class<?>[] _updateCommerceAddressParameterTypes25 =
 		new Class[] {
 			String.class, long.class, long.class, long.class, String.class,
 			String.class, String.class, String.class, String.class,
@@ -1332,4 +1282,4 @@ public class CommerceAddressServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1532586184
+// LIFERAY-SERVICE-BUILDER-HASH:-1256446143

@@ -54,12 +54,10 @@ public class RoleServiceWrapper
 
 	@Override
 	public Role copyRole(
-			long userId, String name, long sourceRoleId,
-			ServiceContext serviceContext)
+			String name, long sourceRoleId, ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
-		return _roleService.copyRole(
-			userId, name, sourceRoleId, serviceContext);
+		return _roleService.copyRole(name, sourceRoleId, serviceContext);
 	}
 
 	/**
@@ -397,4 +395,4 @@ public class RoleServiceWrapper
 	private RoleService _roleService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-218149330
+// LIFERAY-SERVICE-BUILDER-HASH:-949868790

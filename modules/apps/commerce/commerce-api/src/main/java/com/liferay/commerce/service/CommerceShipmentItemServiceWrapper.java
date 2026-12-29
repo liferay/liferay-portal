@@ -174,25 +174,23 @@ public class CommerceShipmentItemServiceWrapper
 	@Override
 	public com.liferay.commerce.model.CommerceShipmentItem
 			updateCommerceShipmentItem(
-				long commerceShipmentId, long commerceShipmentItemId,
-				long commerceInventoryWarehouseId,
+				long commerceShipmentItemId, long commerceInventoryWarehouseId,
 				java.math.BigDecimal quantity, boolean validateInventory)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _commerceShipmentItemService.updateCommerceShipmentItem(
-			commerceShipmentId, commerceShipmentItemId,
-			commerceInventoryWarehouseId, quantity, validateInventory);
+			commerceShipmentItemId, commerceInventoryWarehouseId, quantity,
+			validateInventory);
 	}
 
 	@Override
 	public com.liferay.commerce.model.CommerceShipmentItem
 			updateExternalReferenceCode(
-				long commerceShipmentId, long commerceShipmentItemId,
-				String externalReferenceCode)
+				long commerceShipmentItemId, String externalReferenceCode)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _commerceShipmentItemService.updateExternalReferenceCode(
-			commerceShipmentId, commerceShipmentItemId, externalReferenceCode);
+			commerceShipmentItemId, externalReferenceCode);
 	}
 
 	@Override
@@ -210,4 +208,4 @@ public class CommerceShipmentItemServiceWrapper
 	private CommerceShipmentItemService _commerceShipmentItemService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1809119223
+// LIFERAY-SERVICE-BUILDER-HASH:-97468051

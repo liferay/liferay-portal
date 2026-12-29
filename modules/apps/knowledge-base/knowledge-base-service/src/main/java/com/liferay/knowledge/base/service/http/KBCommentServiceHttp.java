@@ -298,8 +298,8 @@ public class KBCommentServiceHttp {
 
 	public static java.util.List<com.liferay.knowledge.base.model.KBComment>
 			getKBComments(
-				HttpPrincipal httpPrincipal, long groupId, String className,
-				long classPK, int status, int start, int end)
+				HttpPrincipal httpPrincipal, String className, long classPK,
+				int status, int start, int end)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -308,7 +308,7 @@ public class KBCommentServiceHttp {
 				_getKBCommentsParameterTypes6);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, className, classPK, status, start, end);
+				methodKey, className, classPK, status, start, end);
 
 			Object returnObj = null;
 
@@ -341,8 +341,8 @@ public class KBCommentServiceHttp {
 
 	public static java.util.List<com.liferay.knowledge.base.model.KBComment>
 			getKBComments(
-				HttpPrincipal httpPrincipal, long groupId, String className,
-				long classPK, int status, int start, int end,
+				HttpPrincipal httpPrincipal, String className, long classPK,
+				int status, int start, int end,
 				com.liferay.portal.kernel.util.OrderByComparator
 					<com.liferay.knowledge.base.model.KBComment>
 						orderByComparator)
@@ -354,7 +354,7 @@ public class KBCommentServiceHttp {
 				_getKBCommentsParameterTypes7);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, className, classPK, status, start, end,
+				methodKey, className, classPK, status, start, end,
 				orderByComparator);
 
 			Object returnObj = null;
@@ -388,8 +388,8 @@ public class KBCommentServiceHttp {
 
 	public static java.util.List<com.liferay.knowledge.base.model.KBComment>
 			getKBComments(
-				HttpPrincipal httpPrincipal, long groupId, String className,
-				long classPK, int start, int end,
+				HttpPrincipal httpPrincipal, String className, long classPK,
+				int start, int end,
 				com.liferay.portal.kernel.util.OrderByComparator
 					<com.liferay.knowledge.base.model.KBComment>
 						orderByComparator)
@@ -401,8 +401,7 @@ public class KBCommentServiceHttp {
 				_getKBCommentsParameterTypes8);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, className, classPK, start, end,
-				orderByComparator);
+				methodKey, className, classPK, start, end, orderByComparator);
 
 			Object returnObj = null;
 
@@ -513,8 +512,7 @@ public class KBCommentServiceHttp {
 	}
 
 	public static int getKBCommentsCount(
-			HttpPrincipal httpPrincipal, long groupId, String className,
-			long classPK)
+			HttpPrincipal httpPrincipal, String className, long classPK)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -523,7 +521,7 @@ public class KBCommentServiceHttp {
 				_getKBCommentsCountParameterTypes11);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, className, classPK);
+				methodKey, className, classPK);
 
 			Object returnObj = null;
 
@@ -554,8 +552,8 @@ public class KBCommentServiceHttp {
 	}
 
 	public static int getKBCommentsCount(
-			HttpPrincipal httpPrincipal, long groupId, String className,
-			long classPK, int status)
+			HttpPrincipal httpPrincipal, String className, long classPK,
+			int status)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -564,7 +562,7 @@ public class KBCommentServiceHttp {
 				_getKBCommentsCountParameterTypes12);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, groupId, className, classPK, status);
+				methodKey, className, classPK, status);
 
 			Object returnObj = null;
 
@@ -740,18 +738,15 @@ public class KBCommentServiceHttp {
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[] _getKBCommentsParameterTypes6 =
-		new Class[] {
-			long.class, String.class, long.class, int.class, int.class,
-			int.class
-		};
+		new Class[] {String.class, long.class, int.class, int.class, int.class};
 	private static final Class<?>[] _getKBCommentsParameterTypes7 =
 		new Class[] {
-			long.class, String.class, long.class, int.class, int.class,
-			int.class, com.liferay.portal.kernel.util.OrderByComparator.class
+			String.class, long.class, int.class, int.class, int.class,
+			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[] _getKBCommentsParameterTypes8 =
 		new Class[] {
-			long.class, String.class, long.class, int.class, int.class,
+			String.class, long.class, int.class, int.class,
 			com.liferay.portal.kernel.util.OrderByComparator.class
 		};
 	private static final Class<?>[] _getKBCommentsCountParameterTypes9 =
@@ -759,9 +754,9 @@ public class KBCommentServiceHttp {
 	private static final Class<?>[] _getKBCommentsCountParameterTypes10 =
 		new Class[] {long.class, int.class};
 	private static final Class<?>[] _getKBCommentsCountParameterTypes11 =
-		new Class[] {long.class, String.class, long.class};
+		new Class[] {String.class, long.class};
 	private static final Class<?>[] _getKBCommentsCountParameterTypes12 =
-		new Class[] {long.class, String.class, long.class, int.class};
+		new Class[] {String.class, long.class, int.class};
 	private static final Class<?>[] _updateKBCommentParameterTypes13 =
 		new Class[] {
 			long.class, String.class, int.class,
@@ -779,4 +774,4 @@ public class KBCommentServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:195511144
+// LIFERAY-SERVICE-BUILDER-HASH:-1128904013

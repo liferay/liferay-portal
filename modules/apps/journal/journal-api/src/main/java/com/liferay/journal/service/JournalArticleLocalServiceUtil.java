@@ -2173,14 +2173,13 @@ public class JournalArticleLocalServiceUtil {
 	 * content article.
 	 *
 	 * @param userId the primary key of the user to be subscribed
-	 * @param groupId the primary key of the folder's group
 	 * @param articleId the primary key of the article to unsubscribe from
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public static void unsubscribe(long userId, long groupId, long articleId)
+	public static void unsubscribe(long userId, long articleId)
 		throws PortalException {
 
-		getService().unsubscribe(userId, groupId, articleId);
+		getService().unsubscribe(userId, articleId);
 	}
 
 	/**
@@ -2620,4 +2619,4 @@ public class JournalArticleLocalServiceUtil {
 			JournalArticleLocalService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1435783627
+// LIFERAY-SERVICE-BUILDER-HASH:-1281757334

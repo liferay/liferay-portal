@@ -151,23 +151,21 @@ public class CommerceShipmentItemServiceUtil {
 	}
 
 	public static CommerceShipmentItem updateCommerceShipmentItem(
-			long commerceShipmentId, long commerceShipmentItemId,
-			long commerceInventoryWarehouseId, java.math.BigDecimal quantity,
-			boolean validateInventory)
+			long commerceShipmentItemId, long commerceInventoryWarehouseId,
+			java.math.BigDecimal quantity, boolean validateInventory)
 		throws PortalException {
 
 		return getService().updateCommerceShipmentItem(
-			commerceShipmentId, commerceShipmentItemId,
-			commerceInventoryWarehouseId, quantity, validateInventory);
+			commerceShipmentItemId, commerceInventoryWarehouseId, quantity,
+			validateInventory);
 	}
 
 	public static CommerceShipmentItem updateExternalReferenceCode(
-			long commerceShipmentId, long commerceShipmentItemId,
-			String externalReferenceCode)
+			long commerceShipmentItemId, String externalReferenceCode)
 		throws PortalException {
 
 		return getService().updateExternalReferenceCode(
-			commerceShipmentId, commerceShipmentItemId, externalReferenceCode);
+			commerceShipmentItemId, externalReferenceCode);
 	}
 
 	public static CommerceShipmentItemService getService() {
@@ -180,4 +178,4 @@ public class CommerceShipmentItemServiceUtil {
 			CommerceShipmentItemService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1417626033
+// LIFERAY-SERVICE-BUILDER-HASH:-1709046975

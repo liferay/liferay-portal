@@ -1441,7 +1441,6 @@ public class JournalArticleServiceWrapper
 	/**
 	 * Moves the web content article from the Recycle Bin to the folder.
 	 *
-	 * @param groupId the primary key of the web content article's group
 	 * @param resourcePrimKey the primary key of the resource instance
 	 * @param newFolderId the primary key of the web content article's new
 	 folder
@@ -1459,12 +1458,12 @@ public class JournalArticleServiceWrapper
 	 */
 	@Override
 	public JournalArticle moveArticleFromTrash(
-			long groupId, long resourcePrimKey, long newFolderId,
+			long resourcePrimKey, long newFolderId,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _journalArticleService.moveArticleFromTrash(
-			groupId, resourcePrimKey, newFolderId, serviceContext);
+			resourcePrimKey, newFolderId, serviceContext);
 	}
 
 	/**
@@ -1611,10 +1610,10 @@ public class JournalArticleServiceWrapper
 	}
 
 	@Override
-	public void unsubscribe(long groupId, long articleId)
+	public void unsubscribe(long articleId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
-		_journalArticleService.unsubscribe(groupId, articleId);
+		_journalArticleService.unsubscribe(articleId);
 	}
 
 	/**
@@ -1941,4 +1940,4 @@ public class JournalArticleServiceWrapper
 	private JournalArticleService _journalArticleService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1607457853
+// LIFERAY-SERVICE-BUILDER-HASH:337823839

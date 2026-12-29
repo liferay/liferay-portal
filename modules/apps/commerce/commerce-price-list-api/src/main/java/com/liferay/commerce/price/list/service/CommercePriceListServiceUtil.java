@@ -207,12 +207,11 @@ public class CommercePriceListServiceUtil {
 	}
 
 	public static CommercePriceList updateExternalReferenceCode(
-			CommercePriceList commercePriceList, String externalReferenceCode,
-			long companyId)
+			CommercePriceList commercePriceList, String externalReferenceCode)
 		throws PortalException {
 
 		return getService().updateExternalReferenceCode(
-			commercePriceList, externalReferenceCode, companyId);
+			commercePriceList, externalReferenceCode);
 	}
 
 	public static CommercePriceListService getService() {
@@ -224,4 +223,4 @@ public class CommercePriceListServiceUtil {
 			CommercePriceListServiceUtil.class, CommercePriceListService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:256635143
+// LIFERAY-SERVICE-BUILDER-HASH:1599359501

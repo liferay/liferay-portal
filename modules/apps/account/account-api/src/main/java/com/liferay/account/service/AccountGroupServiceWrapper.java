@@ -27,13 +27,12 @@ public class AccountGroupServiceWrapper
 
 	@Override
 	public com.liferay.account.model.AccountGroup addAccountGroup(
-			String externalReferenceCode, long userId, String description,
-			String name,
+			String externalReferenceCode, String description, String name,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _accountGroupService.addAccountGroup(
-			externalReferenceCode, userId, description, name, serviceContext);
+			externalReferenceCode, description, name, serviceContext);
 	}
 
 	@Override
@@ -170,4 +169,4 @@ public class AccountGroupServiceWrapper
 	private AccountGroupService _accountGroupService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2103767622
+// LIFERAY-SERVICE-BUILDER-HASH:1370604282

@@ -919,8 +919,8 @@ public class BookmarksEntryServiceHttp {
 	}
 
 	public static com.liferay.bookmarks.model.BookmarksEntry updateEntry(
-			HttpPrincipal httpPrincipal, long entryId, long groupId,
-			long folderId, String name, String url, String description,
+			HttpPrincipal httpPrincipal, long entryId, long folderId,
+			String name, String url, String description,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -930,7 +930,7 @@ public class BookmarksEntryServiceHttp {
 				_updateEntryParameterTypes23);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, entryId, groupId, folderId, name, url, description,
+				methodKey, entryId, folderId, name, url, description,
 				serviceContext);
 
 			Object returnObj = null;
@@ -1022,9 +1022,9 @@ public class BookmarksEntryServiceHttp {
 	private static final Class<?>[] _unsubscribeEntryParameterTypes22 =
 		new Class[] {long.class};
 	private static final Class<?>[] _updateEntryParameterTypes23 = new Class[] {
-		long.class, long.class, long.class, String.class, String.class,
-		String.class, com.liferay.portal.kernel.service.ServiceContext.class
+		long.class, long.class, String.class, String.class, String.class,
+		com.liferay.portal.kernel.service.ServiceContext.class
 	};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:139367689
+// LIFERAY-SERVICE-BUILDER-HASH:-405055230

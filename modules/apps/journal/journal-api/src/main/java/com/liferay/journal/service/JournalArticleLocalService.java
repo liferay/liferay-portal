@@ -1819,12 +1819,10 @@ public interface JournalArticleLocalService
 	 * content article.
 	 *
 	 * @param userId the primary key of the user to be subscribed
-	 * @param groupId the primary key of the folder's group
 	 * @param articleId the primary key of the article to unsubscribe from
 	 * @throws PortalException if a portal exception occurred
 	 */
-	public void unsubscribe(long userId, long groupId, long articleId)
-		throws PortalException;
+	public void unsubscribe(long userId, long articleId) throws PortalException;
 
 	/**
 	 * Unsubscribes the user from changes in elements that belong to the web
@@ -2201,4 +2199,4 @@ public interface JournalArticleLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1438295772
+// LIFERAY-SERVICE-BUILDER-HASH:-544784708

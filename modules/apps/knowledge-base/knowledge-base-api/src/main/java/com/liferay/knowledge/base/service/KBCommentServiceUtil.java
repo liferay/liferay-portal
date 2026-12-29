@@ -75,30 +75,29 @@ public class KBCommentServiceUtil {
 	}
 
 	public static List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end)
+			String className, long classPK, int status, int start, int end)
 		throws PortalException {
 
 		return getService().getKBComments(
-			groupId, className, classPK, status, start, end);
+			className, classPK, status, start, end);
 	}
 
 	public static List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end, OrderByComparator<KBComment> orderByComparator)
-		throws PortalException {
-
-		return getService().getKBComments(
-			groupId, className, classPK, status, start, end, orderByComparator);
-	}
-
-	public static List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int start, int end,
+			String className, long classPK, int status, int start, int end,
 			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException {
 
 		return getService().getKBComments(
-			groupId, className, classPK, start, end, orderByComparator);
+			className, classPK, status, start, end, orderByComparator);
+	}
+
+	public static List<KBComment> getKBComments(
+			String className, long classPK, int start, int end,
+			OrderByComparator<KBComment> orderByComparator)
+		throws PortalException {
+
+		return getService().getKBComments(
+			className, classPK, start, end, orderByComparator);
 	}
 
 	public static int getKBCommentsCount(long groupId) throws PortalException {
@@ -111,19 +110,17 @@ public class KBCommentServiceUtil {
 		return getService().getKBCommentsCount(groupId, status);
 	}
 
-	public static int getKBCommentsCount(
-			long groupId, String className, long classPK)
+	public static int getKBCommentsCount(String className, long classPK)
 		throws PortalException {
 
-		return getService().getKBCommentsCount(groupId, className, classPK);
+		return getService().getKBCommentsCount(className, classPK);
 	}
 
 	public static int getKBCommentsCount(
-			long groupId, String className, long classPK, int status)
+			String className, long classPK, int status)
 		throws PortalException {
 
-		return getService().getKBCommentsCount(
-			groupId, className, classPK, status);
+		return getService().getKBCommentsCount(className, classPK, status);
 	}
 
 	/**
@@ -169,4 +166,4 @@ public class KBCommentServiceUtil {
 		new Snapshot<>(KBCommentServiceUtil.class, KBCommentService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-715213347
+// LIFERAY-SERVICE-BUILDER-HASH:-581630811

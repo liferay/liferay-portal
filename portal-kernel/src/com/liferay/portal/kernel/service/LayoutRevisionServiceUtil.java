@@ -30,7 +30,7 @@ public class LayoutRevisionServiceUtil {
 	 * Never modify this class directly. Add custom service methods to <code>com.liferay.portal.service.impl.LayoutRevisionServiceImpl</code> and rerun ServiceBuilder to regenerate this class.
 	 */
 	public static LayoutRevision addLayoutRevision(
-			long userId, long layoutSetBranchId, long layoutBranchId,
+			long layoutSetBranchId, long layoutBranchId,
 			long parentLayoutRevisionId, boolean head, long plid,
 			long portletPreferencesPlid, boolean privateLayout, String name,
 			String title, String description, String keywords, String robots,
@@ -40,8 +40,8 @@ public class LayoutRevisionServiceUtil {
 		throws PortalException {
 
 		return getService().addLayoutRevision(
-			userId, layoutSetBranchId, layoutBranchId, parentLayoutRevisionId,
-			head, plid, portletPreferencesPlid, privateLayout, name, title,
+			layoutSetBranchId, layoutBranchId, parentLayoutRevisionId, head,
+			plid, portletPreferencesPlid, privateLayout, name, title,
 			description, keywords, robots, typeSettings, iconImage, iconImageId,
 			themeId, colorSchemeId, css, serviceContext);
 	}
@@ -66,4 +66,4 @@ public class LayoutRevisionServiceUtil {
 	private static volatile LayoutRevisionService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-397216161
+// LIFERAY-SERVICE-BUILDER-HASH:-1682600595

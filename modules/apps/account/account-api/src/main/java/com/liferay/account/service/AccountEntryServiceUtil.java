@@ -44,31 +44,30 @@ public class AccountEntryServiceUtil {
 	}
 
 	public static AccountEntry addAccountEntry(
-			String externalReferenceCode, long userId,
-			long parentAccountEntryId, String name, String description,
-			String[] domains, String email, byte[] logoBytes,
-			String taxIdNumber, String type, int status,
+			String externalReferenceCode, long parentAccountEntryId,
+			String name, String description, String[] domains, String email,
+			byte[] logoBytes, String taxIdNumber, String type, int status,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().addAccountEntry(
-			externalReferenceCode, userId, parentAccountEntryId, name,
-			description, domains, email, logoBytes, taxIdNumber, type, status,
+			externalReferenceCode, parentAccountEntryId, name, description,
+			domains, email, logoBytes, taxIdNumber, type, status,
 			serviceContext);
 	}
 
 	public static AccountEntry addOrUpdateAccountEntry(
-			String externalReferenceCode, long userId,
-			long parentAccountEntryId, String name, String description,
-			String[] domains, String emailAddress, byte[] logoBytes,
-			String taxIdNumber, String type, int status,
+			String externalReferenceCode, long parentAccountEntryId,
+			String name, String description, String[] domains,
+			String emailAddress, byte[] logoBytes, String taxIdNumber,
+			String type, int status,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().addOrUpdateAccountEntry(
-			externalReferenceCode, userId, parentAccountEntryId, name,
-			description, domains, emailAddress, logoBytes, taxIdNumber, type,
-			status, serviceContext);
+			externalReferenceCode, parentAccountEntryId, name, description,
+			domains, emailAddress, logoBytes, taxIdNumber, type, status,
+			serviceContext);
 	}
 
 	public static void deactivateAccountEntries(long[] accountEntryIds)
@@ -227,4 +226,4 @@ public class AccountEntryServiceUtil {
 			AccountEntryServiceUtil.class, AccountEntryService.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1492291587
+// LIFERAY-SERVICE-BUILDER-HASH:-809614661

@@ -73,9 +73,9 @@ public interface LayoutSetBranchService extends BaseService {
 		throws PortalException;
 
 	public LayoutSetBranch updateLayoutSetBranch(
-			long groupId, long layoutSetBranchId, String name,
-			String description, ServiceContext serviceContext)
+			long layoutSetBranchId, String name, String description,
+			ServiceContext serviceContext)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1754162115
+// LIFERAY-SERVICE-BUILDER-HASH:1712184100

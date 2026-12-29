@@ -73,19 +73,18 @@ public interface KBCommentService extends BaseService {
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end)
+			String className, long classPK, int status, int start, int end)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int status, int start,
-			int end, OrderByComparator<KBComment> orderByComparator)
+			String className, long classPK, int status, int start, int end,
+			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<KBComment> getKBComments(
-			long groupId, String className, long classPK, int start, int end,
+			String className, long classPK, int start, int end,
 			OrderByComparator<KBComment> orderByComparator)
 		throws PortalException;
 
@@ -97,12 +96,11 @@ public interface KBCommentService extends BaseService {
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getKBCommentsCount(long groupId, String className, long classPK)
+	public int getKBCommentsCount(String className, long classPK)
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
-	public int getKBCommentsCount(
-			long groupId, String className, long classPK, int status)
+	public int getKBCommentsCount(String className, long classPK, int status)
 		throws PortalException;
 
 	/**
@@ -126,4 +124,4 @@ public interface KBCommentService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:696159945
+// LIFERAY-SERVICE-BUILDER-HASH:1739652822

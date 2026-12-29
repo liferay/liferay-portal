@@ -399,8 +399,8 @@ public interface BookmarksEntryLocalService
 
 	@Indexable(type = IndexableType.REINDEX)
 	public BookmarksEntry updateEntry(
-			long userId, long entryId, long groupId, long folderId, String name,
-			String url, String description, ServiceContext serviceContext)
+			long userId, long entryId, long folderId, String name, String url,
+			String description, ServiceContext serviceContext)
 		throws PortalException;
 
 	public BookmarksEntry updateStatus(
@@ -423,4 +423,4 @@ public interface BookmarksEntryLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-155844260
+// LIFERAY-SERVICE-BUILDER-HASH:1963131501

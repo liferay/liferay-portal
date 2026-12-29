@@ -123,8 +123,7 @@ public class RoleServiceHttp {
 	}
 
 	public static com.liferay.portal.kernel.model.Role copyRole(
-			HttpPrincipal httpPrincipal, long userId, String name,
-			long sourceRoleId,
+			HttpPrincipal httpPrincipal, String name, long sourceRoleId,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -133,7 +132,7 @@ public class RoleServiceHttp {
 				RoleServiceUtil.class, "copyRole", _copyRoleParameterTypes2);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, userId, name, sourceRoleId, serviceContext);
+				methodKey, name, sourceRoleId, serviceContext);
 
 			Object returnObj = null;
 
@@ -1157,7 +1156,7 @@ public class RoleServiceHttp {
 		long.class, long[].class
 	};
 	private static final Class<?>[] _copyRoleParameterTypes2 = new Class[] {
-		long.class, String.class, long.class,
+		String.class, long.class,
 		com.liferay.portal.kernel.service.ServiceContext.class
 	};
 	private static final Class<?>[] _deleteRoleParameterTypes3 = new Class[] {
@@ -1244,4 +1243,4 @@ public class RoleServiceHttp {
 	};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:866506827
+// LIFERAY-SERVICE-BUILDER-HASH:-1280805018

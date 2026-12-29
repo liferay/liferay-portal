@@ -1185,7 +1185,6 @@ public interface JournalArticleService extends BaseService {
 	/**
 	 * Moves the web content article from the Recycle Bin to the folder.
 	 *
-	 * @param groupId the primary key of the web content article's group
 	 * @param resourcePrimKey the primary key of the resource instance
 	 * @param newFolderId the primary key of the web content article's new
 	 folder
@@ -1202,7 +1201,7 @@ public interface JournalArticleService extends BaseService {
 	 * @throws PortalException if a portal exception occurred
 	 */
 	public JournalArticle moveArticleFromTrash(
-			long groupId, long resourcePrimKey, long newFolderId,
+			long resourcePrimKey, long newFolderId,
 			ServiceContext serviceContext)
 		throws PortalException;
 
@@ -1308,8 +1307,7 @@ public interface JournalArticleService extends BaseService {
 			long groupId, long userId, long ddmStructureId)
 		throws PortalException;
 
-	public void unsubscribe(long groupId, long articleId)
-		throws PortalException;
+	public void unsubscribe(long articleId) throws PortalException;
 
 	/**
 	 * Unsubscribes the user from changes in elements that belong to the web
@@ -1563,4 +1561,4 @@ public interface JournalArticleService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1845924699
+// LIFERAY-SERVICE-BUILDER-HASH:-752471141

@@ -81,12 +81,12 @@ public class LayoutSetBranchServiceUtil {
 	}
 
 	public static LayoutSetBranch updateLayoutSetBranch(
-			long groupId, long layoutSetBranchId, String name,
-			String description, ServiceContext serviceContext)
+			long layoutSetBranchId, String name, String description,
+			ServiceContext serviceContext)
 		throws PortalException {
 
 		return getService().updateLayoutSetBranch(
-			groupId, layoutSetBranchId, name, description, serviceContext);
+			layoutSetBranchId, name, description, serviceContext);
 	}
 
 	public static LayoutSetBranchService getService() {
@@ -100,4 +100,4 @@ public class LayoutSetBranchServiceUtil {
 	private static volatile LayoutSetBranchService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-136894551
+// LIFERAY-SERVICE-BUILDER-HASH:1505540177

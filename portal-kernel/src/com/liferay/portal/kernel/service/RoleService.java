@@ -66,8 +66,7 @@ public interface RoleService extends BaseService {
 		throws PortalException;
 
 	public Role copyRole(
-			long userId, String name, long sourceRoleId,
-			ServiceContext serviceContext)
+			String name, long sourceRoleId, ServiceContext serviceContext)
 		throws PortalException;
 
 	/**
@@ -286,4 +285,4 @@ public interface RoleService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:423939638
+// LIFERAY-SERVICE-BUILDER-HASH:-59272813

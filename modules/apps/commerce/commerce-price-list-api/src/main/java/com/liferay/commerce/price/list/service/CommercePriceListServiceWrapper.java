@@ -226,12 +226,11 @@ public class CommercePriceListServiceWrapper
 
 	@Override
 	public CommercePriceList updateExternalReferenceCode(
-			CommercePriceList commercePriceList, String externalReferenceCode,
-			long companyId)
+			CommercePriceList commercePriceList, String externalReferenceCode)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _commercePriceListService.updateExternalReferenceCode(
-			commercePriceList, externalReferenceCode, companyId);
+			commercePriceList, externalReferenceCode);
 	}
 
 	@Override
@@ -249,4 +248,4 @@ public class CommercePriceListServiceWrapper
 	private CommercePriceListService _commercePriceListService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-931477301
+// LIFERAY-SERVICE-BUILDER-HASH:322887197

@@ -29,7 +29,7 @@ public class LayoutRevisionServiceWrapper
 
 	@Override
 	public com.liferay.portal.kernel.model.LayoutRevision addLayoutRevision(
-			long userId, long layoutSetBranchId, long layoutBranchId,
+			long layoutSetBranchId, long layoutBranchId,
 			long parentLayoutRevisionId, boolean head, long plid,
 			long portletPreferencesPlid, boolean privateLayout,
 			java.lang.String name, java.lang.String title,
@@ -41,8 +41,8 @@ public class LayoutRevisionServiceWrapper
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _layoutRevisionService.addLayoutRevision(
-			userId, layoutSetBranchId, layoutBranchId, parentLayoutRevisionId,
-			head, plid, portletPreferencesPlid, privateLayout, name, title,
+			layoutSetBranchId, layoutBranchId, parentLayoutRevisionId, head,
+			plid, portletPreferencesPlid, privateLayout, name, title,
 			description, keywords, robots, typeSettings, iconImage, iconImageId,
 			themeId, colorSchemeId, css, serviceContext);
 	}
@@ -70,4 +70,4 @@ public class LayoutRevisionServiceWrapper
 	private LayoutRevisionService _layoutRevisionService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1664871768
+// LIFERAY-SERVICE-BUILDER-HASH:-56260224

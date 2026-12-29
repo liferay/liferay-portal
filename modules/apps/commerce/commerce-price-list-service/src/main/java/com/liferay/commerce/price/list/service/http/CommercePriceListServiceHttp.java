@@ -778,7 +778,7 @@ public class CommercePriceListServiceHttp {
 				HttpPrincipal httpPrincipal,
 				com.liferay.commerce.price.list.model.CommercePriceList
 					commercePriceList,
-				String externalReferenceCode, long companyId)
+				String externalReferenceCode)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -788,7 +788,7 @@ public class CommercePriceListServiceHttp {
 				_updateExternalReferenceCodeParameterTypes16);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, commercePriceList, externalReferenceCode, companyId);
+				methodKey, commercePriceList, externalReferenceCode);
 
 			Object returnObj = null;
 
@@ -893,8 +893,8 @@ public class CommercePriceListServiceHttp {
 	private static final Class<?>[]
 		_updateExternalReferenceCodeParameterTypes16 = new Class[] {
 			com.liferay.commerce.price.list.model.CommercePriceList.class,
-			String.class, long.class
+			String.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1262963027
+// LIFERAY-SERVICE-BUILDER-HASH:-1353959500

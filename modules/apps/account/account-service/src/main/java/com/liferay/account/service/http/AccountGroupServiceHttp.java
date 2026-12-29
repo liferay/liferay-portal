@@ -43,7 +43,7 @@ public class AccountGroupServiceHttp {
 
 	public static com.liferay.account.model.AccountGroup addAccountGroup(
 			HttpPrincipal httpPrincipal, String externalReferenceCode,
-			long userId, String description, String name,
+			String description, String name,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -53,7 +53,7 @@ public class AccountGroupServiceHttp {
 				_addAccountGroupParameterTypes0);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, externalReferenceCode, userId, description, name,
+				methodKey, externalReferenceCode, description, name,
 				serviceContext);
 
 			Object returnObj = null;
@@ -585,7 +585,7 @@ public class AccountGroupServiceHttp {
 
 	private static final Class<?>[] _addAccountGroupParameterTypes0 =
 		new Class[] {
-			String.class, long.class, String.class, String.class,
+			String.class, String.class, String.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _deleteAccountGroupParameterTypes1 =
@@ -630,4 +630,4 @@ public class AccountGroupServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1315194101
+// LIFERAY-SERVICE-BUILDER-HASH:-1870241912

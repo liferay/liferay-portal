@@ -87,13 +87,13 @@ public class LayoutSetBranchServiceWrapper
 	@Override
 	public com.liferay.portal.kernel.model.LayoutSetBranch
 			updateLayoutSetBranch(
-				long groupId, long layoutSetBranchId, java.lang.String name,
+				long layoutSetBranchId, java.lang.String name,
 				java.lang.String description,
 				com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _layoutSetBranchService.updateLayoutSetBranch(
-			groupId, layoutSetBranchId, name, description, serviceContext);
+			layoutSetBranchId, name, description, serviceContext);
 	}
 
 	@Override
@@ -111,4 +111,4 @@ public class LayoutSetBranchServiceWrapper
 	private LayoutSetBranchService _layoutSetBranchService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:246094601
+// LIFERAY-SERVICE-BUILDER-HASH:1688264909

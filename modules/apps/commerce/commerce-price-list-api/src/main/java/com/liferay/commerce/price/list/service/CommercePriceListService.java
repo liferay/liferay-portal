@@ -154,9 +154,8 @@ public interface CommercePriceListService extends BaseService {
 		throws PortalException;
 
 	public CommercePriceList updateExternalReferenceCode(
-			CommercePriceList commercePriceList, String externalReferenceCode,
-			long companyId)
+			CommercePriceList commercePriceList, String externalReferenceCode)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-832888781
+// LIFERAY-SERVICE-BUILDER-HASH:893494592

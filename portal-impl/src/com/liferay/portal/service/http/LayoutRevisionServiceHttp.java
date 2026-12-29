@@ -45,11 +45,10 @@ public class LayoutRevisionServiceHttp {
 
 	public static com.liferay.portal.kernel.model.LayoutRevision
 			addLayoutRevision(
-				HttpPrincipal httpPrincipal, long userId,
-				long layoutSetBranchId, long layoutBranchId,
-				long parentLayoutRevisionId, boolean head, long plid,
-				long portletPreferencesPlid, boolean privateLayout, String name,
-				String title, String description, String keywords,
+				HttpPrincipal httpPrincipal, long layoutSetBranchId,
+				long layoutBranchId, long parentLayoutRevisionId, boolean head,
+				long plid, long portletPreferencesPlid, boolean privateLayout,
+				String name, String title, String description, String keywords,
 				String robots, String typeSettings, boolean iconImage,
 				long iconImageId, String themeId, String colorSchemeId,
 				String css,
@@ -62,7 +61,7 @@ public class LayoutRevisionServiceHttp {
 				_addLayoutRevisionParameterTypes0);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, userId, layoutSetBranchId, layoutBranchId,
+				methodKey, layoutSetBranchId, layoutBranchId,
 				parentLayoutRevisionId, head, plid, portletPreferencesPlid,
 				privateLayout, name, title, description, keywords, robots,
 				typeSettings, iconImage, iconImageId, themeId, colorSchemeId,
@@ -101,12 +100,12 @@ public class LayoutRevisionServiceHttp {
 
 	private static final Class<?>[] _addLayoutRevisionParameterTypes0 =
 		new Class[] {
-			long.class, long.class, long.class, long.class, boolean.class,
-			long.class, long.class, boolean.class, String.class, String.class,
-			String.class, String.class, String.class, String.class,
-			boolean.class, long.class, String.class, String.class, String.class,
+			long.class, long.class, long.class, boolean.class, long.class,
+			long.class, boolean.class, String.class, String.class, String.class,
+			String.class, String.class, String.class, boolean.class, long.class,
+			String.class, String.class, String.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:83445233
+// LIFERAY-SERVICE-BUILDER-HASH:-1735328134

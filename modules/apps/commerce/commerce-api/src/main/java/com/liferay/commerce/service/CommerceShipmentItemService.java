@@ -119,15 +119,13 @@ public interface CommerceShipmentItemService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 	public CommerceShipmentItem updateCommerceShipmentItem(
-			long commerceShipmentId, long commerceShipmentItemId,
-			long commerceInventoryWarehouseId, BigDecimal quantity,
-			boolean validateInventory)
+			long commerceShipmentItemId, long commerceInventoryWarehouseId,
+			BigDecimal quantity, boolean validateInventory)
 		throws PortalException;
 
 	public CommerceShipmentItem updateExternalReferenceCode(
-			long commerceShipmentId, long commerceShipmentItemId,
-			String externalReferenceCode)
+			long commerceShipmentItemId, String externalReferenceCode)
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:943312753
+// LIFERAY-SERVICE-BUILDER-HASH:-30579177

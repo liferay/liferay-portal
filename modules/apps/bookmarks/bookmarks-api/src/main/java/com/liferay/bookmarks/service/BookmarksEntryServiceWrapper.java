@@ -216,13 +216,13 @@ public class BookmarksEntryServiceWrapper
 
 	@Override
 	public BookmarksEntry updateEntry(
-			long entryId, long groupId, long folderId, String name, String url,
+			long entryId, long folderId, String name, String url,
 			String description,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _bookmarksEntryService.updateEntry(
-			entryId, groupId, folderId, name, url, description, serviceContext);
+			entryId, folderId, name, url, description, serviceContext);
 	}
 
 	@Override
@@ -238,4 +238,4 @@ public class BookmarksEntryServiceWrapper
 	private BookmarksEntryService _bookmarksEntryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1921581443
+// LIFERAY-SERVICE-BUILDER-HASH:1424126219

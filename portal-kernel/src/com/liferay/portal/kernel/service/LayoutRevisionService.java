@@ -41,7 +41,7 @@ public interface LayoutRevisionService extends BaseService {
 	 * Never modify this interface directly. Add custom service methods to <code>com.liferay.portal.service.impl.LayoutRevisionServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the layout revision remote service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link LayoutRevisionServiceUtil} if injection and service tracking are not available.
 	 */
 	public LayoutRevision addLayoutRevision(
-			long userId, long layoutSetBranchId, long layoutBranchId,
+			long layoutSetBranchId, long layoutBranchId,
 			long parentLayoutRevisionId, boolean head, long plid,
 			long portletPreferencesPlid, boolean privateLayout, String name,
 			String title, String description, String keywords, String robots,
@@ -58,4 +58,4 @@ public interface LayoutRevisionService extends BaseService {
 	public String getOSGiServiceIdentifier();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-390838112
+// LIFERAY-SERVICE-BUILDER-HASH:1797561699

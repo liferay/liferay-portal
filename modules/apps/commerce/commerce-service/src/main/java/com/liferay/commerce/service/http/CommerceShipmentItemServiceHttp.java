@@ -562,8 +562,8 @@ public class CommerceShipmentItemServiceHttp {
 
 	public static com.liferay.commerce.model.CommerceShipmentItem
 			updateCommerceShipmentItem(
-				HttpPrincipal httpPrincipal, long commerceShipmentId,
-				long commerceShipmentItemId, long commerceInventoryWarehouseId,
+				HttpPrincipal httpPrincipal, long commerceShipmentItemId,
+				long commerceInventoryWarehouseId,
 				java.math.BigDecimal quantity, boolean validateInventory)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -574,8 +574,8 @@ public class CommerceShipmentItemServiceHttp {
 				_updateCommerceShipmentItemParameterTypes12);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, commerceShipmentId, commerceShipmentItemId,
-				commerceInventoryWarehouseId, quantity, validateInventory);
+				methodKey, commerceShipmentItemId, commerceInventoryWarehouseId,
+				quantity, validateInventory);
 
 			Object returnObj = null;
 
@@ -607,8 +607,8 @@ public class CommerceShipmentItemServiceHttp {
 
 	public static com.liferay.commerce.model.CommerceShipmentItem
 			updateExternalReferenceCode(
-				HttpPrincipal httpPrincipal, long commerceShipmentId,
-				long commerceShipmentItemId, String externalReferenceCode)
+				HttpPrincipal httpPrincipal, long commerceShipmentItemId,
+				String externalReferenceCode)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -618,8 +618,7 @@ public class CommerceShipmentItemServiceHttp {
 				_updateExternalReferenceCodeParameterTypes13);
 
 			MethodHandler methodHandler = new MethodHandler(
-				methodKey, commerceShipmentId, commerceShipmentItemId,
-				externalReferenceCode);
+				methodKey, commerceShipmentItemId, externalReferenceCode);
 
 			Object returnObj = null;
 
@@ -698,13 +697,12 @@ public class CommerceShipmentItemServiceHttp {
 		};
 	private static final Class<?>[]
 		_updateCommerceShipmentItemParameterTypes12 = new Class[] {
-			long.class, long.class, long.class, java.math.BigDecimal.class,
-			boolean.class
+			long.class, long.class, java.math.BigDecimal.class, boolean.class
 		};
 	private static final Class<?>[]
 		_updateExternalReferenceCodeParameterTypes13 = new Class[] {
-			long.class, long.class, String.class
+			long.class, String.class
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:564960835
+// LIFERAY-SERVICE-BUILDER-HASH:-1020080125
