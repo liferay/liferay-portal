@@ -33,9 +33,7 @@ public class CommercePriceListAccountGroupTableFDSView
 			_fdsTableSchemaBuilderFactory.create();
 
 		return fdsTableSchemaBuilder.add(
-			"accountGroup.name", "name",
-			fdsTableSchemaField -> fdsTableSchemaField.setContentRenderer(
-				"actionLink")
+			"accountGroup.name", "name"
 		).build();
 	}
 
