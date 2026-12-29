@@ -1110,10 +1110,14 @@ public class JenkinsMaster implements JenkinsNode<JenkinsMaster> {
 		JenkinsResultsParserUtil.executeJenkinsScript(
 			getName(),
 			JenkinsResultsParserUtil.combine(
-				"hudson.model.User user = hudson.model.User.getById('",
-				jenkinsUserID, "', false)\n", "if (user == null) {\n",
-				"throw new RuntimeException('Unable to find user ",
-				jenkinsUserID, "')\n", "}\n", "user.load()"));
+				"String userId = ",
+				JenkinsResultsParserUtil.getGroovyStringExpression(
+					jenkinsUserID),
+				"\n",
+				"hudson.model.User user = hudson.model.User.getById(userId, ",
+				"false)\n", "if (user == null) {\n",
+				"throw new RuntimeException('Unable to find user ' + userId)\n",
+				"}\n", "user.load()"));
 
 		System.out.println(
 			JenkinsResultsParserUtil.combine(

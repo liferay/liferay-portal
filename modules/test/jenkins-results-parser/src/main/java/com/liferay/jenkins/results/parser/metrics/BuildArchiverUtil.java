@@ -41,11 +41,15 @@ public class BuildArchiverUtil {
 
 			groovyScript = groovyScript.replaceFirst(
 				"new Date\\(\\)",
-				"Date.parse(\"yyyyMMdd hh:mm:ss\", \"" + endDateString +
-					" 00:00:00\")");
+				JenkinsResultsParserUtil.combine(
+					"Date.parse(\"yyyyMMdd hh:mm:ss\", ",
+					JenkinsResultsParserUtil.getGroovyStringExpression(
+						endDateString + " 00:00:00"),
+					")"));
 			groovyScript = groovyScript.replaceFirst(
-				"startDate\\.format\\(\"yyyyMMdd\"\\) \\+ \"",
-				"\"" + startDateString);
+				"startDate\\.format\\(\"yyyyMMdd\"\\)",
+				JenkinsResultsParserUtil.getGroovyStringExpression(
+					startDateString));
 
 			System.out.println(groovyScript);
 

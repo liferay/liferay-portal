@@ -835,7 +835,8 @@ public class JenkinsResultsParserUtil {
 				"Unable to load groovy script", ioException);
 		}
 
-		script = script.replace("${jenkinsJobName}", jenkinsJobName);
+		script = script.replace(
+			"${jenkinsJobName}", getGroovyStringExpression(jenkinsJobName));
 		script = script.replace(
 			"${jenkinsQueueId}", String.valueOf(jenkinsQueueId));
 
@@ -2041,6 +2042,13 @@ public class JenkinsResultsParserUtil {
 		}
 
 		return globs.toArray(new String[0]);
+	}
+
+	public static String getGroovyStringExpression(String string) {
+		return combine(
+			"new String('",
+			Base64.encodeBase64String(string.getBytes(StandardCharsets.UTF_8)),
+			"'.decodeBase64(), 'UTF-8')");
 	}
 
 	public static String getHeadersString(URLConnection urlConnection) {
@@ -4555,9 +4563,9 @@ public class JenkinsResultsParserUtil {
 
 		StringBuilder sb = new StringBuilder();
 
-		sb.append("def job = Jenkins.instance.getItemByFullName(\"");
-		sb.append(jobName);
-		sb.append("\"); ");
+		sb.append("def job = Jenkins.instance.getItemByFullName(");
+		sb.append(getGroovyStringExpression(jobName));
+		sb.append("); ");
 
 		sb.append("def build = job.getBuildByNumber(");
 		sb.append(buildNumber);
@@ -5808,17 +5816,15 @@ public class JenkinsResultsParserUtil {
 		String buildDescription, int buildNumber, String jobName,
 		final String masterHostname) {
 
-		buildDescription = buildDescription.replaceAll("\"", "\\\\\"");
-		buildDescription = buildDescription.replaceAll("\'", "\\\\\'");
-
 		jobName = jobName.replace("%28", "(");
 		jobName = jobName.replace("%29", ")");
 
 		final String jenkinsScript = combine(
-			"def job = Jenkins.instance.getItemByFullName(\"", jobName,
-			"\"); def build = job.getBuildByNumber(",
-			String.valueOf(buildNumber), "); build.description = \"",
-			buildDescription, "\";");
+			"def job = Jenkins.instance.getItemByFullName(",
+			getGroovyStringExpression(jobName),
+			"); def build = job.getBuildByNumber(", String.valueOf(buildNumber),
+			"); build.description = ",
+			getGroovyStringExpression(buildDescription), ";");
 
 		Retryable<Object> retryable = new Retryable<Object>(true, 3, 3, true) {
 
@@ -5874,8 +5880,17 @@ public class JenkinsResultsParserUtil {
 		int buildNumber, String buildResult, String jobName,
 		String masterHostname) {
 
+		List<String> buildResults = Arrays.asList(
+			"ABORTED", "FAILURE", "NOT_BUILT", "SUCCESS", "UNSTABLE");
+
+		if (!buildResults.contains(buildResult)) {
+			throw new IllegalArgumentException(
+				"Invalid build result " + buildResult);
+		}
+
 		String jenkinsScript = combine(
-			"def job = Jenkins.instance.getItemByFullName(\"", jobName, "\"); ",
+			"def job = Jenkins.instance.getItemByFullName(",
+			getGroovyStringExpression(jobName), "); ",
 			"def build = job.getBuildByNumber(", String.valueOf(buildNumber),
 			"); build.@result = hudson.model.Result.", buildResult, ";");
 

@@ -2,7 +2,7 @@ import hudson.slaves.OfflineCause;
 import hudson.slaves.OfflineCause.ByCLI;
 import hudson.slaves.SlaveComputer;
 
-String slaves = "${slaves}";
+String slaves = ${slaves};
 
 for (String slave : slaves.split(",")) {
 	Hudson hudson = Hudson.instance;
@@ -16,7 +16,7 @@ for (String slave : slaves.split(",")) {
 
 		boolean offlineStatus = ${offline.status};
 
-		OfflineCause offlineCause = new OfflineCause.ByCLI("${offline.reason}");
+		OfflineCause offlineCause = new OfflineCause.ByCLI(${offline.reason});
 
 		if (offlineStatus) {
 			println("Setting " + slaveComputer.getName() + " to offline");

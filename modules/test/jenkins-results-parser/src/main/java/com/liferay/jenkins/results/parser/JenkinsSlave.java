@@ -297,10 +297,13 @@ public class JenkinsSlave implements JenkinsNode<JenkinsSlave> {
 				clazz.getResourceAsStream(
 					"dependencies/set-slave-status.groovy"));
 
-			script = script.replace("${slaves}", _name);
+			script = script.replace(
+				"${slaves}",
+				JenkinsResultsParserUtil.getGroovyStringExpression(_name));
 			script = script.replace(
 				"${offline.reason}",
-				offlineReason.replaceAll("\n", "<br />\\\\n"));
+				JenkinsResultsParserUtil.getGroovyStringExpression(
+					offlineReason.replaceAll("\n", "<br />\n")));
 			script = script.replace(
 				"${offline.status}", String.valueOf(offlineStatus));
 
