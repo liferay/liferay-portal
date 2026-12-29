@@ -6,10 +6,16 @@
 package com.liferay.portal.search.opensearch2.internal.connection;
 
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchTestRule;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapperImpl;
+import com.liferay.portal.test.log.LogCapture;
+import com.liferay.portal.test.log.LogEntry;
+import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
+
+import java.util.List;
 
 import org.hamcrest.CoreMatchers;
 
@@ -154,6 +160,8 @@ public class OpenSearchConnectionManagerTest {
 		Mockito.verify(
 			openSearchConnection
 		).connect();
+
+		_testAddConnectionWithFailedConnect();
 	}
 
 	@Test
@@ -390,6 +398,21 @@ public class OpenSearchConnectionManagerTest {
 		return openSearchConnectionManagerImpl;
 	}
 
+	private OpenSearchConnection _mockOpenSearchConnection(
+		String connectionId) {
+
+		OpenSearchConnection openSearchConnection = Mockito.mock(
+			OpenSearchConnection.class);
+
+		Mockito.when(
+			openSearchConnection.getConnectionId()
+		).thenReturn(
+			connectionId
+		);
+
+		return openSearchConnection;
+	}
+
 	private void _resetAndSetUpMocks() {
 		Mockito.reset(
 			_defaultOpenSearchConnection, _openSearchConfigurationWrapper,
@@ -467,6 +490,62 @@ public class OpenSearchConnectionManagerTest {
 		).thenReturn(
 			false
 		);
+	}
+
+	private void _testAddConnectionWithFailedConnect() {
+		String connectionId = RandomTestUtil.randomString();
+
+		OpenSearchConnection openSearchConnection = _mockOpenSearchConnection(
+			connectionId);
+
+		Mockito.when(
+			openSearchConnection.isActive()
+		).thenReturn(
+			true
+		);
+
+		RuntimeException runtimeException = new RuntimeException();
+
+		Mockito.doThrow(
+			runtimeException
+		).when(
+			openSearchConnection
+		).connect();
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				OpenSearchConnectionsHolderImpl.class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_openSearchConnectionManagerImpl.addOpenSearchConnection(
+				openSearchConnection);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"OpenSearch connection " + connectionId +
+					" could not be established. Search will be unavailable.",
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+			Assert.assertSame(runtimeException, logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Assert.assertSame(
+			openSearchConnection,
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
+				connectionId));
+
+		try {
+			_openSearchConnectionManagerImpl.getOpenSearchClient(connectionId);
+
+			Assert.fail();
+		}
+		catch (OpenSearchConnectionNotInitializedException
+					openSearchConnectionNotInitializedException) {
+		}
 	}
 
 	private static final String _REMOTE_1_CONNECTION_ID = "remote 1";
