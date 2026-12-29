@@ -10,6 +10,8 @@ import com.liferay.account.model.AccountEntry;
 import com.liferay.account.service.AccountEntryLocalService;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.kernel.service.AssetEntryLocalService;
+import com.liferay.object.constants.ObjectActionExecutorConstants;
+import com.liferay.object.constants.ObjectActionTriggerConstants;
 import com.liferay.object.constants.ObjectDefinitionConstants;
 import com.liferay.object.constants.ObjectEntryFolderConstants;
 import com.liferay.object.constants.ObjectFieldConstants;
@@ -28,6 +30,7 @@ import com.liferay.object.related.models.ObjectRelatedModelsProvider;
 import com.liferay.object.related.models.ObjectRelatedModelsProviderRegistry;
 import com.liferay.object.related.models.test.util.ObjectEntryTestUtil;
 import com.liferay.object.related.models.test.util.ObjectRelationshipTestUtil;
+import com.liferay.object.service.ObjectActionLocalService;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectFieldLocalService;
@@ -69,6 +72,7 @@ import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.PortletCategoryKeys;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.test.rule.FeatureFlag;
 import com.liferay.portal.test.rule.Inject;
@@ -159,6 +163,34 @@ public class ObjectRelatedModelsProviderTest {
 		PrincipalThreadLocal.setName(_originalName);
 	}
 
+	@Test
+	public void testDeleteObjectEntryWithObjectAction() throws Exception {
+		_addObjectAction(ObjectActionTriggerConstants.KEY_ON_AFTER_UPDATE);
+
+		_addObjectRelationship(
+			_objectDefinition1, _objectDefinition2,
+			ObjectRelationshipConstants.DELETION_TYPE_DISASSOCIATE,
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+
+		ObjectEntry objectEntry1 = _addObjectEntry(
+			_objectDefinition1, Collections.emptyMap());
+
+		ObjectEntry objectEntry2 = _addRelatedObjectEntry(
+			_objectDefinition2, objectEntry1,
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+		ObjectEntry objectEntry3 = _addRelatedObjectEntry(
+			_objectDefinition2, objectEntry1,
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+
+		_setUser(_user);
+
+		_objectEntryLocalService.deleteObjectEntry(
+			objectEntry1.getObjectEntryId());
+
+		_assertDisassociated(objectEntry2);
+		_assertDisassociated(objectEntry3);
+	}
+
 	@FeatureFlag("LPD-108620")
 	@Test
 	public void testMoveObjectEntryToTrash() throws Exception {
@@ -168,6 +200,7 @@ public class ObjectRelatedModelsProviderTest {
 			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
 		_testMoveObjectEntryToTrash(
 			ObjectRelationshipConstants.TYPE_ONE_TO_ONE);
+		_testMoveObjectEntryToTrashWithObjectAction();
 	}
 
 	@FeatureFlag("LPD-108620")
@@ -879,6 +912,24 @@ public class ObjectRelatedModelsProviderTest {
 			ServiceContextTestUtil.getServiceContext());
 	}
 
+	private void _addObjectAction(String objectActionTriggerKey)
+		throws Exception {
+
+		_objectActionLocalService.addObjectAction(
+			null, TestPropsValues.getUserId(),
+			_objectDefinition2.getObjectDefinitionId(), true,
+			"text == \"" + RandomTestUtil.randomString() + "\"",
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			LocalizedMapUtil.getLocalizedMap(RandomTestUtil.randomString()),
+			RandomTestUtil.randomString(),
+			ObjectActionExecutorConstants.KEY_WEBHOOK, objectActionTriggerKey,
+			UnicodePropertiesBuilder.put(
+				"url", RandomTestUtil.randomString()
+			).build(),
+			false);
+	}
+
 	private ObjectEntry _addObjectEntry(
 			ObjectDefinition objectDefinition, Map<String, Serializable> values)
 		throws Exception {
@@ -950,6 +1001,17 @@ public class ObjectRelatedModelsProviderTest {
 				_relationshipObjectField.getName(),
 				objectEntry.getObjectEntryId()
 			).build());
+	}
+
+	private void _assertDisassociated(ObjectEntry objectEntry)
+		throws Exception {
+
+		Assert.assertEquals(
+			0,
+			MapUtil.getLong(
+				_objectEntryLocalService.getValues(
+					objectEntry.getObjectEntryId()),
+				_relationshipObjectField.getName()));
 	}
 
 	private void _assertObjectEntryStatus(
@@ -1110,6 +1172,46 @@ public class ObjectRelatedModelsProviderTest {
 			() -> _objectEntryLocalService.moveObjectEntryToTrash(
 				TestPropsValues.getUserId(), objectEntry6,
 				ServiceContextTestUtil.getServiceContext()));
+	}
+
+	private void _testMoveObjectEntryToTrashWithObjectAction()
+		throws Exception {
+
+		_addObjectAction(ObjectActionTriggerConstants.KEY_ON_AFTER_DELETE);
+
+		_addObjectRelationship(
+			_objectDefinition1, _objectDefinition2,
+			ObjectRelationshipConstants.DELETION_TYPE_CASCADE,
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+
+		ObjectEntry objectEntry1 = _addObjectEntry(
+			_objectDefinition1, Collections.emptyMap());
+
+		ObjectEntry objectEntry2 = _addRelatedObjectEntry(
+			_objectDefinition2, objectEntry1,
+			ObjectRelationshipConstants.TYPE_ONE_TO_MANY);
+
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), _objectDefinition1.getClassName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), _role.getRoleId(),
+			new String[] {ActionKeys.VIEW});
+		_resourcePermissionLocalService.setResourcePermissions(
+			TestPropsValues.getCompanyId(), _objectDefinition2.getClassName(),
+			ResourceConstants.SCOPE_COMPANY,
+			String.valueOf(TestPropsValues.getCompanyId()), _role.getRoleId(),
+			new String[] {ActionKeys.DELETE});
+
+		_setUser(_user);
+
+		_objectEntryLocalService.moveObjectEntryToTrash(
+			_user.getUserId(), objectEntry1,
+			ServiceContextTestUtil.getServiceContext());
+
+		_assertObjectEntryStatus(
+			WorkflowConstants.STATUS_IN_TRASH, objectEntry1);
+		_assertObjectEntryStatus(
+			WorkflowConstants.STATUS_IN_TRASH, objectEntry2);
 	}
 
 	private void _testObjectEntry1toMObjectUnrelatedModelsProviderImpl(
@@ -1493,6 +1595,9 @@ public class ObjectRelatedModelsProviderTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private ObjectActionLocalService _objectActionLocalService;
 
 	@DeleteAfterTestRun
 	private ObjectDefinition _objectDefinition1;
