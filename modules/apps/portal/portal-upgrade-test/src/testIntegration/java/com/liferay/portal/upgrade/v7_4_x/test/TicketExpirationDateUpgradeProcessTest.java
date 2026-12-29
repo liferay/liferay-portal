@@ -74,11 +74,12 @@ public class TicketExpirationDateUpgradeProcessTest {
 	public void testUpgradeWithOrganizationPasswordPolicy() throws Exception {
 		_organization = OrganizationTestUtil.addOrganization();
 		_passwordPolicy = _addPasswordPolicy(RandomTestUtil.randomInt(1, 1000));
-		_user = UserTestUtil.addUser();
 
 		_organizationLocalService.addPasswordPolicyOrganizations(
 			_passwordPolicy.getPasswordPolicyId(),
 			new long[] {_organization.getOrganizationId()});
+
+		_user = UserTestUtil.addUser();
 
 		_userLocalService.addOrganizationUsers(
 			_organization.getOrganizationId(), new long[] {_user.getUserId()});
