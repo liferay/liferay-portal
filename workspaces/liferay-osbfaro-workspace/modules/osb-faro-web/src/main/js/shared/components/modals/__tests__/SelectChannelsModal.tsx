@@ -119,4 +119,26 @@ describe('SelectChannelsModal', () => {
 
 		expect(selectedIds.filter((id) => id === 'channel-1')).toHaveLength(1);
 	});
+
+	it('should not submit the form that wraps the modal', async () => {
+		const onSelect = jest.fn();
+		const onSubmit = jest.fn();
+
+		render(
+			<form onSubmit={onSubmit}>
+				<TestModal
+					{...defaultProps}
+					initialItems={['channel-1']}
+					onSelect={onSelect}
+				/>
+			</form>
+		);
+
+		await waitForModal();
+
+		fireEvent.click(submitButton());
+
+		expect(onSelect).toHaveBeenCalledWith(['channel-1']);
+		expect(onSubmit).not.toHaveBeenCalled();
+	});
 });
