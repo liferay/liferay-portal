@@ -44,7 +44,7 @@ public class RedirectEntryServiceHttp {
 	public static com.liferay.redirect.model.RedirectEntry addRedirectEntry(
 			HttpPrincipal httpPrincipal, long groupId, String destinationURL,
 			java.util.Date expirationDate, boolean permanent, String sourceURL,
-			int type, String userAgent,
+			int type, int userAgent,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -424,7 +424,7 @@ public class RedirectEntryServiceHttp {
 	public static com.liferay.redirect.model.RedirectEntry updateRedirectEntry(
 			HttpPrincipal httpPrincipal, long redirectEntryId,
 			String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL, String userAgent)
+			boolean permanent, String sourceURL, int userAgent)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		try {
@@ -515,7 +515,7 @@ public class RedirectEntryServiceHttp {
 	private static final Class<?>[] _addRedirectEntryParameterTypes0 =
 		new Class[] {
 			long.class, String.class, java.util.Date.class, boolean.class,
-			String.class, int.class, String.class,
+			String.class, int.class, int.class,
 			com.liferay.portal.kernel.service.ServiceContext.class
 		};
 	private static final Class<?>[] _addRedirectEntryParameterTypes1 =
@@ -547,7 +547,7 @@ public class RedirectEntryServiceHttp {
 	private static final Class<?>[] _updateRedirectEntryParameterTypes9 =
 		new Class[] {
 			long.class, String.class, java.util.Date.class, boolean.class,
-			String.class, String.class
+			String.class, int.class
 		};
 	private static final Class<?>[] _updateRedirectEntryParameterTypes10 =
 		new Class[] {
@@ -556,4 +556,4 @@ public class RedirectEntryServiceHttp {
 		};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-64584731
+// LIFERAY-SERVICE-BUILDER-HASH:30438971

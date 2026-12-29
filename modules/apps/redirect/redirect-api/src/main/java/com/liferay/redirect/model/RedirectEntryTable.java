@@ -59,12 +59,12 @@ public class RedirectEntryTable extends BaseTable<RedirectEntryTable> {
 		"sourceURL", String.class, Types.VARCHAR, Column.FLAG_DEFAULT);
 	public final Column<RedirectEntryTable, Integer> type = createColumn(
 		"type_", Integer.class, Types.INTEGER, Column.FLAG_DEFAULT);
-	public final Column<RedirectEntryTable, String> userAgent = createColumn(
-		"userAgent", String.class, Types.VARCHAR, Column.FLAG_DEFAULT);
+	public final Column<RedirectEntryTable, Integer> userAgent = createColumn(
+		"userAgent", Integer.class, Types.INTEGER, Column.FLAG_DEFAULT);
 
 	private RedirectEntryTable() {
 		super("RedirectEntry", RedirectEntryTable::new);
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1612813714
+// LIFERAY-SERVICE-BUILDER-HASH:-1176384539

@@ -486,7 +486,7 @@ public interface RedirectEntryPersistence
 	 * @throws NoSuchEntryException if a matching redirect entry could not be found
 	 */
 	public RedirectEntry findByG_S_T_U(
-			long groupId, String sourceURL, int type, String userAgent)
+			long groupId, String sourceURL, int type, int userAgent)
 		throws NoSuchEntryException;
 
 	/**
@@ -500,7 +500,7 @@ public interface RedirectEntryPersistence
 	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
 	 */
 	public RedirectEntry fetchByG_S_T_U(
-		long groupId, String sourceURL, int type, String userAgent,
+		long groupId, String sourceURL, int type, int userAgent,
 		boolean useFinderCache);
 
 	/**
@@ -513,7 +513,7 @@ public interface RedirectEntryPersistence
 	 * @return the redirect entry that was removed
 	 */
 	public RedirectEntry removeByG_S_T_U(
-			long groupId, String sourceURL, int type, String userAgent)
+			long groupId, String sourceURL, int type, int userAgent)
 		throws NoSuchEntryException;
 
 	/**
@@ -526,7 +526,7 @@ public interface RedirectEntryPersistence
 	 * @return the number of matching redirect entries
 	 */
 	public int countByG_S_T_U(
-		long groupId, String sourceURL, int type, String userAgent);
+		long groupId, String sourceURL, int type, int userAgent);
 
 	/**
 	 * Creates a new redirect entry with the primary key. Does not add the redirect entry to the database.
@@ -587,7 +587,7 @@ public interface RedirectEntryPersistence
 	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
 	 */
 	public default RedirectEntry fetchByG_S_T_U(
-		long groupId, String sourceURL, int type, String userAgent) {
+		long groupId, String sourceURL, int type, int userAgent) {
 
 		return fetchByG_S_T_U(groupId, sourceURL, type, userAgent, true);
 	}
@@ -968,4 +968,4 @@ public interface RedirectEntryPersistence
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1397400661
+// LIFERAY-SERVICE-BUILDER-HASH:272193

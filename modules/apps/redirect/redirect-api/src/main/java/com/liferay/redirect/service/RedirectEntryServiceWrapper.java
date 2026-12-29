@@ -30,7 +30,7 @@ public class RedirectEntryServiceWrapper
 	@Override
 	public com.liferay.redirect.model.RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, java.util.Date expirationDate,
-			boolean permanent, String sourceURL, int type, String userAgent,
+			boolean permanent, String sourceURL, int type, int userAgent,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
@@ -130,7 +130,7 @@ public class RedirectEntryServiceWrapper
 	public com.liferay.redirect.model.RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL,
 			java.util.Date expirationDate, boolean permanent, String sourceURL,
-			String userAgent)
+			int userAgent)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _redirectEntryService.updateRedirectEntry(
@@ -164,4 +164,4 @@ public class RedirectEntryServiceWrapper
 	private RedirectEntryService _redirectEntryService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1795952438
+// LIFERAY-SERVICE-BUILDER-HASH:-1243700880

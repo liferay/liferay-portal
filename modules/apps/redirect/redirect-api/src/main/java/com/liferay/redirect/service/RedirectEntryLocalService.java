@@ -69,7 +69,7 @@ public interface RedirectEntryLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, int type, String userAgent,
+			boolean permanent, String sourceURL, int type, int userAgent,
 			ServiceContext serviceContext)
 		throws PortalException;
 
@@ -357,7 +357,7 @@ public interface RedirectEntryLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, String userAgent)
+			boolean permanent, String sourceURL, int userAgent)
 		throws PortalException;
 
 	@Indexable(type = IndexableType.REINDEX)
@@ -381,4 +381,4 @@ public interface RedirectEntryLocalService
 	public RedirectEntry updateRedirectEntry(RedirectEntry redirectEntry);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-855709469
+// LIFERAY-SERVICE-BUILDER-HASH:-1291533199

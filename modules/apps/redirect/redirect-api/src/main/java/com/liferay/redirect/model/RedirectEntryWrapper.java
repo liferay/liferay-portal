@@ -153,7 +153,7 @@ public class RedirectEntryWrapper
 			setType(type);
 		}
 
-		String userAgent = (String)attributes.get("userAgent");
+		Integer userAgent = (Integer)attributes.get("userAgent");
 
 		if (userAgent != null) {
 			setUserAgent(userAgent);
@@ -311,7 +311,7 @@ public class RedirectEntryWrapper
 	 * @return the user agent of this redirect entry
 	 */
 	@Override
-	public String getUserAgent() {
+	public int getUserAgent() {
 		return model.getUserAgent();
 	}
 
@@ -516,7 +516,7 @@ public class RedirectEntryWrapper
 	 * @param userAgent the user agent of this redirect entry
 	 */
 	@Override
-	public void setUserAgent(String userAgent) {
+	public void setUserAgent(int userAgent) {
 		model.setUserAgent(userAgent);
 	}
 
@@ -576,4 +576,4 @@ public class RedirectEntryWrapper
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1060277680
+// LIFERAY-SERVICE-BUILDER-HASH:-243776110

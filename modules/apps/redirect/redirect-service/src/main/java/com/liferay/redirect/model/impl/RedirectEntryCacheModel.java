@@ -181,13 +181,7 @@ public class RedirectEntryCacheModel
 		}
 
 		redirectEntryImpl.setType(type);
-
-		if (userAgent == null) {
-			redirectEntryImpl.setUserAgent("");
-		}
-		else {
-			redirectEntryImpl.setUserAgent(userAgent);
-		}
+		redirectEntryImpl.setUserAgent(userAgent);
 
 		redirectEntryImpl.resetOriginalValues();
 
@@ -219,7 +213,8 @@ public class RedirectEntryCacheModel
 		sourceURL = objectInput.readUTF();
 
 		type = objectInput.readInt();
-		userAgent = objectInput.readUTF();
+
+		userAgent = objectInput.readInt();
 	}
 
 	@Override
@@ -274,12 +269,7 @@ public class RedirectEntryCacheModel
 
 		objectOutput.writeInt(type);
 
-		if (userAgent == null) {
-			objectOutput.writeUTF("");
-		}
-		else {
-			objectOutput.writeUTF(userAgent);
-		}
+		objectOutput.writeInt(userAgent);
 	}
 
 	public long mvccVersion;
@@ -298,7 +288,7 @@ public class RedirectEntryCacheModel
 	public int priority;
 	public String sourceURL;
 	public int type;
-	public String userAgent;
+	public int userAgent;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:242829716
+// LIFERAY-SERVICE-BUILDER-HASH:992619045

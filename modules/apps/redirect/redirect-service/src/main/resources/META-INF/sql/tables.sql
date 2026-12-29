@@ -15,7 +15,7 @@ create table RedirectEntry (
 	priority INTEGER,
 	sourceURL STRING null,
 	type_ INTEGER,
-	userAgent VARCHAR(75) null
+	userAgent INTEGER
 );
 
 create table RedirectNotFoundEntry (

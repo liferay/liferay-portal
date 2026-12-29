@@ -47,7 +47,7 @@ public interface RedirectEntryService extends BaseService {
 	 */
 	public RedirectEntry addRedirectEntry(
 			long groupId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, int type, String userAgent,
+			boolean permanent, String sourceURL, int type, int userAgent,
 			ServiceContext serviceContext)
 		throws PortalException;
 
@@ -95,7 +95,7 @@ public interface RedirectEntryService extends BaseService {
 
 	public RedirectEntry updateRedirectEntry(
 			long redirectEntryId, String destinationURL, Date expirationDate,
-			boolean permanent, String sourceURL, String userAgent)
+			boolean permanent, String sourceURL, int userAgent)
 		throws PortalException;
 
 	public RedirectEntry updateRedirectEntry(
@@ -105,4 +105,4 @@ public interface RedirectEntryService extends BaseService {
 		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:49429591
+// LIFERAY-SERVICE-BUILDER-HASH:1469831327

@@ -72,7 +72,7 @@ public class RedirectEntryModelImpl
 		{"expirationDate", Types.TIMESTAMP},
 		{"lastOccurrenceDate", Types.TIMESTAMP}, {"permanent_", Types.BOOLEAN},
 		{"priority", Types.INTEGER}, {"sourceURL", Types.VARCHAR},
-		{"type_", Types.INTEGER}, {"userAgent", Types.VARCHAR}
+		{"type_", Types.INTEGER}, {"userAgent", Types.INTEGER}
 	};
 
 	public static final Map<String, Integer> TABLE_COLUMNS_MAP =
@@ -95,11 +95,11 @@ public class RedirectEntryModelImpl
 		TABLE_COLUMNS_MAP.put("priority", Types.INTEGER);
 		TABLE_COLUMNS_MAP.put("sourceURL", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("type_", Types.INTEGER);
-		TABLE_COLUMNS_MAP.put("userAgent", Types.VARCHAR);
+		TABLE_COLUMNS_MAP.put("userAgent", Types.INTEGER);
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table RedirectEntry (mvccVersion LONG default 0 not null,uuid_ VARCHAR(75) null,redirectEntryId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,destinationURL STRING null,expirationDate DATE null,lastOccurrenceDate DATE null,permanent_ BOOLEAN,priority INTEGER,sourceURL STRING null,type_ INTEGER,userAgent VARCHAR(75) null)";
+		"create table RedirectEntry (mvccVersion LONG default 0 not null,uuid_ VARCHAR(75) null,redirectEntryId LONG not null primary key,groupId LONG,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,destinationURL STRING null,expirationDate DATE null,lastOccurrenceDate DATE null,permanent_ BOOLEAN,priority INTEGER,sourceURL STRING null,type_ INTEGER,userAgent INTEGER)";
 
 	public static final String TABLE_SQL_DROP = "drop table RedirectEntry";
 
@@ -391,7 +391,8 @@ public class RedirectEntryModelImpl
 				(BiConsumer<RedirectEntry, Integer>)RedirectEntry::setType);
 			attributeSetterBiConsumers.put(
 				"userAgent",
-				(BiConsumer<RedirectEntry, String>)RedirectEntry::setUserAgent);
+				(BiConsumer<RedirectEntry, Integer>)
+					RedirectEntry::setUserAgent);
 
 			_attributeSetterBiConsumers = Collections.unmodifiableMap(
 				(Map)attributeSetterBiConsumers);
@@ -745,17 +746,12 @@ public class RedirectEntryModelImpl
 
 	@JSON
 	@Override
-	public String getUserAgent() {
-		if (_userAgent == null) {
-			return "";
-		}
-		else {
-			return _userAgent;
-		}
+	public int getUserAgent() {
+		return _userAgent;
 	}
 
 	@Override
-	public void setUserAgent(String userAgent) {
+	public void setUserAgent(int userAgent) {
 		if (_columnOriginalValues == Collections.EMPTY_MAP) {
 			_setColumnOriginalValues();
 		}
@@ -768,8 +764,9 @@ public class RedirectEntryModelImpl
 	 *             #getColumnOriginalValue(String)}
 	 */
 	@Deprecated
-	public String getOriginalUserAgent() {
-		return getColumnOriginalValue("userAgent");
+	public int getOriginalUserAgent() {
+		return GetterUtil.getInteger(
+			this.<Integer>getColumnOriginalValue("userAgent"));
 	}
 
 	@Override
@@ -893,7 +890,7 @@ public class RedirectEntryModelImpl
 		redirectEntryImpl.setType(
 			this.<Integer>getColumnOriginalValue("type_"));
 		redirectEntryImpl.setUserAgent(
-			this.<String>getColumnOriginalValue("userAgent"));
+			this.<Integer>getColumnOriginalValue("userAgent"));
 
 		return redirectEntryImpl;
 	}
@@ -1079,12 +1076,6 @@ public class RedirectEntryModelImpl
 
 		redirectEntryCacheModel.userAgent = getUserAgent();
 
-		String userAgent = redirectEntryCacheModel.userAgent;
-
-		if ((userAgent != null) && (userAgent.length() == 0)) {
-			redirectEntryCacheModel.userAgent = null;
-		}
-
 		return redirectEntryCacheModel;
 	}
 
@@ -1163,7 +1154,7 @@ public class RedirectEntryModelImpl
 	private int _priority;
 	private String _sourceURL;
 	private int _type;
-	private String _userAgent;
+	private int _userAgent;
 
 	public <T> T getColumnValue(String columnName) {
 		columnName = _attributeNames.getOrDefault(columnName, columnName);
@@ -1278,4 +1269,4 @@ public class RedirectEntryModelImpl
 	private RedirectEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-199077545
+// LIFERAY-SERVICE-BUILDER-HASH:610971696

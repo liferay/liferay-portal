@@ -713,7 +713,7 @@ public class RedirectEntryPersistenceImpl
 	 */
 	@Override
 	public RedirectEntry findByG_S_T_U(
-			long groupId, String sourceURL, int type, String userAgent)
+			long groupId, String sourceURL, int type, int userAgent)
 		throws NoSuchEntryException {
 
 		return _uniquePersistenceFinderByG_S_T_U.find(
@@ -732,7 +732,7 @@ public class RedirectEntryPersistenceImpl
 	 */
 	@Override
 	public RedirectEntry fetchByG_S_T_U(
-		long groupId, String sourceURL, int type, String userAgent,
+		long groupId, String sourceURL, int type, int userAgent,
 		boolean useFinderCache) {
 
 		return _uniquePersistenceFinderByG_S_T_U.fetch(
@@ -751,7 +751,7 @@ public class RedirectEntryPersistenceImpl
 	 */
 	@Override
 	public RedirectEntry removeByG_S_T_U(
-			long groupId, String sourceURL, int type, String userAgent)
+			long groupId, String sourceURL, int type, int userAgent)
 		throws NoSuchEntryException {
 
 		RedirectEntry redirectEntry = findByG_S_T_U(
@@ -771,7 +771,7 @@ public class RedirectEntryPersistenceImpl
 	 */
 	@Override
 	public int countByG_S_T_U(
-		long groupId, String sourceURL, int type, String userAgent) {
+		long groupId, String sourceURL, int type, int userAgent) {
 
 		return _uniquePersistenceFinderByG_S_T_U.count(
 			finderCache, new Object[] {groupId, sourceURL, type, userAgent});
@@ -1202,13 +1202,12 @@ public class RedirectEntryPersistenceImpl
 				FINDER_CLASS_NAME_ENTITY, "fetchByG_S_T_U",
 				new String[] {
 					Long.class.getName(), String.class.getName(),
-					Integer.class.getName(), String.class.getName()
+					Integer.class.getName(), Integer.class.getName()
 				},
 				new String[] {"groupId", "sourceURL", "type_", "userAgent"}, 0,
-				10, false, RedirectEntry::getGroupId,
+				2, false, RedirectEntry::getGroupId,
 				convertNullFunction(RedirectEntry::getSourceURL),
-				RedirectEntry::getType,
-				convertNullFunction(RedirectEntry::getUserAgent)),
+				RedirectEntry::getType, RedirectEntry::getUserAgent),
 			_SQL_SELECT_REDIRECTENTRY_WHERE, "",
 			new FinderColumn<>(
 				"redirectEntry.", "groupId", FinderColumn.Type.LONG, "=", true,
@@ -1220,7 +1219,7 @@ public class RedirectEntryPersistenceImpl
 				"redirectEntry.", "type", "type_", FinderColumn.Type.INTEGER,
 				"=", true, true, RedirectEntry::getType),
 			new FinderColumn<>(
-				"redirectEntry.", "userAgent", FinderColumn.Type.STRING, "=",
+				"redirectEntry.", "userAgent", FinderColumn.Type.INTEGER, "=",
 				true, true, RedirectEntry::getUserAgent));
 
 		RedirectEntryUtil.setPersistence(this);
@@ -1286,4 +1285,4 @@ public class RedirectEntryPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1777131391
+// LIFERAY-SERVICE-BUILDER-HASH:2037318115

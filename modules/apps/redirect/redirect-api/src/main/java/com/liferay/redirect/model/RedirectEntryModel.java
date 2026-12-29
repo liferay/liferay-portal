@@ -324,15 +324,14 @@ public interface RedirectEntryModel
 	 *
 	 * @return the user agent of this redirect entry
 	 */
-	@AutoEscape
-	public String getUserAgent();
+	public int getUserAgent();
 
 	/**
 	 * Sets the user agent of this redirect entry.
 	 *
 	 * @param userAgent the user agent of this redirect entry
 	 */
-	public void setUserAgent(String userAgent);
+	public void setUserAgent(int userAgent);
 
 	@Override
 	public RedirectEntry cloneWithOriginalValues();
@@ -342,4 +341,4 @@ public interface RedirectEntryModel
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1025566968
+// LIFERAY-SERVICE-BUILDER-HASH:-138793671

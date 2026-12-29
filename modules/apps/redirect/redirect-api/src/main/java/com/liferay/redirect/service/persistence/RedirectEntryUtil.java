@@ -663,7 +663,7 @@ public class RedirectEntryUtil {
 	 * @throws NoSuchEntryException if a matching redirect entry could not be found
 	 */
 	public static RedirectEntry findByG_S_T_U(
-			long groupId, String sourceURL, int type, String userAgent)
+			long groupId, String sourceURL, int type, int userAgent)
 		throws com.liferay.redirect.exception.NoSuchEntryException {
 
 		return getPersistence().findByG_S_T_U(
@@ -681,7 +681,7 @@ public class RedirectEntryUtil {
 	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
 	 */
 	public static RedirectEntry fetchByG_S_T_U(
-		long groupId, String sourceURL, int type, String userAgent,
+		long groupId, String sourceURL, int type, int userAgent,
 		boolean useFinderCache) {
 
 		return getPersistence().fetchByG_S_T_U(
@@ -698,7 +698,7 @@ public class RedirectEntryUtil {
 	 * @return the redirect entry that was removed
 	 */
 	public static RedirectEntry removeByG_S_T_U(
-			long groupId, String sourceURL, int type, String userAgent)
+			long groupId, String sourceURL, int type, int userAgent)
 		throws com.liferay.redirect.exception.NoSuchEntryException {
 
 		return getPersistence().removeByG_S_T_U(
@@ -715,7 +715,7 @@ public class RedirectEntryUtil {
 	 * @return the number of matching redirect entries
 	 */
 	public static int countByG_S_T_U(
-		long groupId, String sourceURL, int type, String userAgent) {
+		long groupId, String sourceURL, int type, int userAgent) {
 
 		return getPersistence().countByG_S_T_U(
 			groupId, sourceURL, type, userAgent);
@@ -792,7 +792,7 @@ public class RedirectEntryUtil {
 	 * @return the matching redirect entry, or <code>null</code> if a matching redirect entry could not be found
 	 */
 	public static RedirectEntry fetchByG_S_T_U(
-		long groupId, String sourceURL, int type, String userAgent) {
+		long groupId, String sourceURL, int type, int userAgent) {
 
 		return getPersistence().fetchByG_S_T_U(
 			groupId, sourceURL, type, userAgent);
@@ -1157,4 +1157,4 @@ public class RedirectEntryUtil {
 	private static volatile RedirectEntryPersistence _persistence;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1138455853
+// LIFERAY-SERVICE-BUILDER-HASH:581893647

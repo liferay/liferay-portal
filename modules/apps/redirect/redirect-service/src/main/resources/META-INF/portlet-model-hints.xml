@@ -24,7 +24,7 @@
 			<sanitize content-type="text/plain" modes="ALL" />
 		</field>
 		<field name="type" type="int" />
-		<field name="userAgent" type="String" />
+		<field name="userAgent" type="int" />
 	</model>
 	<model name="com.liferay.redirect.model.RedirectNotFoundEntry">
 		<field name="mvccVersion" type="long" />
