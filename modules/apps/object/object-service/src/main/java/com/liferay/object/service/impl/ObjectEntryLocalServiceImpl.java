@@ -7964,15 +7964,14 @@ public class ObjectEntryLocalServiceImpl
 				objectEntry.getObjectEntryId());
 		}
 
-		try {
-			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(true);
+		try (SafeCloseable safeCloseable =
+				ObjectEntryThreadLocal.
+					setSkipObjectEntryResourcePermissionWithSafeCloseable(
+						true)) {
 
 			_restoreRelatedModelsFromTrash(
 				objectEntry.getGroupId(), objectEntry.getObjectDefinitionId(),
 				objectEntry.getObjectEntryId());
-		}
-		finally {
-			ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(false);
 		}
 
 		return objectEntry;
