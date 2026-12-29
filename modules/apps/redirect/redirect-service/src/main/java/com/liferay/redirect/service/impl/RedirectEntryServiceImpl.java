@@ -105,7 +105,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 			OrderByComparator<RedirectEntry> orderByComparator)
 		throws PortalException {
 
-		_checkViewPermission(groupId);
+		_checkPermission(groupId);
 
 		return redirectEntryPersistence.findByG_T(
 			groupId, type, start, end, orderByComparator);
@@ -117,7 +117,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 			OrderByComparator<RedirectEntry> orderByComparator)
 		throws PortalException {
 
-		_checkViewPermission(groupId);
+		_checkPermission(groupId);
 
 		return redirectEntryPersistence.findByGroupId(
 			groupId, start, end, orderByComparator);
@@ -125,7 +125,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 
 	@Override
 	public int getRedirectEntriesCount(long groupId) throws PortalException {
-		_checkViewPermission(groupId);
+		_checkPermission(groupId);
 
 		return redirectEntryPersistence.countByGroupId(groupId);
 	}
@@ -134,7 +134,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 	public int getRedirectEntriesCount(long groupId, int type)
 		throws PortalException {
 
-		_checkViewPermission(groupId);
+		_checkPermission(groupId);
 
 		return redirectEntryPersistence.countByG_T(groupId, type);
 	}
@@ -204,7 +204,7 @@ public class RedirectEntryServiceImpl extends RedirectEntryServiceBaseImpl {
 		}
 	}
 
-	private void _checkViewPermission(long groupId) throws PortalException {
+	private void _checkPermission(long groupId) throws PortalException {
 		PermissionChecker permissionChecker = getPermissionChecker();
 
 		if (!permissionChecker.hasPermission(
