@@ -8,6 +8,7 @@ package com.liferay.portal.tools.rest.builder.test.resource.v1_0.test;
 import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.batch.engine.BatchEngineTaskItemDelegate;
 import com.liferay.batch.engine.pagination.Pagination;
+import com.liferay.exportimport.kernel.lar.ExportImportThreadLocal;
 import com.liferay.portal.kernel.feature.flag.constants.FeatureFlagConstants;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.AssertUtils;
@@ -32,6 +33,7 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -150,6 +152,30 @@ public class FeatureFlagMethodTestEntityVulcanBatchEngineTaskItemDelegateTest {
 			@FeatureFlag(
 				enable = false,
 				value = _FEATURE_FLAG_KEY_PUT_BY_EXTERNAL_REFERENCE_CODE
+			),
+			@FeatureFlag(enable = false, value = _FEATURE_FLAG_KEY_SITE)
+		}
+	)
+	@Test
+	public void testExportImportInProcess() throws Exception {
+		_testExportImportInProcess(
+			ExportImportThreadLocal::setPortletExportInProcess);
+		_testExportImportInProcess(
+			ExportImportThreadLocal::setPortletImportInProcess);
+		_testExportImportInProcess(
+			ExportImportThreadLocal::setPortletStagingInProcess);
+	}
+
+	@FeatureFlags(
+		featureFlags = {
+			@FeatureFlag(enable = false, value = _FEATURE_FLAG_KEY),
+			@FeatureFlag(
+				enable = false,
+				value = _FEATURE_FLAG_KEY_GET_BY_EXTERNAL_REFERENCE_CODE
+			),
+			@FeatureFlag(
+				enable = false,
+				value = _FEATURE_FLAG_KEY_PUT_BY_EXTERNAL_REFERENCE_CODE
 			)
 		}
 	)
@@ -230,22 +256,12 @@ public class FeatureFlagMethodTestEntityVulcanBatchEngineTaskItemDelegateTest {
 	@FeatureFlag(enable = false, value = _FEATURE_FLAG_KEY)
 	@Test
 	public void testUpdate() throws Exception {
-		Map<String, Serializable> parameters =
-			HashMapBuilder.<String, Serializable>put(
-				"updateStrategy", "PARTIAL_UPDATE"
-			).build();
-
 		AssertUtils.assertFailure(
-			NotFoundException.class, "HTTP 404 Not Found",
-			() -> _batchEngineTaskItemDelegate.update(
-				Collections.singletonList(new FeatureFlagMethodTestEntity()),
-				parameters));
+			NotFoundException.class, "HTTP 404 Not Found", this::_update);
 
 		_setFeatureFlagEnabled(true, _FEATURE_FLAG_KEY);
 
-		_batchEngineTaskItemDelegate.update(
-			Collections.singletonList(new FeatureFlagMethodTestEntity()),
-			parameters);
+		_update();
 	}
 
 	private void _create(Map<String, Serializable> parameters)
@@ -299,6 +315,51 @@ public class FeatureFlagMethodTestEntityVulcanBatchEngineTaskItemDelegateTest {
 		PropsUtil.set(
 			FeatureFlagConstants.getKey(featureFlagKey),
 			String.valueOf(enabled));
+	}
+
+	private void _testExportImportInProcess(Consumer<Boolean> consumer)
+		throws Exception {
+
+		consumer.accept(true);
+
+		try {
+			Assert.assertEquals(
+				SetUtil.fromArray("INSERT", "UPSERT"),
+				_batchEngineTaskItemDelegate.getAvailableCreateStrategies());
+			Assert.assertEquals(
+				SetUtil.fromArray("PARTIAL_UPDATE"),
+				_batchEngineTaskItemDelegate.getAvailableUpdateStrategies());
+
+			_create(_getSiteParameters());
+			_create(_getUpsertParameters("PARTIAL_UPDATE"));
+			_create(_getUpsertParameters("UPDATE"));
+			_delete(RandomTestUtil.randomLong(), new HashMap<>());
+			_delete(null, _getSiteParameters());
+			_read(_getSiteParameters());
+			_read(new HashMap<>());
+			_update();
+		}
+		finally {
+			consumer.accept(false);
+		}
+
+		try {
+			_read(new HashMap<>());
+
+			Assert.fail();
+		}
+		catch (NotFoundException notFoundException) {
+			Assert.assertEquals(
+				"HTTP 404 Not Found", notFoundException.getMessage());
+		}
+	}
+
+	private void _update() throws Exception {
+		_batchEngineTaskItemDelegate.update(
+			Collections.singletonList(new FeatureFlagMethodTestEntity()),
+			HashMapBuilder.<String, Serializable>put(
+				"updateStrategy", "PARTIAL_UPDATE"
+			).build());
 	}
 
 	private static final String _FEATURE_FLAG_KEY = "METHOD-123";
