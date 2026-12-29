@@ -20,4 +20,18 @@ public class RedirectEntryConstants {
 
 	public static final int USER_AGENT_HUMAN = 2;
 
+	public static String getUserAgentLabel(int userAgent) {
+		if (userAgent == USER_AGENT_ALL) {
+			return "all";
+		}
+		else if (userAgent == USER_AGENT_BOT) {
+			return "bot";
+		}
+		else if (userAgent == USER_AGENT_HUMAN) {
+			return "human";
+		}
+
+		return null;
+	}
+
 }

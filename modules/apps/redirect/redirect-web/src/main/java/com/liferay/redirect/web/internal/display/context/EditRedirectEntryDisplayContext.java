@@ -143,12 +143,12 @@ public class EditRedirectEntryDisplayContext {
 			_liferayPortletRequest.getHttpServletRequest(), "edit-redirect");
 	}
 
-	public String getUserAgent() {
+	public int getUserAgent() {
 		if (_redirectEntry != null) {
 			return _redirectEntry.getUserAgent();
 		}
 
-		return ParamUtil.getString(
+		return ParamUtil.getInteger(
 			_liferayPortletRequest, "userAgent",
 			RedirectEntryConstants.USER_AGENT_ALL);
 	}

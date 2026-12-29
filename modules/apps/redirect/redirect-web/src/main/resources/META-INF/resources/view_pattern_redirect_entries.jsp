@@ -116,7 +116,7 @@ SearchContainer<RedirectEntry> patternRedirectEntriesSearchContainer = patternRe
 								cssClass="table-cell-expand-smallest"
 								name="user-agent"
 							>
-								<liferay-ui:message key="<%= redirectEntry.getUserAgent() %>" />
+								<liferay-ui:message key="<%= RedirectEntryConstants.getUserAgentLabel(redirectEntry.getUserAgent()) %>" />
 							</liferay-ui:search-container-column-text>
 
 							<liferay-ui:search-container-column-text

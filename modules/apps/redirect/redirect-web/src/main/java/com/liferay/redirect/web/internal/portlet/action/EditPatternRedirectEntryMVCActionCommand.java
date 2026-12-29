@@ -56,7 +56,7 @@ public class EditPatternRedirectEntryMVCActionCommand
 		Date expirationDate = _getExpirationDate(actionRequest, themeDisplay);
 		boolean permanent = ParamUtil.getBoolean(actionRequest, "permanent");
 		String sourceURL = ParamUtil.getString(actionRequest, "sourceURL");
-		String userAgent = ParamUtil.getString(actionRequest, "userAgent");
+		int userAgent = ParamUtil.getInteger(actionRequest, "userAgent");
 
 		try {
 			if (redirectEntryId == 0) {
