@@ -3764,13 +3764,13 @@ public class BundleSiteInitializer implements SiteInitializer {
 				}
 
 				com.liferay.object.model.ObjectValidationRule
-					existingObjectValidationRule =
+					serviceBuilderObjectValidationRule =
 						_objectValidationRuleLocalService.
 							fetchObjectValidationRule(
 								objectValidationRule.getExternalReferenceCode(),
 								jsonObject.getLong("objectDefinitionId"));
 
-				if (existingObjectValidationRule == null) {
+				if (serviceBuilderObjectValidationRule == null) {
 					objectValidationRuleResource.
 						postObjectDefinitionObjectValidationRule(
 							jsonObject.getLong("objectDefinitionId"),
@@ -3778,7 +3778,7 @@ public class BundleSiteInitializer implements SiteInitializer {
 				}
 				else {
 					objectValidationRuleResource.putObjectValidationRule(
-						existingObjectValidationRule.
+						serviceBuilderObjectValidationRule.
 							getObjectValidationRuleId(),
 						objectValidationRule);
 				}
