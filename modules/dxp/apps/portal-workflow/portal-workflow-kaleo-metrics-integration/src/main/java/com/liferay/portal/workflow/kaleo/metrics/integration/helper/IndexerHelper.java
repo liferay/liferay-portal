@@ -154,7 +154,7 @@ public class IndexerHelper {
 				_kaleoDefinitionVersionLocalService.getKaleoDefinitionVersions(
 					companyId, kaleoDefinition.getName());
 
-			if (kaleoDefinitionVersions != null) {
+			if (ListUtil.isNotEmpty(kaleoDefinitionVersions)) {
 				return builder.versions(
 					TransformUtil.transformToArray(
 						kaleoDefinitionVersions,
