@@ -10,6 +10,7 @@ import com.liferay.headless.admin.server.client.dto.v1_0.DatabaseSchemaExport;
 import com.liferay.headless.admin.server.client.problem.Problem;
 import com.liferay.headless.admin.server.client.resource.v1_0.DatabaseSchemaExportResource;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -45,6 +46,7 @@ public class DatabaseSchemaExportResourceTest
 		Assume.assumeFalse(PropsValues.DATABASE_PARTITION_ENABLED);
 
 		_testPostDatabaseSchemaExport();
+		_testPostDatabaseSchemaExportOutsideLiferayHome();
 		_testPostDatabaseSchemaExportWithoutExportFilesPath();
 		_testPostDatabaseSchemaExportWithoutOmniadminPermission();
 	}
@@ -86,6 +88,40 @@ public class DatabaseSchemaExportResourceTest
 		}
 		finally {
 			FileUtil.deltree(directory);
+		}
+	}
+
+	private void _testPostDatabaseSchemaExportOutsideLiferayHome()
+		throws Exception {
+
+		File directory = new File(
+			PropsValues.LIFERAY_HOME, "../" + RandomTestUtil.randomString());
+
+		try (LogCapture logCapture1 = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.headless.admin.server.internal.resource.v1_0." +
+					"DatabaseSchemaExportResourceImpl",
+				LoggerTestUtil.ERROR);
+			LogCapture logCapture2 = LoggerTestUtil.configureLog4JLogger(
+				"com.liferay.portal.vulcan.internal.jaxrs.exception.mapper." +
+					"WebApplicationExceptionMapper",
+				LoggerTestUtil.ERROR)) {
+
+			databaseSchemaExportResource.postDatabaseSchemaExport(
+				new DatabaseSchemaExport() {
+					{
+						exportFilesPath = directory.getPath();
+					}
+				});
+
+			Assert.fail();
+		}
+		catch (Problem.ProblemException problemException) {
+			Problem problem = problemException.getProblem();
+
+			Assert.assertEquals("BAD_REQUEST", problem.getStatus());
+			Assert.assertEquals(
+				"Unable to write to \"" + directory.getCanonicalPath() + "\"",
+				problem.getTitle());
 		}
 	}
 
