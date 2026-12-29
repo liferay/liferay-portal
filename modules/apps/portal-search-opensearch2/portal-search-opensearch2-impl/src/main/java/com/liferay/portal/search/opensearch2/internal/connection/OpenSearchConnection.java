@@ -9,7 +9,6 @@ import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 
-import java.io.IOException;
 import java.io.InputStream;
 
 import java.nio.file.Files;
@@ -80,8 +79,9 @@ public class OpenSearchConnection {
 			try {
 				_openSearchTransport.close();
 			}
-			catch (IOException ioException) {
-				throw new RuntimeException(ioException);
+			catch (Exception exception) {
+				_log.error(
+					"Unable to close connection " + _connectionId, exception);
 			}
 
 			_openSearchClient = null;
