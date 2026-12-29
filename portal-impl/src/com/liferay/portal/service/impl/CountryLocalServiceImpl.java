@@ -204,6 +204,13 @@ public class CountryLocalServiceImpl extends CountryLocalServiceBaseImpl {
 	}
 
 	@Override
+	public Country getCountryByA3(long companyId, String a3)
+		throws PortalException {
+
+		return countryPersistence.findByC_A3(companyId, a3);
+	}
+
+	@Override
 	public Country getCountryByName(long companyId, String name)
 		throws PortalException {
 
