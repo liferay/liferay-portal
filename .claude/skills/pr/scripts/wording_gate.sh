@@ -237,37 +237,27 @@ function _exit_with_error {
 }
 
 function _find_blocked_words {
-	tr "\n\r\t" "   " | \
-		sed -e "s/ /  /g" | \
+	tr -s "[:space:]" " " | \
 		grep \
 			--extended-regexp \
 			--ignore-case \
 			--only-matching \
+			--word-regexp \
 			"${_BLOCKED_WORD_ARGUMENTS[@]}" | \
-		sed \
-			-e "s/^[^[:alnum:]]*//" \
-			-e "s/[^[:alnum:]]*$//" \
-			-e "s/[[:space:]][[:space:]]*/ /g" | \
 		sort --ignore-case --unique | \
 		sed -e "s/.*/\"&\"/" | \
-		tr "\n" "," | \
-		sed \
-			-e "s/,$//" \
-			-e "s/,/, /g"
+		paste -d "," -s - | \
+		sed -e "s/,/, /g"
 }
 
 function _get_blocked_word_list {
-	local key="^[[:space:]]*git\.commit\.vulnerability\.keywords[[:space:]]*="
-
 	{
 		sed \
-			-e "/${key}.*[^\\\\][[:space:]]*$/p" \
-			-e "/${key}.*\\\\[[:space:]]*$/,/[^\\\\][[:space:]]*$/p" \
-			-n \
+			-e ":join" \
+			-e "/\\\\$/{N;s/\\\\\n//;b join" \
+			-e "}" \
 			"${PWD}/source-formatter.properties" | \
-			sed \
-				-e "s/^[^=]*=//" \
-				-e "s/\\\\[[:space:]]*$//" | \
+			sed -n -e "s/^[[:space:]]*git\.commit\.vulnerability\.keywords[[:space:]]*=//p" | \
 			tr "," "\n"
 
 		cat "${_SKILL_DIR}/scripts/blocked-words.txt"
@@ -668,7 +658,7 @@ function _set_up_blocked_word_patterns {
 
 	while IFS= read -r pattern
 	do
-		_BLOCKED_WORD_ARGUMENTS+=(--regexp "(^|[^[:alnum:]_])_*(${pattern})_*([^[:alnum:]_]|$)")
+		_BLOCKED_WORD_ARGUMENTS+=(--regexp "_*(${pattern})_*")
 	done < <(_get_blocked_word_patterns)
 
 	if [[ $(echo "LPD-1 Fix the XSS filter of CVE-2026-0001" | _find_blocked_words) != "\"CVE-2026-0001\", \"XSS\"" ]]
