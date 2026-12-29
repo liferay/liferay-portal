@@ -50,4 +50,42 @@ public class MapBuilderGenerics {
 		).build();
 	}
 
+	public Map<String, Object> method4(Map<String, Object> map) {
+		return HashMapBuilder.putAll(
+			map
+		).build();
+	}
+
+	public Map<String, Object> method5(Map<String, Object> map) {
+		return HashMapBuilder.putAll(
+			map
+		).build();
+	}
+
+	public Map<String, Object> method6(Map<String, String> map) {
+		return HashMapBuilder.<String, Object>putAll(
+			map
+		).build();
+	}
+
+	public Map<String, Object> method7() {
+		return HashMapBuilder.putAll(
+			_map
+		).build();
+	}
+
+	public Map<String, Object> method8() {
+		return HashMapBuilder.putAll(
+			getMap()
+		).build();
+	}
+
+	public Map<String, Object> method9() {
+		return HashMapBuilder.<String, Object>putAll(
+			getMap()
+		).build();
+	}
+
+	private Map<String, Object> _map;
+
 }
