@@ -154,7 +154,7 @@ function _create {
 		exit 1
 	fi
 
-	rm "${body_file}" "${title_file}"
+	rm --force "${body_file}" "${title_file}"
 }
 
 function _edit {
@@ -221,7 +221,7 @@ function _edit {
 	do
 		if [[ -n ${file} ]]
 		then
-			rm "${file}"
+			rm --force "${file}"
 		fi
 	done
 }
