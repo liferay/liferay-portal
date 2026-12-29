@@ -4357,9 +4357,10 @@ public class ObjectEntryLocalServiceImpl
 							objectDefinition2.getCompanyId(),
 							objectRelationship.getType());
 
-				try {
-					ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(
-						true);
+				try (SafeCloseable skipResourcePermissionSafeCloseable =
+						ObjectEntryThreadLocal.
+							setSkipObjectEntryResourcePermissionWithSafeCloseable(
+								true)) {
 
 					String deletionType = objectRelationship.getDeletionType();
 
@@ -4401,10 +4402,6 @@ public class ObjectEntryLocalServiceImpl
 				catch (PrincipalException principalException) {
 					throw new ObjectRelationshipDeletionTypeException(
 						principalException.getMessage());
-				}
-				finally {
-					ObjectEntryThreadLocal.setSkipObjectEntryResourcePermission(
-						false);
 				}
 			}
 		}
