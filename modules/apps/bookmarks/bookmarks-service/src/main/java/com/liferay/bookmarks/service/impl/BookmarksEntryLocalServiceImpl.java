@@ -527,8 +527,8 @@ public class BookmarksEntryLocalServiceImpl
 	@Indexable(type = IndexableType.REINDEX)
 	@Override
 	public BookmarksEntry updateEntry(
-			long userId, long entryId, long groupId, long folderId, String name,
-			String url, String description, ServiceContext serviceContext)
+			long userId, long entryId, long folderId, String name, String url,
+			String description, ServiceContext serviceContext)
 		throws PortalException {
 
 		// Entry

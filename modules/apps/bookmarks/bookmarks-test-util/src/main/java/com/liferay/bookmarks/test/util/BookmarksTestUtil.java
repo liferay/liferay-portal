@@ -76,9 +76,8 @@ public class BookmarksTestUtil {
 				entry.setStatus(WorkflowConstants.STATUS_APPROVED);
 
 				entry = BookmarksEntryServiceUtil.updateEntry(
-					entry.getEntryId(), serviceContext.getScopeGroupId(),
-					entry.getFolderId(), entry.getName(), entry.getUrl(),
-					entry.getUrl(), serviceContext);
+					entry.getEntryId(), entry.getFolderId(), entry.getName(),
+					entry.getUrl(), entry.getUrl(), serviceContext);
 			}
 
 			return entry;
@@ -173,7 +172,7 @@ public class BookmarksTestUtil {
 		serviceContext.setLayoutFullURL("http://localhost");
 
 		return BookmarksEntryLocalServiceUtil.updateEntry(
-			TestPropsValues.getUserId(), entry.getEntryId(), entry.getGroupId(),
+			TestPropsValues.getUserId(), entry.getEntryId(),
 			entry.getFolderId(), name, entry.getUrl(), entry.getDescription(),
 			serviceContext);
 	}

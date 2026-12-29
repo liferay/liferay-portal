@@ -79,9 +79,8 @@ public class BookmarksEntryActivityInterpreterTest
 		serviceContext.setCommand(Constants.UPDATE);
 
 		_bookmarksEntryService.updateEntry(
-			_entry.getEntryId(), serviceContext.getScopeGroupId(),
-			_entry.getFolderId(), _entry.getName(), _entry.getUrl(),
-			_entry.getUrl(), serviceContext);
+			_entry.getEntryId(), _entry.getFolderId(), _entry.getName(),
+			_entry.getUrl(), _entry.getUrl(), serviceContext);
 	}
 
 	@Override

@@ -321,7 +321,7 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 
 	@Override
 	public BookmarksEntry updateEntry(
-			long entryId, long groupId, long folderId, String name, String url,
+			long entryId, long folderId, String name, String url,
 			String description, ServiceContext serviceContext)
 		throws PortalException {
 
@@ -338,7 +338,7 @@ public class BookmarksEntryServiceImpl extends BookmarksEntryServiceBaseImpl {
 		}
 
 		return bookmarksEntryLocalService.updateEntry(
-			getUserId(), entryId, groupId, folderId, name, url, description,
+			getUserId(), entryId, folderId, name, url, description,
 			serviceContext);
 	}
 

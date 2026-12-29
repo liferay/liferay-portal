@@ -32,10 +32,9 @@ public class BookmarksEntryStagedModelRepositoryUtil {
 			_bookmarksEntryLocalServiceSnapshot.get();
 
 		return bookmarksEntryLocalService.updateEntry(
-			userId, existingEntryId, bookmarksEntry.getGroupId(),
-			bookmarksEntry.getFolderId(), bookmarksEntry.getName(),
-			bookmarksEntry.getUrl(), bookmarksEntry.getDescription(),
-			serviceContext);
+			userId, existingEntryId, bookmarksEntry.getFolderId(),
+			bookmarksEntry.getName(), bookmarksEntry.getUrl(),
+			bookmarksEntry.getDescription(), serviceContext);
 	}
 
 	private static final Snapshot<BookmarksEntryLocalService>

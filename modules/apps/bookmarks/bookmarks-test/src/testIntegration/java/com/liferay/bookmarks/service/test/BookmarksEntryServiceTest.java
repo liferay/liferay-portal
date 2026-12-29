@@ -161,9 +161,8 @@ public class BookmarksEntryServiceTest {
 			_assertMustHavePermission(
 				ActionKeys.ADD_ENTRY,
 				() -> BookmarksEntryServiceUtil.updateEntry(
-					entry.getEntryId(), _group1.getGroupId(),
-					folder.getFolderId(), entry.getName(), entry.getUrl(),
-					entry.getDescription(),
+					entry.getEntryId(), folder.getFolderId(), entry.getName(),
+					entry.getUrl(), entry.getDescription(),
 					ServiceContextTestUtil.getServiceContext(
 						_group1.getGroupId(), user.getUserId())));
 		}
@@ -246,8 +245,8 @@ public class BookmarksEntryServiceTest {
 		Assert.assertThrows(
 			NoSuchFolderException.class,
 			() -> BookmarksEntryServiceUtil.updateEntry(
-				entry.getEntryId(), _group2.getGroupId(), folder.getFolderId(),
-				entry.getName(), entry.getUrl(), entry.getDescription(),
+				entry.getEntryId(), folder.getFolderId(), entry.getName(),
+				entry.getUrl(), entry.getDescription(),
 				ServiceContextTestUtil.getServiceContext(
 					_group2.getGroupId())));
 	}

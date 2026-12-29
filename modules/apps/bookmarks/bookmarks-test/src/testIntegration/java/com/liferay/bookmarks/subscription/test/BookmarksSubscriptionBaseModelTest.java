@@ -111,7 +111,7 @@ public class BookmarksSubscriptionBaseModelTest
 			serviceContext, Constants.UPDATE);
 
 		BookmarksEntryLocalServiceUtil.updateEntry(
-			userId, entry.getEntryId(), entry.getGroupId(), entry.getFolderId(),
+			userId, entry.getEntryId(), entry.getFolderId(),
 			RandomTestUtil.randomString(), entry.getUrl(),
 			entry.getDescription(), serviceContext);
 	}

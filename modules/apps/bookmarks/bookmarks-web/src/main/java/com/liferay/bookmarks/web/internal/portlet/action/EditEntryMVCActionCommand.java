@@ -245,12 +245,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 	private BookmarksEntry _updateEntry(ActionRequest actionRequest)
 		throws Exception {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-			WebKeys.THEME_DISPLAY);
-
 		long entryId = ParamUtil.getLong(actionRequest, "entryId");
-
-		long groupId = themeDisplay.getScopeGroupId();
 		String name = ParamUtil.getString(actionRequest, "name");
 		String url = ParamUtil.getString(actionRequest, "url");
 		String description = ParamUtil.getString(actionRequest, "description");
@@ -264,6 +259,11 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 
 			// Add entry
 
+			ThemeDisplay themeDisplay =
+				(ThemeDisplay)actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
+
+			long groupId = themeDisplay.getScopeGroupId();
+
 			long folderId = ParamUtil.getLong(actionRequest, "folderId");
 
 			entry = _bookmarksEntryService.addEntry(
@@ -276,8 +276,7 @@ public class EditEntryMVCActionCommand extends BaseMVCActionCommand {
 			long newFolderId = ParamUtil.getLong(actionRequest, "newFolderId");
 
 			entry = _bookmarksEntryService.updateEntry(
-				entryId, groupId, newFolderId, name, url, description,
-				serviceContext);
+				entryId, newFolderId, name, url, description, serviceContext);
 		}
 
 		return entry;
