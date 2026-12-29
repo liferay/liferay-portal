@@ -5,33 +5,21 @@
 
 package com.liferay.jenkins.results.parser.test.suite;
 
+import java.io.File;
 import java.io.IOException;
-
-import org.json.JSONObject;
 
 import org.junit.Test;
 
 /**
  * @author Kenji Heigel
  */
-public class RelevantRuleValidationTest {
+public class RelevantRuleValidationTest extends BaseRelevantRuleTestCase {
 
 	@Test
 	public void testValidate() throws IOException {
-		RelevantRuleValidation.validate(
-			"liferay-portal", "master",
-			new JSONObject(
-			).put(
-				"build_profile", "DXP"
-			).put(
-				"git_repository_dir", "liferay-portal"
-			).put(
-				"job_name", "test-portal-acceptance-pullrequest("
-			).put(
-				"test_suite_name", "relevant"
-			).put(
-				"upstream_branch_name", "master"
-			));
+		File portalDir = getPortalDir(null);
+
+		RelevantRuleValidation.validate(portalDir.getName(), "master");
 	}
 
 }
