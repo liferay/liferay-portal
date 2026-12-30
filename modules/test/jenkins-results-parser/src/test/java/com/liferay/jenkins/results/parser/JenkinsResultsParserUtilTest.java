@@ -304,21 +304,21 @@ public class JenkinsResultsParserUtilTest
 
 	@Test
 	public void testGetJenkinsLoadBalancerURL() {
-		_setBuildProperty(
+		_setBuildProperties(
 			"jenkins.load.balancer.url", "http://test-1-0/load_balancer");
 
 		testEquals(
 			"http://test-1-0/load_balancer",
 			JenkinsResultsParserUtil.getJenkinsLoadBalancerURL());
 
-		_setBuildProperty(
+		_setBuildProperties(
 			"jenkins.load.balancer.url", RandomTestUtil.randomString());
 
 		testEquals(
 			"http://load-balancer/osb-jenkins-web/load_balancer",
 			JenkinsResultsParserUtil.getJenkinsLoadBalancerURL());
 
-		_setBuildProperty(
+		_setBuildProperties(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 
 		testEquals(
@@ -328,21 +328,21 @@ public class JenkinsResultsParserUtilTest
 
 	@Test
 	public void testGetJenkinsTempMapURL() {
-		_setBuildProperty(
+		_setBuildProperties(
 			"jenkins.osb.jenkins.web.url", "http://test-1-0/osb-jenkins-web");
 
 		testEquals(
 			"http://test-1-0/osb-jenkins-web/map",
 			JenkinsResultsParserUtil.getJenkinsTempMapURL());
 
-		_setBuildProperty(
+		_setBuildProperties(
 			"jenkins.osb.jenkins.web.url", RandomTestUtil.randomString());
 
 		testEquals(
 			"http://load-balancer/osb-jenkins-web/map",
 			JenkinsResultsParserUtil.getJenkinsTempMapURL());
 
-		_setBuildProperty(
+		_setBuildProperties(
 			RandomTestUtil.randomString(), RandomTestUtil.randomString());
 
 		testEquals(
@@ -787,12 +787,8 @@ public class JenkinsResultsParserUtilTest
 
 	@Test
 	public void testGetMostAvailableMasterURL() throws Exception {
-		Properties buildProperties = new Properties();
-
-		buildProperties.setProperty(
+		_setBuildProperties(
 			"jenkins.load.balancer.url", "http://test-1-0/load_balancer");
-
-		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
 
 		mockURLReaders();
 
@@ -854,15 +850,11 @@ public class JenkinsResultsParserUtilTest
 
 	@Test
 	public void testGetPortalBundleS3ObjectPath() throws Exception {
-		Properties buildProperties = new Properties();
-
 		String archivesPath = "s3://" + RandomTestUtil.randomString();
 
-		buildProperties.setProperty(
+		_setBuildProperties(
 			"cloud.ci.s3.bucket.persistent.resources.archives.path",
 			archivesPath);
-
-		JenkinsResultsParserUtil.setBuildProperties(buildProperties);
 
 		String portalBranchName = RandomTestUtil.randomString();
 		String portalGitCommit = RandomTestUtil.randomSHA();
@@ -2286,7 +2278,7 @@ public class JenkinsResultsParserUtilTest
 		return parameters;
 	}
 
-	private void _setBuildProperty(String name, String value) {
+	private void _setBuildProperties(String name, String value) {
 		Properties buildProperties = new Properties();
 
 		buildProperties.setProperty(name, value);
