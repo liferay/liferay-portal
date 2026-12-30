@@ -10,8 +10,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConnectionConfiguration;
-import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchConnection;
-import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchConnectionManager;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
@@ -46,25 +44,6 @@ public class ElasticsearchConnectionConfigurationModelListenerTest {
 	public void setUp() {
 		_elasticsearchConnectionConfigurationModelListener.configurationAdmin =
 			_configurationAdmin;
-		_elasticsearchConnectionConfigurationModelListener.
-			elasticsearchConnectionManager = _elasticsearchConnectionManager;
-	}
-
-	@Test
-	public void testOnBeforeDelete() throws Exception {
-		String connectionId = RandomTestUtil.randomString();
-
-		_addElasticsearchConnection(connectionId);
-
-		String pid = RandomTestUtil.randomString();
-
-		_mockConfiguration(connectionId, pid);
-
-		_elasticsearchConnectionConfigurationModelListener.onBeforeDelete(pid);
-
-		Assert.assertNull(
-			_elasticsearchConnectionManager.getElasticsearchConnection(
-				connectionId));
 	}
 
 	@Test
@@ -78,43 +57,14 @@ public class ElasticsearchConnectionConfigurationModelListenerTest {
 	public void testOnBeforeSaveWithBlankNetworkHostAddresses()
 		throws Exception {
 
-		String connectionId = RandomTestUtil.randomString();
-
-		_addElasticsearchConnection(connectionId);
-
-		String pid = RandomTestUtil.randomString();
-
-		_mockConfiguration(connectionId, pid);
-
 		Dictionary<String, Object> properties = _createProperties(
 			RandomTestUtil.randomString());
 
 		properties.put("networkHostAddresses", new String[] {StringPool.BLANK});
 
 		_assertOnBeforeSaveThrows(
-			"Unable to validate network host addresses", pid, properties);
-
-		Assert.assertNotNull(
-			_elasticsearchConnectionManager.getElasticsearchConnection(
-				connectionId));
-	}
-
-	@Test
-	public void testOnBeforeSaveWithChangedConnectionId() throws Exception {
-		String connectionId = RandomTestUtil.randomString();
-
-		_addElasticsearchConnection(connectionId);
-
-		String pid = RandomTestUtil.randomString();
-
-		_mockConfiguration(connectionId, pid);
-
-		_elasticsearchConnectionConfigurationModelListener.onBeforeSave(
-			pid, _createProperties(RandomTestUtil.randomString()));
-
-		Assert.assertNull(
-			_elasticsearchConnectionManager.getElasticsearchConnection(
-				connectionId));
+			"Unable to validate network host addresses",
+			RandomTestUtil.randomString(), properties);
 	}
 
 	@Test
@@ -135,27 +85,18 @@ public class ElasticsearchConnectionConfigurationModelListenerTest {
 
 	@Test
 	public void testOnBeforeSaveWithNewConfiguration() throws Exception {
-		String pid = RandomTestUtil.randomString();
-
-		Mockito.when(
-			_configurationAdmin.getConfiguration(pid, StringPool.QUESTION)
-		).thenReturn(
-			Mockito.mock(Configuration.class)
-		);
-
 		_elasticsearchConnectionConfigurationModelListener.onBeforeSave(
-			pid, _createProperties(RandomTestUtil.randomString()));
+			RandomTestUtil.randomString(),
+			_createProperties(RandomTestUtil.randomString()));
 	}
 
 	@Test
 	public void testOnBeforeSaveWithUnchangedConnectionId() throws Exception {
-		String connectionId = RandomTestUtil.randomString();
-
-		_addElasticsearchConnection(connectionId);
-
 		String pid = RandomTestUtil.randomString();
 
-		Configuration configuration = _mockConfiguration(connectionId, pid);
+		Configuration configuration = _mockConfiguration(pid);
+
+		String connectionId = RandomTestUtil.randomString();
 
 		Mockito.when(
 			_configurationAdmin.listConfigurations(
@@ -166,19 +107,6 @@ public class ElasticsearchConnectionConfigurationModelListenerTest {
 
 		_elasticsearchConnectionConfigurationModelListener.onBeforeSave(
 			pid, _createProperties(connectionId));
-
-		Assert.assertNotNull(
-			_elasticsearchConnectionManager.getElasticsearchConnection(
-				connectionId));
-	}
-
-	private void _addElasticsearchConnection(String connectionId) {
-		_elasticsearchConnectionManager.addElasticsearchConnection(
-			new ElasticsearchConnection.Builder(
-				() -> new String[] {RandomTestUtil.randomString()}
-			).connectionId(
-				connectionId
-			).build());
 	}
 
 	private void _assertOnBeforeSaveThrows(
@@ -228,27 +156,13 @@ public class ElasticsearchConnectionConfigurationModelListenerTest {
 			ElasticsearchConnectionConfiguration.class.getName(), "))");
 	}
 
-	private Configuration _mockConfiguration(String connectionId, String pid)
-		throws Exception {
-
+	private Configuration _mockConfiguration(String pid) {
 		Configuration configuration = Mockito.mock(Configuration.class);
 
 		Mockito.when(
 			configuration.getPid()
 		).thenReturn(
 			pid
-		);
-
-		Mockito.when(
-			configuration.getProperties()
-		).thenReturn(
-			_createProperties(connectionId)
-		);
-
-		Mockito.when(
-			_configurationAdmin.getConfiguration(pid, StringPool.QUESTION)
-		).thenReturn(
-			configuration
 		);
 
 		return configuration;
@@ -259,7 +173,5 @@ public class ElasticsearchConnectionConfigurationModelListenerTest {
 	private final ElasticsearchConnectionConfigurationModelListener
 		_elasticsearchConnectionConfigurationModelListener =
 			new ElasticsearchConnectionConfigurationModelListener();
-	private final ElasticsearchConnectionManager
-		_elasticsearchConnectionManager = new ElasticsearchConnectionManager();
 
 }

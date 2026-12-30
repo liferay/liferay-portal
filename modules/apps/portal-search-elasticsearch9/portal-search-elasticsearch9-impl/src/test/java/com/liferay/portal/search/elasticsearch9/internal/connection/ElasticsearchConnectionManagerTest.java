@@ -40,6 +40,7 @@ import org.mockito.Mockito;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.service.cm.ConfigurationAdmin;
 
 /**
  * @author André de Oliveira
@@ -698,6 +699,10 @@ public class ElasticsearchConnectionManagerTest {
 				}
 			};
 
+		ReflectionTestUtil.setFieldValue(
+			elasticsearchConnectionManager, "_configurationAdmin",
+			_configurationAdmin);
+
 		elasticsearchConnectionManager.addElasticsearchConnection(
 			remoteElasticsearchConnection1);
 		elasticsearchConnectionManager.addElasticsearchConnection(
@@ -1208,6 +1213,8 @@ public class ElasticsearchConnectionManagerTest {
 	private static final MockedStatic<FrameworkUtil>
 		_frameworkUtilMockedStatic = Mockito.mockStatic(FrameworkUtil.class);
 
+	private final ConfigurationAdmin _configurationAdmin = Mockito.mock(
+		ConfigurationAdmin.class);
 	private final ElasticsearchConnection
 		_defaultRemoteElasticsearchConnection = Mockito.mock(
 			ElasticsearchConnection.class);
