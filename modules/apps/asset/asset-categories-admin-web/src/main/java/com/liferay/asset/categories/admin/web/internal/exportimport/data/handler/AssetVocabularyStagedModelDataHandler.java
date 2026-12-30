@@ -245,7 +245,7 @@ public class AssetVocabularyStagedModelDataHandler
 		}
 		else {
 			String name = _getVocabularyName(
-				vocabulary.getExternalReferenceCode(),
+				existingVocabulary.getExternalReferenceCode(),
 				portletDataContext.getScopeGroupId(), vocabulary.getName(), 2);
 
 			importedVocabulary = _assetVocabularyLocalService.updateVocabulary(
