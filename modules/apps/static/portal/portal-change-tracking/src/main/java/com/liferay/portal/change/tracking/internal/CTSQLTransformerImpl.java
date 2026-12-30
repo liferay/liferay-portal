@@ -257,7 +257,14 @@ public class CTSQLTransformerImpl implements CTSQLTransformer {
 		}
 
 		if (!foundTable) {
-			_productionTransformedSQLsPortalCache.put(key, sql);
+			if (ctCollectionId ==
+					CTCollectionThreadLocal.CT_COLLECTION_ID_PRODUCTION) {
+
+				_productionTransformedSQLsPortalCache.put(key, sql);
+			}
+			else {
+				_ctTransformedSQLsPortalCache.put(key, sql);
+			}
 
 			return sql;
 		}
