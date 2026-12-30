@@ -7,6 +7,7 @@ package com.liferay.layout.page.template.admin.web.internal.display.context;
 
 import com.liferay.layout.page.template.admin.web.internal.security.permission.resource.LayoutPageTemplateEntryPermission;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.PortletApp;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -77,6 +78,14 @@ public class MasterLayoutManagementToolbarDisplayContextTest {
 					_layoutPageTemplateEntry)));
 	}
 
+	@Test
+	@TestInfo("LPD-124635")
+	public void testIsDisabled() throws Exception {
+		Assert.assertTrue(_isDisabled(1, false));
+		Assert.assertFalse(_isDisabled(1, true));
+		Assert.assertFalse(_isDisabled(2, false));
+	}
+
 	private MockLiferayPortletActionRequest
 		_getMockLiferayPortletActionRequest() {
 
@@ -98,6 +107,43 @@ public class MasterLayoutManagementToolbarDisplayContextTest {
 			}
 
 		};
+	}
+
+	private boolean _isDisabled(int itemsTotal, boolean search)
+		throws Exception {
+
+		MasterLayoutDisplayContext masterLayoutDisplayContext = Mockito.mock(
+			MasterLayoutDisplayContext.class);
+
+		SearchContainer<LayoutPageTemplateEntry> searchContainer = Mockito.mock(
+			SearchContainer.class);
+
+		Mockito.when(
+			searchContainer.getTotal()
+		).thenReturn(
+			itemsTotal
+		);
+
+		Mockito.when(
+			masterLayoutDisplayContext.getMasterLayoutsSearchContainer()
+		).thenReturn(
+			searchContainer
+		);
+
+		Mockito.when(
+			masterLayoutDisplayContext.isSearch()
+		).thenReturn(
+			search
+		);
+
+		MasterLayoutManagementToolbarDisplayContext
+			masterLayoutManagementToolbarDisplayContext =
+				new MasterLayoutManagementToolbarDisplayContext(
+					_httpServletRequest, _getMockLiferayPortletActionRequest(),
+					new MockLiferayPortletRenderResponse(),
+					masterLayoutDisplayContext);
+
+		return masterLayoutManagementToolbarDisplayContext.isDisabled();
 	}
 
 	private void _setUpHttpServletRequest() {
