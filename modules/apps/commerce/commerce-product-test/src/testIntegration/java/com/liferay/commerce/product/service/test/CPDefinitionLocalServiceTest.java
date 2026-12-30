@@ -671,6 +671,8 @@ public class CPDefinitionLocalServiceTest {
 
 		_assertUniqueExternalReferenceCodes(
 			cpDefinitionOptionRel, duplicateCPDefinition);
+
+		_testCloneCPDefinitionWithSpecificationOptionValue();
 	}
 
 	@Test
@@ -1614,6 +1616,66 @@ public class CPDefinitionLocalServiceTest {
 
 		Assert.assertEquals(
 			_commerceCatalog.getGroupId(), cpDefinition2.getGroupId());
+	}
+
+	private void _testCloneCPDefinitionWithSpecificationOptionValue()
+		throws Exception {
+
+		frutillaRule.scenario(
+			"Duplicate a product that carries specifications"
+		).given(
+			"A product with one specification"
+		).when(
+			"The product is duplicated"
+		).then(
+			"The duplicated specification carries its own external reference " +
+				"code"
+		);
+
+		CPInstance cpInstance = CPTestUtil.addCPInstanceWithRandomSku(
+			_commerceCatalog.getGroupId());
+
+		CPSpecificationOption cpSpecificationOption =
+			CPTestUtil.addCPSpecificationOption(
+				_commerceCatalog.getGroupId(), false);
+
+		CPDefinitionSpecificationOptionValue
+			cpDefinitionSpecificationOptionValue =
+				_cpDefinitionSpecificationOptionValueLocalService.
+					addCPDefinitionSpecificationOptionValue(
+						RandomTestUtil.randomString(),
+						cpInstance.getCPDefinitionId(),
+						cpSpecificationOption.getCPSpecificationOptionId(),
+						cpSpecificationOption.getCPOptionCategoryId(),
+						RandomTestUtil.randomDouble(),
+						RandomTestUtil.randomLocaleStringMap(), true,
+						ServiceContextTestUtil.getServiceContext(
+							_commerceCatalog.getGroupId()));
+
+		CPDefinition duplicateCPDefinition =
+			_cpDefinitionLocalService.cloneCPDefinition(
+				TestPropsValues.getUserId(), cpInstance.getCPDefinitionId(),
+				_commerceCatalog.getGroupId(), _serviceContext);
+
+		List<CPDefinitionSpecificationOptionValue>
+			duplicateCPDefinitionSpecificationOptionValues =
+				_cpDefinitionSpecificationOptionValueLocalService.
+					getCPDefinitionSpecificationOptionValues(
+						duplicateCPDefinition.getCPDefinitionId(), null,
+						QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+
+		CPDefinitionSpecificationOptionValue
+			duplicateCPDefinitionSpecificationOptionValue =
+				duplicateCPDefinitionSpecificationOptionValues.get(0);
+
+		Assert.assertNotEquals(
+			cpDefinitionSpecificationOptionValue.getExternalReferenceCode(),
+			duplicateCPDefinitionSpecificationOptionValue.
+				getExternalReferenceCode());
+
+		Assert.assertEquals(
+			duplicateCPDefinitionSpecificationOptionValues.toString(), 1,
+			duplicateCPDefinitionSpecificationOptionValues.size());
 	}
 
 	private void _testCopyCPDefinition() throws Exception {
