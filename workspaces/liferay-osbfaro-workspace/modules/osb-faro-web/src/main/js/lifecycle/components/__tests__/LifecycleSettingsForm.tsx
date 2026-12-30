@@ -35,11 +35,11 @@ jest.mock('lifecycle/components/SelectMetricModal', () => ({
 		<button
 			onClick={() => {
 				onMetricDeleted('suggested-total-accounts', {
+					accountLifecycleMetricSource: 'CUSTOM',
+					accountLifecycles: [],
 					description: 'Replacement',
 					id: '9',
-					lifecycles: [],
 					name: 'Replacement Metric',
-					source: 'custom',
 				});
 
 				onClose();

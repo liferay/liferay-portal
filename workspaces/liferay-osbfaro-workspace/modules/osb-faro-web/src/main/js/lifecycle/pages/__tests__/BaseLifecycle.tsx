@@ -124,7 +124,7 @@ const useRequestImpl =
 		totalCount = 1,
 	}: {
 		lifecycle?: {
-			accountLifecycleMetrics?: IOverviewMetricDefinition[];
+			accountLifecycleMetricDefinitions?: IOverviewMetricDefinition[];
 			defaultAccountLifecycle?: boolean;
 			id: string;
 			name?: string;
@@ -1169,26 +1169,26 @@ describe('BaseLifecycle', () => {
 	describe('overview metrics', () => {
 		const OVERVIEW_METRICS: IOverviewMetricDefinition[] = [
 			{
+				accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+				accountLifecycles: [],
 				description: 'All accounts in this lifecycle.',
 				id: 'suggested-total-accounts',
 				key: 'total-accounts',
-				lifecycles: [],
 				name: '',
-				source: OverviewMetricSource.Suggested,
 			},
 			{
+				accountLifecycleMetricSource: OverviewMetricSource.Custom,
+				accountLifecycles: [],
 				description: 'Accounts with signs of churn risk.',
 				id: '7',
-				lifecycles: [],
 				name: 'At Risk Accounts',
-				source: OverviewMetricSource.Custom,
 			},
 			{
+				accountLifecycleMetricSource: OverviewMetricSource.Custom,
+				accountLifecycles: [],
 				description: 'Accounts with no activity.',
 				id: '8',
-				lifecycles: [],
 				name: 'Stalled Prospects',
-				source: OverviewMetricSource.Custom,
 			},
 		];
 
@@ -1210,7 +1210,7 @@ describe('BaseLifecycle', () => {
 			mockedUseRequest.mockImplementation(
 				useRequestImpl({
 					lifecycle: {
-						accountLifecycleMetrics: OVERVIEW_METRICS,
+						accountLifecycleMetricDefinitions: OVERVIEW_METRICS,
 						id: '1',
 					},
 					overviewMetricValues: OVERVIEW_METRIC_VALUES,

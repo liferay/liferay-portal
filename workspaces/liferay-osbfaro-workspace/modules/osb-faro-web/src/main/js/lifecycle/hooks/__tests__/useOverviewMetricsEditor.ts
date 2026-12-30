@@ -5,11 +5,11 @@ import {OverviewMetricSource} from 'lifecycle/utils/types';
 import {useOverviewMetricsEditor} from '../useOverviewMetricsEditor';
 
 const custom: IOverviewMetricDefinition = {
+	accountLifecycleMetricSource: OverviewMetricSource.Custom,
+	accountLifecycles: [],
 	description: 'Accounts in Brazil.',
 	id: '7',
-	lifecycles: [],
 	name: 'Brazilian Accounts',
-	source: OverviewMetricSource.Custom,
 };
 
 const renderEditor = (card = 0) =>

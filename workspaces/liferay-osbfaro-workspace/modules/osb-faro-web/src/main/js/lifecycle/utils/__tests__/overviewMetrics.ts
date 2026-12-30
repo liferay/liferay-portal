@@ -20,7 +20,11 @@ import {withCriteria} from '../metricForm';
 jest.mock('shared/api/overview-metrics', () => ({
 	...jest.requireActual('shared/api/overview-metrics'),
 	updateOverviewMetric: jest.fn(({draft}) =>
-		Promise.resolve({...draft, lifecycles: [], source: 'custom'})
+		Promise.resolve({
+			...draft,
+			accountLifecycleMetricSource: 'CUSTOM',
+			accountLifecycles: [],
+		})
 	),
 }));
 
@@ -29,11 +33,11 @@ jest.mock('shared/util/alerts', () => ({
 }));
 
 const custom: IOverviewMetricDefinition = {
+	accountLifecycleMetricSource: OverviewMetricSource.Custom,
+	accountLifecycles: [],
 	description: 'Accounts in Brazil.',
 	id: '7',
-	lifecycles: [],
 	name: 'Brazilian Accounts',
-	source: OverviewMetricSource.Custom,
 };
 
 describe('getDefaultOverviewMetrics', () => {
@@ -50,16 +54,16 @@ describe('getDefaultOverviewMetrics', () => {
 
 describe('toOverviewMetricDraft', () => {
 	it('keeps the lifecycles that use the metric', () => {
-		const lifecycles = [
+		const accountLifecycles = [
 			{externalReferenceCode: 'erc-1', id: '1', name: 'Partner Hub'},
 		];
 
-		expect(toOverviewMetricDraft({...custom, lifecycles})).toEqual({
+		expect(toOverviewMetricDraft({...custom, accountLifecycles})).toEqual({
+			accountLifecycles,
 			description: custom.description,
 			filterMetadata: undefined,
 			filterString: undefined,
 			id: '7',
-			lifecycles,
 			name: custom.name,
 		});
 	});
@@ -213,11 +217,11 @@ describe('saveLifecycleOverviewMetrics', () => {
 
 describe('replaceDeletedOverviewMetric', () => {
 	const replacement: IOverviewMetricDefinition = {
+		accountLifecycleMetricSource: OverviewMetricSource.Custom,
+		accountLifecycles: [],
 		description: 'Replacement',
 		id: 'replacement',
-		lifecycles: [],
 		name: 'Replacement',
-		source: OverviewMetricSource.Custom,
 	};
 
 	it('replaces every slot that held the deleted metric', () => {

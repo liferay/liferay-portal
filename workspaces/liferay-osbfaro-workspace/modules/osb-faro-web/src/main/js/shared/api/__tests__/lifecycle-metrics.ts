@@ -30,7 +30,7 @@ describe('Lifecycle metrics API', () => {
 			expect.objectContaining({
 				data: {
 					accountLifecycle: expect.objectContaining({
-						accountLifecycleMetrics: [
+						accountLifecycleMetricDefinitions: [
 							{id: '1'},
 							{id: '2'},
 							{id: '3'},
@@ -47,7 +47,7 @@ describe('Lifecycle metrics API', () => {
 
 		expect(
 			(sendRequest as jest.Mock).mock.calls[0][0].data.accountLifecycle
-		).not.toHaveProperty('accountLifecycleMetrics');
+		).not.toHaveProperty('accountLifecycleMetricDefinitions');
 	});
 
 	it('saves the metrics of a lifecycle in place and returns the saved ones', async () => {
@@ -58,7 +58,11 @@ describe('Lifecycle metrics API', () => {
 		] = [{id: '1'}, {id: '2'}, {id: '3'}];
 
 		(sendRequest as jest.Mock).mockResolvedValueOnce({
-			accountLifecycleMetrics: [{id: '1'}, {id: '2'}, {id: '3'}],
+			accountLifecycleMetricDefinitions: [
+				{id: '1'},
+				{id: '2'},
+				{id: '3'},
+			],
 			id: '9',
 		});
 

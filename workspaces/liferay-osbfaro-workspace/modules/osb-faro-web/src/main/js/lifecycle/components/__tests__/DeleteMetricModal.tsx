@@ -17,37 +17,37 @@ jest.mock('shared/util/alerts', () => ({
 
 const SUGGESTED: IOverviewMetricDefinition[] = [
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+		accountLifecycles: [],
 		description: '',
 		id: 'suggested-new',
 		key: 'new-accounts',
-		lifecycles: [],
 		name: '',
-		source: OverviewMetricSource.Suggested,
 	},
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+		accountLifecycles: [],
 		description: '',
 		id: 'suggested-total',
 		key: 'total-accounts',
-		lifecycles: [],
 		name: '',
-		source: OverviewMetricSource.Suggested,
 	},
 ];
 
 const CUSTOM: IOverviewMetricDefinition[] = [
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Custom,
+		accountLifecycles: [],
 		description: 'Enterprise customers',
 		id: 'custom-1',
-		lifecycles: [],
 		name: 'Enterprise Accounts',
-		source: OverviewMetricSource.Custom,
 	},
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Custom,
+		accountLifecycles: [],
 		description: 'No recent activity',
 		id: 'custom-2',
-		lifecycles: [],
 		name: 'Inactive Accounts',
-		source: OverviewMetricSource.Custom,
 	},
 ];
 

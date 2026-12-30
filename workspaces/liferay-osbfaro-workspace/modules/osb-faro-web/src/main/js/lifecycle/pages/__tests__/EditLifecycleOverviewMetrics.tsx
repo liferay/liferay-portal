@@ -137,14 +137,14 @@ const mockedSave = saveLifecycleOverviewMetrics as jest.Mock;
 const navigate = Liferay.Util.navigate as jest.Mock;
 
 const ENTERPRISE_ACCOUNTS: IOverviewMetricDefinition = {
-	description: 'Accounts with annual revenue above 1,000M.',
-	id: 'custom-1',
-	lifecycles: [
+	accountLifecycleMetricSource: OverviewMetricSource.Custom,
+	accountLifecycles: [
 		{externalReferenceCode: 'erc-9', id: '9', name: 'Growth Hub'},
 		{externalReferenceCode: 'erc-4', id: '4', name: 'Partner Hub'},
 	],
+	description: 'Accounts with annual revenue above 1,000M.',
+	id: 'custom-1',
 	name: 'Enterprise Accounts',
-	source: OverviewMetricSource.Custom,
 };
 
 const lifecycle = {
@@ -167,7 +167,7 @@ const mockSharedMetricLifecycle = () =>
 	mockLifecycleRequest({
 		data: {
 			...lifecycle,
-			accountLifecycleMetrics: [
+			accountLifecycleMetricDefinitions: [
 				ENTERPRISE_ACCOUNTS,
 				...getDefaultOverviewMetrics().slice(1),
 			],
@@ -521,7 +521,7 @@ describe('EditLifecycleOverviewMetrics', () => {
 			expect.objectContaining({
 				lifecycleExternalReferenceCode: 'erc-9',
 				metric: expect.objectContaining({
-					lifecycles: ENTERPRISE_ACCOUNTS.lifecycles,
+					accountLifecycles: ENTERPRISE_ACCOUNTS.accountLifecycles,
 				}),
 			})
 		);

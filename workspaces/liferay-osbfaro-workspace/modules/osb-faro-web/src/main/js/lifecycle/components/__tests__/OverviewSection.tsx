@@ -11,28 +11,28 @@ import {TREND_PLACEHOLDER} from 'shared/util/constants';
 import {TrendClassification} from 'segment/types';
 
 const TOTAL_ACCOUNTS: IOverviewMetricDefinition = {
+	accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+	accountLifecycles: [],
 	description: 'All accounts in this lifecycle in the last 90 days.',
 	id: 'total-accounts',
 	key: 'total-accounts',
-	lifecycles: [],
 	name: 'Total Accounts',
-	source: OverviewMetricSource.Suggested,
 };
 
 const AT_RISK_ACCOUNTS: IOverviewMetricDefinition = {
+	accountLifecycleMetricSource: OverviewMetricSource.Custom,
+	accountLifecycles: [],
 	description: 'Accounts with signs of churn risk.',
 	id: 'at-risk-accounts',
-	lifecycles: [],
 	name: 'At Risk Accounts',
-	source: OverviewMetricSource.Custom,
 };
 
 const UNAVAILABLE_ACCOUNTS: IOverviewMetricDefinition = {
+	accountLifecycleMetricSource: OverviewMetricSource.Custom,
+	accountLifecycles: [],
 	description: 'A metric whose value fails to load.',
 	id: 'unavailable-accounts',
-	lifecycles: [],
 	name: 'Unavailable Accounts',
-	source: OverviewMetricSource.Custom,
 };
 
 const METRICS: OverviewMetricSlots = [

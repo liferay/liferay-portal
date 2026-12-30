@@ -19,33 +19,33 @@ jest.mock('shared/util/alerts', () => ({
 
 const SUGGESTED: IOverviewMetricDefinition[] = [
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+		accountLifecycles: [],
 		description: '',
 		id: 'suggested-total',
 		key: 'total-accounts',
-		lifecycles: [],
 		name: '',
-		source: OverviewMetricSource.Suggested,
 	},
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+		accountLifecycles: [],
 		description: '',
 		id: 'suggested-new',
 		key: 'new-accounts',
-		lifecycles: [],
 		name: '',
-		source: OverviewMetricSource.Suggested,
 	},
 ];
 
 const CUSTOM: IOverviewMetricDefinition[] = [
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Custom,
+		accountLifecycles: [],
 		authorId: 'author-1',
 		authorName: 'Anneta Smith',
 		createDate: Date.parse('2026-10-28T16:12:00.000Z'),
 		description: 'Enterprise customers',
 		id: 'custom-1',
-		lifecycles: [],
 		name: 'Enterprise Accounts',
-		source: OverviewMetricSource.Custom,
 	},
 ];
 
@@ -229,11 +229,11 @@ describe('SelectMetricModal', () => {
 	it('lists the suggested metrics first and the custom ones after, each sorted by name', async () => {
 		fetchMock.mockResolvedValue([
 			...Array.from({length: 25}, (_, index) => ({
+				accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+				accountLifecycles: [],
 				description: '',
 				id: `suggested-${index}`,
-				lifecycles: [],
 				name: `Metric ${String(index + 1).padStart(2, '0')}`,
-				source: OverviewMetricSource.Suggested,
 			})),
 			...CUSTOM,
 		]);

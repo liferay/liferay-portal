@@ -124,15 +124,15 @@ describe('metricForm', () => {
 		it('detaches the metric and suffixes the name', () => {
 			const result = copyMetric({
 				...createOverviewMetricDraft(),
-				id: 'custom-1',
-				lifecycles: [
+				accountLifecycles: [
 					{externalReferenceCode: 'a-erc', id: 'a', name: 'A'},
 				],
+				id: 'custom-1',
 				name: 'Enterprise',
 			});
 
 			expect(result.id).toBeUndefined();
-			expect(result.lifecycles).toBeUndefined();
+			expect(result.accountLifecycles).toBeUndefined();
 			expect(result.name).toBe('Enterprise (1)');
 		});
 
@@ -177,7 +177,7 @@ describe('metricForm', () => {
 				getOtherLifecycles(
 					{
 						...createOverviewMetricDraft(),
-						lifecycles: [
+						accountLifecycles: [
 							{
 								externalReferenceCode: 'a-erc',
 								id: 'a',

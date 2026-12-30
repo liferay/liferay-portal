@@ -22,35 +22,35 @@ const requestMock = sendRequest as unknown as jest.Mock & {
 
 const serverMetrics = [
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+		accountLifecycles: [],
 		description: '',
 		id: 'suggested-total-accounts',
 		key: 'total-accounts',
-		lifecycles: [],
 		name: '',
-		source: OverviewMetricSource.Suggested,
 	},
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+		accountLifecycles: [],
 		description: '',
 		id: 'suggested-new-accounts',
 		key: 'new-accounts',
-		lifecycles: [],
 		name: '',
-		source: OverviewMetricSource.Suggested,
 	},
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+		accountLifecycles: [],
 		description: '',
 		id: 'suggested-stalled-accounts',
 		key: 'stalled-accounts',
-		lifecycles: [],
 		name: '',
-		source: OverviewMetricSource.Suggested,
 	},
 	{
+		accountLifecycleMetricSource: OverviewMetricSource.Custom,
+		accountLifecycles: [],
 		description: 'Accounts with no activity.',
 		id: '7',
-		lifecycles: [],
 		name: 'Stalled Prospects',
-		source: OverviewMetricSource.Custom,
 	},
 ];
 

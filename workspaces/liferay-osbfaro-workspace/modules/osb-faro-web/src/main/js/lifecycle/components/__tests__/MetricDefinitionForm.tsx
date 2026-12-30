@@ -104,11 +104,12 @@ describe('MetricDefinitionForm', () => {
 			{
 				existingMetrics: [
 					{
+						accountLifecycleMetricSource:
+							OverviewMetricSource.Custom,
+						accountLifecycles: [],
 						description: 'Existing',
 						id: 'custom-2',
-						lifecycles: [],
 						name: 'Enterprise',
-						source: OverviewMetricSource.Custom,
 					},
 				],
 			}
@@ -125,12 +126,13 @@ describe('MetricDefinitionForm', () => {
 			{
 				existingMetrics: [
 					{
+						accountLifecycleMetricSource:
+							OverviewMetricSource.Suggested,
+						accountLifecycles: [],
 						description: '',
 						id: 'suggested-total-accounts',
 						key: 'total-accounts',
-						lifecycles: [],
 						name: '',
-						source: OverviewMetricSource.Suggested,
 					},
 				],
 			}
@@ -151,11 +153,12 @@ describe('MetricDefinitionForm', () => {
 			{
 				existingMetrics: [
 					{
+						accountLifecycleMetricSource:
+							OverviewMetricSource.Custom,
+						accountLifecycles: [],
 						description: 'Existing',
 						id: 'custom-1',
-						lifecycles: [],
 						name: 'Enterprise',
-						source: OverviewMetricSource.Custom,
 					},
 				],
 			}
@@ -174,8 +177,7 @@ describe('MetricDefinitionForm', () => {
 		const {onChange} = renderForm(
 			{
 				...createOverviewMetricDraft(),
-				id: 'custom-1',
-				lifecycles: [
+				accountLifecycles: [
 					{
 						externalReferenceCode: 'current-erc',
 						id: 'current',
@@ -187,6 +189,7 @@ describe('MetricDefinitionForm', () => {
 						name: 'Partner Lifecycle',
 					},
 				],
+				id: 'custom-1',
 				name: 'Enterprise',
 			},
 			{lifecycleExternalReferenceCode: 'current-erc'}
@@ -208,11 +211,11 @@ describe('MetricDefinitionForm', () => {
 		renderForm(
 			{
 				...createOverviewMetricDraft(),
-				id: 'custom-1',
-				lifecycles: [
+				accountLifecycles: [
 					{externalReferenceCode: 'a-erc', id: 'a', name: 'Account'},
 					{externalReferenceCode: 'p-erc', id: 'p', name: 'Partner'},
 				],
+				id: 'custom-1',
 				name: 'Enterprise',
 			},
 			{lifecycleExternalReferenceCode: 'current-erc'}
@@ -232,20 +235,21 @@ describe('MetricDefinitionForm', () => {
 		const {onChange} = renderForm(
 			{
 				...createOverviewMetricDraft(),
-				id: 'custom-1',
-				lifecycles: [
+				accountLifecycles: [
 					{externalReferenceCode: 'p-erc', id: 'p', name: 'Partner'},
 				],
+				id: 'custom-1',
 				name: 'Enterprise',
 			},
 			{
 				existingMetrics: [
 					{
+						accountLifecycleMetricSource:
+							OverviewMetricSource.Custom,
+						accountLifecycles: [],
 						description: 'Copy',
 						id: 'custom-2',
-						lifecycles: [],
 						name: 'Enterprise (1)',
-						source: OverviewMetricSource.Custom,
 					},
 				],
 				lifecycleExternalReferenceCode: 'current-erc',
