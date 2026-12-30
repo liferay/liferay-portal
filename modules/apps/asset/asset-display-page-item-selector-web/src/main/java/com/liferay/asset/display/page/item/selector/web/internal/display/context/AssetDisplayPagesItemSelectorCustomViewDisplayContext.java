@@ -78,8 +78,14 @@ public class AssetDisplayPagesItemSelectorCustomViewDisplayContext {
 
 		SearchContainer<Object> assetDisplayPageSearchContainer =
 			new SearchContainer<>(
-				_portletRequest, _clonePortletURL(), null,
-				"there-are-no-display-page-templates");
+				_portletRequest,
+				PortletURLBuilder.create(
+					_clonePortletURL()
+				).setParameter(
+					"layoutPageTemplateCollectionId",
+					getLayoutPageTemplateCollectionId()
+				).buildPortletURL(),
+				null, "there-are-no-display-page-templates");
 
 		assetDisplayPageSearchContainer.setId(
 			"displayPages" + getLayoutPageTemplateCollectionId());
