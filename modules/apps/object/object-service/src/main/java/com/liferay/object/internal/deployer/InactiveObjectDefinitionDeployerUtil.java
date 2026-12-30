@@ -43,8 +43,9 @@ public class InactiveObjectDefinitionDeployerUtil {
 			ObjectRelatedModelsProviderRegistryUtil.register(
 				bundleContext, objectDefinition,
 				new ObjectEntry1toMObjectRelatedModelsProviderImpl(
-					objectDefinition, objectEntryService,
-					objectFieldLocalService, objectRelationshipLocalService)),
+					objectDefinition, objectEntryLocalService,
+					objectEntryService, objectFieldLocalService,
+					objectRelationshipLocalService)),
 			ObjectRelatedModelsProviderRegistryUtil.register(
 				bundleContext, objectDefinition,
 				new ObjectEntry1to1ObjectRelatedModelsProviderImpl(

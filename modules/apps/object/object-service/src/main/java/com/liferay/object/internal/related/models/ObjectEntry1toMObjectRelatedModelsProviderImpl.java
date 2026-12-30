@@ -12,6 +12,7 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.related.models.ObjectRelatedModelsProvider;
+import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
@@ -36,10 +37,12 @@ public class ObjectEntry1toMObjectRelatedModelsProviderImpl
 
 	public ObjectEntry1toMObjectRelatedModelsProviderImpl(
 		ObjectDefinition objectDefinition,
+		ObjectEntryLocalService objectEntryLocalService,
 		ObjectEntryService objectEntryService,
 		ObjectFieldLocalService objectFieldLocalService,
 		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
+		_objectEntryLocalService = objectEntryLocalService;
 		_objectEntryService = objectEntryService;
 		_objectFieldLocalService = objectFieldLocalService;
 		_objectRelationshipLocalService = objectRelationshipLocalService;
@@ -58,9 +61,8 @@ public class ObjectEntry1toMObjectRelatedModelsProviderImpl
 			_objectRelationshipLocalService.getObjectRelationship(
 				objectRelationshipId);
 
-		List<ObjectEntry> relatedModels = getRelatedModels(
-			groupId, objectRelationshipId, null, false, primaryKey, null,
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+		List<ObjectEntry> relatedModels = _getRelatedModels(
+			groupId, objectRelationshipId, primaryKey);
 
 		if (relatedModels.isEmpty()) {
 			return;
@@ -83,8 +85,8 @@ public class ObjectEntry1toMObjectRelatedModelsProviderImpl
 				objectRelationship.getObjectFieldId2());
 
 			for (ObjectEntry objectEntry : relatedModels) {
-				_objectEntryService.partialUpdateObjectEntry(
-					objectEntry.getObjectEntryId(),
+				_objectEntryLocalService.partialUpdateObjectEntry(
+					userId, objectEntry.getObjectEntryId(),
 					objectEntry.getObjectEntryFolderId(),
 					HashMapBuilder.<String, Serializable>put(
 						objectField.getName(), 0
@@ -206,9 +208,8 @@ public class ObjectEntry1toMObjectRelatedModelsProviderImpl
 			_objectRelationshipLocalService.getObjectRelationship(
 				objectRelationshipId);
 
-		List<ObjectEntry> relatedModels = getRelatedModels(
-			groupId, objectRelationshipId, null, false, primaryKey, null,
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+		List<ObjectEntry> relatedModels = _getRelatedModels(
+			groupId, objectRelationshipId, primaryKey);
 
 		if (relatedModels.isEmpty()) {
 			return;
@@ -245,9 +246,7 @@ public class ObjectEntry1toMObjectRelatedModelsProviderImpl
 		}
 
 		for (ObjectEntry objectEntry :
-				getRelatedModels(
-					groupId, objectRelationshipId, null, false, primaryKey,
-					null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+				_getRelatedModels(groupId, objectRelationshipId, primaryKey)) {
 
 			if (!objectEntry.isInTrash()) {
 				continue;
@@ -258,8 +257,18 @@ public class ObjectEntry1toMObjectRelatedModelsProviderImpl
 		}
 	}
 
+	private List<ObjectEntry> _getRelatedModels(
+			long groupId, long objectRelationshipId, long primaryKey)
+		throws PortalException {
+
+		return _objectEntryLocalService.getRelatedObjectEntries(
+			groupId, objectRelationshipId, null, false, primaryKey, true, null,
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	}
+
 	private final String _className;
 	private final long _companyId;
+	private final ObjectEntryLocalService _objectEntryLocalService;
 	private final ObjectEntryService _objectEntryService;
 	private final ObjectFieldLocalService _objectFieldLocalService;
 	private final ObjectRelationshipLocalService
