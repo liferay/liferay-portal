@@ -282,11 +282,11 @@ public class AWSKeyManagerProfileTest {
 						capturedProperties.put(
 							pid, updateInvocation.getArgument(0));
 
-						return null;
+						return true;
 					}
 				).when(
 					configuration
-				).update(
+				).updateIfDifferent(
 					Mockito.any(Dictionary.class)
 				);
 

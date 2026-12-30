@@ -264,7 +264,7 @@ public class AWSKeyManagerProfile implements KeyManagerProfile {
 		properties.put("fipsEnforced", strictMode);
 		properties.put("useFIPSEndpoint", strictMode);
 
-		configuration.update(properties);
+		configuration.updateIfDifferent(properties);
 	}
 
 	private void _verifyKMSKey(
