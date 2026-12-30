@@ -99,6 +99,7 @@ public class CommonStylesUtil {
 
 		JSONObject frontendTokensJSONObject = _getFrontendTokensJSONObject(
 			layout, styleBookEntryPreview);
+		Map<String, JSONObject> itemConfigJSONObjects = new HashMap<>();
 		List<LayoutStructureItem> layoutStructureItems =
 			layoutStructure.getLayoutStructureItems();
 
@@ -119,8 +120,13 @@ public class CommonStylesUtil {
 
 				cssSB.append(
 					_getLayoutStructureItemCSS(
-						frontendTokensJSONObject, styledLayoutStructureItem,
-						viewportSize));
+						frontendTokensJSONObject,
+						itemConfigJSONObjects.computeIfAbsent(
+							styledLayoutStructureItem.getItemId(),
+							itemId ->
+								styledLayoutStructureItem.
+									getItemConfigJSONObject()),
+						styledLayoutStructureItem, viewportSize));
 
 				String customCSS = _getCustomCSS(
 					styledLayoutStructureItem, viewportSize);
@@ -416,12 +422,12 @@ public class CommonStylesUtil {
 	}
 
 	private static String _getLayoutStructureItemCSS(
-		JSONObject frontendTokensJSONObject,
+		JSONObject frontendTokensJSONObject, JSONObject itemConfigJSONObject,
 		StyledLayoutStructureItem styledLayoutStructureItem,
 		ViewportSize viewportSize) {
 
 		JSONObject stylesJSONObject = _getStylesJSONObject(
-			styledLayoutStructureItem.getItemConfigJSONObject(), viewportSize);
+			itemConfigJSONObject, viewportSize);
 
 		if (stylesJSONObject.length() == 0) {
 			return StringPool.BLANK;
