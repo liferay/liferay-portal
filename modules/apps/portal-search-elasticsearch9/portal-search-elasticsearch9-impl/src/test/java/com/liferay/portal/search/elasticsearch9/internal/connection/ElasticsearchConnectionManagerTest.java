@@ -262,13 +262,10 @@ public class ElasticsearchConnectionManagerTest {
 			elasticsearchConnection
 		).connect();
 
-		_testAddConnectionWithFailedConnect();
-
 		_testAddConnectionAfterFailedStart();
-
 		_testAddConnectionWhileAnotherOneConnects();
-
 		_testAddConnectionWhileTwoOthersConnect();
+		_testAddConnectionWithFailedConnect();
 	}
 
 	@Test
