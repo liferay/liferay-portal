@@ -489,10 +489,7 @@ public class FileEntryContentDashboardItem
 
 	@Override
 	public boolean isViewable(HttpServletRequest httpServletRequest) {
-		if (ListUtil.isEmpty(
-				_fileEntry.getFileVersions(
-					WorkflowConstants.STATUS_APPROVED))) {
-
+		if (_latestApprovedFileVersion == null) {
 			return false;
 		}
 
