@@ -48,13 +48,13 @@ function main {
 
 function _check_commits {
 	local blocked=0
-	local sha
+	local commit
 
-	for sha in "${_COMMITS[@]}"
+	for commit in "${_COMMITS[@]}"
 	do
-		local blocked_words=$(_get_message "${sha}" | _find_blocked_words)
+		local blocked_words=$(_get_message "${commit}" | _find_blocked_words)
 
-		_report "Commit $(git rev-parse --short "${sha}")" "${blocked_words}" "$(_get_verdict "$(_get_message_hash "${sha}")")" || blocked=1
+		_report "Commit $(git rev-parse --short "${commit}")" "${blocked_words}" "$(_get_verdict "$(_get_message_hash "${commit}")")" || blocked=1
 	done
 
 	return "${blocked}"
@@ -354,12 +354,12 @@ function _list {
 		echo "The branch adds no commit that ${_REMOTE} lacks"
 	fi
 
-	local sha
+	local commit
 
-	for sha in "${_COMMITS[@]}"
+	for commit in "${_COMMITS[@]}"
 	do
-		local blocked_words=$(_get_message "${sha}" | _find_blocked_words)
-		local line="commit $(git rev-parse --short "${sha}") $(_get_message_hash "${sha}")"
+		local blocked_words=$(_get_message "${commit}" | _find_blocked_words)
+		local line="commit $(git rev-parse --short "${commit}") $(_get_message_hash "${commit}")"
 
 		if [[ -n ${blocked_words} ]]
 		then
@@ -368,7 +368,7 @@ function _list {
 
 		echo "${line}"
 
-		_get_message "${sha}"
+		_get_message "${commit}"
 
 		echo ""
 	done
@@ -480,7 +480,7 @@ function _restore_head {
 function _reword {
 	if [ ${#} -eq 0 ] || [ $((${#} % 2)) -ne 0 ]
 	then
-		_exit_with_error "Usage: wording_gate.sh reword <SHA> <message file> [<SHA> <message file> ...]"
+		_exit_with_error "Usage: wording_gate.sh reword <commit> <message file> [<commit> <message file> ...]"
 	fi
 
 	if [[ -n $(git status --porcelain) ]]
@@ -491,17 +491,17 @@ function _reword {
 	_set_up_commits
 
 	local message_files=()
-	local target_shas=()
+	local target_commits=()
 
 	while [ ${#} -gt 0 ]
 	do
-		local sha
+		local commit
 
-		sha=$(git rev-parse --verify "${1}^{commit}" 2> /dev/null) || _exit_with_error "Unable to find the commit ${1}"
+		commit=$(git rev-parse --verify "${1}^{commit}" 2> /dev/null) || _exit_with_error "Unable to find the commit ${1}"
 
 		local remote_branches=$( \
 			git branch \
-				--contains "${sha}" \
+				--contains "${commit}" \
 				--list "${_REMOTE}/*" \
 				--remotes)
 
@@ -510,7 +510,7 @@ function _reword {
 			_exit_with_error "Unable to reword ${1}, since it is already on ${_REMOTE}, so its message is public and stays as it is"
 		fi
 
-		if ! _has_line "$(printf "%s\n" "${_COMMITS[@]}")" "${sha}"
+		if ! _has_line "$(printf "%s\n" "${_COMMITS[@]}")" "${commit}"
 		then
 			_exit_with_error "Unable to reword ${1}, since the branch does not add it"
 		fi
@@ -530,36 +530,36 @@ function _reword {
 		fi
 
 		message_files+=("${message_file}")
-		target_shas+=("${sha}")
+		target_commits+=("${commit}")
 
 		shift 2
 	done
 
-	local oldest_sha
-	local target_sha
+	local oldest_commit
+	local target_commit
 
-	for oldest_sha in "${_COMMITS[@]}"
+	for oldest_commit in "${_COMMITS[@]}"
 	do
-		for target_sha in "${target_shas[@]}"
+		for target_commit in "${target_commits[@]}"
 		do
-			if [ ${oldest_sha} = ${target_sha} ]
+			if [ ${oldest_commit} = ${target_commit} ]
 			then
 				break 2
 			fi
 		done
 	done
 
-	if [[ -n $(git rev-list --merges "${oldest_sha}^..HEAD") ]]
+	if [[ -n $(git rev-list --merges "${oldest_commit}^..HEAD") ]]
 	then
-		_exit_with_error "Unable to reword across the merge commits after ${oldest_sha}, so reword those commits by hand"
+		_exit_with_error "Unable to reword across the merge commits after ${oldest_commit}, so reword those commits by hand"
 	fi
 
 	local index
 	local old_head=$(git rev-parse HEAD)
 
-	for index in "${!target_shas[@]}"
+	for index in "${!target_commits[@]}"
 	do
-		if ! printf "amend! %s\n\n%s\n" "${target_shas[${index}]}" "$(cat "${message_files[${index}]}")" | \
+		if ! printf "amend! %s\n\n%s\n" "${target_commits[${index}]}" "$(cat "${message_files[${index}]}")" | \
 				git commit \
 					--allow-empty \
 					--file - \
@@ -567,7 +567,7 @@ function _reword {
 		then
 			_restore_head "${old_head}"
 
-			_exit_with_error "Unable to commit the new message for ${target_shas[${index}]}, so the branch is back at ${old_head}"
+			_exit_with_error "Unable to commit the new message for ${target_commits[${index}]}, so the branch is back at ${old_head}"
 		fi
 	done
 
@@ -575,44 +575,44 @@ function _reword {
 			--autosquash \
 			--interactive \
 			--quiet \
-			"${oldest_sha}^" > /dev/null
+			"${oldest_commit}^" > /dev/null
 	then
 		_restore_head "${old_head}"
 
 		_exit_with_error "Unable to rebase the new messages in, so the branch is back at ${old_head}"
 	fi
 
-	local new_shas=($(git rev-list --reverse "${oldest_sha}^..HEAD"))
-	local old_shas=($(git rev-list --reverse "${oldest_sha}^..${old_head}"))
+	local new_commits=($(git rev-list --reverse "${oldest_commit}^..HEAD"))
+	local old_commits=($(git rev-list --reverse "${oldest_commit}^..${old_head}"))
 
-	if [ ${#new_shas[@]} -ne ${#old_shas[@]} ]
+	if [ ${#new_commits[@]} -ne ${#old_commits[@]} ]
 	then
 		_restore_head "${old_head}"
 
 		_exit_with_error "Unable to keep the number of commits, so the branch is back at ${old_head}"
 	fi
 
-	for index in "${!old_shas[@]}"
+	for index in "${!old_commits[@]}"
 	do
-		local expected_hash=$(_get_message_hash "${old_shas[${index}]}")
+		local expected_hash=$(_get_message_hash "${old_commits[${index}]}")
 		local target_index
 
-		for target_index in "${!target_shas[@]}"
+		for target_index in "${!target_commits[@]}"
 		do
-			if [ ${target_shas[${target_index}]} = ${old_shas[${index}]} ]
+			if [ ${target_commits[${target_index}]} = ${old_commits[${index}]} ]
 			then
 				expected_hash=$(git stripspace < "${message_files[${target_index}]}" | git hash-object --stdin)
 			fi
 		done
 
-		if [[ $(_get_message_hash "${new_shas[${index}]}") != ${expected_hash} ]]
+		if [[ $(_get_message_hash "${new_commits[${index}]}") != ${expected_hash} ]]
 		then
 			_restore_head "${old_head}"
 
-			_exit_with_error "Unable to give ${old_shas[${index}]} its expected message, so the branch is back at ${old_head}"
+			_exit_with_error "Unable to give ${old_commits[${index}]} its expected message, so the branch is back at ${old_head}"
 		fi
 
-		echo "$(git rev-parse --short "${old_shas[${index}]}") -> $(git rev-parse --short "${new_shas[${index}]}")"
+		echo "$(git rev-parse --short "${old_commits[${index}]}") -> $(git rev-parse --short "${new_commits[${index}]}")"
 	done
 }
 
@@ -673,7 +673,7 @@ function _set_up_commits {
 		return 1
 	fi
 
-	_set_up_excluded_shas
+	_set_up_excluded_commits
 
 	local commits
 
@@ -684,14 +684,14 @@ function _set_up_commits {
 			--reverse \
 			HEAD \
 			--not \
-			"${_EXCLUDED_SHAS[@]}" \
+			"${_EXCLUDED_COMMITS[@]}" \
 			--remotes="${_REMOTE}") || _exit_with_error "Unable to list the commits the branch adds"
 
 	_COMMITS=(${commits})
 }
 
-function _set_up_excluded_shas {
-	_EXCLUDED_SHAS=()
+function _set_up_excluded_commits {
+	_EXCLUDED_COMMITS=()
 
 	local forward_repository=brianchandotcom/liferay-portal
 	local repository=liferay/liferay-portal
@@ -733,11 +733,11 @@ function _set_up_excluded_shas {
 		fi
 	fi
 
-	local master_sha
+	local master_commit
 
-	master_sha=$(git rev-parse --verify "${master_ref}^{commit}" 2> /dev/null) || _exit_with_error "Unable to find ${master_ref}"
+	master_commit=$(git rev-parse --verify "${master_ref}^{commit}" 2> /dev/null) || _exit_with_error "Unable to find ${master_ref}"
 
-	_EXCLUDED_SHAS+=("${master_sha}")
+	_EXCLUDED_COMMITS+=("${master_commit}")
 
 	local forward_remote=$(_get_remote "${forward_repository}")
 
@@ -747,7 +747,7 @@ function _set_up_excluded_shas {
 			"${forward_remote:-https://github.com/${forward_repository}.git}" \
 			master 2> /dev/null
 	then
-		_EXCLUDED_SHAS+=("$(git rev-parse FETCH_HEAD)")
+		_EXCLUDED_COMMITS+=("$(git rev-parse FETCH_HEAD)")
 	else
 		echo "Unable to fetch ${forward_repository}, so the list may hold commits that only it has" >&2
 	fi
