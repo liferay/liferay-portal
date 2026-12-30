@@ -132,6 +132,7 @@ public class NotificationTemplateLocalServiceImpl
 
 		notificationTemplate.setNotificationTemplateId(
 			counterLocalService.increment());
+		notificationTemplate.setNew(true);
 
 		notificationTemplate = notificationTemplatePersistence.update(
 			notificationTemplate);
