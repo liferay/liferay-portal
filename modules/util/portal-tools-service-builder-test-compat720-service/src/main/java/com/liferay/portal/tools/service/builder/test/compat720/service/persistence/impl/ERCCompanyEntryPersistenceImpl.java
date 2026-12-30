@@ -1801,7 +1801,13 @@ public class ERCCompanyEntryPersistenceImpl
 		}
 
 		if (Validator.isNull(ercCompanyEntry.getExternalReferenceCode())) {
-			ercCompanyEntry.setExternalReferenceCode(ercCompanyEntry.getUuid());
+			String externalReferenceCode = null;
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = ercCompanyEntry.getUuid();
+			}
+
+			ercCompanyEntry.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -2369,4 +2375,4 @@ public class ERCCompanyEntryPersistenceImpl
 		new String[] {"uuid"});
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1685966718
+// LIFERAY-SERVICE-BUILDER-HASH:-668159537

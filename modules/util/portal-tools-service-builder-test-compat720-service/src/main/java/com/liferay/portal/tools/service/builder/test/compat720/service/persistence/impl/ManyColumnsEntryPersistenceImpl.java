@@ -639,4 +639,4 @@ public class ManyColumnsEntryPersistenceImpl
 		ManyColumnsEntryPersistenceImpl.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1823079212
+// LIFERAY-SERVICE-BUILDER-HASH:-1012885310

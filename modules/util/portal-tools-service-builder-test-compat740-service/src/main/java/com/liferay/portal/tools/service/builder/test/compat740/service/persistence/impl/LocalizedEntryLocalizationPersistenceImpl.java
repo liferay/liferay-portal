@@ -529,4 +529,4 @@ public class LocalizedEntryLocalizationPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-519180492
+// LIFERAY-SERVICE-BUILDER-HASH:4816936

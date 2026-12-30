@@ -55,11 +55,11 @@ public class WhereClauseEntryModelArgumentsResolver
 		WhereClauseEntryModelImpl whereClauseEntryModelImpl =
 			(WhereClauseEntryModelImpl)baseModel;
 
-		BiPredicate<WhereClauseEntryModelImpl, Boolean> wherePredicate =
-			_wherePredicates.get(finderPath.getFinderName());
+		BiPredicate<WhereClauseEntryModelImpl, Boolean> whereBiPredicate =
+			_whereBiPredicates.get(finderPath.getFinderName());
 
-		if ((wherePredicate != null) &&
-			!wherePredicate.test(whereClauseEntryModelImpl, original)) {
+		if ((whereBiPredicate != null) &&
+			!whereBiPredicate.test(whereClauseEntryModelImpl, original)) {
 
 			return null;
 		}
@@ -153,20 +153,22 @@ public class WhereClauseEntryModelArgumentsResolver
 		new HashMap<>();
 	private static final Map
 		<String, BiPredicate<WhereClauseEntryModelImpl, Boolean>>
-			_wherePredicates = new HashMap<>();
+			_whereBiPredicates = new HashMap<>();
 
 	static {
 		long whereColumnBitmask = WhereClauseEntryModelImpl.getColumnBitmask(
 			"nickname");
-		BiPredicate<WhereClauseEntryModelImpl, Boolean> wherePredicate =
+
+		BiPredicate<WhereClauseEntryModelImpl, Boolean> whereBiPredicate =
 			(whereClauseEntryModelImpl, original) -> Validator.isNotNull(
 				GetterUtil.getString(
 					_getColumnValue(
 						whereClauseEntryModelImpl, "nickname", original)));
 
 		_whereColumnBitmasks.put("Name_Nickname", whereColumnBitmask);
-		_wherePredicates.put("Name_Nickname", wherePredicate);
+
+		_whereBiPredicates.put("Name_Nickname", whereBiPredicate);
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:470184641
+// LIFERAY-SERVICE-BUILDER-HASH:1805080085

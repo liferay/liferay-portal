@@ -136,4 +136,4 @@ public class BasicEntryModelArgumentsResolver implements ArgumentsResolver {
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-2092604265
+// LIFERAY-SERVICE-BUILDER-HASH:-366397817

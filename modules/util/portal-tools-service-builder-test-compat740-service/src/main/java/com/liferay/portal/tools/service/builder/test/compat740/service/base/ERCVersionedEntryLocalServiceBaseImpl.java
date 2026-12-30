@@ -948,4 +948,4 @@ public abstract class ERCVersionedEntryLocalServiceBaseImpl
 		ERCVersionedEntryLocalServiceBaseImpl.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1860708989
+// LIFERAY-SERVICE-BUILDER-HASH:2062285867

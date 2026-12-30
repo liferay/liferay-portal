@@ -142,4 +142,4 @@ public class VersionedEntryVersionModelArgumentsResolver
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1561479728
+// LIFERAY-SERVICE-BUILDER-HASH:693874008

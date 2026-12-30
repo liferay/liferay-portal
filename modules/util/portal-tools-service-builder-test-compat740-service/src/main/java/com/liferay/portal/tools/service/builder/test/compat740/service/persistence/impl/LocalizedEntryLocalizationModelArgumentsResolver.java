@@ -127,4 +127,4 @@ public class LocalizedEntryLocalizationModelArgumentsResolver
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:630847684
+// LIFERAY-SERVICE-BUILDER-HASH:-1663237320

@@ -119,4 +119,4 @@ public class LazyBlobEntryModelArgumentsResolver implements ArgumentsResolver {
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1470490276
+// LIFERAY-SERVICE-BUILDER-HASH:1275314948

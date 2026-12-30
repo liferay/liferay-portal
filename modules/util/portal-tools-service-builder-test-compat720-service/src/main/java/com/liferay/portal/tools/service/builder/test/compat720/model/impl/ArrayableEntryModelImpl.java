@@ -638,4 +638,4 @@ public class ArrayableEntryModelImpl
 	private ArrayableEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1406715325
+// LIFERAY-SERVICE-BUILDER-HASH:1214491291

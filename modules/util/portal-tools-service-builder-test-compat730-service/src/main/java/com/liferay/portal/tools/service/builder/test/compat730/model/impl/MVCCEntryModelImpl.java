@@ -641,4 +641,4 @@ public class MVCCEntryModelImpl
 	private MVCCEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:12995829
+// LIFERAY-SERVICE-BUILDER-HASH:2072392039

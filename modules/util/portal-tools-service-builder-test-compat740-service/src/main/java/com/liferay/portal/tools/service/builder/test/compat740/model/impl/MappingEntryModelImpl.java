@@ -587,4 +587,4 @@ public class MappingEntryModelImpl
 	private MappingEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1890895674
+// LIFERAY-SERVICE-BUILDER-HASH:-374684780

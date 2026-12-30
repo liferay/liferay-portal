@@ -117,4 +117,4 @@ public class TreeEntryModelArgumentsResolver implements ArgumentsResolver {
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2003561512
+// LIFERAY-SERVICE-BUILDER-HASH:876476560

@@ -140,4 +140,4 @@ public class ArrayableEntryModelArgumentsResolver implements ArgumentsResolver {
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:697490021
+// LIFERAY-SERVICE-BUILDER-HASH:-616215089

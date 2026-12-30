@@ -120,4 +120,4 @@ public class LikeFinderEntryModelArgumentsResolver
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-909461460
+// LIFERAY-SERVICE-BUILDER-HASH:-303837612

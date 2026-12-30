@@ -2878,4 +2878,4 @@ public class ManyColumnsEntryModelImpl
 	private ManyColumnsEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:826297794
+// LIFERAY-SERVICE-BUILDER-HASH:-485279070

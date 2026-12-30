@@ -119,4 +119,4 @@ public class VersionedEntryModelArgumentsResolver implements ArgumentsResolver {
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1778822616
+// LIFERAY-SERVICE-BUILDER-HASH:1396211044

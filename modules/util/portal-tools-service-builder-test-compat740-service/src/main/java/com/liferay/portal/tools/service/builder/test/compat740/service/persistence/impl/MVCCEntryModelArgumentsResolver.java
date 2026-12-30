@@ -117,4 +117,4 @@ public class MVCCEntryModelArgumentsResolver implements ArgumentsResolver {
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:204895868
+// LIFERAY-SERVICE-BUILDER-HASH:-152339804

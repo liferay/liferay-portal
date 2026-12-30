@@ -118,4 +118,4 @@ public class TrashEntryModelArgumentsResolver implements ArgumentsResolver {
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-414109284
+// LIFERAY-SERVICE-BUILDER-HASH:1503520224

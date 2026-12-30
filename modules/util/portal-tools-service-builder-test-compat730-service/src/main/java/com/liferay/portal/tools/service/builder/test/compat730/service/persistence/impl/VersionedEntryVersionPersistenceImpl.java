@@ -2688,4 +2688,4 @@ public class VersionedEntryVersionPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1509140261
+// LIFERAY-SERVICE-BUILDER-HASH:-595536903

@@ -119,4 +119,4 @@ public class ERCGroupEntryModelArgumentsResolver implements ArgumentsResolver {
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1480972548
+// LIFERAY-SERVICE-BUILDER-HASH:859837092

@@ -118,4 +118,4 @@ public class ManyColumnsEntryModelArgumentsResolver
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-955407478
+// LIFERAY-SERVICE-BUILDER-HASH:956916378

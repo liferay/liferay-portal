@@ -1003,4 +1003,4 @@ public class MappingEntryPersistenceImpl
 		MappingEntryPersistenceImpl.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:544315562
+// LIFERAY-SERVICE-BUILDER-HASH:223999464

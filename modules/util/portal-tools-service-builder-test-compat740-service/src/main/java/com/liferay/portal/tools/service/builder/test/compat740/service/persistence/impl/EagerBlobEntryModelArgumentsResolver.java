@@ -115,4 +115,4 @@ public class EagerBlobEntryModelArgumentsResolver implements ArgumentsResolver {
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:437909112
+// LIFERAY-SERVICE-BUILDER-HASH:-243186544

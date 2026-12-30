@@ -680,4 +680,4 @@ public class TrashEntryPersistenceImpl
 		TrashEntryPersistenceImpl.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1980572098
+// LIFERAY-SERVICE-BUILDER-HASH:126742988

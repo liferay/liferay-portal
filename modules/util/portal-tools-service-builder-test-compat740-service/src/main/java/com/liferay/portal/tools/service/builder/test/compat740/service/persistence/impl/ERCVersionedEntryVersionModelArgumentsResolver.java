@@ -145,4 +145,4 @@ public class ERCVersionedEntryVersionModelArgumentsResolver
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1311338668
+// LIFERAY-SERVICE-BUILDER-HASH:1117878120

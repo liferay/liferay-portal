@@ -690,4 +690,4 @@ public class VersionedEntryVersionModelImpl
 	private VersionedEntryVersion _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1286249859
+// LIFERAY-SERVICE-BUILDER-HASH:-43380123

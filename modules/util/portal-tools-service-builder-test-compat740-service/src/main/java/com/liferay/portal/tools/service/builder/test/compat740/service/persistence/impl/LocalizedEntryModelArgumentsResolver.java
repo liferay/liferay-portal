@@ -119,4 +119,4 @@ public class LocalizedEntryModelArgumentsResolver implements ArgumentsResolver {
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1120211736
+// LIFERAY-SERVICE-BUILDER-HASH:-1042785452

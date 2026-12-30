@@ -655,4 +655,4 @@ public class TreeEntryModelImpl
 	private TreeEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1243395680
+// LIFERAY-SERVICE-BUILDER-HASH:159304986

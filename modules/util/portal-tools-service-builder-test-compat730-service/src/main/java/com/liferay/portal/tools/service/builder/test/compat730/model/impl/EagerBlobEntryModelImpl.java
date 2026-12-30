@@ -638,4 +638,4 @@ public class EagerBlobEntryModelImpl
 	private EagerBlobEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-261915722
+// LIFERAY-SERVICE-BUILDER-HASH:-538779438

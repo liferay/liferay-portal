@@ -743,4 +743,4 @@ public class ERCVersionedEntryModelImpl
 	private ERCVersionedEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-599077632
+// LIFERAY-SERVICE-BUILDER-HASH:-1208404746

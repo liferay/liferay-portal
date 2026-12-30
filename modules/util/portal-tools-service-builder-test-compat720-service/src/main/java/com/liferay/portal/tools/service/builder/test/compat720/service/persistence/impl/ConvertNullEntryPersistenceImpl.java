@@ -967,4 +967,4 @@ public class ConvertNullEntryPersistenceImpl
 		ConvertNullEntryPersistenceImpl.class);
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1023668135
+// LIFERAY-SERVICE-BUILDER-HASH:245750987

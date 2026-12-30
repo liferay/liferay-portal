@@ -938,4 +938,4 @@ public abstract class VersionedEntryLocalServiceBaseImpl
 		persistedModelLocalServiceRegistry;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1585924089
+// LIFERAY-SERVICE-BUILDER-HASH:-1842735921

@@ -863,4 +863,4 @@ public class BasicEntryModelImpl
 	private BasicEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1097437347
+// LIFERAY-SERVICE-BUILDER-HASH:-757353521

@@ -782,4 +782,4 @@ public class TrashEntryModelImpl
 	private TrashEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-690541851
+// LIFERAY-SERVICE-BUILDER-HASH:1417964159

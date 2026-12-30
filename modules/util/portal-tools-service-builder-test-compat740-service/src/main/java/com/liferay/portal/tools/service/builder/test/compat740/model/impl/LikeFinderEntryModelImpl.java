@@ -702,4 +702,4 @@ public class LikeFinderEntryModelImpl
 	private LikeFinderEntry _escapedModel;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1829265844
+// LIFERAY-SERVICE-BUILDER-HASH:-1028682452

@@ -120,4 +120,4 @@ public class ERCCompanyEntryModelArgumentsResolver
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1429249156
+// LIFERAY-SERVICE-BUILDER-HASH:818772524

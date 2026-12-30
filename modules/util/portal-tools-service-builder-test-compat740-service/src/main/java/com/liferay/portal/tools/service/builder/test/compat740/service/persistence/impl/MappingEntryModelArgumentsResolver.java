@@ -119,4 +119,4 @@ public class MappingEntryModelArgumentsResolver implements ArgumentsResolver {
 		new ConcurrentHashMap<>();
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1543248396
+// LIFERAY-SERVICE-BUILDER-HASH:1542421128
