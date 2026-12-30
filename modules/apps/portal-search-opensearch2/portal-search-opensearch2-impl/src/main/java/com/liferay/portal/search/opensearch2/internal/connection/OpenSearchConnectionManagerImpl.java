@@ -55,7 +55,12 @@ public class OpenSearchConnectionManagerImpl
 
 		_connect(openSearchConnection);
 
-		_openSearchConnections.put(connectionId, openSearchConnection);
+		OpenSearchConnection previousOpenSearchConnection =
+			_openSearchConnections.put(connectionId, openSearchConnection);
+
+		if (previousOpenSearchConnection != null) {
+			previousOpenSearchConnection.close();
+		}
 	}
 
 	@Override
@@ -229,10 +234,8 @@ public class OpenSearchConnectionManagerImpl
 
 	@Deactivate
 	protected void deactivate() {
-		for (OpenSearchConnection openSearchConnection :
-				_openSearchConnections.values()) {
-
-			openSearchConnection.close();
+		for (String connectionId : _openSearchConnections.keySet()) {
+			removeOpenSearchConnection(connectionId);
 		}
 	}
 
