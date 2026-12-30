@@ -10,22 +10,30 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
+import com.liferay.portal.search.elasticsearch9.configuration.ElasticsearchConnectionConfiguration;
 import com.liferay.portal.search.elasticsearch9.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch9.internal.connection.constants.ConnectionConstants;
+import com.liferay.portal.security.key.secret.SecretContext;
+import com.liferay.portal.security.key.secret.SecretResolver;
 import com.liferay.portal.test.log.LogCapture;
 import com.liferay.portal.test.log.LogEntry;
 import com.liferay.portal.test.log.LoggerTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.io.IOException;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Dictionary;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.Semaphore;
+import java.util.function.Supplier;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -40,7 +48,12 @@ import org.mockito.Mockito;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceReference;
+import org.osgi.framework.ServiceRegistration;
+import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
+import org.osgi.service.cm.ConfigurationEvent;
+import org.osgi.service.cm.ConfigurationListener;
 
 /**
  * @author André de Oliveira
@@ -80,7 +93,7 @@ public class ElasticsearchConnectionManagerTest {
 	}
 
 	@Test
-	public void testActivateRemoteModeDisabled() {
+	public void testActivateRemoteModeDisabled() throws Exception {
 		ElasticsearchConnectionManager elasticsearchConnectionManager =
 			Mockito.spy(_elasticsearchConnectionManager);
 
@@ -98,6 +111,10 @@ public class ElasticsearchConnectionManagerTest {
 		).removeElasticsearchConnection(
 			Mockito.any()
 		);
+
+		_testActivateWithConnectionConfigurations();
+
+		_testActivateWithUnreadableConnectionConfigurations();
 	}
 
 	@Test
@@ -424,10 +441,22 @@ public class ElasticsearchConnectionManagerTest {
 	}
 
 	@Test
-	public void testGetElasticsearchConnectionWithRemoteModeDisabled() {
+	public void testGetElasticsearchConnectionWithRemoteModeDisabled()
+		throws Exception {
+
 		Assert.assertEquals(
 			_sidecarElasticsearchConnection,
 			_elasticsearchConnectionManager.getElasticsearchConnection());
+
+		_testGetElasticsearchConnectionWithChangedConnectionId();
+
+		_testGetElasticsearchConnectionWithConnectionConfiguration();
+
+		_testGetElasticsearchConnectionWithDeletedConnectionConfiguration();
+
+		_testGetElasticsearchConnectionWithUnchangedConnectionId();
+
+		_testGetElasticsearchConnectionWithUnreadableConnectionConfiguration();
 	}
 
 	@Test
@@ -683,6 +712,22 @@ public class ElasticsearchConnectionManagerTest {
 		_elasticsearchConnectionManager.removeElasticsearchConnection(null);
 	}
 
+	private ElasticsearchConnection _assertConnected(String connectionId) {
+		ElasticsearchConnection elasticsearchConnection =
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				connectionId);
+
+		Assert.assertTrue(elasticsearchConnection.isConnected());
+
+		return elasticsearchConnection;
+	}
+
+	private void _assertElasticsearchConnectionNotFound(String connectionId) {
+		Assert.assertNull(
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				connectionId));
+	}
+
 	private ElasticsearchConnectionManager
 		_createElasticsearchConnectionManager(
 			ElasticsearchConnection remoteElasticsearchConnection1,
@@ -702,6 +747,8 @@ public class ElasticsearchConnectionManagerTest {
 		ReflectionTestUtil.setFieldValue(
 			elasticsearchConnectionManager, "_configurationAdmin",
 			_configurationAdmin);
+		ReflectionTestUtil.setFieldValue(
+			elasticsearchConnectionManager, "_secretResolver", _secretResolver);
 
 		elasticsearchConnectionManager.addElasticsearchConnection(
 			remoteElasticsearchConnection1);
@@ -712,8 +759,22 @@ public class ElasticsearchConnectionManagerTest {
 		elasticsearchConnectionManager.addElasticsearchConnection(
 			sidecarElasticsearchConnection);
 
-		elasticsearchConnectionManager.activate(
-			SystemBundleUtil.getBundleContext());
+		BundleContext bundleContext = Mockito.mock(
+			BundleContext.class, Mockito.RETURNS_MOCKS);
+
+		Mockito.when(
+			bundleContext.registerService(
+				Mockito.eq(ConfigurationListener.class),
+				Mockito.any(ConfigurationListener.class), Mockito.isNull())
+		).thenAnswer(
+			invocation -> {
+				_configurationListener = invocation.getArgument(1);
+
+				return Mockito.mock(ServiceRegistration.class);
+			}
+		);
+
+		elasticsearchConnectionManager.activate(bundleContext);
 
 		return elasticsearchConnectionManager;
 	}
@@ -751,6 +812,41 @@ public class ElasticsearchConnectionManagerTest {
 			_defaultRemoteElasticsearchConnection);
 	}
 
+	@SuppressWarnings("unchecked")
+	private void _fireConfigurationEvent(String pid, int type) {
+		_configurationListener.configurationEvent(
+			new ConfigurationEvent(
+				Mockito.mock(ServiceReference.class), type,
+				ElasticsearchConnectionConfiguration.class.getName(), pid));
+	}
+
+	private Configuration _mockConfiguration(
+			String pid, Dictionary<String, Object> properties)
+		throws Exception {
+
+		Configuration configuration = Mockito.mock(Configuration.class);
+
+		Mockito.when(
+			configuration.getPid()
+		).thenReturn(
+			pid
+		);
+
+		Mockito.when(
+			configuration.getProcessedProperties(null)
+		).thenReturn(
+			properties
+		);
+
+		Mockito.when(
+			_configurationAdmin.listConfigurations("(service.pid=" + pid + ")")
+		).thenReturn(
+			new Configuration[] {configuration}
+		);
+
+		return configuration;
+	}
+
 	private ElasticsearchConnection _mockElasticsearchConnection(
 		String connectionId) {
 
@@ -768,7 +864,7 @@ public class ElasticsearchConnectionManagerTest {
 
 	private void _resetAndSetUpMocks() {
 		Mockito.reset(
-			_defaultRemoteElasticsearchConnection,
+			_configurationAdmin, _defaultRemoteElasticsearchConnection,
 			_elasticsearchConfigurationWrapper, _remoteElasticsearchConnection1,
 			_remoteElasticsearchConnection2, _remoteElasticsearchConnection3,
 			_sidecarElasticsearchConnection);
@@ -779,6 +875,10 @@ public class ElasticsearchConnectionManagerTest {
 		_setUpRemoteConnection2();
 		_setUpRemoteConnection3();
 		_setUpSidecarConnection();
+	}
+
+	private String _resolve(String value) {
+		return "resolved:" + value;
 	}
 
 	private void _setRemoteConnectionId(String connectionId) {
@@ -895,6 +995,109 @@ public class ElasticsearchConnectionManagerTest {
 		).thenReturn(
 			true
 		);
+	}
+
+	private void _testActivateWithConnectionConfigurations() throws Exception {
+		setUp();
+
+		String pid = RandomTestUtil.randomString();
+
+		Configuration configuration1 = _mockConfiguration(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"connectionId", RandomTestUtil.randomString()
+			).put(
+				"maxConnections", RandomTestUtil.randomString()
+			).build());
+
+		String connectionId = RandomTestUtil.randomString();
+
+		Configuration configuration2 = _mockConfiguration(
+			RandomTestUtil.randomString(),
+			HashMapDictionaryBuilder.<String, Object>put(
+				"active", true
+			).put(
+				"connectionId", connectionId
+			).build());
+
+		Mockito.when(
+			_configurationAdmin.listConfigurations(
+				"(service.factoryPid=" +
+					ElasticsearchConnectionConfiguration.class.getName() + ")")
+		).thenReturn(
+			new Configuration[] {configuration1, configuration2}
+		);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ElasticsearchConnectionManager.class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_elasticsearchConnectionManager =
+				_createElasticsearchConnectionManager(
+					_sidecarElasticsearchConnection,
+					_remoteElasticsearchConnection1,
+					_remoteElasticsearchConnection2,
+					_remoteElasticsearchConnection3);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to apply connection configuration " + pid,
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+			Assert.assertNotNull(logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		_assertConnected(connectionId);
+	}
+
+	private void _testActivateWithUnreadableConnectionConfigurations()
+		throws Exception {
+
+		setUp();
+
+		IOException ioException = new IOException();
+
+		Mockito.when(
+			_configurationAdmin.listConfigurations(
+				"(service.factoryPid=" +
+					ElasticsearchConnectionConfiguration.class.getName() + ")")
+		).thenThrow(
+			ioException
+		);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ElasticsearchConnectionManager.class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_elasticsearchConnectionManager =
+				_createElasticsearchConnectionManager(
+					_sidecarElasticsearchConnection,
+					_remoteElasticsearchConnection1,
+					_remoteElasticsearchConnection2,
+					_remoteElasticsearchConnection3);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to read connection configurations",
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+			Assert.assertSame(ioException, logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Assert.assertSame(
+			_remoteElasticsearchConnection1,
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				_REMOTE_1_CONNECTION_ID));
 	}
 
 	private void _testAddConnectionAfterFailedStart() {
@@ -1134,6 +1337,284 @@ public class ElasticsearchConnectionManagerTest {
 				connectionId));
 	}
 
+	private void _testGetElasticsearchConnectionWithChangedConnectionId()
+		throws Exception {
+
+		setUp();
+
+		String connectionId1 = RandomTestUtil.randomString();
+		String pid = RandomTestUtil.randomString();
+
+		_updateElasticsearchConnectionConfiguration(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"active", true
+			).put(
+				"connectionId", connectionId1
+			).build());
+
+		ElasticsearchConnection elasticsearchConnection = _assertConnected(
+			connectionId1);
+
+		String connectionId2 = RandomTestUtil.randomString();
+
+		_updateElasticsearchConnectionConfiguration(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"active", true
+			).put(
+				"connectionId", connectionId2
+			).build());
+
+		Assert.assertFalse(elasticsearchConnection.isConnected());
+
+		_assertElasticsearchConnectionNotFound(connectionId1);
+
+		_assertConnected(connectionId2);
+	}
+
+	private void _testGetElasticsearchConnectionWithConnectionConfiguration()
+		throws Exception {
+
+		setUp();
+
+		boolean authenticationEnabled = RandomTestUtil.randomBoolean();
+		boolean compressionEnabled = RandomTestUtil.randomBoolean();
+		String connectionId = RandomTestUtil.randomString();
+		boolean httpSSLEnabled = RandomTestUtil.randomBoolean();
+		int maxConnections = RandomTestUtil.randomInt();
+		int maxConnectionsPerRoute = RandomTestUtil.randomInt();
+		String[] networkHostAddresses = RandomTestUtil.randomStrings(10);
+		String password = RandomTestUtil.randomString();
+		String proxyHost = RandomTestUtil.randomString();
+		String proxyPassword = RandomTestUtil.randomString();
+		int proxyPort = RandomTestUtil.randomInt();
+		String proxyUserName = RandomTestUtil.randomString();
+		String truststorePassword = RandomTestUtil.randomString();
+		String truststorePath = RandomTestUtil.randomString();
+		String truststoreType = RandomTestUtil.randomString();
+		String userName = RandomTestUtil.randomString();
+
+		_updateElasticsearchConnectionConfiguration(
+			RandomTestUtil.randomString(),
+			HashMapDictionaryBuilder.<String, Object>put(
+				"active", false
+			).put(
+				"authenticationEnabled", authenticationEnabled
+			).put(
+				"compressionEnabled", compressionEnabled
+			).put(
+				"connectionId", connectionId
+			).put(
+				"httpSSLEnabled", httpSSLEnabled
+			).put(
+				"maxConnections", maxConnections
+			).put(
+				"maxConnectionsPerRoute", maxConnectionsPerRoute
+			).put(
+				"networkHostAddresses", networkHostAddresses
+			).put(
+				"password", password
+			).put(
+				"proxyHost", proxyHost
+			).put(
+				"proxyPassword", proxyPassword
+			).put(
+				"proxyPort", proxyPort
+			).put(
+				"proxyUserName", proxyUserName
+			).put(
+				"truststorePassword", truststorePassword
+			).put(
+				"truststorePath", truststorePath
+			).put(
+				"truststoreType", truststoreType
+			).put(
+				"username", userName
+			).build());
+
+		ElasticsearchConnection elasticsearchConnection =
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				connectionId);
+
+		Assert.assertFalse(elasticsearchConnection.isActive());
+		Assert.assertEquals(
+			Boolean.valueOf(authenticationEnabled),
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_authenticationEnabled"));
+		Assert.assertEquals(
+			Boolean.valueOf(compressionEnabled),
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_compressionEnabled"));
+		Assert.assertFalse(elasticsearchConnection.isConnected());
+		Assert.assertEquals(
+			connectionId, elasticsearchConnection.getConnectionId());
+		Assert.assertEquals(
+			Boolean.valueOf(httpSSLEnabled),
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_httpSSLEnabled"));
+		Assert.assertEquals(
+			Integer.valueOf(maxConnections),
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_maxConnections"));
+		Assert.assertEquals(
+			Integer.valueOf(maxConnectionsPerRoute),
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_maxConnectionsPerRoute"));
+
+		Supplier<String[]> networkHostAddressesSupplier =
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_networkHostAddressesSupplier");
+
+		Assert.assertArrayEquals(
+			networkHostAddresses, networkHostAddressesSupplier.get());
+
+		Assert.assertEquals(
+			_resolve(password),
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_password"));
+		Assert.assertEquals(
+			_resolve(truststorePassword),
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_truststorePassword"));
+		Assert.assertEquals(
+			truststorePath,
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_truststorePath"));
+		Assert.assertEquals(
+			truststoreType,
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_truststoreType"));
+		Assert.assertEquals(
+			userName,
+			ReflectionTestUtil.getFieldValue(
+				elasticsearchConnection, "_userName"));
+
+		ProxyConfig proxyConfig = ReflectionTestUtil.getFieldValue(
+			elasticsearchConnection, "_proxyConfig");
+
+		Assert.assertEquals(proxyHost, proxyConfig.getHost());
+		Assert.assertEquals(_resolve(proxyPassword), proxyConfig.getPassword());
+		Assert.assertEquals(proxyPort, proxyConfig.getPort());
+		Assert.assertTrue(proxyConfig.shouldApplyCredentials());
+		Assert.assertEquals(proxyUserName, proxyConfig.getUserName());
+	}
+
+	private void _testGetElasticsearchConnectionWithDeletedConnectionConfiguration()
+		throws Exception {
+
+		setUp();
+
+		String connectionId = RandomTestUtil.randomString();
+		String pid = RandomTestUtil.randomString();
+
+		_updateElasticsearchConnectionConfiguration(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"active", true
+			).put(
+				"connectionId", connectionId
+			).build());
+
+		ElasticsearchConnection elasticsearchConnection = _assertConnected(
+			connectionId);
+
+		Mockito.when(
+			_configurationAdmin.listConfigurations("(service.pid=" + pid + ")")
+		).thenReturn(
+			null
+		);
+
+		_fireConfigurationEvent(pid, ConfigurationEvent.CM_DELETED);
+
+		Assert.assertFalse(elasticsearchConnection.isConnected());
+
+		_assertElasticsearchConnectionNotFound(connectionId);
+	}
+
+	private void _testGetElasticsearchConnectionWithUnchangedConnectionId()
+		throws Exception {
+
+		setUp();
+
+		String connectionId = RandomTestUtil.randomString();
+		String pid = RandomTestUtil.randomString();
+
+		_updateElasticsearchConnectionConfiguration(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"active", true
+			).put(
+				"connectionId", connectionId
+			).build());
+
+		ElasticsearchConnection elasticsearchConnection = _assertConnected(
+			connectionId);
+
+		_updateElasticsearchConnectionConfiguration(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"active", true
+			).put(
+				"connectionId", connectionId
+			).build());
+
+		Assert.assertNotSame(
+			elasticsearchConnection, _assertConnected(connectionId));
+		Assert.assertFalse(elasticsearchConnection.isConnected());
+	}
+
+	private void _testGetElasticsearchConnectionWithUnreadableConnectionConfiguration()
+		throws Exception {
+
+		setUp();
+
+		String connectionId = RandomTestUtil.randomString();
+		String pid = RandomTestUtil.randomString();
+
+		_updateElasticsearchConnectionConfiguration(
+			pid,
+			HashMapDictionaryBuilder.<String, Object>put(
+				"active", true
+			).put(
+				"connectionId", connectionId
+			).build());
+
+		ElasticsearchConnection elasticsearchConnection = _assertConnected(
+			connectionId);
+
+		IOException ioException = new IOException();
+
+		Mockito.when(
+			_configurationAdmin.listConfigurations("(service.pid=" + pid + ")")
+		).thenThrow(
+			ioException
+		);
+
+		try (LogCapture logCapture = LoggerTestUtil.configureLog4JLogger(
+				ElasticsearchConnectionManager.class.getName(),
+				LoggerTestUtil.ERROR)) {
+
+			_fireConfigurationEvent(pid, ConfigurationEvent.CM_UPDATED);
+
+			List<LogEntry> logEntries = logCapture.getLogEntries();
+
+			LogEntry logEntry = logEntries.get(0);
+
+			Assert.assertEquals(
+				"Unable to apply connection configuration " + pid,
+				logEntry.getMessage());
+			Assert.assertEquals(LoggerTestUtil.ERROR, logEntry.getPriority());
+			Assert.assertSame(ioException, logEntry.getThrowable());
+
+			Assert.assertEquals(logEntries.toString(), 1, logEntries.size());
+		}
+
+		Assert.assertFalse(elasticsearchConnection.isConnected());
+
+		_assertElasticsearchConnectionNotFound(connectionId);
+	}
+
 	private void _testRemoveConnectionWhileAnotherOneIsAdded() {
 		setUp();
 
@@ -1204,6 +1685,15 @@ public class ElasticsearchConnectionManagerTest {
 				ConnectionConstants.SIDECAR_CONNECTION_ID));
 	}
 
+	private void _updateElasticsearchConnectionConfiguration(
+			String pid, Dictionary<String, Object> properties)
+		throws Exception {
+
+		_mockConfiguration(pid, properties);
+
+		_fireConfigurationEvent(pid, ConfigurationEvent.CM_UPDATED);
+	}
+
 	private static final String _REMOTE_1_CONNECTION_ID = "remote 1";
 
 	private static final String _REMOTE_2_CONNECTION_ID = "remote 2";
@@ -1215,6 +1705,7 @@ public class ElasticsearchConnectionManagerTest {
 
 	private final ConfigurationAdmin _configurationAdmin = Mockito.mock(
 		ConfigurationAdmin.class);
+	private ConfigurationListener _configurationListener;
 	private final ElasticsearchConnection
 		_defaultRemoteElasticsearchConnection = Mockito.mock(
 			ElasticsearchConnection.class);
@@ -1231,6 +1722,45 @@ public class ElasticsearchConnectionManagerTest {
 		Mockito.mock(ElasticsearchConnection.class);
 	private final ElasticsearchConnection _remoteElasticsearchConnection3 =
 		Mockito.mock(ElasticsearchConnection.class);
+
+	private final SecretResolver _secretResolver = new SecretResolver() {
+
+		@Override
+		public void delete(
+			long companyId, SecretContext secretContext, String value) {
+		}
+
+		@Override
+		public String resolve(
+			long companyId, SecretContext secretContext, String value) {
+
+			return _resolve(value);
+		}
+
+		@Override
+		public String resolve(long companyId, String value) {
+			return _resolve(value);
+		}
+
+		@Override
+		public String resolve(long companyId, String identifier, String value) {
+			return _resolve(value);
+		}
+
+		@Override
+		public String store(
+			long companyId, SecretContext secretContext, String value) {
+
+			return value;
+		}
+
+		@Override
+		public String store(long companyId, String identifier, String value) {
+			return value;
+		}
+
+	};
+
 	private final ElasticsearchConnection _sidecarElasticsearchConnection =
 		Mockito.mock(ElasticsearchConnection.class);
 
