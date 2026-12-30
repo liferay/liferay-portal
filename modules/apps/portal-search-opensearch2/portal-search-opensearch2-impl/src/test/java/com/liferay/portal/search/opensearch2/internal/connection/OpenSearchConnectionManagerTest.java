@@ -161,6 +161,7 @@ public class OpenSearchConnectionManagerTest {
 			openSearchConnection
 		).connect();
 
+		_testAddConnectionWithConnectionIdInUse();
 		_testAddConnectionWithFailedConnect();
 	}
 
@@ -191,6 +192,23 @@ public class OpenSearchConnectionManagerTest {
 		Mockito.verify(
 			openSearchConnection, Mockito.never()
 		).connect();
+	}
+
+	@Test
+	public void testDeactivate() {
+		_openSearchConnectionManagerImpl.deactivate();
+
+		Mockito.verify(
+			_remoteOpenSearchConnection1
+		).close();
+
+		Mockito.verify(
+			_remoteOpenSearchConnection2
+		).close();
+
+		Mockito.verify(
+			_remoteOpenSearchConnection3
+		).close();
 	}
 
 	@Test
@@ -487,6 +505,23 @@ public class OpenSearchConnectionManagerTest {
 		).thenReturn(
 			false
 		);
+	}
+
+	private void _testAddConnectionWithConnectionIdInUse() {
+		OpenSearchConnection openSearchConnection = _mockOpenSearchConnection(
+			_REMOTE_1_CONNECTION_ID);
+
+		_openSearchConnectionManagerImpl.addOpenSearchConnection(
+			openSearchConnection);
+
+		Assert.assertSame(
+			openSearchConnection,
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
+				_REMOTE_1_CONNECTION_ID));
+
+		Mockito.verify(
+			_remoteOpenSearchConnection1
+		).close();
 	}
 
 	private void _testAddConnectionWithFailedConnect() {
