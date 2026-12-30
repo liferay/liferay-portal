@@ -242,30 +242,33 @@ public class SaveScimConfigurationMVCActionCommand
 		}
 	}
 
+	private void _addExpandoColumnIds(
+		String className, Set<Long> columnIds, long companyId,
+		ScimExpandoColumn... scimExpandoColumns) {
+
+		for (ScimExpandoColumn scimExpandoColumn : scimExpandoColumns) {
+			ExpandoColumn expandoColumn = _expandoColumnLocalService.getColumn(
+				companyId, className, ExpandoTableConstants.DEFAULT_TABLE_NAME,
+				scimExpandoColumn.getName());
+
+			if (expandoColumn == null) {
+				continue;
+			}
+
+			columnIds.add(expandoColumn.getColumnId());
+		}
+	}
+
 	private Set<Long> _getExpandoColumnIds(
 		long companyId, ScimExpandoColumn... scimExpandoColumns) {
 
 		Set<Long> columnIds = new HashSet<>();
 
-		for (String className :
-				new String[] {
-					User.class.getName(), UserGroup.class.getName()
-				}) {
-
-			for (ScimExpandoColumn scimExpandoColumn : scimExpandoColumns) {
-				ExpandoColumn expandoColumn =
-					_expandoColumnLocalService.getColumn(
-						companyId, className,
-						ExpandoTableConstants.DEFAULT_TABLE_NAME,
-						scimExpandoColumn.getName());
-
-				if (expandoColumn == null) {
-					continue;
-				}
-
-				columnIds.add(expandoColumn.getColumnId());
-			}
-		}
+		_addExpandoColumnIds(
+			User.class.getName(), columnIds, companyId, scimExpandoColumns);
+		_addExpandoColumnIds(
+			UserGroup.class.getName(), columnIds, companyId,
+			scimExpandoColumns);
 
 		return columnIds;
 	}
