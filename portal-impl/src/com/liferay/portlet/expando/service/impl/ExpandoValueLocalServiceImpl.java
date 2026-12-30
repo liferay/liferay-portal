@@ -897,6 +897,19 @@ public class ExpandoValueLocalServiceImpl
 	}
 
 	@Override
+	public void deleteRowValues(Set<Long> columnIds, long rowId) {
+		List<ExpandoValue> values = expandoValuePersistence.findByRowId(rowId);
+
+		for (ExpandoValue value : values) {
+			if (!columnIds.contains(value.getColumnId())) {
+				continue;
+			}
+
+			deleteValue(value);
+		}
+	}
+
+	@Override
 	public void deleteValue(ExpandoValue value) {
 		expandoValuePersistence.remove(value);
 
