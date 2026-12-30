@@ -1000,8 +1000,8 @@ public abstract class SecretsUtil {
 	private static HTTPAuthorization _httpAuthorization;
 	private static final Pattern _inlineSecretReferencePattern =
 		Pattern.compile(
-			"op://(?<vaultName>[^/<\\n]*)/(?<itemTitle>[^/<\\n]*)/" +
-				"(?<fieldLabel>[^<\\n]*[^<\\s])");
+			"(\\{\\{)?op://(?<vaultName>[^/<\\n]*)/(?<itemTitle>[^/<\\n]*)/" +
+				"(?<fieldLabel>[^<}\\n]*[^<}\\s])(\\}\\})?");
 	private static final Pattern _itemReferencePattern = Pattern.compile(
 		"op://(?<vaultName>[^/]*)/(?<itemTitle>[^/]*)");
 	private static final Pattern _secretReferencePattern = Pattern.compile(
