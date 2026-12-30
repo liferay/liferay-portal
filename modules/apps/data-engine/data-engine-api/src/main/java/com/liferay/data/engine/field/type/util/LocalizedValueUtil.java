@@ -170,7 +170,7 @@ public class LocalizedValueUtil {
 
 			String value = entry.getValue();
 
-			if (Validator.isNull(value)) {
+			if (Validator.isNull(value) || !_hasJSONPrefix(value)) {
 				localizedValues.put(languageId, value);
 
 				continue;
@@ -235,6 +235,18 @@ public class LocalizedValueUtil {
 		}
 
 		return stringObjectMap;
+	}
+
+	private static boolean _hasJSONPrefix(String value) {
+		String trimmedValue = value.trim();
+
+		if (trimmedValue.startsWith(StringPool.OPEN_BRACKET) ||
+			trimmedValue.startsWith(StringPool.OPEN_CURLY_BRACE)) {
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
