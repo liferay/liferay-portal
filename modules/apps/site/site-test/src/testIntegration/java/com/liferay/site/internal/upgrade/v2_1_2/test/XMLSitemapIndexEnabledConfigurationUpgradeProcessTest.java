@@ -9,9 +9,10 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.cache.MultiVMPool;
 import com.liferay.portal.kernel.model.Company;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.CompanyLocalServiceUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
-import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
 import com.liferay.portal.kernel.upgrade.UpgradeProcess;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
@@ -103,12 +104,13 @@ public class XMLSitemapIndexEnabledConfigurationUpgradeProcessTest {
 			LegacySitemapIndexPropsKeys.XML_SITEMAP_INDEX_ENABLED,
 			Boolean.FALSE.toString());
 
-		long groupId = RandomTestUtil.randomLong();
+		Group group = GroupTestUtil.addGroup();
 
 		_configurationProvider.saveCompanyConfiguration(
 			_company.getCompanyId(), _PID,
 			HashMapDictionaryBuilder.<String, Object>put(
-				"companySitemapGroupIds", new String[] {String.valueOf(groupId)}
+				"companySitemapGroupIds",
+				new String[] {String.valueOf(group.getGroupId())}
 			).put(
 				"includeCategories", false
 			).put(
@@ -119,7 +121,8 @@ public class XMLSitemapIndexEnabledConfigurationUpgradeProcessTest {
 
 		_runUpgrade();
 
-		_assertConfiguration(new Long[] {groupId}, false, false, false, false);
+		_assertConfiguration(
+			new Long[] {group.getGroupId()}, false, false, false, false);
 	}
 
 	@Test
