@@ -11,6 +11,7 @@ import com.liferay.object.model.ObjectDefinition;
 import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.related.models.ObjectRelatedModelsProvider;
+import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
 import com.liferay.object.service.ObjectRelationshipServiceUtil;
@@ -32,9 +33,11 @@ public class ObjectEntryMtoMObjectRelatedModelsProviderImpl
 
 	public ObjectEntryMtoMObjectRelatedModelsProviderImpl(
 		ObjectDefinition objectDefinition,
+		ObjectEntryLocalService objectEntryLocalService,
 		ObjectEntryService objectEntryService,
 		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
+		_objectEntryLocalService = objectEntryLocalService;
 		_objectEntryService = objectEntryService;
 		_objectRelationshipLocalService = objectRelationshipLocalService;
 
@@ -48,9 +51,8 @@ public class ObjectEntryMtoMObjectRelatedModelsProviderImpl
 			long primaryKey, String deletionType)
 		throws PortalException {
 
-		List<ObjectEntry> relatedModels = getRelatedModels(
-			groupId, objectRelationshipId, null, false, primaryKey, null,
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+		List<ObjectEntry> relatedModels = _getRelatedModels(
+			groupId, objectRelationshipId, primaryKey);
 
 		if (relatedModels.isEmpty()) {
 			return;
@@ -178,9 +180,8 @@ public class ObjectEntryMtoMObjectRelatedModelsProviderImpl
 			long primaryKey, String deletionType)
 		throws PortalException {
 
-		List<ObjectEntry> relatedModels = getRelatedModels(
-			groupId, objectRelationshipId, null, false, primaryKey, null,
-			QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+		List<ObjectEntry> relatedModels = _getRelatedModels(
+			groupId, objectRelationshipId, primaryKey);
 
 		if (relatedModels.isEmpty()) {
 			return;
@@ -229,9 +230,7 @@ public class ObjectEntryMtoMObjectRelatedModelsProviderImpl
 		}
 
 		for (ObjectEntry objectEntry :
-				getRelatedModels(
-					groupId, objectRelationshipId, null, false, primaryKey,
-					null, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+				_getRelatedModels(groupId, objectRelationshipId, primaryKey)) {
 
 			if (!objectEntry.isInTrash()) {
 				continue;
@@ -242,8 +241,23 @@ public class ObjectEntryMtoMObjectRelatedModelsProviderImpl
 		}
 	}
 
+	private List<ObjectEntry> _getRelatedModels(
+			long groupId, long objectRelationshipId, long primaryKey)
+		throws PortalException {
+
+		ObjectRelationship objectRelationship =
+			_objectRelationshipLocalService.getObjectRelationship(
+				objectRelationshipId);
+
+		return _objectEntryLocalService.getManyToManyObjectEntries(
+			groupId, objectRelationshipId, primaryKey, true,
+			objectRelationship.isReverse(), null, QueryUtil.ALL_POS,
+			QueryUtil.ALL_POS);
+	}
+
 	private final String _className;
 	private final long _companyId;
+	private final ObjectEntryLocalService _objectEntryLocalService;
 	private final ObjectEntryService _objectEntryService;
 	private final ObjectRelationshipLocalService
 		_objectRelationshipLocalService;
