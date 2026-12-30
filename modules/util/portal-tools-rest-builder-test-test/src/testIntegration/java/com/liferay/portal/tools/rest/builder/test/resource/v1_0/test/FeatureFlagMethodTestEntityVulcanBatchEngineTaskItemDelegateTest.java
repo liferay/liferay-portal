@@ -331,12 +331,19 @@ public class FeatureFlagMethodTestEntityVulcanBatchEngineTaskItemDelegateTest {
 				_batchEngineTaskItemDelegate.getAvailableUpdateStrategies());
 
 			_create(_getSiteParameters());
+
 			_create(_getUpsertParameters("PARTIAL_UPDATE"));
+
 			_create(_getUpsertParameters("UPDATE"));
+
 			_delete(RandomTestUtil.randomLong(), new HashMap<>());
+
 			_delete(null, _getSiteParameters());
+
 			_read(_getSiteParameters());
+
 			_read(new HashMap<>());
+
 			_update();
 		}
 		finally {
