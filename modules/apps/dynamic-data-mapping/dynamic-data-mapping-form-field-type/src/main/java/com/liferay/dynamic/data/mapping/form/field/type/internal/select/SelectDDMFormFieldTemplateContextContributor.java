@@ -231,13 +231,18 @@ public class SelectDDMFormFieldTemplateContextContributor
 
 			Map<Locale, String> nameMap = listTypeEntry.getNameMap();
 
-			if (!nameMap.containsKey(locale)) {
-				continue;
+			String name = nameMap.get(locale);
+
+			if (name == null) {
+				name = GetterUtil.getString(
+					nameMap.get(
+						LocaleUtil.fromLanguageId(
+							listTypeEntry.getDefaultLanguageId())));
 			}
 
 			options.add(
 				HashMapBuilder.<String, Object>put(
-					"label", nameMap.get(locale)
+					"label", name
 				).put(
 					"labelMap", nameMap
 				).put(
