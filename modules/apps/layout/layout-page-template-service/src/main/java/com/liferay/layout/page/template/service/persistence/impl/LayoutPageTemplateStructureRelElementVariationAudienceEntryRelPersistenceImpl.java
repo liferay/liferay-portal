@@ -955,10 +955,22 @@ public class
 				layoutPageTemplateStructureRelElementVariationAudienceEntryRel.
 					getExternalReferenceCode())) {
 
-			layoutPageTemplateStructureRelElementVariationAudienceEntryRel.
-				setExternalReferenceCode(
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					layoutPageTemplateStructureRelElementVariationAudienceEntryRelModelImpl.
+						getColumnOriginalValue("externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode =
 					layoutPageTemplateStructureRelElementVariationAudienceEntryRel.
-						getUuid());
+						getUuid();
+			}
+
+			layoutPageTemplateStructureRelElementVariationAudienceEntryRel.
+				setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1575,4 +1587,4 @@ public class
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:903336351
+// LIFERAY-SERVICE-BUILDER-HASH:-1120788792

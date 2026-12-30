@@ -1026,7 +1026,19 @@ public class KaleoDefinitionPersistenceImpl
 		}
 
 		if (Validator.isNull(kaleoDefinition.getExternalReferenceCode())) {
-			kaleoDefinition.setExternalReferenceCode(kaleoDefinition.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					kaleoDefinitionModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = kaleoDefinition.getUuid();
+			}
+
+			kaleoDefinition.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1624,4 +1636,4 @@ public class KaleoDefinitionPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1066632236
+// LIFERAY-SERVICE-BUILDER-HASH:327890285

@@ -632,7 +632,19 @@ public class SXPBlueprintPersistenceImpl
 		}
 
 		if (Validator.isNull(sxpBlueprint.getExternalReferenceCode())) {
-			sxpBlueprint.setExternalReferenceCode(sxpBlueprint.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					sxpBlueprintModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = sxpBlueprint.getUuid();
+			}
+
+			sxpBlueprint.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -996,4 +1008,4 @@ public class SXPBlueprintPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1767600507
+// LIFERAY-SERVICE-BUILDER-HASH:404335025

@@ -1617,7 +1617,18 @@ public class RolePersistenceImpl
 		}
 
 		if (Validator.isNull(role.getExternalReferenceCode())) {
-			role.setExternalReferenceCode(role.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode = roleModelImpl.getColumnOriginalValue(
+					"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = role.getUuid();
+			}
+
+			role.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -2937,4 +2948,4 @@ public class RolePersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1240861081
+// LIFERAY-SERVICE-BUILDER-HASH:-626729237

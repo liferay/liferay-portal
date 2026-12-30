@@ -1221,7 +1221,19 @@ public class CalendarBookingPersistenceImpl
 		}
 
 		if (Validator.isNull(calendarBooking.getExternalReferenceCode())) {
-			calendarBooking.setExternalReferenceCode(calendarBooking.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					calendarBookingModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = calendarBooking.getUuid();
+			}
+
+			calendarBooking.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1863,4 +1875,4 @@ public class CalendarBookingPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-499771855
+// LIFERAY-SERVICE-BUILDER-HASH:-1914343998

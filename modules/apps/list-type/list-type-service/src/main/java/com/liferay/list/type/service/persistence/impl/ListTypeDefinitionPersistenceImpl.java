@@ -771,8 +771,19 @@ public class ListTypeDefinitionPersistenceImpl
 		}
 
 		if (Validator.isNull(listTypeDefinition.getExternalReferenceCode())) {
-			listTypeDefinition.setExternalReferenceCode(
-				listTypeDefinition.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					listTypeDefinitionModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = listTypeDefinition.getUuid();
+			}
+
+			listTypeDefinition.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1152,4 +1163,4 @@ public class ListTypeDefinitionPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-987980715
+// LIFERAY-SERVICE-BUILDER-HASH:1270474940

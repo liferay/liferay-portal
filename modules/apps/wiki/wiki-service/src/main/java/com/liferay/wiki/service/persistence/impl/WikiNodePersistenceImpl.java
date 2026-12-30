@@ -809,7 +809,19 @@ public class WikiNodePersistenceImpl
 		}
 
 		if (Validator.isNull(wikiNode.getExternalReferenceCode())) {
-			wikiNode.setExternalReferenceCode(wikiNode.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					wikiNodeModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = wikiNode.getUuid();
+			}
+
+			wikiNode.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1285,4 +1297,4 @@ public class WikiNodePersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1669544533
+// LIFERAY-SERVICE-BUILDER-HASH:313031947

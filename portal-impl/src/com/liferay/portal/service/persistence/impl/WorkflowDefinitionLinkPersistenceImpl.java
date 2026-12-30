@@ -1271,8 +1271,20 @@ public class WorkflowDefinitionLinkPersistenceImpl
 		if (Validator.isNull(
 				workflowDefinitionLink.getExternalReferenceCode())) {
 
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					workflowDefinitionLinkModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = workflowDefinitionLink.getUuid();
+			}
+
 			workflowDefinitionLink.setExternalReferenceCode(
-				workflowDefinitionLink.getUuid());
+				externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1973,4 +1985,4 @@ public class WorkflowDefinitionLinkPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1953331442
+// LIFERAY-SERVICE-BUILDER-HASH:1393972212

@@ -683,8 +683,20 @@ public class CommerceTaxCategoryMappingPersistenceImpl
 		if (Validator.isNull(
 				commerceTaxCategoryMapping.getExternalReferenceCode())) {
 
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					commerceTaxCategoryMappingModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = commerceTaxCategoryMapping.getUuid();
+			}
+
 			commerceTaxCategoryMapping.setExternalReferenceCode(
-				commerceTaxCategoryMapping.getUuid());
+				externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1079,4 +1091,4 @@ public class CommerceTaxCategoryMappingPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1198165578
+// LIFERAY-SERVICE-BUILDER-HASH:-518599932

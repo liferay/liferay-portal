@@ -1109,8 +1109,20 @@ public class OAuthClientASLocalMetadataPersistenceImpl
 		if (Validator.isNull(
 				oAuthClientASLocalMetadata.getExternalReferenceCode())) {
 
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					oAuthClientASLocalMetadataModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = oAuthClientASLocalMetadata.getUuid();
+			}
+
 			oAuthClientASLocalMetadata.setExternalReferenceCode(
-				oAuthClientASLocalMetadata.getUuid());
+				externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1598,4 +1610,4 @@ public class OAuthClientASLocalMetadataPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-408673345
+// LIFERAY-SERVICE-BUILDER-HASH:604903019

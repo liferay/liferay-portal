@@ -880,8 +880,21 @@ public class CommerceInventoryReplenishmentItemPersistenceImpl
 				commerceInventoryReplenishmentItem.
 					getExternalReferenceCode())) {
 
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					commerceInventoryReplenishmentItemModelImpl.
+						getColumnOriginalValue("externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode =
+					commerceInventoryReplenishmentItem.getUuid();
+			}
+
 			commerceInventoryReplenishmentItem.setExternalReferenceCode(
-				commerceInventoryReplenishmentItem.getUuid());
+				externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1385,4 +1398,4 @@ public class CommerceInventoryReplenishmentItemPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:862648843
+// LIFERAY-SERVICE-BUILDER-HASH:675264519

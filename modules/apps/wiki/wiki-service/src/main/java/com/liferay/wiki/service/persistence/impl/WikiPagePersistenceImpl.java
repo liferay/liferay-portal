@@ -3408,7 +3408,19 @@ public class WikiPagePersistenceImpl
 		}
 
 		if (Validator.isNull(wikiPage.getExternalReferenceCode())) {
-			wikiPage.setExternalReferenceCode(wikiPage.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					wikiPageModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = wikiPage.getUuid();
+			}
+
+			wikiPage.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -4771,4 +4783,4 @@ public class WikiPagePersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1813756535
+// LIFERAY-SERVICE-BUILDER-HASH:2033729270

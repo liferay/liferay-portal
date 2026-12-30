@@ -1197,7 +1197,18 @@ public class AddressPersistenceImpl
 		}
 
 		if (Validator.isNull(address.getExternalReferenceCode())) {
-			address.setExternalReferenceCode(address.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode = addressModelImpl.getColumnOriginalValue(
+					"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = address.getUuid();
+			}
+
+			address.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1825,4 +1836,4 @@ public class AddressPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1549366532
+// LIFERAY-SERVICE-BUILDER-HASH:-1549983376

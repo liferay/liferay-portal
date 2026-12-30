@@ -489,8 +489,20 @@ public class PLOEntryPersistenceImpl
 		PLOEntryModelImpl ploEntryModelImpl = (PLOEntryModelImpl)ploEntry;
 
 		if (Validator.isNull(ploEntry.getExternalReferenceCode())) {
-			ploEntry.setExternalReferenceCode(
-				String.valueOf(ploEntry.getPrimaryKey()));
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					ploEntryModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = String.valueOf(
+					ploEntry.getPrimaryKey());
+			}
+
+			ploEntry.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -836,4 +848,4 @@ public class PLOEntryPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-787746136
+// LIFERAY-SERVICE-BUILDER-HASH:-1265791429

@@ -1059,7 +1059,19 @@ public class DispatchTriggerPersistenceImpl
 		}
 
 		if (Validator.isNull(dispatchTrigger.getExternalReferenceCode())) {
-			dispatchTrigger.setExternalReferenceCode(dispatchTrigger.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					dispatchTriggerModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = dispatchTrigger.getUuid();
+			}
+
+			dispatchTrigger.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1491,4 +1503,4 @@ public class DispatchTriggerPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:2121701626
+// LIFERAY-SERVICE-BUILDER-HASH:204650044

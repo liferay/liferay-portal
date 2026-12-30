@@ -731,7 +731,18 @@ public class PhonePersistenceImpl
 		}
 
 		if (Validator.isNull(phone.getExternalReferenceCode())) {
-			phone.setExternalReferenceCode(phone.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode = phoneModelImpl.getColumnOriginalValue(
+					"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = phone.getUuid();
+			}
+
+			phone.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1184,4 +1195,4 @@ public class PhonePersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1774581222
+// LIFERAY-SERVICE-BUILDER-HASH:1578686592

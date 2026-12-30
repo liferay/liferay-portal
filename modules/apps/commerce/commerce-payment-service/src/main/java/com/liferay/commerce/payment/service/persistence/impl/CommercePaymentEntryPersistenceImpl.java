@@ -850,8 +850,21 @@ public class CommercePaymentEntryPersistenceImpl
 			(CommercePaymentEntryModelImpl)commercePaymentEntry;
 
 		if (Validator.isNull(commercePaymentEntry.getExternalReferenceCode())) {
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					commercePaymentEntryModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = String.valueOf(
+					commercePaymentEntry.getPrimaryKey());
+			}
+
 			commercePaymentEntry.setExternalReferenceCode(
-				String.valueOf(commercePaymentEntry.getPrimaryKey()));
+				externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1305,4 +1318,4 @@ public class CommercePaymentEntryPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-999256305
+// LIFERAY-SERVICE-BUILDER-HASH:1563176740

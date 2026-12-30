@@ -1325,7 +1325,18 @@ public class CountryPersistenceImpl
 		}
 
 		if (Validator.isNull(country.getExternalReferenceCode())) {
-			country.setExternalReferenceCode(country.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode = countryModelImpl.getColumnOriginalValue(
+					"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = country.getUuid();
+			}
+
+			country.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1895,4 +1906,4 @@ public class CountryPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1883074228
+// LIFERAY-SERVICE-BUILDER-HASH:233827136

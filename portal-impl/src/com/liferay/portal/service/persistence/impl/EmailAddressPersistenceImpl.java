@@ -662,7 +662,19 @@ public class EmailAddressPersistenceImpl
 		}
 
 		if (Validator.isNull(emailAddress.getExternalReferenceCode())) {
-			emailAddress.setExternalReferenceCode(emailAddress.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					emailAddressModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = emailAddress.getUuid();
+			}
+
+			emailAddress.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -1101,4 +1113,4 @@ public class EmailAddressPersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-1573527738
+// LIFERAY-SERVICE-BUILDER-HASH:1983829004

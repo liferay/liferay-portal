@@ -4002,7 +4002,19 @@ public class JournalArticlePersistenceImpl
 		}
 
 		if (Validator.isNull(journalArticle.getExternalReferenceCode())) {
-			journalArticle.setExternalReferenceCode(journalArticle.getUuid());
+			String externalReferenceCode = null;
+
+			if (!isNew) {
+				externalReferenceCode =
+					journalArticleModelImpl.getColumnOriginalValue(
+						"externalReferenceCode");
+			}
+
+			if (Validator.isNull(externalReferenceCode)) {
+				externalReferenceCode = journalArticle.getUuid();
+			}
+
+			journalArticle.setExternalReferenceCode(externalReferenceCode);
 		}
 		else {
 			if (!Objects.equals(
@@ -5137,4 +5149,4 @@ public class JournalArticlePersistenceImpl
 	}
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:883296951
+// LIFERAY-SERVICE-BUILDER-HASH:-1580805948
