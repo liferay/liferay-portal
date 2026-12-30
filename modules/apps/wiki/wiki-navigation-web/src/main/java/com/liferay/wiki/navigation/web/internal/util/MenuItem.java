@@ -10,7 +10,6 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.Http;
-import com.liferay.wiki.model.WikiNode;
 import com.liferay.wiki.model.WikiPage;
 import com.liferay.wiki.navigation.web.internal.util.constants.WikiNavigationConstants;
 import com.liferay.wiki.service.WikiPageServiceUtil;
@@ -119,17 +118,14 @@ public class MenuItem implements Serializable {
 		List<MenuItem> menuItems = new LinkedList<>();
 
 		for (WikiPage wikiPage : wikiPages) {
-			if ((wikiPage.fetchParentPage() != null) && (curDepth == 1)) {
+			if ((curDepth == 1) && (wikiPage.fetchParentPage() != null)) {
 				continue;
 			}
 
 			String title = wikiPage.getTitle();
 
-			WikiNode wikiNode = wikiPage.getNode();
-
 			portletURL.setParameter(
-				"nodeId", String.valueOf(wikiNode.getNodeId()));
-
+				"nodeId", String.valueOf(wikiPage.getNodeId()));
 			portletURL.setParameter("title", title);
 
 			MenuItem menuItem = new MenuItem();
