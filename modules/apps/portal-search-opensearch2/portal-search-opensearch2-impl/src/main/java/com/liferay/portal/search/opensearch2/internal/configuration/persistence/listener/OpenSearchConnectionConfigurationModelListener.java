@@ -5,7 +5,6 @@
 
 package com.liferay.portal.search.opensearch2.internal.configuration.persistence.listener;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListener;
 import com.liferay.portal.configuration.persistence.listener.ConfigurationModelListenerException;
 import com.liferay.portal.kernel.log.Log;
@@ -16,7 +15,6 @@ import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.opensearch2.configuration.OpenSearchConnectionConfiguration;
-import com.liferay.portal.search.opensearch2.internal.connection.OpenSearchConnectionManager;
 
 import java.util.Dictionary;
 import java.util.ResourceBundle;
@@ -38,21 +36,6 @@ public class OpenSearchConnectionConfigurationModelListener
 	implements ConfigurationModelListener {
 
 	@Override
-	public void onBeforeDelete(String pid)
-		throws ConfigurationModelListenerException {
-
-		try {
-			openSearchConnectionManager.removeOpenSearchConnection(
-				_getConnectionId(pid));
-		}
-		catch (Exception exception) {
-			throw new ConfigurationModelListenerException(
-				exception.getMessage(), OpenSearchConnectionConfiguration.class,
-				getClass(), null);
-		}
-	}
-
-	@Override
 	public void onBeforeSave(String pid, Dictionary<String, Object> properties)
 		throws ConfigurationModelListenerException {
 
@@ -63,15 +46,6 @@ public class OpenSearchConnectionConfigurationModelListener
 			_validateUniqueConnectionId(pid, connectionId);
 
 			_validateNetworkHostAddresses(properties);
-
-			String previousConnectionId = _getConnectionId(pid);
-
-			if ((previousConnectionId != null) &&
-				!previousConnectionId.equals(connectionId)) {
-
-				openSearchConnectionManager.removeOpenSearchConnection(
-					previousConnectionId);
-			}
 		}
 		catch (Exception exception) {
 			throw new ConfigurationModelListenerException(
@@ -82,22 +56,6 @@ public class OpenSearchConnectionConfigurationModelListener
 
 	@Reference
 	protected ConfigurationAdmin configurationAdmin;
-
-	@Reference
-	protected OpenSearchConnectionManager openSearchConnectionManager;
-
-	private String _getConnectionId(String pid) throws Exception {
-		Configuration configuration = configurationAdmin.getConfiguration(
-			pid, StringPool.QUESTION);
-
-		Dictionary<String, Object> properties = configuration.getProperties();
-
-		if (properties != null) {
-			return StringUtil.unquote((String)properties.get("connectionId"));
-		}
-
-		return null;
-	}
 
 	private String _getMessage(String key, Object... arguments) {
 		try {

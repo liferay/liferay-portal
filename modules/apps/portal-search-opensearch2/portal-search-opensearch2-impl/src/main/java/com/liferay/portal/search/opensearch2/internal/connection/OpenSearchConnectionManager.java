@@ -15,9 +15,6 @@ import org.opensearch.client.opensearch.OpenSearchClient;
  */
 public interface OpenSearchConnectionManager {
 
-	public void addOpenSearchConnection(
-		OpenSearchConnection openSearchConnection);
-
 	public JsonpMapper getJsonpMapper(String connectionId);
 
 	public String getLocalClusterConnectionId();
@@ -39,7 +36,5 @@ public interface OpenSearchConnectionManager {
 	public Collection<OpenSearchConnection> getOpenSearchConnections();
 
 	public boolean isCrossClusterReplicationEnabled();
-
-	public void removeOpenSearchConnection(String connectionId);
 
 }

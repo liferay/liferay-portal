@@ -6,6 +6,7 @@
 package com.liferay.portal.search.opensearch2.internal.connection;
 
 import com.liferay.portal.kernel.module.util.SystemBundleUtil;
+import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.opensearch2.internal.OpenSearchTestRule;
 import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchConfigurationWrapper;
@@ -35,6 +36,7 @@ import org.opensearch.client.opensearch.OpenSearchClient;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.service.cm.ConfigurationAdmin;
 
 /**
  * @author André de Oliveira
@@ -403,12 +405,19 @@ public class OpenSearchConnectionManagerTest {
 				}
 			};
 
+		ReflectionTestUtil.setFieldValue(
+			openSearchConnectionManagerImpl, "_configurationAdmin",
+			_configurationAdmin);
+
 		openSearchConnectionManagerImpl.addOpenSearchConnection(
 			remoteOpenSearchConnection1);
 		openSearchConnectionManagerImpl.addOpenSearchConnection(
 			remoteOpenSearchConnection2);
 		openSearchConnectionManagerImpl.addOpenSearchConnection(
 			remoteOpenSearchConnection3);
+
+		openSearchConnectionManagerImpl.activate(
+			Mockito.mock(BundleContext.class, Mockito.RETURNS_MOCKS));
 
 		return openSearchConnectionManagerImpl;
 	}
@@ -589,6 +598,8 @@ public class OpenSearchConnectionManagerTest {
 	private static final MockedStatic<FrameworkUtil>
 		_frameworkUtilMockedStatic = Mockito.mockStatic(FrameworkUtil.class);
 
+	private final ConfigurationAdmin _configurationAdmin = Mockito.mock(
+		ConfigurationAdmin.class);
 	private final OpenSearchConnection _defaultOpenSearchConnection =
 		Mockito.mock(OpenSearchConnection.class);
 	private final OpenSearchConfigurationWrapper
