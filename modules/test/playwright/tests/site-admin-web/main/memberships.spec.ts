@@ -9,7 +9,6 @@ import {apiHelpersTest} from '../../../fixtures/apiHelpersTest';
 import {dataApiHelpersTest} from '../../../fixtures/dataApiHelpersTest';
 import {isolatedSiteTest} from '../../../fixtures/isolatedSiteTest';
 import {loginTest} from '../../../fixtures/loginTest';
-import {pageEditorPagesTest} from '../../../fixtures/pageEditorPagesTest';
 import {siteSettingsPagesTest} from '../../../fixtures/siteSettingsPagesTest';
 import {clickAndExpectToBeVisible} from '../../../utils/clickAndExpectToBeVisible';
 import getRandomString from '../../../utils/getRandomString';
@@ -28,7 +27,6 @@ export const test = mergeTests(
 	isolatedSiteTest,
 	loginTest(),
 	membershipsPagesTest,
-	pageEditorPagesTest,
 	siteSettingsPagesTest
 );
 
@@ -595,14 +593,7 @@ test(
 	{
 		tag: ['@LPD-69499', '@LPD-119945'],
 	},
-	async ({
-		apiHelpers,
-		membershipsPage,
-		page,
-		pageEditorPage,
-		site,
-		siteSettingsPage,
-	}) => {
+	async ({apiHelpers, membershipsPage, page, siteSettingsPage}) => {
 		let dialogMessage: null | string = null;
 
 		page.on('dialog', async (dialog) => {
@@ -611,15 +602,9 @@ test(
 			await dialog.dismiss();
 		});
 
-		const site2 = await apiHelpers.headlessAdminSite.postSite({
+		const site = await apiHelpers.headlessAdminSite.postSite({
 			membershipType: 'restricted',
 			name: getRandomString(),
-		});
-
-		const layout = await apiHelpers.jsonWebServicesLayout.addLayout({
-			groupId: site.id,
-			options: {type: 'content'},
-			title: getRandomString(),
 		});
 
 		const user = await apiHelpers.headlessAdminUser.postUserAccount({
@@ -632,25 +617,17 @@ test(
 			surname: user.familyName,
 		};
 
-		await pageEditorPage.goto(layout, site.friendlyUrlPath);
-
-		await pageEditorPage.addWidget('Community', 'My Sites');
-
-		const widgetId = await pageEditorPage.getFragmentId('My Sites');
-
-		await pageEditorPage.changeWidgetPermission(
-			widgetId,
-			'#user_ACTION_VIEW',
-			true
-		);
-
-		await pageEditorPage.publishPage();
-
 		await performLogout(page);
 
 		await performLoginViaApi({page, screenName: user.alternateName});
 
-		await page.goto(`/web${site.friendlyUrlPath}${layout.friendlyURL}`);
+		await page.getByTitle('User Profile Menu').click();
+
+		await page
+			.getByRole('menuitem', {
+				name: 'My Dashboard',
+			})
+			.click();
 
 		await page.getByRole('link', {name: 'Available Sites'}).click();
 
@@ -659,7 +636,7 @@ test(
 			target: page.getByRole('menuitem', {name: 'Request Membership'}),
 			trigger: page
 				.locator(
-					`[id="_com_liferay_site_my_sites_web_portlet_MySitesPortlet_ocerSearchContainer_-${site2.name}"]`
+					`[id="_com_liferay_site_my_sites_web_portlet_MySitesPortlet_ocerSearchContainer_-${site.name}"]`
 				)
 				.getByLabel('Show Actions'),
 		});
@@ -676,7 +653,7 @@ test(
 
 		await performLogin(page, 'test');
 
-		await siteSettingsPage.goto(site2.friendlyUrlPath);
+		await siteSettingsPage.goto(site.friendlyUrlPath);
 
 		await membershipsPage.goto();
 
