@@ -167,10 +167,10 @@ public abstract class SecretsUtil {
 			if (JenkinsResultsParserUtil.isNullOrEmpty(secret)) {
 				secret = secretReference;
 			}
-			else if ((openingBraces == null) && (closingBraces != null)) {
+			else if ((closingBraces != null) && (openingBraces == null)) {
 				secret = secret + closingBraces;
 			}
-			else if ((openingBraces != null) && (closingBraces == null)) {
+			else if ((closingBraces == null) && (openingBraces != null)) {
 				secret = openingBraces + secret;
 			}
 

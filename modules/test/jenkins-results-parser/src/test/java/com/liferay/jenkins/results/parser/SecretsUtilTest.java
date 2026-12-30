@@ -790,14 +790,12 @@ public class SecretsUtilTest extends com.liferay.jenkins.results.parser.Test {
 					"<a>{{", reference, "}}</a>\n<b>{{", absentReference,
 					"}}</b>\n<c>{{", reference, "}}/", text, "/{{", reference,
 					"}}</c>")));
-
 		testEquals(
 			JenkinsResultsParserUtil.combine(
 				"<a>{{", fieldValue, "</a>\n<b>", fieldValue, "}}</b>"),
 			SecretsUtil.replaceSecrets(
 				JenkinsResultsParserUtil.combine(
 					"<a>{{", reference, "</a>\n<b>", reference, "}}</b>")));
-
 		testEquals(null, SecretsUtil.replaceSecrets(null));
 		testEquals(text, SecretsUtil.replaceSecrets(text));
 	}
