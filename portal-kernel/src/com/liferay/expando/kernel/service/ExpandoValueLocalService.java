@@ -37,6 +37,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.osgi.annotation.versioning.ProviderType;
 
@@ -262,6 +263,8 @@ public interface ExpandoValueLocalService
 		throws PortalException;
 
 	public void deleteRowValues(long rowId);
+
+	public void deleteRowValues(Set<Long> columnIds, long rowId);
 
 	public void deleteValue(ExpandoValue value);
 
@@ -506,4 +509,4 @@ public interface ExpandoValueLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1190245399
+// LIFERAY-SERVICE-BUILDER-HASH:1928300426

@@ -16,6 +16,7 @@ import java.io.Serializable;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Provides the local service utility for ExpandoValue. This utility wraps
@@ -349,6 +350,10 @@ public class ExpandoValueLocalServiceUtil {
 		getService().deleteRowValues(rowId);
 	}
 
+	public static void deleteRowValues(Set<Long> columnIds, long rowId) {
+		getService().deleteRowValues(columnIds, rowId);
+	}
+
 	public static void deleteValue(ExpandoValue value) {
 		getService().deleteValue(value);
 	}
@@ -671,4 +676,4 @@ public class ExpandoValueLocalServiceUtil {
 	private static volatile ExpandoValueLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-693756989
+// LIFERAY-SERVICE-BUILDER-HASH:-1540084984

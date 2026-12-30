@@ -381,6 +381,11 @@ public class ExpandoValueLocalServiceWrapper
 	}
 
 	@Override
+	public void deleteRowValues(java.util.Set<Long> columnIds, long rowId) {
+		_expandoValueLocalService.deleteRowValues(columnIds, rowId);
+	}
+
+	@Override
 	public void deleteValue(ExpandoValue value) {
 		_expandoValueLocalService.deleteValue(value);
 	}
@@ -780,4 +785,4 @@ public class ExpandoValueLocalServiceWrapper
 	private ExpandoValueLocalService _expandoValueLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:458416841
+// LIFERAY-SERVICE-BUILDER-HASH:302748792
