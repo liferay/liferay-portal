@@ -218,7 +218,7 @@ public class HtmlContentTransformerImplTest {
 
 	private void _setUpPDFFileEntry() throws Exception {
 		Mockito.when(
-			_dlAppLocalService.getFileEntry(1999L)
+			_dlAppLocalService.fetchFileEntry(1999)
 		).thenReturn(
 			_pdfFileEntry
 		);
@@ -232,7 +232,7 @@ public class HtmlContentTransformerImplTest {
 
 	private void _setUpPNGFileEntry() throws Exception {
 		Mockito.when(
-			_dlAppLocalService.getFileEntry(1989L)
+			_dlAppLocalService.fetchFileEntry(1989)
 		).thenReturn(
 			_pngFileEntry
 		);

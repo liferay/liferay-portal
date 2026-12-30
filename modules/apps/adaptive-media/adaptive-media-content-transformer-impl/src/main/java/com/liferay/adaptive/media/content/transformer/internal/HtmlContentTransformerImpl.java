@@ -96,9 +96,11 @@ public class HtmlContentTransformerImpl implements ContentTransformer {
 			long fileEntryId = GetterUtil.getLong(
 				html.substring(fileEntryIdStart, fileEntryIdEnd));
 
-			FileEntry fileEntry = _dlAppLocalService.getFileEntry(fileEntryId);
+			FileEntry fileEntry = _dlAppLocalService.fetchFileEntry(
+				fileEntryId);
 
-			if (_hasProcessedFileEntry(fileEntry, html.substring(i, imgEnd)) ||
+			if ((fileEntry == null) ||
+				_hasProcessedFileEntry(fileEntry, html.substring(i, imgEnd)) ||
 				!_amImageMimeTypeProvider.isMimeTypeSupported(
 					fileEntry.getMimeType())) {
 
