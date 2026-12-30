@@ -265,6 +265,7 @@ public class ElasticsearchConnectionManagerTest {
 		_testAddConnectionAfterFailedStart();
 		_testAddConnectionWhileAnotherOneConnects();
 		_testAddConnectionWhileTwoOthersConnect();
+		_testAddConnectionWithConnectionIdInUse();
 		_testAddConnectionWithFailedConnect();
 	}
 
@@ -351,6 +352,27 @@ public class ElasticsearchConnectionManagerTest {
 		Assert.assertEquals(proxyPassword, proxyConfig.getPassword());
 		Assert.assertEquals(proxyPort, proxyConfig.getPort());
 		Assert.assertEquals(proxyUserName, proxyConfig.getUserName());
+	}
+
+	@Test
+	public void testDeactivate() {
+		_elasticsearchConnectionManager.deactivate();
+
+		Mockito.verify(
+			_remoteElasticsearchConnection1
+		).close();
+
+		Mockito.verify(
+			_remoteElasticsearchConnection2
+		).close();
+
+		Mockito.verify(
+			_remoteElasticsearchConnection3
+		).close();
+
+		Mockito.verify(
+			_sidecarElasticsearchConnection
+		).close();
 	}
 
 	@Test
@@ -641,7 +663,9 @@ public class ElasticsearchConnectionManagerTest {
 	}
 
 	@Test
-	public void testRemoveConnectionThatExistsWithConnectionId() {
+	public void testRemoveConnectionThatExistsWithConnectionId()
+		throws Exception {
+
 		_elasticsearchConnectionManager.removeElasticsearchConnection(
 			_remoteElasticsearchConnection1.getConnectionId());
 
@@ -650,6 +674,7 @@ public class ElasticsearchConnectionManagerTest {
 		).close();
 
 		_testRemoveConnectionWhileAnotherOneIsAdded();
+		_testRemoveConnectionWhileConnecting();
 	}
 
 	@Test
@@ -1017,6 +1042,23 @@ public class ElasticsearchConnectionManagerTest {
 			_events);
 	}
 
+	private void _testAddConnectionWithConnectionIdInUse() {
+		ElasticsearchConnection elasticsearchConnection =
+			_mockElasticsearchConnection(_REMOTE_1_CONNECTION_ID);
+
+		_elasticsearchConnectionManager.addElasticsearchConnection(
+			elasticsearchConnection);
+
+		Assert.assertSame(
+			elasticsearchConnection,
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				_REMOTE_1_CONNECTION_ID));
+
+		Mockito.verify(
+			_remoteElasticsearchConnection1
+		).close();
+	}
+
 	private void _testAddConnectionWithFailedConnect() {
 		String connectionId = RandomTestUtil.randomString();
 
@@ -1111,6 +1153,50 @@ public class ElasticsearchConnectionManagerTest {
 			elasticsearchConnection,
 			_elasticsearchConnectionManager.getElasticsearchConnection(
 				_REMOTE_1_CONNECTION_ID));
+	}
+
+	private void _testRemoveConnectionWhileConnecting() throws Exception {
+		setUp();
+
+		CountDownLatch countDownLatch = new CountDownLatch(1);
+		Semaphore semaphore = new Semaphore(0);
+
+		_elasticsearchConnectionManager.addElasticsearchConnection(
+			_createSidecarElasticsearchConnection(
+				"1",
+				() -> {
+					countDownLatch.countDown();
+
+					semaphore.acquireUninterruptibly();
+				}));
+
+		countDownLatch.await();
+
+		FutureTask<Void> futureTask = new FutureTask<>(
+			() -> _elasticsearchConnectionManager.removeElasticsearchConnection(
+				ConnectionConstants.SIDECAR_CONNECTION_ID),
+			null);
+
+		Thread thread = new Thread(futureTask);
+
+		thread.start();
+
+		while ((thread.getState() != Thread.State.WAITING) &&
+			   !futureTask.isDone()) {
+
+			Thread.onSpinWait();
+		}
+
+		semaphore.release();
+
+		futureTask.get();
+
+		Assert.assertEquals(
+			Arrays.asList("starting 1", "started 1", "stopped 1"), _events);
+
+		Assert.assertNull(
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				ConnectionConstants.SIDECAR_CONNECTION_ID));
 	}
 
 	private static final String _REMOTE_1_CONNECTION_ID = "remote 1";
