@@ -269,7 +269,7 @@ public class AssetCategoryStagedModelDataHandler
 		}
 		else {
 			String name = _getCategoryName(
-				category.getExternalReferenceCode(),
+				existingCategory.getExternalReferenceCode(),
 				portletDataContext.getScopeGroupId(), parentCategoryId,
 				category.getName(), vocabularyId, 2);
 
