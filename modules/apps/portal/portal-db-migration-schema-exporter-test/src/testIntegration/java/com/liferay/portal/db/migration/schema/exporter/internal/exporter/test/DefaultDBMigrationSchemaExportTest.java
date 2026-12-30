@@ -103,7 +103,12 @@ public class DefaultDBMigrationSchemaExportTest
 				}
 			});
 
-		_testExportOutsideLiferayHome();
+		String randomString = RandomTestUtil.randomString();
+
+		_testExportOutsideLiferayHome(
+			new File(PropsValues.LIFERAY_HOME + randomString));
+		_testExportOutsideLiferayHome(
+			new File(PropsValues.LIFERAY_HOME, "../" + randomString));
 	}
 
 	@Test
@@ -132,7 +137,7 @@ public class DefaultDBMigrationSchemaExportTest
 		}
 	}
 
-	private void _assertExportOutsideLiferayHome(File directory)
+	private void _testExportOutsideLiferayHome(File directory)
 		throws Exception {
 
 		try {
@@ -145,15 +150,6 @@ public class DefaultDBMigrationSchemaExportTest
 				"Invalid directory name " + directory.getPath(),
 				ioException.getMessage());
 		}
-	}
-
-	private void _testExportOutsideLiferayHome() throws Exception {
-		String randomString = RandomTestUtil.randomString();
-
-		_assertExportOutsideLiferayHome(
-			new File(PropsValues.LIFERAY_HOME + randomString));
-		_assertExportOutsideLiferayHome(
-			new File(PropsValues.LIFERAY_HOME, "../" + randomString));
 	}
 
 	private static Company _company;
