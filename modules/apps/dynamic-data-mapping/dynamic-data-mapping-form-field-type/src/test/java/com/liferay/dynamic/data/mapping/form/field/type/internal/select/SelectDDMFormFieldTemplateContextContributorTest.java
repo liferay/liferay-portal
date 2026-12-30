@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -141,6 +142,7 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 	}
 
 	@Test
+	@TestInfo("LPD-124640")
 	public void testGetObjectFieldOptions() throws Exception {
 		DDMFormInstance ddmFormInstance = Mockito.mock(DDMFormInstance.class);
 
@@ -249,6 +251,8 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 				).build()),
 			_selectDDMFormFieldTemplateContextContributor.getObjectFieldOptions(
 				ddmFormField, ddmFormFieldOptions, objectField));
+
+		_testGetObjectFieldOptionsWithoutTranslation();
 	}
 
 	@Test
@@ -730,6 +734,74 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 
 	private void _setUpLocaleThreadLocal() {
 		LocaleThreadLocal.setThemeDisplayLocale(LocaleUtil.US);
+	}
+
+	private void _testGetObjectFieldOptionsWithoutTranslation() {
+		ObjectField objectField = Mockito.mock(ObjectField.class);
+
+		ListTypeEntry listTypeEntry = Mockito.mock(ListTypeEntry.class);
+
+		String name = RandomTestUtil.randomString();
+
+		Map<Locale, String> nameMap = Collections.singletonMap(
+			LocaleUtil.SPAIN, name);
+
+		Mockito.when(
+			listTypeEntry.getNameMap()
+		).thenReturn(
+			nameMap
+		);
+
+		Mockito.when(
+			listTypeEntry.getDefaultLanguageId()
+		).thenReturn(
+			LocaleUtil.toLanguageId(LocaleUtil.SPAIN)
+		);
+
+		String key = RandomTestUtil.randomString();
+
+		Mockito.when(
+			listTypeEntry.getKey()
+		).thenReturn(
+			key
+		);
+
+		long listTypeDefinitionId = RandomTestUtil.randomLong();
+
+		Mockito.when(
+			_listTypeEntryLocalService.getListTypeEntries(
+				listTypeDefinitionId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+				null)
+		).thenReturn(
+			Collections.singletonList(listTypeEntry)
+		);
+
+		Mockito.when(
+			objectField.getListTypeDefinitionId()
+		).thenReturn(
+			listTypeDefinitionId
+		);
+
+		Mockito.when(
+			language.isAvailableLocale(LocaleUtil.SPAIN)
+		).thenReturn(
+			true
+		);
+
+		Assert.assertEquals(
+			Collections.singletonList(
+				HashMapBuilder.<String, Object>put(
+					"label", name
+				).put(
+					"labelMap", nameMap
+				).put(
+					"reference", key
+				).put(
+					"value", key
+				).build()),
+			_selectDDMFormFieldTemplateContextContributor.getObjectFieldOptions(
+				new DDMFormField(RandomTestUtil.randomString(), "select"),
+				new DDMFormFieldOptions(), objectField));
 	}
 
 	private final DDMFormFieldOptionsFactory _ddmFormFieldOptionsFactory =
