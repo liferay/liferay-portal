@@ -19,7 +19,6 @@ import java.security.KeyStore;
 
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 import javax.net.ssl.SSLContext;
 
@@ -60,9 +59,6 @@ public class OpenSearchConnection {
 			openSearchConnectionImpl._maxConnectionsPerRoute;
 		_networkHostAddresses = openSearchConnectionImpl._networkHostAddresses;
 		_password = openSearchConnectionImpl._password;
-		_postCloseRunnable = openSearchConnectionImpl._postCloseRunnable;
-		_preConnectOpenSearchConnectionConsumer =
-			openSearchConnectionImpl._preConnectOpenSearchConnectionConsumer;
 		_proxyConfig = openSearchConnectionImpl._proxyConfig;
 		_truststorePassword = openSearchConnectionImpl._truststorePassword;
 		_truststorePath = openSearchConnectionImpl._truststorePath;
@@ -71,26 +67,19 @@ public class OpenSearchConnection {
 	}
 
 	public void close() {
+		if (_openSearchClient == null) {
+			return;
+		}
+
 		try {
-			if (_openSearchClient == null) {
-				return;
-			}
-
-			try {
-				_openSearchTransport.close();
-			}
-			catch (Exception exception) {
-				_log.error(
-					"Unable to close connection " + _connectionId, exception);
-			}
-
-			_openSearchClient = null;
+			_openSearchTransport.close();
 		}
-		finally {
-			if (_postCloseRunnable != null) {
-				_postCloseRunnable.run();
-			}
+		catch (Exception exception) {
+			_log.error(
+				"Unable to close connection " + _connectionId, exception);
 		}
+
+		_openSearchClient = null;
 	}
 
 	public void connect() {
@@ -98,10 +87,6 @@ public class OpenSearchConnection {
 			if (_log.isWarnEnabled()) {
 				_log.warn("Connecting inactive connection");
 			}
-		}
-
-		if (_preConnectOpenSearchConnectionConsumer != null) {
-			_preConnectOpenSearchConnectionConsumer.accept(this);
 		}
 
 		_openSearchClient = _createOpenSearchClient();
@@ -189,22 +174,6 @@ public class OpenSearchConnection {
 
 		public Builder password(String password) {
 			_openSearchConnection._password = password;
-
-			return this;
-		}
-
-		public Builder postCloseRunnable(Runnable postCloseRunnable) {
-			_openSearchConnection._postCloseRunnable = postCloseRunnable;
-
-			return this;
-		}
-
-		public Builder preConnectOpenSearchConnectionConsumer(
-			Consumer<OpenSearchConnection>
-				preConnectOpenSearchConnectionConsumer) {
-
-			_openSearchConnection._preConnectOpenSearchConnectionConsumer =
-				preConnectOpenSearchConnectionConsumer;
 
 			return this;
 		}
@@ -384,9 +353,6 @@ public class OpenSearchConnection {
 	private OpenSearchClient _openSearchClient;
 	private OpenSearchTransport _openSearchTransport;
 	private String _password;
-	private Runnable _postCloseRunnable;
-	private Consumer<OpenSearchConnection>
-		_preConnectOpenSearchConnectionConsumer;
 	private ProxyConfig _proxyConfig;
 	private String _truststorePassword;
 	private String _truststorePath;

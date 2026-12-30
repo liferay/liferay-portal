@@ -16,10 +16,8 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import java.io.IOException;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 import org.junit.Assert;
-import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
@@ -42,26 +40,6 @@ public class OpenSearchConnectionTest {
 	public static final OpenSearchTestRule openSearchTestRule =
 		OpenSearchTestRule.INSTANCE;
 
-	@Before
-	public void setUp() {
-		OpenSearchConnection.Builder openSearchConnectionBuilder =
-			new OpenSearchConnection.Builder(
-			).networkHostAddresses(
-				new String[] {"http://localhost:9200"}
-			);
-
-		_postCloseRunnable = Mockito.mock(Runnable.class);
-
-		openSearchConnectionBuilder.postCloseRunnable(_postCloseRunnable);
-
-		_preConnectOpenSearchConnectionConsumer = Mockito.mock(Consumer.class);
-
-		openSearchConnectionBuilder.preConnectOpenSearchConnectionConsumer(
-			_preConnectOpenSearchConnectionConsumer);
-
-		_openSearchConnection = openSearchConnectionBuilder.build();
-	}
-
 	@Test
 	public void testConnectAndClose() throws Exception {
 		Assert.assertFalse(_openSearchConnection.isConnected());
@@ -70,19 +48,9 @@ public class OpenSearchConnectionTest {
 
 		Assert.assertTrue(_openSearchConnection.isConnected());
 
-		Mockito.verify(
-			_preConnectOpenSearchConnectionConsumer
-		).accept(
-			Mockito.any()
-		);
-
 		_openSearchConnection.close();
 
 		Assert.assertFalse(_openSearchConnection.isConnected());
-
-		Mockito.verify(
-			_postCloseRunnable
-		).run();
 
 		_testConnectAndCloseWithFailedClose();
 	}
@@ -135,9 +103,10 @@ public class OpenSearchConnectionTest {
 		Assert.assertFalse(openSearchConnection.isConnected());
 	}
 
-	private OpenSearchConnection _openSearchConnection;
-	private Runnable _postCloseRunnable;
-	private Consumer<OpenSearchConnection>
-		_preConnectOpenSearchConnectionConsumer;
+	private final OpenSearchConnection _openSearchConnection =
+		new OpenSearchConnection.Builder(
+		).networkHostAddresses(
+			new String[] {"http://localhost:9200"}
+		).build();
 
 }
