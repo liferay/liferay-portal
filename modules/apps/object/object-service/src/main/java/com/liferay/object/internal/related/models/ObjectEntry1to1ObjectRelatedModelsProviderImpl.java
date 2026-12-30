@@ -12,6 +12,7 @@ import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.model.ObjectField;
 import com.liferay.object.model.ObjectRelationship;
 import com.liferay.object.related.models.ObjectRelatedModelsProvider;
+import com.liferay.object.service.ObjectEntryLocalService;
 import com.liferay.object.service.ObjectEntryService;
 import com.liferay.object.service.ObjectFieldLocalService;
 import com.liferay.object.service.ObjectRelationshipLocalService;
@@ -36,10 +37,12 @@ public class ObjectEntry1to1ObjectRelatedModelsProviderImpl
 
 	public ObjectEntry1to1ObjectRelatedModelsProviderImpl(
 		ObjectDefinition objectDefinition,
+		ObjectEntryLocalService objectEntryLocalService,
 		ObjectEntryService objectEntryService,
 		ObjectFieldLocalService objectFieldLocalService,
 		ObjectRelationshipLocalService objectRelationshipLocalService) {
 
+		_objectEntryLocalService = objectEntryLocalService;
 		_objectEntryService = objectEntryService;
 		_objectFieldLocalService = objectFieldLocalService;
 		_objectRelationshipLocalService = objectRelationshipLocalService;
@@ -58,9 +61,8 @@ public class ObjectEntry1to1ObjectRelatedModelsProviderImpl
 			_objectRelationshipLocalService.getObjectRelationship(
 				objectRelationshipId);
 
-		List<ObjectEntry> relatedModels = getRelatedModels(
-			groupId, objectRelationshipId, null, false, primaryKey, null, 0, 1,
-			null);
+		List<ObjectEntry> relatedModels = _getRelatedModels(
+			groupId, objectRelationshipId, primaryKey);
 
 		if (relatedModels.isEmpty()) {
 			return;
@@ -79,8 +81,8 @@ public class ObjectEntry1to1ObjectRelatedModelsProviderImpl
 					deletionType,
 					ObjectRelationshipConstants.DELETION_TYPE_DISASSOCIATE)) {
 
-			_objectEntryService.partialUpdateObjectEntry(
-				objectEntry.getObjectEntryId(),
+			_objectEntryLocalService.partialUpdateObjectEntry(
+				userId, objectEntry.getObjectEntryId(),
 				objectEntry.getObjectEntryFolderId(),
 				HashMapBuilder.<String, Serializable>put(
 					() -> {
@@ -211,9 +213,8 @@ public class ObjectEntry1to1ObjectRelatedModelsProviderImpl
 			long primaryKey, String deletionType)
 		throws PortalException {
 
-		List<ObjectEntry> relatedModels = getRelatedModels(
-			groupId, objectRelationshipId, null, false, primaryKey, null, 0, 1,
-			null);
+		List<ObjectEntry> relatedModels = _getRelatedModels(
+			groupId, objectRelationshipId, primaryKey);
 
 		if (relatedModels.isEmpty()) {
 			return;
@@ -249,9 +250,8 @@ public class ObjectEntry1to1ObjectRelatedModelsProviderImpl
 			return;
 		}
 
-		List<ObjectEntry> relatedModels = getRelatedModels(
-			groupId, objectRelationshipId, null, false, primaryKey, null, 0, 1,
-			null);
+		List<ObjectEntry> relatedModels = _getRelatedModels(
+			groupId, objectRelationshipId, primaryKey);
 
 		if (relatedModels.isEmpty()) {
 			return;
@@ -267,8 +267,18 @@ public class ObjectEntry1to1ObjectRelatedModelsProviderImpl
 			objectEntry, new ServiceContext());
 	}
 
+	private List<ObjectEntry> _getRelatedModels(
+			long groupId, long objectRelationshipId, long primaryKey)
+		throws PortalException {
+
+		return _objectEntryLocalService.getRelatedObjectEntries(
+			groupId, objectRelationshipId, null, false, primaryKey, true, null,
+			0, 1, null);
+	}
+
 	private final String _className;
 	private final long _companyId;
+	private final ObjectEntryLocalService _objectEntryLocalService;
 	private final ObjectEntryService _objectEntryService;
 	private final ObjectFieldLocalService _objectFieldLocalService;
 	private final ObjectRelationshipLocalService

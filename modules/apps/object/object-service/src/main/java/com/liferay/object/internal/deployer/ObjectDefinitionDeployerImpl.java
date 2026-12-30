@@ -441,8 +441,9 @@ public class ObjectDefinitionDeployerImpl implements ObjectDefinitionDeployer {
 
 		serviceRegistrations.addAll(
 			InactiveObjectDefinitionDeployerUtil.deploy(
-				_bundleContext, _objectEntryService, _objectFieldLocalService,
-				_objectRelationshipLocalService, objectDefinition));
+				_bundleContext, _objectEntryLocalService, _objectEntryService,
+				_objectFieldLocalService, _objectRelationshipLocalService,
+				objectDefinition));
 
 		ConsumerSupplier<ModelResourcePermissionLogic<ObjectEntry>>
 			consumerSupplier = new ConsumerSupplier<>();
