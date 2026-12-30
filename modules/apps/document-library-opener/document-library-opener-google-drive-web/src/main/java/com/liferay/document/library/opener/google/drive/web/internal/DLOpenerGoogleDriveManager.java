@@ -39,6 +39,8 @@ import com.liferay.portal.kernel.util.InetAddressUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -171,7 +173,19 @@ public class DLOpenerGoogleDriveManager {
 			() -> _getContentFile(userId, fileEntry), 0);
 	}
 
-	public boolean hasGoogleDriveFile(long userId, FileEntry fileEntry) {
+	public boolean hasGoogleDriveFile(long userId, FileEntry fileEntry)
+		throws PortalException {
+
+		DLOpenerFileEntryReference dlOpenerFileEntryReference =
+			_dlOpenerFileEntryReferenceLocalService.
+				fetchDLOpenerFileEntryReference(
+					DLOpenerGoogleDriveConstants.GOOGLE_DRIVE_REFERENCE_TYPE,
+					fileEntry);
+
+		if (dlOpenerFileEntryReference == null) {
+			return false;
+		}
+
 		try {
 			Drive drive = new Drive.Builder(
 				_netHttpTransport, _jsonFactory,
@@ -181,16 +195,27 @@ public class DLOpenerGoogleDriveManager {
 			Drive.Files driveFiles = drive.files();
 
 			Drive.Files.Get driveFilesGet = driveFiles.get(
-				_getGoogleDriveFileId(fileEntry));
+				dlOpenerFileEntryReference.getReferenceKey());
 
 			driveFilesGet.execute();
 		}
-		catch (IOException | PortalException exception) {
+		catch (GoogleJsonResponseException googleJsonResponseException) {
+			if (googleJsonResponseException.getStatusCode() !=
+					HttpServletResponse.SC_NOT_FOUND) {
+
+				throw new PortalException(googleJsonResponseException);
+			}
+
 			if (_log.isDebugEnabled()) {
-				_log.debug("The Google Drive file does not exist", exception);
+				_log.debug(
+					"The Google Drive file does not exist",
+					googleJsonResponseException);
 			}
 
 			return false;
+		}
+		catch (IOException ioException) {
+			throw new PortalException(ioException);
 		}
 
 		return true;
@@ -341,6 +366,12 @@ public class DLOpenerGoogleDriveManager {
 			}
 		}
 		catch (GoogleJsonResponseException googleJsonResponseException) {
+			if (googleJsonResponseException.getStatusCode() !=
+					HttpServletResponse.SC_NOT_FOUND) {
+
+				throw new RuntimeException(googleJsonResponseException);
+			}
+
 			if (_log.isDebugEnabled()) {
 				_log.debug(
 					"The Google Drive file does not exist",
