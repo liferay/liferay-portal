@@ -190,6 +190,8 @@ public class ImportClientExtensionEntryMVCResourceCommand
 			ResourceRequest resourceRequest, ResourceResponse resourceResponse)
 		throws IOException {
 
+		PrintWriter printWriter = resourceResponse.getWriter();
+
 		JSONObject jsonObject = _jsonFactory.createJSONObject();
 
 		if (errorKey == null) {
@@ -214,8 +216,6 @@ public class ImportClientExtensionEntryMVCResourceCommand
 
 		resourceResponse.setContentType(ContentTypes.APPLICATION_JSON);
 		resourceResponse.setStatus(HttpServletResponse.SC_OK);
-
-		PrintWriter printWriter = resourceResponse.getWriter();
 
 		printWriter.write(jsonObject.toString());
 	}
