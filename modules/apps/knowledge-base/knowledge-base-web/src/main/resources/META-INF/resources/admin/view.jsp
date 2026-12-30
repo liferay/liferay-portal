@@ -15,6 +15,8 @@ long parentResourceClassNameId = ParamUtil.getLong(request, "parentResourceClass
 long parentResourcePrimKey = ParamUtil.getLong(request, "parentResourcePrimKey", KBFolderConstants.DEFAULT_PARENT_FOLDER_ID);
 
 KBAdminManagementToolbarDisplayContext kbAdminManagementToolbarDisplayContext = new KBAdminManagementToolbarDisplayContext(request, liferayPortletRequest, liferayPortletResponse, renderRequest, renderResponse, portletConfig, trashHelper);
+
+request.setAttribute(KBAdminManagementToolbarDisplayContext.class.getName(), kbAdminManagementToolbarDisplayContext);
 %>
 
 <portlet:actionURL name="/knowledge_base/restore_kb_object" var="restoreTrashEntriesURL" />
