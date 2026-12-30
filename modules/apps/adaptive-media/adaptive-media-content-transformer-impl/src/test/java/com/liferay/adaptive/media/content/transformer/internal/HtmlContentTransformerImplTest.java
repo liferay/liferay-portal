@@ -115,6 +115,26 @@ public class HtmlContentTransformerImplTest {
 	}
 
 	@Test
+	public void testReplacesTwoConsecutiveImageTagsWithMissingFileEntry()
+		throws Exception {
+
+		Mockito.when(
+			_amImageHTMLTagFactory.create(
+				"<img data-fileentryid=\"1989\" src=\"adaptable\"/>",
+				_pngFileEntry)
+		).thenReturn(
+			"<whatever></whatever>"
+		);
+
+		Assert.assertEquals(
+			"<img data-fileentryid=\"1979\" src=\"adaptable\"/>" +
+				"<whatever></whatever>",
+			_htmlContentTransformerImpl.transform(
+				"<img data-fileentryid=\"1979\" src=\"adaptable\"/><img " +
+					"data-fileentryid=\"1989\" src=\"adaptable\"/>"));
+	}
+
+	@Test
 	public void testReplacesTwoConsecutiveImageTagsWithUnsupportedMimeType()
 		throws Exception {
 
