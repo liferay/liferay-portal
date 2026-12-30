@@ -261,6 +261,9 @@ public class ImportedAccountsFaroControllerTest {
 
 			HttpPost httpPost = httpPostArgumentCaptor.getValue();
 
+			String baseURL = publisherURL.substring(
+				0, publisherURL.lastIndexOf("/imported-accounts/"));
+
 			Assert.assertEquals(
 				requestBody, EntityUtils.toString(httpPost.getEntity()));
 			Assert.assertEquals(
@@ -271,10 +274,6 @@ public class ImportedAccountsFaroControllerTest {
 				_user.getFullName(),
 				_getHeaderValue(
 					httpPost, OSBAsahHeaderConstants.AUTHOR_USER_NAME));
-
-			String baseURL = publisherURL.substring(
-				0, publisherURL.lastIndexOf("/imported-accounts/"));
-
 			Assert.assertEquals(
 				DigestUtils.sha256Hex(osbAsahSecurityToken + baseURL),
 				_getHeaderValue(
