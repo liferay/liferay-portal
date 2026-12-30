@@ -725,27 +725,13 @@ public class AssetEntryFinderImpl
 	}
 
 	protected String buildNotAnyTagsSQL(long[] notTagIds, StringBundler sb) {
-		sb.append(" AND (");
+		sb.append(" AND (AssetEntry.entryId NOT IN (");
 
-		for (int i = 0; i < notTagIds.length; i++) {
-			sb.append("AssetEntry.entryId NOT IN (");
+		String sql = CustomSQLUtil.get(FIND_BY_AND_TAG_IDS);
 
-			String sql = CustomSQLUtil.get(FIND_BY_AND_TAG_IDS);
+		sb.append(StringUtil.replace(sql, "[$TAG_ID$]", getTagIds(notTagIds)));
 
-			sql = StringUtil.replace(sql, "[$TAG_ID$]", getTagIds(notTagIds));
-
-			sb.append(sql);
-
-			sb.append(StringPool.CLOSE_PARENTHESIS);
-
-			if ((i + 1) >= notTagIds.length) {
-				continue;
-			}
-
-			sb.append(" AND ");
-		}
-
-		sb.append(StringPool.CLOSE_PARENTHESIS);
+		sb.append("))");
 
 		return sb.toString();
 	}
