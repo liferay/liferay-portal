@@ -144,6 +144,8 @@ public class EditRoleAssignmentsManagementToolbarDisplayContext {
 							_renderRequest, companyGroup,
 							SegmentsEntry.class.getName(),
 							PortletProvider.Action.EDIT)
+					).setMVCRenderCommandName(
+						"/segments/edit_segments_entry"
 					).setRedirect(
 						ParamUtil.getString(_httpServletRequest, "redirect")
 					).setBackURL(
