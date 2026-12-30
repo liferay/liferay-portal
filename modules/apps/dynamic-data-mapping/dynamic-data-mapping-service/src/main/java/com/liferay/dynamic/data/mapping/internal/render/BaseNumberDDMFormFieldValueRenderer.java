@@ -45,6 +45,8 @@ public abstract class BaseNumberDDMFormFieldValueRenderer
 				NumberFormat numberFormat = NumberFormat.getNumberInstance(
 					locale);
 
+				numberFormat.setMaximumFractionDigits(Integer.MAX_VALUE);
+
 				if (!valueString.equals(number.toString())) {
 					try {
 						number = numberFormat.parse(valueString);
