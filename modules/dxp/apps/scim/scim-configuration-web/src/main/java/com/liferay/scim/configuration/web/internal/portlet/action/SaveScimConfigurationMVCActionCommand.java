@@ -7,9 +7,9 @@ package com.liferay.scim.configuration.web.internal.portlet.action;
 
 import com.liferay.configuration.admin.constants.ConfigurationAdminPortletKeys;
 import com.liferay.expando.kernel.model.ExpandoColumn;
+import com.liferay.expando.kernel.model.ExpandoTableConstants;
 import com.liferay.expando.kernel.model.ExpandoValue;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
-import com.liferay.expando.kernel.service.ExpandoRowLocalService;
 import com.liferay.expando.kernel.service.ExpandoValueLocalService;
 import com.liferay.oauth.client.LocalOAuthClient;
 import com.liferay.oauth2.provider.model.OAuth2Application;
@@ -54,11 +54,12 @@ import jakarta.portlet.ActionRequest;
 import jakarta.portlet.ActionResponse;
 import jakarta.portlet.PortletSession;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.Dictionary;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
@@ -241,6 +242,34 @@ public class SaveScimConfigurationMVCActionCommand
 		}
 	}
 
+	private Set<Long> _getExpandoColumnIds(
+		long companyId, ScimExpandoColumn... scimExpandoColumns) {
+
+		Set<Long> columnIds = new HashSet<>();
+
+		for (String className :
+				new String[] {
+					User.class.getName(), UserGroup.class.getName()
+				}) {
+
+			for (ScimExpandoColumn scimExpandoColumn : scimExpandoColumns) {
+				ExpandoColumn expandoColumn =
+					_expandoColumnLocalService.getColumn(
+						companyId, className,
+						ExpandoTableConstants.DEFAULT_TABLE_NAME,
+						scimExpandoColumn.getName());
+
+				if (expandoColumn == null) {
+					continue;
+				}
+
+				columnIds.add(expandoColumn.getColumnId());
+			}
+		}
+
+		return columnIds;
+	}
+
 	private void _reset(String scimClientId, ThemeDisplay themeDisplay)
 		throws Exception {
 
@@ -254,25 +283,10 @@ public class SaveScimConfigurationMVCActionCommand
 		_oAuth2ApplicationLocalService.deleteOAuth2Application(
 			oAuth2Application);
 
-		List<Long> columnIds = new ArrayList<>();
+		Set<Long> scimClientIdColumnIds = _getExpandoColumnIds(
+			themeDisplay.getCompanyId(), ScimExpandoColumn.SCIM_CLIENT_ID);
 
-		ExpandoColumn expandoColumn = _expandoColumnLocalService.getColumn(
-			themeDisplay.getCompanyId(), User.class.getName(), "CUSTOM_FIELDS",
-			ScimExpandoColumn.SCIM_CLIENT_ID.getName());
-
-		if (expandoColumn != null) {
-			columnIds.add(expandoColumn.getColumnId());
-		}
-
-		expandoColumn = _expandoColumnLocalService.getColumn(
-			themeDisplay.getCompanyId(), UserGroup.class.getName(),
-			"CUSTOM_FIELDS", ScimExpandoColumn.SCIM_CLIENT_ID.getName());
-
-		if (expandoColumn != null) {
-			columnIds.add(expandoColumn.getColumnId());
-		}
-
-		if (!columnIds.isEmpty()) {
+		if (!scimClientIdColumnIds.isEmpty()) {
 			ActionableDynamicQuery actionableDynamicQuery =
 				_expandoValueLocalService.getActionableDynamicQuery();
 
@@ -281,7 +295,7 @@ public class SaveScimConfigurationMVCActionCommand
 					Property columnProperty = PropertyFactoryUtil.forName(
 						"columnId");
 
-					dynamicQuery.add(columnProperty.in(columnIds));
+					dynamicQuery.add(columnProperty.in(scimClientIdColumnIds));
 
 					Property dataProperty = PropertyFactoryUtil.forName("data");
 
@@ -289,6 +303,8 @@ public class SaveScimConfigurationMVCActionCommand
 				});
 			actionableDynamicQuery.setCompanyId(themeDisplay.getCompanyId());
 
+			Set<Long> columnIds = _getExpandoColumnIds(
+				themeDisplay.getCompanyId(), ScimExpandoColumn.values());
 			Indexer<UserGroup> userGroupIndexer =
 				IndexerRegistryUtil.nullSafeGetIndexer(UserGroup.class);
 			Indexer<User> userIndexer = IndexerRegistryUtil.nullSafeGetIndexer(
@@ -296,8 +312,8 @@ public class SaveScimConfigurationMVCActionCommand
 
 			actionableDynamicQuery.setPerformActionMethod(
 				(ExpandoValue expandoValue) -> {
-					_expandoRowLocalService.deleteRow(
-						expandoValue.getTableId(), expandoValue.getClassPK());
+					_expandoValueLocalService.deleteRowValues(
+						columnIds, expandoValue.getRowId());
 
 					String className = _portal.getClassName(
 						expandoValue.getClassNameId());
@@ -338,9 +354,6 @@ public class SaveScimConfigurationMVCActionCommand
 
 	@Reference
 	private ExpandoColumnLocalService _expandoColumnLocalService;
-
-	@Reference
-	private ExpandoRowLocalService _expandoRowLocalService;
 
 	@Reference
 	private ExpandoValueLocalService _expandoValueLocalService;
