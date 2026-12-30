@@ -753,6 +753,10 @@ public class JournalArticleImpl extends JournalArticleBaseImpl {
 
 	@Override
 	public boolean hasApprovedVersion() {
+		if (isApproved()) {
+			return true;
+		}
+
 		JournalArticle article =
 			JournalArticleLocalServiceUtil.fetchLatestArticle(
 				getGroupId(), getArticleId(),
