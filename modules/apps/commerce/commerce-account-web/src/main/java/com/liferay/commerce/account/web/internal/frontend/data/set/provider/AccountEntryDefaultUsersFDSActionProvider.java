@@ -5,7 +5,6 @@
 
 package com.liferay.commerce.account.web.internal.frontend.data.set.provider;
 
-import com.liferay.account.constants.AccountPortletKeys;
 import com.liferay.account.model.AccountEntry;
 import com.liferay.commerce.account.web.internal.constants.CommerceAccountFDSNames;
 import com.liferay.commerce.account.web.internal.model.User;
@@ -16,15 +15,20 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuil
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
+import com.liferay.portal.kernel.portlet.PortletURLFactoryUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
+import com.liferay.portal.kernel.theme.PortletDisplay;
+import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.WebKeys;
 
 import jakarta.portlet.PortletRequest;
+import jakarta.portlet.PortletURL;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -84,14 +88,26 @@ public class AccountEntryDefaultUsersFDSActionProvider
 		).build();
 	}
 
+	private PortletURL _createPortletURL(
+		HttpServletRequest httpServletRequest, String lifecycle) {
+
+		ThemeDisplay themeDisplay =
+			(ThemeDisplay)httpServletRequest.getAttribute(
+				WebKeys.THEME_DISPLAY);
+
+		PortletDisplay portletDisplay = themeDisplay.getPortletDisplay();
+
+		return PortletURLFactoryUtil.create(
+			httpServletRequest, portletDisplay.getId(), themeDisplay.getPlid(),
+			lifecycle);
+	}
+
 	private String _getCommerceChannelAccountEntryRelDeleteURL(
 		long commerceChannelAccountEntryRelId,
 		HttpServletRequest httpServletRequest) {
 
 		return PortletURLBuilder.create(
-			_portal.getControlPanelPortletURL(
-				httpServletRequest, AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN,
-				PortletRequest.ACTION_PHASE)
+			_createPortletURL(httpServletRequest, PortletRequest.ACTION_PHASE)
 		).setActionName(
 			"/account_entries_admin/edit_account_entry_user"
 		).setCMD(
@@ -110,9 +126,7 @@ public class AccountEntryDefaultUsersFDSActionProvider
 		HttpServletRequest httpServletRequest, int type) {
 
 		return PortletURLBuilder.create(
-			_portal.getControlPanelPortletURL(
-				httpServletRequest, AccountPortletKeys.ACCOUNT_ENTRIES_ADMIN,
-				PortletRequest.RENDER_PHASE)
+			_createPortletURL(httpServletRequest, PortletRequest.RENDER_PHASE)
 		).setMVCRenderCommandName(
 			"/account_entries_admin/edit_account_entry_user"
 		).setParameter(
