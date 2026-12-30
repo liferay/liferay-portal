@@ -47,6 +47,7 @@ public class ElasticsearchConnectionTest {
 		Runnable preConnectRunnable = Mockito.mock(Runnable.class);
 
 		_elasticsearchConnection = new ElasticsearchConnection.Builder(
+			RandomTestUtil.randomString(),
 			() -> new String[] {"http://localhost:9200"}
 		).postCloseRunnable(
 			postCloseRunnable
@@ -75,6 +76,7 @@ public class ElasticsearchConnectionTest {
 		).run();
 
 		_elasticsearchConnection = new ElasticsearchConnection.Builder(
+			RandomTestUtil.randomString(),
 			() -> new String[] {"http://127.0.0.1:9999"}
 		).build();
 
@@ -109,9 +111,7 @@ public class ElasticsearchConnectionTest {
 		String connectionId = RandomTestUtil.randomString();
 
 		_elasticsearchConnection = new ElasticsearchConnection.Builder(
-			() -> new String[] {"http://localhost:9200"}
-		).connectionId(
-			connectionId
+			connectionId, () -> new String[] {"http://localhost:9200"}
 		).build();
 
 		ElasticsearchClient elasticsearchClient = Mockito.mock(

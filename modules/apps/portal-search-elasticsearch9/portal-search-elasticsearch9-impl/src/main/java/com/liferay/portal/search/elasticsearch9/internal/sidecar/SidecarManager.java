@@ -101,13 +101,12 @@ public class SidecarManager implements ElasticsearchConfigurationObserver {
 
 			elasticsearchConnectionManager.addElasticsearchConnection(
 				new ElasticsearchConnection.Builder(
+					ConnectionConstants.SIDECAR_CONNECTION_ID,
 					() -> new String[] {sidecar.getNetworkHostAddress()}
 				).active(
 					true
 				).compressionEnabled(
 					elasticsearchConfigurationWrapper.compressionEnabled()
-				).connectionId(
-					ConnectionConstants.SIDECAR_CONNECTION_ID
 				).maxConnections(
 					elasticsearchConfigurationWrapper.maxConnections()
 				).maxConnectionsPerRoute(

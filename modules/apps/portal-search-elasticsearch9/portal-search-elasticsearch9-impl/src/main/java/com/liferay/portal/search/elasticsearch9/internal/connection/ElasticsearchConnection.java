@@ -11,6 +11,7 @@ import co.elastic.clients.transport.rest_client.RestClientTransport;
 
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.util.function.Supplier;
 
@@ -86,7 +87,15 @@ public class ElasticsearchConnection {
 
 	public static class Builder {
 
-		public Builder(Supplier<String[]> networkHostAddressesSupplier) {
+		public Builder(
+			String connectionId,
+			Supplier<String[]> networkHostAddressesSupplier) {
+
+			if (Validator.isBlank(connectionId)) {
+				throw new IllegalArgumentException("Connection ID is blank");
+			}
+
+			_connectionId = connectionId;
 			_networkHostAddressesSupplier = networkHostAddressesSupplier;
 		}
 
@@ -108,12 +117,6 @@ public class ElasticsearchConnection {
 
 		public Builder compressionEnabled(boolean compressionEnabled) {
 			_compressionEnabled = compressionEnabled;
-
-			return this;
-		}
-
-		public Builder connectionId(String connectionId) {
-			_connectionId = connectionId;
 
 			return this;
 		}
@@ -187,7 +190,7 @@ public class ElasticsearchConnection {
 		private boolean _active;
 		private boolean _authenticationEnabled;
 		private boolean _compressionEnabled;
-		private String _connectionId;
+		private final String _connectionId;
 		private boolean _httpSSLEnabled;
 		private int _maxConnections;
 		private int _maxConnectionsPerRoute;

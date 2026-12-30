@@ -190,64 +190,6 @@ public class ElasticsearchConnectionManagerTest {
 	}
 
 	@Test
-	public void testAddConnectionNoConnectionIdAndIsActive() {
-		ElasticsearchConnection elasticsearchConnection = Mockito.mock(
-			ElasticsearchConnection.class);
-
-		Mockito.when(
-			elasticsearchConnection.getConnectionId()
-		).thenReturn(
-			null
-		);
-
-		Mockito.when(
-			elasticsearchConnection.isActive()
-		).thenReturn(
-			true
-		);
-
-		_elasticsearchConnectionManager.addElasticsearchConnection(
-			elasticsearchConnection);
-
-		Mockito.verify(
-			elasticsearchConnection, Mockito.never()
-		).isActive();
-
-		Mockito.verify(
-			elasticsearchConnection, Mockito.never()
-		).connect();
-	}
-
-	@Test
-	public void testAddConnectionNoConnectionIdAndIsNotActive() {
-		ElasticsearchConnection elasticsearchConnection = Mockito.mock(
-			ElasticsearchConnection.class);
-
-		Mockito.when(
-			elasticsearchConnection.getConnectionId()
-		).thenReturn(
-			null
-		);
-
-		Mockito.when(
-			elasticsearchConnection.isActive()
-		).thenReturn(
-			false
-		);
-
-		_elasticsearchConnectionManager.addElasticsearchConnection(
-			elasticsearchConnection);
-
-		Mockito.verify(
-			elasticsearchConnection, Mockito.never()
-		).isActive();
-
-		Mockito.verify(
-			elasticsearchConnection, Mockito.never()
-		).connect();
-	}
-
-	@Test
 	public void testAddConnectionWithConnectionIdAndIsActive()
 		throws Exception {
 
@@ -783,11 +725,10 @@ public class ElasticsearchConnectionManagerTest {
 		String name, Runnable runnable) {
 
 		return new ElasticsearchConnection.Builder(
+			ConnectionConstants.SIDECAR_CONNECTION_ID,
 			() -> new String[] {"http://localhost:9200"}
 		).active(
 			true
-		).connectionId(
-			ConnectionConstants.SIDECAR_CONNECTION_ID
 		).postCloseRunnable(
 			() -> _events.add("stopped " + name)
 		).preConnectRunnable(

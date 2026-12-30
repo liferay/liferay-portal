@@ -66,14 +66,6 @@ public class ElasticsearchConnectionManager
 
 		String connectionId = elasticsearchConnection.getConnectionId();
 
-		if (connectionId == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn("Skipping connection because connection ID is null");
-			}
-
-			return;
-		}
-
 		if (connectionId.equals(ConnectionConstants.SIDECAR_CONNECTION_ID)) {
 			_elasticsearchConnectionSuppliers.compute(
 				connectionId,
@@ -490,6 +482,7 @@ public class ElasticsearchConnectionManager
 					ElasticsearchConnectionConfiguration.class, properties);
 
 		return new ElasticsearchConnection.Builder(
+			elasticsearchConnectionConfiguration.connectionId(),
 			elasticsearchConnectionConfiguration::networkHostAddresses
 		).active(
 			elasticsearchConnectionConfiguration.active()
@@ -497,8 +490,6 @@ public class ElasticsearchConnectionManager
 			elasticsearchConnectionConfiguration.authenticationEnabled()
 		).compressionEnabled(
 			elasticsearchConnectionConfiguration.compressionEnabled()
-		).connectionId(
-			elasticsearchConnectionConfiguration.connectionId()
 		).httpSSLEnabled(
 			elasticsearchConnectionConfiguration.httpSSLEnabled()
 		).maxConnections(
@@ -589,13 +580,12 @@ public class ElasticsearchConnectionManager
 
 	private ElasticsearchConnection _createRemoteElasticsearchConnection() {
 		return new ElasticsearchConnection.Builder(
+			ConnectionConstants.REMOTE_CONNECTION_ID,
 			elasticsearchConfigurationWrapper::networkHostAddresses
 		).active(
 			true
 		).authenticationEnabled(
 			elasticsearchConfigurationWrapper.authenticationEnabled()
-		).connectionId(
-			ConnectionConstants.REMOTE_CONNECTION_ID
 		).compressionEnabled(
 			elasticsearchConfigurationWrapper.compressionEnabled()
 		).httpSSLEnabled(

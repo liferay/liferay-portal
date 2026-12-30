@@ -75,11 +75,10 @@ public class ElasticsearchConnectionFixture
 			new File(_workPath.toFile(), "sidecar.process"), _workPath);
 
 		_elasticsearchConnection = new ElasticsearchConnection.Builder(
+			ConnectionConstants.SIDECAR_CONNECTION_ID,
 			() -> new String[] {sidecar.getNetworkHostAddress()}
 		).active(
 			true
-		).connectionId(
-			ConnectionConstants.SIDECAR_CONNECTION_ID
 		).postCloseRunnable(
 			sidecar::stop
 		).preConnectRunnable(
