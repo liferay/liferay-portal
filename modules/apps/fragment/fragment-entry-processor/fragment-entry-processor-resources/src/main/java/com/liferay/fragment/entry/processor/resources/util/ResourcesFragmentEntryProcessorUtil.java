@@ -29,9 +29,13 @@ public class ResourcesFragmentEntryProcessorUtil {
 			FragmentEntryLink fragmentEntryLink, String code)
 		throws PortalException {
 
+		if (!code.contains("[resources:")) {
+			return code;
+		}
+
 		FragmentEntry fragmentEntry = fragmentEntryLink.fetchFragmentEntry();
 
-		if (fragmentEntry == null) {
+		if ((fragmentEntry == null) || (fragmentEntry.getGroupId() <= 0)) {
 			return code;
 		}
 
@@ -42,10 +46,6 @@ public class ResourcesFragmentEntryProcessorUtil {
 		Matcher matcher = _pattern.matcher(code);
 
 		while (matcher.find()) {
-			if (fragmentEntry.getGroupId() <= 0) {
-				continue;
-			}
-
 			String fileName = matcher.group(1);
 
 			FileEntry fileEntry = fragmentCollection.getResource(fileName);
