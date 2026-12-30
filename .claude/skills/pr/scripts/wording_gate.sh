@@ -154,7 +154,7 @@ function _create {
 		exit 1
 	fi
 
-	rm --force "${body_file}" "${title_file}"
+	rm -f "${body_file}" "${title_file}"
 }
 
 function _edit {
@@ -221,7 +221,7 @@ function _edit {
 	do
 		if [[ -n ${file} ]]
 		then
-			rm --force "${file}"
+			rm -f "${file}"
 		fi
 	done
 }
@@ -257,7 +257,7 @@ function _get_blocked_word_list {
 			-e "/\\\\$/{N;s/\\\\\n//;b join" \
 			-e "}" \
 			"${PWD}/source-formatter.properties" | \
-			sed -n -e "s/^[[:space:]]*git\.commit\.vulnerability\.keywords[[:space:]]*=//p" | \
+			sed -e "s/^[[:space:]]*git\.commit\.vulnerability\.keywords[[:space:]]*=//p" -n | \
 			tr "," "\n"
 
 		cat "${_SKILL_DIR}/scripts/blocked-words.txt"
