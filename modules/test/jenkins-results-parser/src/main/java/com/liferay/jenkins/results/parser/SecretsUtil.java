@@ -1011,7 +1011,7 @@ public abstract class SecretsUtil {
 		Pattern.compile(
 			"(?<openingBraces>\\{\\{)?op://(?<vaultName>[^/<\\n]*)/" +
 				"(?<itemTitle>[^/<\\n]*)/(?<fieldLabel>[^<}\\n]*[^<}\\s])" +
-				"(?<closingBraces>\\}\\})?");
+					"(?<closingBraces>\\}\\})?");
 	private static final Pattern _itemReferencePattern = Pattern.compile(
 		"op://(?<vaultName>[^/]*)/(?<itemTitle>[^/]*)");
 	private static final Pattern _secretReferencePattern = Pattern.compile(
