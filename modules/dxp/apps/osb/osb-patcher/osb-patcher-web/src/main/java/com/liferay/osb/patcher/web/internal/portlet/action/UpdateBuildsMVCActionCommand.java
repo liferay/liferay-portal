@@ -71,7 +71,9 @@ public class UpdateBuildsMVCActionCommand extends BaseMVCActionCommand {
 		patcherBuildValidator.validateUpdate(patcherBuild);
 
 		if (type != patcherBuild.getType()) {
-			_patcherBuildLocalService.updatePatcherBuild(
+			patcherBuild.setType(type);
+
+			patcherBuild = _patcherBuildLocalService.updatePatcherBuild(
 				themeDisplay.getUserId(), patcherBuildId,
 				PatcherBuildUtil.workflowCompletedPatcherBuildQAStatus(
 					patcherBuild),
