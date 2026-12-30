@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.expando.kernel.model.ExpandoColumn;
 import com.liferay.expando.kernel.model.ExpandoColumnConstants;
 import com.liferay.expando.kernel.model.ExpandoTable;
+import com.liferay.expando.kernel.model.ExpandoValue;
 import com.liferay.expando.kernel.service.ExpandoColumnLocalService;
 import com.liferay.expando.kernel.service.ExpandoTableLocalService;
 import com.liferay.expando.kernel.service.ExpandoValueLocalService;
@@ -22,6 +23,7 @@ import com.liferay.portal.configuration.test.util.ConfigurationTestUtil;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.UserGroup;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -33,6 +35,7 @@ import com.liferay.portal.kernel.test.util.CompanyTestUtil;
 import com.liferay.portal.kernel.test.util.PropsValuesTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserGroupTestUtil;
 import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
@@ -43,9 +46,11 @@ import com.liferay.portal.test.rule.Inject;
 import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 import com.liferay.scim.rest.util.ScimClientUtil;
+import com.liferay.scim.rest.util.ScimExpandoColumn;
 
 import jakarta.portlet.PortletSession;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Assert;
@@ -74,6 +79,49 @@ public class SaveScimConfigurationMVCActionCommandTest {
 		_testProcessAction(false);
 		_testProcessAction(true);
 		_testProcessActionResetFromAnotherCompany();
+		_testProcessActionResetWithCustomFields();
+	}
+
+	private void _addExpandoValue(
+			String className, long classPK, String columnName)
+		throws Exception {
+
+		ExpandoTable expandoTable = _expandoTableLocalService.fetchDefaultTable(
+			TestPropsValues.getCompanyId(), className);
+
+		if (expandoTable == null) {
+			expandoTable = _expandoTableLocalService.addDefaultTable(
+				TestPropsValues.getCompanyId(), className);
+		}
+
+		ExpandoColumn expandoColumn = _expandoColumnLocalService.fetchColumn(
+			expandoTable.getTableId(), columnName);
+
+		if (expandoColumn == null) {
+			_expandoColumns.add(
+				_expandoColumnLocalService.addColumn(
+					expandoTable.getTableId(), columnName,
+					ExpandoColumnConstants.STRING));
+		}
+
+		_expandoValueLocalService.addValue(
+			TestPropsValues.getCompanyId(), className, expandoTable.getName(),
+			columnName, classPK,
+			ScimClientUtil.generateScimClientId(_OAUTH2_APPLICATION_NAME));
+	}
+
+	private ExpandoValue _fetchExpandoValue(
+			String className, long classPK, String columnName)
+		throws Exception {
+
+		ExpandoTable expandoTable = _expandoTableLocalService.getDefaultTable(
+			TestPropsValues.getCompanyId(), className);
+
+		ExpandoColumn expandoColumn = _expandoColumnLocalService.getColumn(
+			expandoTable.getTableId(), columnName);
+
+		return _expandoValueLocalService.fetchValue(
+			expandoTable.getTableId(), expandoColumn.getColumnId(), classPK);
 	}
 
 	private MockLiferayPortletActionRequest _processAction(
@@ -253,6 +301,77 @@ public class SaveScimConfigurationMVCActionCommandTest {
 				TestPropsValues.getUserId()));
 	}
 
+	private void _testProcessActionResetWithCustomFields() throws Exception {
+		User companyAdminUser = UserTestUtil.addCompanyAdminUser(
+			_companyLocalService.getCompanyById(
+				TestPropsValues.getCompanyId()));
+
+		ConfigurationTestUtil.createFactoryConfiguration(
+			"com.liferay.scim.rest.internal.configuration." +
+				"ScimClientOAuth2ApplicationConfiguration",
+			HashMapDictionaryBuilder.<String, Object>put(
+				"companyId", TestPropsValues.getCompanyId()
+			).put(
+				"matcherField", "email"
+			).put(
+				"oAuth2ApplicationName", _OAUTH2_APPLICATION_NAME
+			).put(
+				"userId", companyAdminUser.getUserId()
+			).build());
+
+		_userGroup = UserGroupTestUtil.addUserGroup();
+
+		try {
+			String columnName = RandomTestUtil.randomString();
+
+			_addExpandoValue(
+				User.class.getName(), companyAdminUser.getUserId(), columnName);
+			_addExpandoValue(
+				UserGroup.class.getName(), _userGroup.getUserGroupId(),
+				columnName);
+
+			for (ScimExpandoColumn scimExpandoColumn :
+					ScimExpandoColumn.values()) {
+
+				_addExpandoValue(
+					User.class.getName(), companyAdminUser.getUserId(),
+					scimExpandoColumn.getName());
+				_addExpandoValue(
+					UserGroup.class.getName(), _userGroup.getUserGroupId(),
+					scimExpandoColumn.getName());
+			}
+
+			_processAction("reset", companyAdminUser);
+
+			Assert.assertNotNull(
+				_fetchExpandoValue(
+					User.class.getName(), companyAdminUser.getUserId(),
+					columnName));
+			Assert.assertNotNull(
+				_fetchExpandoValue(
+					UserGroup.class.getName(), _userGroup.getUserGroupId(),
+					columnName));
+
+			for (ScimExpandoColumn scimExpandoColumn :
+					ScimExpandoColumn.values()) {
+
+				Assert.assertNull(
+					_fetchExpandoValue(
+						User.class.getName(), companyAdminUser.getUserId(),
+						scimExpandoColumn.getName()));
+				Assert.assertNull(
+					_fetchExpandoValue(
+						UserGroup.class.getName(), _userGroup.getUserGroupId(),
+						scimExpandoColumn.getName()));
+			}
+		}
+		finally {
+			for (ExpandoColumn expandoColumn : _expandoColumns) {
+				_expandoColumnLocalService.deleteColumn(expandoColumn);
+			}
+		}
+	}
+
 	private static final String _OAUTH2_APPLICATION_NAME =
 		RandomTestUtil.randomString();
 
@@ -267,6 +386,8 @@ public class SaveScimConfigurationMVCActionCommandTest {
 
 	@Inject
 	private ExpandoColumnLocalService _expandoColumnLocalService;
+
+	private final List<ExpandoColumn> _expandoColumns = new ArrayList<>();
 
 	@DeleteAfterTestRun
 	private ExpandoTable _expandoTable;
@@ -288,5 +409,8 @@ public class SaveScimConfigurationMVCActionCommandTest {
 
 	@Inject
 	private OAuth2AuthorizationLocalService _oAuth2AuthorizationLocalService;
+
+	@DeleteAfterTestRun
+	private UserGroup _userGroup;
 
 }
