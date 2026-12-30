@@ -813,11 +813,6 @@ public class GitWorkingDirectory {
 		gitBranchesSHAReportStringBuilder.append(": ");
 		gitBranchesSHAReportStringBuilder.append(remoteGitRef.getSHA());
 
-		RemoteGitRepository remoteGitRepository =
-			remoteGitRef.getRemoteGitRepository();
-
-		String remoteURL = remoteGitRepository.getRemoteURL();
-
 		StringBuilder sb = new StringBuilder();
 
 		sb.append("git fetch -f ");
@@ -838,6 +833,11 @@ public class GitWorkingDirectory {
 			sb.append(shallowSinceDateString);
 			sb.append("\" ");
 		}
+
+		RemoteGitRepository remoteGitRepository =
+			remoteGitRef.getRemoteGitRepository();
+
+		String remoteURL = remoteGitRepository.getRemoteURL();
 
 		sb.append(remoteURL);
 
