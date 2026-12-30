@@ -11,6 +11,8 @@ import com.liferay.portal.kernel.model.BaseModelListener;
 import com.liferay.portal.kernel.model.ModelListener;
 import com.liferay.reading.time.service.ReadingTimeEntryLocalService;
 
+import java.util.Objects;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -36,6 +38,12 @@ public class BlogsEntryReadingTimeModelListener
 		throws ModelListenerException {
 
 		super.onAfterUpdate(originalBlogsEntry, blogsEntry);
+
+		if (Objects.equals(
+				originalBlogsEntry.getContent(), blogsEntry.getContent())) {
+
+			return;
+		}
 
 		_readingTimeEntryLocalService.updateReadingTimeEntry(blogsEntry);
 	}
