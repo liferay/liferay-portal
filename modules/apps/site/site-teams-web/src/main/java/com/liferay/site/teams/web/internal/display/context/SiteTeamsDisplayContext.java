@@ -84,6 +84,10 @@ public class SiteTeamsDisplayContext {
 	}
 
 	public SearchContainer<Team> getSearchContainer() {
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
 		ThemeDisplay themeDisplay =
 			(ThemeDisplay)_httpServletRequest.getAttribute(
 				WebKeys.THEME_DISPLAY);
@@ -107,7 +111,9 @@ public class SiteTeamsDisplayContext {
 		searchContainer.setRowChecker(
 			new EmptyOnClickRowChecker(_renderResponse));
 
-		return searchContainer;
+		_searchContainer = searchContainer;
+
+		return _searchContainer;
 	}
 
 	public boolean isDescriptiveView() {
@@ -135,5 +141,6 @@ public class SiteTeamsDisplayContext {
 	private String _orderByType;
 	private final RenderRequest _renderRequest;
 	private final RenderResponse _renderResponse;
+	private SearchContainer<Team> _searchContainer;
 
 }
