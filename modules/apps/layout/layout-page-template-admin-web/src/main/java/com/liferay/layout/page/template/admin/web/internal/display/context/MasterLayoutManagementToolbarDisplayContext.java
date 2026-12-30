@@ -52,6 +52,8 @@ public class MasterLayoutManagementToolbarDisplayContext
 			httpServletRequest, liferayPortletRequest, liferayPortletResponse,
 			masterLayoutDisplayContext.getMasterLayoutsSearchContainer());
 
+		_masterLayoutDisplayContext = masterLayoutDisplayContext;
+
 		_themeDisplay = (ThemeDisplay)httpServletRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 	}
@@ -189,7 +191,7 @@ public class MasterLayoutManagementToolbarDisplayContext
 
 	@Override
 	public Boolean isDisabled() {
-		if (getItemsTotal() > 1) {
+		if (_masterLayoutDisplayContext.isSearch() || (getItemsTotal() > 1)) {
 			return false;
 		}
 
@@ -222,6 +224,7 @@ public class MasterLayoutManagementToolbarDisplayContext
 		return exportMasterLayoutURL.toString();
 	}
 
+	private final MasterLayoutDisplayContext _masterLayoutDisplayContext;
 	private final ThemeDisplay _themeDisplay;
 
 }
