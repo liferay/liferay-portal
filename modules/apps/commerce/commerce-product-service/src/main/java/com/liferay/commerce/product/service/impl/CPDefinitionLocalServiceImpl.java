@@ -701,6 +701,7 @@ public class CPDefinitionLocalServiceImpl
 
 			newCPDefinitionOptionRel.setUuid(PortalUUIDUtil.generate());
 			newCPDefinitionOptionRel.setExternalReferenceCode(null);
+			newCPDefinitionOptionRel.setNew(true);
 
 			long newCPDefinitionOptionRelId = counterLocalService.increment();
 
@@ -733,6 +734,7 @@ public class CPDefinitionLocalServiceImpl
 					counterLocalService.increment());
 				newCPDefinitionOptionValueRel.setCPDefinitionOptionRelId(
 					newCPDefinitionOptionRelId);
+				newCPDefinitionOptionValueRel.setNew(true);
 
 				_cpDefinitionOptionValueRelPersistence.update(
 					newCPDefinitionOptionValueRel);
@@ -766,6 +768,7 @@ public class CPDefinitionLocalServiceImpl
 					counterLocalService.increment());
 			newCPDefinitionSpecificationOptionValue.setCPDefinitionId(
 				newCPDefinitionId);
+			newCPDefinitionSpecificationOptionValue.setNew(true);
 
 			_cpDefinitionSpecificationOptionValuePersistence.update(
 				newCPDefinitionSpecificationOptionValue);
@@ -1083,6 +1086,7 @@ public class CPDefinitionLocalServiceImpl
 
 			newCPDefinitionOptionRel.setUuid(PortalUUIDUtil.generate());
 			newCPDefinitionOptionRel.setExternalReferenceCode(null);
+			newCPDefinitionOptionRel.setNew(true);
 
 			long newCPDefinitionOptionRelId = counterLocalService.increment();
 
@@ -1115,6 +1119,7 @@ public class CPDefinitionLocalServiceImpl
 					counterLocalService.increment());
 				newCPDefinitionOptionValueRel.setCPDefinitionOptionRelId(
 					newCPDefinitionOptionRelId);
+				newCPDefinitionOptionValueRel.setNew(true);
 
 				_cpDefinitionOptionValueRelPersistence.update(
 					newCPDefinitionOptionValueRel);
@@ -3191,6 +3196,7 @@ public class CPDefinitionLocalServiceImpl
 				targetCPDefinition.getCPDefinitionId());
 			newCPConfigurationEntry.setCPConfigurationListId(
 				cpConfigurationListId);
+			newCPConfigurationEntry.setNew(true);
 
 			newCPConfigurationEntry = _cpConfigurationEntryPersistence.update(
 				newCPConfigurationEntry);
