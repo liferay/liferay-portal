@@ -1210,16 +1210,17 @@ public class RESTBuilder {
 			String escapedVersion)
 		throws Exception {
 
-		Map<String, Object> mergedContext = HashMapBuilder.putAll(
-			context
-		).put(
-			"allSchemas",
-			TreeMapBuilder.putAll(
-				allExternalSchemas
-			).putAll(
-				allSchemas
-			).build()
-		).build();
+		Map<String, Object> mergedContext =
+			HashMapBuilder.<String, Object>putAll(
+				context
+			).put(
+				"allSchemas",
+				TreeMapBuilder.putAll(
+					allExternalSchemas
+				).putAll(
+					allSchemas
+				).build()
+			).build();
 
 		boolean createClientScopeFiles = true;
 

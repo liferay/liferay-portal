@@ -562,7 +562,7 @@ public class TypeScriptClientUtil {
 		files.add(file);
 
 		if (context != null) {
-			context = HashMapBuilder.putAll(
+			context = HashMapBuilder.<String, Object>putAll(
 				context
 			).put(
 				"configYAML", configYAML
