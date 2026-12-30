@@ -84,6 +84,9 @@ public class EditAccountUserMVCActionCommand
 
 		Contact accountUserContact = accountUser.getContact();
 
+		accountUserContact.setFirstName(firstName);
+		accountUserContact.setMiddleName(middleName);
+		accountUserContact.setLastName(lastName);
 		accountUserContact.setPrefixListTypeId(
 			_getListTypeId(
 				"prefixListTypeValue", actionRequest,
