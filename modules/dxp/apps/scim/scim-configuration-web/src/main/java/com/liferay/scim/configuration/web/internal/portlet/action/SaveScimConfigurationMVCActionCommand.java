@@ -47,6 +47,7 @@ import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.scim.configuration.web.internal.constants.ScimWebKeys;
 import com.liferay.scim.rest.util.ScimClientUtil;
+import com.liferay.scim.rest.util.ScimExpandoColumn;
 import com.liferay.scim.rest.util.ScimThreadLocal;
 
 import jakarta.portlet.ActionRequest;
@@ -257,7 +258,7 @@ public class SaveScimConfigurationMVCActionCommand
 
 		ExpandoColumn expandoColumn = _expandoColumnLocalService.getColumn(
 			themeDisplay.getCompanyId(), User.class.getName(), "CUSTOM_FIELDS",
-			"scimClientId");
+			ScimExpandoColumn.SCIM_CLIENT_ID.getName());
 
 		if (expandoColumn != null) {
 			columnIds.add(expandoColumn.getColumnId());
@@ -265,7 +266,7 @@ public class SaveScimConfigurationMVCActionCommand
 
 		expandoColumn = _expandoColumnLocalService.getColumn(
 			themeDisplay.getCompanyId(), UserGroup.class.getName(),
-			"CUSTOM_FIELDS", "scimClientId");
+			"CUSTOM_FIELDS", ScimExpandoColumn.SCIM_CLIENT_ID.getName());
 
 		if (expandoColumn != null) {
 			columnIds.add(expandoColumn.getColumnId());

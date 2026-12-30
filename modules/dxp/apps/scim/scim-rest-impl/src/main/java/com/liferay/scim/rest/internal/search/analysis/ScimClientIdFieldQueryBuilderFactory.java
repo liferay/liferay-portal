@@ -7,6 +7,7 @@ package com.liferay.scim.rest.internal.search.analysis;
 
 import com.liferay.portal.search.analysis.FieldQueryBuilder;
 import com.liferay.portal.search.analysis.FieldQueryBuilderFactory;
+import com.liferay.scim.rest.util.ScimExpandoColumn;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -23,7 +24,7 @@ public class ScimClientIdFieldQueryBuilderFactory
 
 	@Override
 	public FieldQueryBuilder getQueryBuilder(String fieldName) {
-		if (fieldName.contains("scimClientId")) {
+		if (fieldName.contains(ScimExpandoColumn.SCIM_CLIENT_ID.getName())) {
 			return _scimClientIdFieldQueryBuilder;
 		}
 

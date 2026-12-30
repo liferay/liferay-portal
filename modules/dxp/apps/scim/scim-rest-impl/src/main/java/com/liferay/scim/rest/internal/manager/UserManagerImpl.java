@@ -79,6 +79,7 @@ import com.liferay.scim.rest.internal.configuration.ScimClientOAuth2ApplicationC
 import com.liferay.scim.rest.internal.model.ScimUser;
 import com.liferay.scim.rest.internal.util.ScimUtil;
 import com.liferay.scim.rest.util.ScimClientUtil;
+import com.liferay.scim.rest.util.ScimExpandoColumn;
 
 import java.util.Calendar;
 import java.util.Collections;
@@ -232,7 +233,8 @@ public class UserManagerImpl implements UserManager {
 					GetterUtil.getLong(userId)));
 
 			_addOrUpdateExpandoValue(
-				"deletedBySCIM", portalUser, false, Boolean.TRUE.toString());
+				portalUser, ScimExpandoColumn.DELETED_BY_SCIM,
+				Boolean.TRUE.toString());
 
 			_userService.updateStatus(
 				GetterUtil.getLong(userId), WorkflowConstants.STATUS_INACTIVE,
@@ -384,7 +386,8 @@ public class UserManagerImpl implements UserManager {
 		ExpandoColumn expandoColumn = _expandoColumnLocalService.getColumn(
 			CompanyThreadLocal.getCompanyId(),
 			com.liferay.portal.kernel.model.User.class.getName(),
-			ExpandoTableConstants.DEFAULT_TABLE_NAME, "deletedBySCIM");
+			ExpandoTableConstants.DEFAULT_TABLE_NAME,
+			ScimExpandoColumn.DELETED_BY_SCIM.getName());
 
 		if (expandoColumn != null) {
 			predicate = UserTable.INSTANCE.userId.notIn(
@@ -480,15 +483,15 @@ public class UserManagerImpl implements UserManager {
 	}
 
 	private void _addOrUpdateExpandoValue(
-			String name, com.liferay.portal.kernel.model.User portalUser,
-			boolean textBox, String value)
+			com.liferay.portal.kernel.model.User portalUser,
+			ScimExpandoColumn scimExpandoColumn, String value)
 		throws Exception {
 
 		long classNameId = ClassNameLocalServiceUtil.getClassNameId(
 			com.liferay.portal.kernel.model.User.class.getName());
 
 		ExpandoColumn expandoColumn = _getOrAddExpandoColumn(
-			classNameId, portalUser.getCompanyId(), name, textBox, false);
+			classNameId, portalUser.getCompanyId(), scimExpandoColumn);
 
 		_expandoValueLocalService.addValue(
 			classNameId, expandoColumn.getTableId(),
@@ -559,27 +562,31 @@ public class UserManagerImpl implements UserManager {
 				company.getCompanyId(),
 				ClassNameLocalServiceUtil.getClassNameId(
 					com.liferay.portal.kernel.model.User.class.getName()),
-				ExpandoTableConstants.DEFAULT_TABLE_NAME, "deletedBySCIM",
+				ExpandoTableConstants.DEFAULT_TABLE_NAME,
+				ScimExpandoColumn.DELETED_BY_SCIM.getName(),
 				portalUser.getUserId());
 		}
 
 		_addOrUpdateExpandoValue(
-			"scimDisplayName", portalUser, false, scimUser.getDisplayName());
+			portalUser, ScimExpandoColumn.SCIM_DISPLAY_NAME,
+			scimUser.getDisplayName());
 		_addOrUpdateExpandoValue(
-			"scimEntitlements", portalUser, true,
+			portalUser, ScimExpandoColumn.SCIM_ENTITLEMENTS,
 			StringUtil.merge(scimUser.getEntitlements(), StringPool.NEW_LINE));
 		_addOrUpdateExpandoValue(
-			"scimNickName", portalUser, false, scimUser.getNickName());
+			portalUser, ScimExpandoColumn.SCIM_NICK_NAME,
+			scimUser.getNickName());
 		_addOrUpdateExpandoValue(
-			"scimPhotos", portalUser, true,
+			portalUser, ScimExpandoColumn.SCIM_PHOTOS,
 			StringUtil.merge(scimUser.getPhotos(), StringPool.NEW_LINE));
 		_addOrUpdateExpandoValue(
-			"scimPreferredLanguage", portalUser, false,
+			portalUser, ScimExpandoColumn.SCIM_PREFERRED_LANGUAGE,
 			scimUser.getPreferredLanguage());
 		_addOrUpdateExpandoValue(
-			"scimUserType", portalUser, false, scimUser.getUserType());
+			portalUser, ScimExpandoColumn.SCIM_USER_TYPE,
+			scimUser.getUserType());
 		_addOrUpdateExpandoValue(
-			"scimX509Certificates", portalUser, true,
+			portalUser, ScimExpandoColumn.SCIM_X509_CERTIFICATES,
 			StringUtil.merge(
 				scimUser.getX509Certificates(), StringPool.NEW_LINE));
 
@@ -930,7 +937,8 @@ public class UserManagerImpl implements UserManager {
 		try {
 			expandoColumn = _getOrAddExpandoColumn(
 				_classNameLocalService.getClassNameId(className),
-				serviceContext.getCompanyId(), "scimClientId", false, true);
+				serviceContext.getCompanyId(),
+				ScimExpandoColumn.SCIM_CLIENT_ID);
 		}
 		catch (Exception exception) {
 			ReflectionUtil.throwException(exception);
@@ -1047,8 +1055,8 @@ public class UserManagerImpl implements UserManager {
 	}
 
 	private ExpandoColumn _getOrAddExpandoColumn(
-			long classNameId, long companyId, String name, boolean textBox,
-			boolean hidden)
+			long classNameId, long companyId,
+			ScimExpandoColumn scimExpandoColumn)
 		throws Exception {
 
 		ExpandoTable expandoTable = _expandoTableLocalService.fetchTable(
@@ -1061,14 +1069,15 @@ public class UserManagerImpl implements UserManager {
 		}
 
 		ExpandoColumn expandoColumn = _expandoColumnLocalService.fetchColumn(
-			expandoTable.getTableId(), name);
+			expandoTable.getTableId(), scimExpandoColumn.getName());
 
 		if (expandoColumn != null) {
 			return expandoColumn;
 		}
 
 		expandoColumn = _expandoColumnLocalService.addColumn(
-			expandoTable.getTableId(), name, ExpandoColumnConstants.STRING);
+			expandoTable.getTableId(), scimExpandoColumn.getName(),
+			ExpandoColumnConstants.STRING);
 
 		UnicodeProperties unicodeProperties =
 			expandoColumn.getTypeSettingsProperties();
@@ -1077,7 +1086,7 @@ public class UserManagerImpl implements UserManager {
 			ExpandoColumnConstants.INDEX_TYPE,
 			String.valueOf(ExpandoColumnConstants.INDEX_TYPE_KEYWORD));
 
-		if (textBox) {
+		if (scimExpandoColumn.isTextBox()) {
 			unicodeProperties.setProperty(
 				ExpandoColumnConstants.PROPERTY_DISPLAY_TYPE,
 				ExpandoColumnConstants.PROPERTY_DISPLAY_TYPE_TEXT_BOX);
@@ -1090,7 +1099,7 @@ public class UserManagerImpl implements UserManager {
 				ExpandoColumnConstants.PROPERTY_DISPLAY_TYPE_INPUT_FIELD);
 		}
 
-		if (hidden) {
+		if (scimExpandoColumn.isHidden()) {
 			unicodeProperties.setProperty(
 				ExpandoColumnConstants.PROPERTY_HIDDEN,
 				Boolean.TRUE.toString());
@@ -1116,7 +1125,8 @@ public class UserManagerImpl implements UserManager {
 
 		ExpandoColumn expandoColumn = _expandoColumnLocalService.getColumn(
 			companyId, com.liferay.portal.kernel.model.User.class.getName(),
-			ExpandoTableConstants.DEFAULT_TABLE_NAME, "scimClientId");
+			ExpandoTableConstants.DEFAULT_TABLE_NAME,
+			ScimExpandoColumn.SCIM_CLIENT_ID.getName());
 
 		if (expandoColumn == null) {
 			return Collections.emptyList();
@@ -1160,7 +1170,8 @@ public class UserManagerImpl implements UserManager {
 		}
 
 		ExpandoColumn expandoColumn = _expandoColumnLocalService.fetchColumn(
-			expandoTable.getTableId(), "scimClientId");
+			expandoTable.getTableId(),
+			ScimExpandoColumn.SCIM_CLIENT_ID.getName());
 
 		if (expandoColumn == null) {
 			return StringPool.BLANK;
@@ -1267,7 +1278,8 @@ public class UserManagerImpl implements UserManager {
 		ExpandoColumn expandoColumn = _expandoColumnLocalService.getColumn(
 			CompanyThreadLocal.getCompanyId(),
 			com.liferay.portal.kernel.model.User.class.getName(),
-			ExpandoTableConstants.DEFAULT_TABLE_NAME, "deletedBySCIM");
+			ExpandoTableConstants.DEFAULT_TABLE_NAME,
+			ScimExpandoColumn.DELETED_BY_SCIM.getName());
 
 		if (expandoColumn == null) {
 			return false;
@@ -1299,7 +1311,7 @@ public class UserManagerImpl implements UserManager {
 
 		ExpandoColumn expandoColumn = _getOrAddExpandoColumn(
 			ClassNameLocalServiceUtil.getClassNameId(className), companyId,
-			"scimClientId", false, true);
+			ScimExpandoColumn.SCIM_CLIENT_ID);
 
 		_expandoValueLocalService.addValue(
 			companyId, className, ExpandoTableConstants.DEFAULT_TABLE_NAME,

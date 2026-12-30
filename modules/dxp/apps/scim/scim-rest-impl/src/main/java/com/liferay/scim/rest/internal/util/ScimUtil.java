@@ -60,6 +60,7 @@ import com.liferay.scim.rest.dto.v1_0.Operation;
 import com.liferay.scim.rest.dto.v1_0.PatchOp;
 import com.liferay.scim.rest.internal.configuration.ScimClientOAuth2ApplicationConfiguration;
 import com.liferay.scim.rest.internal.model.ScimUser;
+import com.liferay.scim.rest.util.ScimExpandoColumn;
 
 import jakarta.ws.rs.core.Response;
 
@@ -780,11 +781,12 @@ public class ScimUtil {
 	}
 
 	private static String _getExpandoValue(
-			long expandoTableId, String name, String userIdString)
+			long expandoTableId, ScimExpandoColumn scimExpandoColumn,
+			String userIdString)
 		throws Exception {
 
 		ExpandoColumn expandoColumn = ExpandoColumnLocalServiceUtil.fetchColumn(
-			expandoTableId, name);
+			expandoTableId, scimExpandoColumn.getName());
 
 		if (expandoColumn == null) {
 			return null;
@@ -998,34 +1000,37 @@ public class ScimUtil {
 
 		scimUser.setDisplayName(
 			_getExpandoValue(
-				expandoTable.getTableId(), "scimDisplayName",
+				expandoTable.getTableId(), ScimExpandoColumn.SCIM_DISPLAY_NAME,
 				scimUser.getId()));
 		scimUser.setEntitlements(
 			StringUtil.split(
 				_getExpandoValue(
-					expandoTable.getTableId(), "scimEntitlements",
-					scimUser.getId()),
+					expandoTable.getTableId(),
+					ScimExpandoColumn.SCIM_ENTITLEMENTS, scimUser.getId()),
 				StringPool.NEW_LINE));
 		scimUser.setNickName(
 			_getExpandoValue(
-				expandoTable.getTableId(), "scimNickName", scimUser.getId()));
+				expandoTable.getTableId(), ScimExpandoColumn.SCIM_NICK_NAME,
+				scimUser.getId()));
 		scimUser.setPhotos(
 			StringUtil.split(
 				_getExpandoValue(
-					expandoTable.getTableId(), "scimPhotos", scimUser.getId()),
+					expandoTable.getTableId(), ScimExpandoColumn.SCIM_PHOTOS,
+					scimUser.getId()),
 				StringPool.NEW_LINE));
 		scimUser.setPreferredLanguage(
 			_getExpandoValue(
-				expandoTable.getTableId(), "scimPreferredLanguage",
-				scimUser.getId()));
+				expandoTable.getTableId(),
+				ScimExpandoColumn.SCIM_PREFERRED_LANGUAGE, scimUser.getId()));
 		scimUser.setUserType(
 			_getExpandoValue(
-				expandoTable.getTableId(), "scimUserType", scimUser.getId()));
+				expandoTable.getTableId(), ScimExpandoColumn.SCIM_USER_TYPE,
+				scimUser.getId()));
 		scimUser.setX509Certificates(
 			StringUtil.split(
 				_getExpandoValue(
-					expandoTable.getTableId(), "scimX509Certificates",
-					scimUser.getId()),
+					expandoTable.getTableId(),
+					ScimExpandoColumn.SCIM_X509_CERTIFICATES, scimUser.getId()),
 				StringPool.NEW_LINE));
 	}
 
