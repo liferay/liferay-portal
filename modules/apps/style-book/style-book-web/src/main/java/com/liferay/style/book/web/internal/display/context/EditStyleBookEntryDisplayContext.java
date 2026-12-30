@@ -261,14 +261,15 @@ public class EditStyleBookEntryDisplayContext {
 			() -> {
 				List<FragmentCollection> fragmentCollections =
 					FragmentCollectionServiceUtil.getFragmentCollections(
-						groupIds, 0, Math.min(fragmentCollectionsCount, 4),
+						groupIds, 0,
+						Math.min(fragmentCollectionsCount, _MAX_RECENT_LAYOUTS),
 						FragmentCollectionCreateDateComparator.getInstance(
 							false));
 
 				JSONObject[] fragmentCollectionContributorJSONObjects =
 					new JSONObject[0];
 
-				if (fragmentCollections.size() < 4) {
+				if (fragmentCollections.size() < _MAX_RECENT_LAYOUTS) {
 					List<FragmentCollectionContributor>
 						fragmentCollectionContributors =
 							_fragmentCollectionContributorRegistry.
@@ -283,7 +284,8 @@ public class EditStyleBookEntryDisplayContext {
 						filteredFragmentCollectionContributors =
 							ListUtil.subList(
 								fragmentCollectionContributors, 0,
-								4 - fragmentCollections.size());
+								_MAX_RECENT_LAYOUTS -
+									fragmentCollections.size());
 
 					fragmentCollectionContributorJSONObjects =
 						TransformUtil.transformToArray(
@@ -485,7 +487,7 @@ public class EditStyleBookEntryDisplayContext {
 						getLayoutPageTemplateEntries(
 							_getPreviewItemsGroupId(), layoutTypes,
 							WorkflowConstants.STATUS_APPROVED, 0,
-							Math.min(total, 4),
+							Math.min(total, _MAX_RECENT_LAYOUTS),
 							LayoutPageTemplateEntryModifiedDateComparator.
 								getInstance(false)),
 					layoutPageTemplateEntry -> JSONUtil.put(
@@ -557,7 +559,8 @@ public class EditStyleBookEntryDisplayContext {
 
 				return JSONUtil.putAll(
 					(JSONObject[])TransformUtil.transformToArray(
-						layouts.subList(0, Math.min(finalTotal, 4)),
+						layouts.subList(
+							0, Math.min(finalTotal, _MAX_RECENT_LAYOUTS)),
 						layout -> JSONUtil.put(
 							"hasGuestViewPermission",
 							() -> {
@@ -767,6 +770,8 @@ public class EditStyleBookEntryDisplayContext {
 
 		_renderResponse.setTitle(_getStyleBookEntryTitle());
 	}
+
+	private static final int _MAX_RECENT_LAYOUTS = 4;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		EditStyleBookEntryDisplayContext.class.getName());
