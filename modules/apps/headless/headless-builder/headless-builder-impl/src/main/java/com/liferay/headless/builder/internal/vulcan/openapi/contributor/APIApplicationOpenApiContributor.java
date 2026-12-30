@@ -208,13 +208,11 @@ public class APIApplicationOpenApiContributor implements OpenAPIContributor {
 
 		String path = openAPIContext.getPath();
 
-		if (path.startsWith(HeadlessBuilderConstants.BASE_PATH)) {
-			path = path.substring(4);
+		if (!path.startsWith(HeadlessBuilderConstants.BASE_PATH)) {
+			return null;
 		}
 
-		if (path.startsWith("/")) {
-			path = path.substring(1);
-		}
+		path = path.substring(HeadlessBuilderConstants.BASE_PATH.length());
 
 		if (path.endsWith("/")) {
 			path = path.substring(0, path.length() - 1);
