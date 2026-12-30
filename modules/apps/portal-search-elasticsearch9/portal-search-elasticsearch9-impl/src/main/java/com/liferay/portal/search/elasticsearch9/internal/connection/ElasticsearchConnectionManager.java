@@ -77,8 +77,14 @@ public class ElasticsearchConnectionManager
 		else {
 			_connect(elasticsearchConnection);
 
-			_elasticsearchConnectionSuppliers.put(
-				connectionId, () -> elasticsearchConnection);
+			Supplier<ElasticsearchConnection>
+				previousElasticsearchConnectionSupplier =
+					_elasticsearchConnectionSuppliers.put(
+						connectionId, () -> elasticsearchConnection);
+
+			if (previousElasticsearchConnectionSupplier != null) {
+				_close(previousElasticsearchConnectionSupplier);
+			}
 		}
 	}
 
@@ -277,7 +283,7 @@ public class ElasticsearchConnectionManager
 		applyConfigurations();
 	}
 
-	protected void applyConfigurations() {
+	protected synchronized void applyConfigurations() {
 		if (elasticsearchConfigurationWrapper.productionModeEnabled()) {
 			if (Validator.isBlank(
 					elasticsearchConfigurationWrapper.
@@ -313,12 +319,8 @@ public class ElasticsearchConnectionManager
 	protected void deactivate() {
 		elasticsearchConfigurationWrapper.unregister(this);
 
-		for (Supplier<ElasticsearchConnection> supplier :
-				_elasticsearchConnectionSuppliers.values()) {
-
-			ElasticsearchConnection elasticsearchConnection = supplier.get();
-
-			elasticsearchConnection.close();
+		for (String connectionId : _elasticsearchConnectionSuppliers.keySet()) {
+			removeElasticsearchConnection(connectionId);
 		}
 
 		_serviceRegistration.unregister();
