@@ -253,6 +253,10 @@ public class WorkflowDefinitionLinkDisplayContext {
 	public WorkflowDefinitionLinkSearch getSearchContainer()
 		throws PortalException {
 
+		if (_workflowDefinitionLinkSearch != null) {
+			return _workflowDefinitionLinkSearch;
+		}
+
 		WorkflowDefinitionLinkSearch searchContainer =
 			new WorkflowDefinitionLinkSearch(
 				_liferayPortletRequest, getPortletURL());
@@ -287,7 +291,9 @@ public class WorkflowDefinitionLinkDisplayContext {
 				workflowDefinitionLinkSearchEntries,
 				searchContainer.getOrderByComparator()));
 
-		return searchContainer;
+		_workflowDefinitionLinkSearch = searchContainer;
+
+		return _workflowDefinitionLinkSearch;
 	}
 
 	public String getWorkflowDefinitionLabel(
@@ -581,6 +587,7 @@ public class WorkflowDefinitionLinkDisplayContext {
 		_workflowDefinitionLinkLocalService;
 	private final WorkflowDefinitionLinkRequestHelper
 		_workflowDefinitionLinkRequestHelper;
+	private WorkflowDefinitionLinkSearch _workflowDefinitionLinkSearch;
 	private List<WorkflowDefinition> _workflowDefinitions;
 	private final WorkflowHandlerVisibleFilter _workflowHandlerVisibleFilter;
 
