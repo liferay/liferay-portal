@@ -7,7 +7,6 @@ package com.liferay.headless.admin.taxonomy.internal.resource.v1_0;
 
 import com.liferay.asset.categories.admin.web.constants.AssetCategoriesAdminPortletKeys;
 import com.liferay.asset.kernel.AssetRendererFactoryRegistryUtil;
-import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetCategoryConstants;
 import com.liferay.asset.kernel.model.AssetRendererFactory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
@@ -1132,16 +1131,7 @@ public class TaxonomyVocabularyResourceImpl
 						contextAcceptLanguage.isAcceptAllLanguages(),
 						assetVocabulary.getTitleMap()));
 				setNumberOfTaxonomyCategories(
-					() -> {
-						List<AssetCategory> assetCategories =
-							assetVocabulary.getCategories();
-
-						if (assetCategories != null) {
-							return assetCategories.size();
-						}
-
-						return 0;
-					});
+					assetVocabulary::getCategoriesCount);
 				setProjects(() -> _getProjects(assetVocabulary));
 				setSiteId(
 					() -> {
