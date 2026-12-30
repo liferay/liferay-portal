@@ -50,70 +50,30 @@ public class SDKConfiguration implements Serializable {
 	}
 
 	@io.swagger.v3.oas.annotations.media.Schema
-	public String getSDKVersion() {
-		if (_SDKVersionSupplier != null) {
-			SDKVersion = _SDKVersionSupplier.get();
+	public String[] getAvailableSDKVersions() {
+		if (_availableSDKVersionsSupplier != null) {
+			availableSDKVersions = _availableSDKVersionsSupplier.get();
 
-			_SDKVersionSupplier = null;
+			_availableSDKVersionsSupplier = null;
 		}
 
-		return SDKVersion;
+		return availableSDKVersions;
 	}
 
-	public void setSDKVersion(String SDKVersion) {
-		this.SDKVersion = SDKVersion;
+	public void setAvailableSDKVersions(String[] availableSDKVersions) {
+		this.availableSDKVersions = availableSDKVersions;
 
-		_SDKVersionSupplier = null;
+		_availableSDKVersionsSupplier = null;
 	}
 
 	@JsonIgnore
-	public void setSDKVersion(
-		UnsafeSupplier<String, Exception> SDKVersionUnsafeSupplier) {
+	public void setAvailableSDKVersions(
+		UnsafeSupplier<String[], Exception>
+			availableSDKVersionsUnsafeSupplier) {
 
-		_SDKVersionSupplier = () -> {
+		_availableSDKVersionsSupplier = () -> {
 			try {
-				return SDKVersionUnsafeSupplier.get();
-			}
-			catch (RuntimeException runtimeException) {
-				throw runtimeException;
-			}
-			catch (Exception exception) {
-				throw new RuntimeException(exception);
-			}
-		};
-	}
-
-	@GraphQLField
-	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
-	protected String SDKVersion;
-
-	@JsonIgnore
-	private Supplier<String> _SDKVersionSupplier;
-
-	@io.swagger.v3.oas.annotations.media.Schema
-	public String[] getSDKVersions() {
-		if (_SDKVersionsSupplier != null) {
-			SDKVersions = _SDKVersionsSupplier.get();
-
-			_SDKVersionsSupplier = null;
-		}
-
-		return SDKVersions;
-	}
-
-	public void setSDKVersions(String[] SDKVersions) {
-		this.SDKVersions = SDKVersions;
-
-		_SDKVersionsSupplier = null;
-	}
-
-	@JsonIgnore
-	public void setSDKVersions(
-		UnsafeSupplier<String[], Exception> SDKVersionsUnsafeSupplier) {
-
-		_SDKVersionsSupplier = () -> {
-			try {
-				return SDKVersionsUnsafeSupplier.get();
+				return availableSDKVersionsUnsafeSupplier.get();
 			}
 			catch (RuntimeException runtimeException) {
 				throw runtimeException;
@@ -126,10 +86,51 @@ public class SDKConfiguration implements Serializable {
 
 	@GraphQLField
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
-	protected String[] SDKVersions;
+	protected String[] availableSDKVersions;
 
 	@JsonIgnore
-	private Supplier<String[]> _SDKVersionsSupplier;
+	private Supplier<String[]> _availableSDKVersionsSupplier;
+
+	@io.swagger.v3.oas.annotations.media.Schema
+	public String getSelectedSDKVersion() {
+		if (_selectedSDKVersionSupplier != null) {
+			selectedSDKVersion = _selectedSDKVersionSupplier.get();
+
+			_selectedSDKVersionSupplier = null;
+		}
+
+		return selectedSDKVersion;
+	}
+
+	public void setSelectedSDKVersion(String selectedSDKVersion) {
+		this.selectedSDKVersion = selectedSDKVersion;
+
+		_selectedSDKVersionSupplier = null;
+	}
+
+	@JsonIgnore
+	public void setSelectedSDKVersion(
+		UnsafeSupplier<String, Exception> selectedSDKVersionUnsafeSupplier) {
+
+		_selectedSDKVersionSupplier = () -> {
+			try {
+				return selectedSDKVersionUnsafeSupplier.get();
+			}
+			catch (RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			catch (Exception exception) {
+				throw new RuntimeException(exception);
+			}
+		};
+	}
+
+	@GraphQLField
+	@JsonProperty(access = JsonProperty.Access.READ_WRITE)
+	protected String selectedSDKVersion;
+
+	@JsonIgnore
+	private Supplier<String> _selectedSDKVersionSupplier;
 
 	@Override
 	public boolean equals(Object object) {
@@ -158,46 +159,46 @@ public class SDKConfiguration implements Serializable {
 
 		sb.append("{");
 
-		String SDKVersion = getSDKVersion();
+		String[] availableSDKVersions = getAvailableSDKVersions();
 
-		if (SDKVersion != null) {
+		if (availableSDKVersions != null) {
 			if (sb.length() > 1) {
 				sb.append(", ");
 			}
 
-			sb.append("\"SDKVersion\": ");
-
-			sb.append("\"");
-
-			sb.append(_escape(SDKVersion));
-
-			sb.append("\"");
-		}
-
-		String[] SDKVersions = getSDKVersions();
-
-		if (SDKVersions != null) {
-			if (sb.length() > 1) {
-				sb.append(", ");
-			}
-
-			sb.append("\"SDKVersions\": ");
+			sb.append("\"availableSDKVersions\": ");
 
 			sb.append("[");
 
-			for (int i = 0; i < SDKVersions.length; i++) {
+			for (int i = 0; i < availableSDKVersions.length; i++) {
 				sb.append("\"");
 
-				sb.append(_escape(SDKVersions[i]));
+				sb.append(_escape(availableSDKVersions[i]));
 
 				sb.append("\"");
 
-				if ((i + 1) < SDKVersions.length) {
+				if ((i + 1) < availableSDKVersions.length) {
 					sb.append(", ");
 				}
 			}
 
 			sb.append("]");
+		}
+
+		String selectedSDKVersion = getSelectedSDKVersion();
+
+		if (selectedSDKVersion != null) {
+			if (sb.length() > 1) {
+				sb.append(", ");
+			}
+
+			sb.append("\"selectedSDKVersion\": ");
+
+			sb.append("\"");
+
+			sb.append(_escape(selectedSDKVersion));
+
+			sb.append("\"");
 		}
 
 		sb.append("}");
@@ -322,4 +323,4 @@ public class SDKConfiguration implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:786052485
+// LIFERAY-REST-BUILDER-HASH:-105772461

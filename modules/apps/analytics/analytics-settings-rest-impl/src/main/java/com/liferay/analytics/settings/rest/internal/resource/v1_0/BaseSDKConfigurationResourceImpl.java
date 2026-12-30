@@ -63,7 +63,7 @@ public abstract class BaseSDKConfigurationResourceImpl
 	/**
 	 * Invoke this method with the command line:
 	 *
-	 * curl -X 'PUT' 'http://localhost:8080/o/analytics-settings-rest/v1.0/sdk-configuration' -d $'{"SDKVersion": ___}' --header 'Content-Type: application/json' -u 'test@liferay.com:test'
+	 * curl -X 'PUT' 'http://localhost:8080/o/analytics-settings-rest/v1.0/sdk-configuration' -d $'{"selectedSDKVersion": ___}' --header 'Content-Type: application/json' -u 'test@liferay.com:test'
 	 */
 	@io.swagger.v3.oas.annotations.tags.Tags(
 		value = {
@@ -524,4 +524,4 @@ public abstract class BaseSDKConfigurationResourceImpl
 		LogFactoryUtil.getLog(BaseSDKConfigurationResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:-679641946
+// LIFERAY-REST-BUILDER-HASH:-1577006933

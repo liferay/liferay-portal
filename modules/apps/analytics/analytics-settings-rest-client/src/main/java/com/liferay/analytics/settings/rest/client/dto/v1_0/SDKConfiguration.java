@@ -25,47 +25,48 @@ public class SDKConfiguration implements Cloneable, Serializable {
 		return SDKConfigurationSerDes.toDTO(json);
 	}
 
-	public String getSDKVersion() {
-		return SDKVersion;
+	public String[] getAvailableSDKVersions() {
+		return availableSDKVersions;
 	}
 
-	public void setSDKVersion(String SDKVersion) {
-		this.SDKVersion = SDKVersion;
+	public void setAvailableSDKVersions(String[] availableSDKVersions) {
+		this.availableSDKVersions = availableSDKVersions;
 	}
 
-	public void setSDKVersion(
-		UnsafeSupplier<String, Exception> SDKVersionUnsafeSupplier) {
+	public void setAvailableSDKVersions(
+		UnsafeSupplier<String[], Exception>
+			availableSDKVersionsUnsafeSupplier) {
 
 		try {
-			SDKVersion = SDKVersionUnsafeSupplier.get();
+			availableSDKVersions = availableSDKVersionsUnsafeSupplier.get();
 		}
 		catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
-	protected String SDKVersion;
+	protected String[] availableSDKVersions;
 
-	public String[] getSDKVersions() {
-		return SDKVersions;
+	public String getSelectedSDKVersion() {
+		return selectedSDKVersion;
 	}
 
-	public void setSDKVersions(String[] SDKVersions) {
-		this.SDKVersions = SDKVersions;
+	public void setSelectedSDKVersion(String selectedSDKVersion) {
+		this.selectedSDKVersion = selectedSDKVersion;
 	}
 
-	public void setSDKVersions(
-		UnsafeSupplier<String[], Exception> SDKVersionsUnsafeSupplier) {
+	public void setSelectedSDKVersion(
+		UnsafeSupplier<String, Exception> selectedSDKVersionUnsafeSupplier) {
 
 		try {
-			SDKVersions = SDKVersionsUnsafeSupplier.get();
+			selectedSDKVersion = selectedSDKVersionUnsafeSupplier.get();
 		}
 		catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
-	protected String[] SDKVersions;
+	protected String selectedSDKVersion;
 
 	@Override
 	public SDKConfiguration clone() throws CloneNotSupportedException {
@@ -99,4 +100,4 @@ public class SDKConfiguration implements Cloneable, Serializable {
 	}
 
 }
-// LIFERAY-REST-BUILDER-HASH:-523199978
+// LIFERAY-REST-BUILDER-HASH:-1873753606

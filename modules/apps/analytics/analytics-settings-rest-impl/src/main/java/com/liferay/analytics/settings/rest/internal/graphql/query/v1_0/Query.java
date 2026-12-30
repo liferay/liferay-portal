@@ -319,7 +319,7 @@ public class Query {
 	/**
 	 * Invoke this method with the command line:
 	 *
-	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {sDKConfiguration{SDKVersion, SDKVersions}}"}' -u 'test@liferay.com:test'
+	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {sDKConfiguration{availableSDKVersions, selectedSDKVersion}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField
 	public SDKConfiguration sDKConfiguration() throws Exception {
@@ -934,4 +934,4 @@ public class Query {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-1208528552
+// LIFERAY-REST-BUILDER-HASH:17349696

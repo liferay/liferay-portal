@@ -171,7 +171,7 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 
 		SDKConfiguration sdkConfiguration = randomSDKConfiguration();
 
-		sdkConfiguration.setSDKVersion(regex);
+		sdkConfiguration.setSelectedSDKVersion(regex);
 
 		String json = SDKConfigurationSerDes.toJSON(sdkConfiguration);
 
@@ -179,7 +179,7 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 
 		sdkConfiguration = SDKConfigurationSerDes.toDTO(json);
 
-		Assert.assertEquals(regex, sdkConfiguration.getSDKVersion());
+		Assert.assertEquals(regex, sdkConfiguration.getSelectedSDKVersion());
 	}
 
 	@Test
@@ -285,16 +285,20 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 		for (String additionalAssertFieldName :
 				getAdditionalAssertFieldNames()) {
 
-			if (Objects.equals("SDKVersion", additionalAssertFieldName)) {
-				if (sdkConfiguration.getSDKVersion() == null) {
+			if (Objects.equals(
+					"availableSDKVersions", additionalAssertFieldName)) {
+
+				if (sdkConfiguration.getAvailableSDKVersions() == null) {
 					valid = false;
 				}
 
 				continue;
 			}
 
-			if (Objects.equals("SDKVersions", additionalAssertFieldName)) {
-				if (sdkConfiguration.getSDKVersions() == null) {
+			if (Objects.equals(
+					"selectedSDKVersion", additionalAssertFieldName)) {
+
+				if (sdkConfiguration.getSelectedSDKVersion() == null) {
 					valid = false;
 				}
 
@@ -422,10 +426,12 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 		for (String additionalAssertFieldName :
 				getAdditionalAssertFieldNames()) {
 
-			if (Objects.equals("SDKVersion", additionalAssertFieldName)) {
+			if (Objects.equals(
+					"availableSDKVersions", additionalAssertFieldName)) {
+
 				if (!Objects.deepEquals(
-						sdkConfiguration1.getSDKVersion(),
-						sdkConfiguration2.getSDKVersion())) {
+						sdkConfiguration1.getAvailableSDKVersions(),
+						sdkConfiguration2.getAvailableSDKVersions())) {
 
 					return false;
 				}
@@ -433,10 +439,12 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 				continue;
 			}
 
-			if (Objects.equals("SDKVersions", additionalAssertFieldName)) {
+			if (Objects.equals(
+					"selectedSDKVersion", additionalAssertFieldName)) {
+
 				if (!Objects.deepEquals(
-						sdkConfiguration1.getSDKVersions(),
-						sdkConfiguration2.getSDKVersions())) {
+						sdkConfiguration1.getSelectedSDKVersion(),
+						sdkConfiguration2.getSelectedSDKVersion())) {
 
 					return false;
 				}
@@ -552,8 +560,13 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 		sb.append(operator);
 		sb.append(" ");
 
-		if (entityFieldName.equals("SDKVersion")) {
-			Object object = sdkConfiguration.getSDKVersion();
+		if (entityFieldName.equals("availableSDKVersions")) {
+			throw new IllegalArgumentException(
+				"Invalid entity field " + entityFieldName);
+		}
+
+		if (entityFieldName.equals("selectedSDKVersion")) {
+			Object object = sdkConfiguration.getSelectedSDKVersion();
 
 			String value = String.valueOf(object);
 
@@ -596,11 +609,6 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 			}
 
 			return sb.toString();
-		}
-
-		if (entityFieldName.equals("SDKVersions")) {
-			throw new IllegalArgumentException(
-				"Invalid entity field " + entityFieldName);
 		}
 
 		throw new IllegalArgumentException(
@@ -650,7 +658,7 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 	protected SDKConfiguration randomSDKConfiguration() throws Exception {
 		return new SDKConfiguration() {
 			{
-				SDKVersion = StringUtil.toLowerCase(
+				selectedSDKVersion = StringUtil.toLowerCase(
 					RandomTestUtil.randomString());
 			}
 		};
@@ -880,4 +888,4 @@ public abstract class BaseSDKConfigurationResourceTestCase {
 			SDKConfigurationResource _sdkConfigurationResource;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-632056562
+// LIFERAY-REST-BUILDER-HASH:-1375120004
