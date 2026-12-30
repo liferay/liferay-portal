@@ -7,7 +7,7 @@ import './loadEnv';
 
 import {defineConfig, devices} from '@playwright/test';
 import {existsSync} from 'fs';
-import {join} from 'path';
+import {basename, dirname, join} from 'path';
 
 import {liferayConfig} from './core/liferayConfig';
 
@@ -34,6 +34,7 @@ export default defineConfig(
 		forbidOnly: !!process.env.CI,
 		globalSetup: join(__dirname, 'globalSetup.ts'),
 		outputDir,
+		projects: [{name: basename(dirname(__dirname))}],
 		reporter: [
 			[
 				'html',
