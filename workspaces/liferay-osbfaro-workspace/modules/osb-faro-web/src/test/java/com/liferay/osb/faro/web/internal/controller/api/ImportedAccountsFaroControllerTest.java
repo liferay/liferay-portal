@@ -232,12 +232,12 @@ public class ImportedAccountsFaroControllerTest {
 				publisherURL
 			);
 
-			String securityToken = RandomTestUtil.randomString();
+			String osbAsahSecurityToken = RandomTestUtil.randomString();
 
 			tokenUtilMockedStatic.when(
 				TokenUtil::getOSBAsahSecurityToken
 			).thenReturn(
-				securityToken
+				osbAsahSecurityToken
 			);
 
 			String requestBody = RandomTestUtil.randomString();
@@ -261,9 +261,6 @@ public class ImportedAccountsFaroControllerTest {
 
 			HttpPost httpPost = httpPostArgumentCaptor.getValue();
 
-			String baseURL = publisherURL.substring(
-				0, publisherURL.lastIndexOf("/imported-accounts/"));
-
 			Assert.assertEquals(
 				requestBody, EntityUtils.toString(httpPost.getEntity()));
 			Assert.assertEquals(
@@ -274,8 +271,12 @@ public class ImportedAccountsFaroControllerTest {
 				_user.getFullName(),
 				_getHeaderValue(
 					httpPost, OSBAsahHeaderConstants.AUTHOR_USER_NAME));
+
+			String baseURL = publisherURL.substring(
+				0, publisherURL.lastIndexOf("/imported-accounts/"));
+
 			Assert.assertEquals(
-				DigestUtils.sha256Hex(securityToken + baseURL),
+				DigestUtils.sha256Hex(osbAsahSecurityToken + baseURL),
 				_getHeaderValue(
 					httpPost,
 					OSBAsahHeaderConstants.FARO_BACKEND_SECURITY_SIGNATURE));
