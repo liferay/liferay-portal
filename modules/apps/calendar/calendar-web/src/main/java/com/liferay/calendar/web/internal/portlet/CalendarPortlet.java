@@ -628,9 +628,13 @@ public class CalendarPortlet extends MVCPortlet {
 			_addAssetEntry(calendarBooking, serviceContext);
 		}
 
-		String title = ParamUtil.getString(actionRequest, "title");
+		Locale locale = themeDisplay.getLocale();
 
-		titleMap.put(LocaleUtil.getSiteDefault(), title);
+		if (!titleMap.containsKey(locale)) {
+			locale = LocaleUtil.getSiteDefault();
+		}
+
+		titleMap.put(locale, ParamUtil.getString(actionRequest, "title"));
 
 		JSONObject jsonObject = null;
 
