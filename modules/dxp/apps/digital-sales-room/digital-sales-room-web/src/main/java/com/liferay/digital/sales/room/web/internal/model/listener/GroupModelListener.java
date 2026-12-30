@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.service.TicketLocalService;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MapUtil;
 
 import java.io.Serializable;
 
@@ -81,7 +82,11 @@ public class GroupModelListener extends BaseModelListener<Group> {
 		ObjectEntry objectEntry = _objectEntryLocalService.fetchObjectEntry(
 			group.getClassPK());
 
-		if (objectEntry == null) {
+		if ((objectEntry == null) ||
+			Objects.equals(
+				MapUtil.getString(objectEntry.getValues(), "name"),
+				group.getName(LocaleUtil.getDefault()))) {
+
 			return;
 		}
 
