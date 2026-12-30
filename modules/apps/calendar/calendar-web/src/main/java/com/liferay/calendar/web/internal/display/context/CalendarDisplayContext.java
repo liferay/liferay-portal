@@ -499,6 +499,10 @@ public class CalendarDisplayContext {
 	}
 
 	public SearchContainer<?> getSearch() {
+		if (_calendarResourceSearch != null) {
+			return _calendarResourceSearch;
+		}
+
 		CalendarResourceSearch calendarResourceSearch =
 			new CalendarResourceSearch(
 				_renderRequest, CalendarResourceSearch.DEFAULT_CUR_PARAM,
@@ -538,7 +542,9 @@ public class CalendarDisplayContext {
 				},
 				getKeywords(), displayTerms.isActive()));
 
-		return calendarResourceSearch;
+		_calendarResourceSearch = calendarResourceSearch;
+
+		return _calendarResourceSearch;
 	}
 
 	public String getSearchActionURL() {
@@ -758,6 +764,7 @@ public class CalendarDisplayContext {
 	private final CalendarBookingService _calendarBookingService;
 	private final CalendarLocalService _calendarLocalService;
 	private final CalendarResourceLocalService _calendarResourceLocalService;
+	private CalendarResourceSearch _calendarResourceSearch;
 	private final CalendarService _calendarService;
 	private long[] _classNameIds;
 	private final GroupLocalService _groupLocalService;
