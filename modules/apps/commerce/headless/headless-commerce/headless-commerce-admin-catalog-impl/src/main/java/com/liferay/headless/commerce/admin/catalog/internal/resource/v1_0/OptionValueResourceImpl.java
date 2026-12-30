@@ -15,13 +15,11 @@ import com.liferay.headless.commerce.admin.catalog.dto.v1_0.Option;
 import com.liferay.headless.commerce.admin.catalog.dto.v1_0.OptionValue;
 import com.liferay.headless.commerce.admin.catalog.resource.v1_0.OptionValueResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
-import com.liferay.headless.commerce.core.util.ActionUtil;
 import com.liferay.headless.commerce.core.util.LanguageUtils;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.search.BaseModelSearchResult;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
-import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.GetterUtil;
@@ -34,9 +32,9 @@ import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.fields.NestedField;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
+import com.liferay.portal.vulcan.util.ActionUtil;
 
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriBuilder;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.io.Serializable;
@@ -238,29 +236,9 @@ public class OptionValueResourceImpl extends BaseOptionValueResourceImpl {
 		CPOptionValue cpOptionValue = _cpOptionValueService.getCPOptionValue(
 			cpOptionValueId);
 
-		if (!_cpOptionValueModelResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(),
-				cpOptionValue.getCPOptionId(), actionId)) {
-
-			return null;
-		}
-
-		return HashMapBuilder.put(
-			"href",
-			() -> {
-				UriBuilder uriBuilder = uriInfo.getBaseUriBuilder();
-
-				return uriBuilder.path(
-					ActionUtil.getVersion(uriInfo)
-				).path(
-					clazz.getSuperclass(), methodName
-				).toTemplate();
-			}
-		).put(
-			"method",
-			ActionUtil.getHttpMethodName(
-				clazz, ActionUtil.getMethod(clazz, methodName))
-		).build();
+		return ActionUtil.addAction(
+			actionId, clazz, cpOptionValue.getCPOptionId(), methodName,
+			_cpOptionValueModelResourcePermission, cpOptionValueId, uriInfo);
 	}
 
 	private OptionValue _addOrUpdateOptionValue(

@@ -15,10 +15,8 @@ import com.liferay.commerce.inventory.service.CommerceInventoryWarehouseService;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.Warehouse;
 import com.liferay.headless.commerce.admin.inventory.dto.v1_0.WarehouseAccount;
 import com.liferay.headless.commerce.admin.inventory.resource.v1_0.WarehouseAccountResource;
-import com.liferay.headless.commerce.core.util.ActionUtil;
 import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.search.filter.Filter;
-import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -29,9 +27,7 @@ import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.fields.NestedField;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
-
-import jakarta.ws.rs.core.UriBuilder;
-import jakarta.ws.rs.core.UriInfo;
+import com.liferay.portal.vulcan.util.ActionUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -157,38 +153,6 @@ public class WarehouseAccountResourceImpl
 			commerceInventoryWarehouseRel.getCommerceInventoryWarehouseRelId());
 	}
 
-	private Map<String, String> _addAction(
-			Class<?> clazz,
-			CommerceInventoryWarehouseRel commerceInventoryWarehouseRel,
-			String methodName, UriInfo uriInfo)
-		throws Exception {
-
-		if (!_commerceInventoryWarehouseModelResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(),
-				commerceInventoryWarehouseRel.getCommerceInventoryWarehouseId(),
-				"UPDATE")) {
-
-			return null;
-		}
-
-		return HashMapBuilder.put(
-			"href",
-			() -> {
-				UriBuilder uriBuilder = uriInfo.getBaseUriBuilder();
-
-				return uriBuilder.path(
-					ActionUtil.getVersion(uriInfo)
-				).path(
-					clazz.getSuperclass(), methodName
-				).toTemplate();
-			}
-		).put(
-			"method",
-			ActionUtil.getHttpMethodName(
-				clazz, ActionUtil.getMethod(clazz, methodName))
-		).build();
-	}
-
 	private CommerceInventoryWarehouseRel _addCommerceInventoryWarehouseRel(
 			CommerceInventoryWarehouse commerceInventoryWarehouse,
 			WarehouseAccount warehouseAccount)
@@ -225,9 +189,14 @@ public class WarehouseAccountResourceImpl
 
 		return HashMapBuilder.<String, Map<String, String>>put(
 			"delete",
-			_addAction(
-				getClass(), commerceInventoryWarehouseRel,
-				"deleteWarehouseAccount", contextUriInfo)
+			ActionUtil.addAction(
+				"UPDATE", getClass(),
+				commerceInventoryWarehouseRel.getCommerceInventoryWarehouseId(),
+				"deleteWarehouseAccount",
+				_commerceInventoryWarehouseModelResourcePermission,
+				commerceInventoryWarehouseRel.
+					getCommerceInventoryWarehouseRelId(),
+				contextUriInfo)
 		).build();
 	}
 

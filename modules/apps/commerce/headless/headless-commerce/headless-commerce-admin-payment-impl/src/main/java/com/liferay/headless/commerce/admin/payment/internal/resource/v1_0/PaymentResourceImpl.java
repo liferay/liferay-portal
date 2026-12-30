@@ -33,7 +33,6 @@ import com.liferay.headless.commerce.admin.payment.dto.v1_0.Payment;
 import com.liferay.headless.commerce.admin.payment.internal.odata.entity.v1_0.PaymentEntityModel;
 import com.liferay.headless.commerce.admin.payment.resource.v1_0.PaymentResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
-import com.liferay.headless.commerce.core.util.ActionUtil;
 import com.liferay.headless.commerce.core.util.CommerceCurrencyUtil;
 import com.liferay.petra.function.UnsafeSupplier;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
@@ -59,11 +58,11 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
+import com.liferay.portal.vulcan.util.ActionUtil;
 import com.liferay.portal.vulcan.util.SearchUtil;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriBuilder;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.math.BigDecimal;
@@ -377,22 +376,10 @@ public class PaymentResourceImpl
 			return null;
 		}
 
-		return HashMapBuilder.put(
-			"href",
-			() -> {
-				UriBuilder uriBuilder = uriInfo.getBaseUriBuilder();
-
-				return uriBuilder.path(
-					ActionUtil.getVersion(uriInfo)
-				).path(
-					clazz.getSuperclass(), methodName
-				).toTemplate();
-			}
-		).put(
-			"method",
-			ActionUtil.getHttpMethodName(
-				clazz, ActionUtil.getMethod(clazz, methodName))
-		).build();
+		return ActionUtil.addAction(
+			null, clazz, null, methodName,
+			_commercePaymentEntryModelResourcePermission,
+			commercePaymentEntry.getCommercePaymentEntryId(), uriInfo);
 	}
 
 	private Map<String, String> _addAction(
@@ -401,31 +388,16 @@ public class PaymentResourceImpl
 			UriInfo uriInfo)
 		throws Exception {
 
-		if (!_commercePaymentEntryModelResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(),
-				commercePaymentEntry, actionId) ||
-			(commercePaymentEntry.getType() !=
-				CommercePaymentEntryConstants.TYPE_REFUND)) {
+		if (commercePaymentEntry.getType() !=
+				CommercePaymentEntryConstants.TYPE_REFUND) {
 
 			return null;
 		}
 
-		return HashMapBuilder.put(
-			"href",
-			() -> {
-				UriBuilder uriBuilder = uriInfo.getBaseUriBuilder();
-
-				return uriBuilder.path(
-					ActionUtil.getVersion(uriInfo)
-				).path(
-					clazz.getSuperclass(), methodName
-				).toTemplate();
-			}
-		).put(
-			"method",
-			ActionUtil.getHttpMethodName(
-				clazz, ActionUtil.getMethod(clazz, methodName))
-		).build();
+		return ActionUtil.addAction(
+			actionId, clazz, commercePaymentEntry.getCommercePaymentEntryId(),
+			methodName, _commercePaymentEntryModelResourcePermission,
+			commercePaymentEntry.getCommercePaymentEntryId(), uriInfo);
 	}
 
 	private CommercePaymentEntry _addOrUpdatePayment(

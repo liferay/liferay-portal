@@ -47,7 +47,6 @@ import com.liferay.headless.commerce.admin.order.internal.util.v1_0.OrderItemUti
 import com.liferay.headless.commerce.admin.order.internal.util.v1_0.ShippingAddressUtil;
 import com.liferay.headless.commerce.admin.order.resource.v1_0.OrderResource;
 import com.liferay.headless.commerce.core.helper.ServiceContextHelper;
-import com.liferay.headless.commerce.core.util.ActionUtil;
 import com.liferay.headless.commerce.core.util.CommerceCurrencyUtil;
 import com.liferay.headless.commerce.core.util.DateConfig;
 import com.liferay.headless.commerce.core.util.ExpandoUtil;
@@ -82,11 +81,11 @@ import com.liferay.portal.vulcan.dto.converter.DTOConverterRegistry;
 import com.liferay.portal.vulcan.dto.converter.DefaultDTOConverterContext;
 import com.liferay.portal.vulcan.pagination.Page;
 import com.liferay.portal.vulcan.pagination.Pagination;
+import com.liferay.portal.vulcan.util.ActionUtil;
 import com.liferay.portal.vulcan.util.SearchUtil;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriBuilder;
 import jakarta.ws.rs.core.UriInfo;
 
 import java.io.Serializable;
@@ -313,36 +312,6 @@ public class OrderResourceImpl
 			contextAcceptLanguage.getPreferredLocale(),
 			contextAcceptLanguage.isAcceptAllLanguages(), contextUser,
 			contextUriInfo, _getActions(commerceOrder));
-	}
-
-	private Map<String, String> _addAction(
-			String actionId, long commerceOrderId, UriInfo uriInfo,
-			String methodName, Class<?> clazz)
-		throws Exception {
-
-		if (!_commerceOrderModelResourcePermission.contains(
-				PermissionThreadLocal.getPermissionChecker(), commerceOrderId,
-				actionId)) {
-
-			return null;
-		}
-
-		return HashMapBuilder.put(
-			"href",
-			() -> {
-				UriBuilder uriBuilder = uriInfo.getBaseUriBuilder();
-
-				return uriBuilder.path(
-					ActionUtil.getVersion(uriInfo)
-				).path(
-					clazz.getSuperclass(), methodName
-				).toTemplate();
-			}
-		).put(
-			"method",
-			ActionUtil.getHttpMethodName(
-				clazz, ActionUtil.getMethod(clazz, methodName))
-		).build();
 	}
 
 	private CommerceOrder _addOrUpdateOrder(
@@ -601,19 +570,24 @@ public class OrderResourceImpl
 
 		return HashMapBuilder.<String, Map<String, String>>put(
 			"delete",
-			_addAction(
-				ActionKeys.DELETE, commerceOrder.getCommerceOrderId(),
-				contextUriInfo, "deleteOrder", getClass())
+			ActionUtil.addAction(
+				ActionKeys.DELETE, getClass(),
+				commerceOrder.getCommerceOrderId(), "deleteOrder",
+				_commerceOrderModelResourcePermission,
+				commerceOrder.getCommerceOrderId(), contextUriInfo)
 		).put(
 			"get",
-			_addAction(
-				ActionKeys.VIEW, commerceOrder.getCommerceOrderId(),
-				contextUriInfo, "getOrder", getClass())
+			ActionUtil.addAction(
+				ActionKeys.VIEW, getClass(), commerceOrder.getCommerceOrderId(),
+				"getOrder", _commerceOrderModelResourcePermission,
+				commerceOrder.getCommerceOrderId(), contextUriInfo)
 		).put(
 			"update",
-			_addAction(
-				ActionKeys.UPDATE, commerceOrder.getCommerceOrderId(),
-				contextUriInfo, "patchOrder", getClass())
+			ActionUtil.addAction(
+				ActionKeys.UPDATE, getClass(),
+				commerceOrder.getCommerceOrderId(), "patchOrder",
+				_commerceOrderModelResourcePermission,
+				commerceOrder.getCommerceOrderId(), contextUriInfo)
 		).build();
 	}
 
