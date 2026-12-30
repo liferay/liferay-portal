@@ -54,7 +54,9 @@ When neither holds but the diff adds or changes a permission or access check, in
 
 The target repository defaults to `<fork-owner>/<repository>`. When `${ARGUMENTS}` names a different `org/repo`, use that; when it matches an alias below, expand the alias; otherwise, ask the user to choose `<fork-owner>` from the teams below, leaving out any team that has no fork of `<repository>`:
 
+- `cloudnative-team`
 - `liferay-ac`
+- `liferay-ai-hub`
 - `liferay-appsec`
 - `liferay-bpm`
 - `liferay-commerce`
@@ -64,10 +66,12 @@ The target repository defaults to `<fork-owner>/<repository>`. When `${ARGUMENTS
 - `liferay-devtools`
 - `liferay-frontend`
 - `liferay-headless`
+- `liferay-one`
 - `liferay-page-management`
 - `liferay-platform-experience`
 - `liferay-search`
 - `liferay-site-management`
+- `liferay-web`
 
 When the `pr-check` run reports that the branch sits on the forward target and `${ARGUMENTS}` names no repository, use the forward target instead of asking.
 
