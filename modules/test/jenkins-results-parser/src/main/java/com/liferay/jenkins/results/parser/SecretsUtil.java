@@ -161,8 +161,8 @@ public abstract class SecretsUtil {
 				matcher.group("vaultName"), matcher.group("itemTitle"),
 				matcher.group("fieldLabel"));
 
-			String openingBraces = matcher.group("openingBraces");
 			String closingBraces = matcher.group("closingBraces");
+			String openingBraces = matcher.group("openingBraces");
 
 			if (JenkinsResultsParserUtil.isNullOrEmpty(secret)) {
 				secret = secretReference;
