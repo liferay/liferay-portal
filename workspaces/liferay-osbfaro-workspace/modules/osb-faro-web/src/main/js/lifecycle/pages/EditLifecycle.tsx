@@ -28,7 +28,7 @@ const EditLifecycleForm: React.FC<IEditLifecycleFormProps> = ({lifecycle}) => {
 	const form = useLifecycleSettingsForm({
 		description: lifecycle.description ?? '',
 		name: lifecycle.name ?? '',
-		overviewMetrics: lifecycle.accountLifecycleMetrics,
+		overviewMetrics: lifecycle.accountLifecycleMetricDefinitions,
 		stageConfigs: () =>
 			stageConfigsFromLifecycle(lifecycle.accountLifecycleStages),
 	});

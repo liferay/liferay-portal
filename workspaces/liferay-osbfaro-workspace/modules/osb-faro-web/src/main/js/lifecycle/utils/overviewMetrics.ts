@@ -36,21 +36,22 @@ export const replaceDeletedOverviewMetric = (
 
 export const isOverviewMetricDefinition = (
 	metric: OverviewMetricSlot
-): metric is IOverviewMetricDefinition => 'source' in metric;
+): metric is IOverviewMetricDefinition =>
+	'accountLifecycleMetricSource' in metric;
 
 export const isSuggestedOverviewMetric = (metric: OverviewMetricSlot) =>
 	isOverviewMetricDefinition(metric) &&
-	metric.source === OverviewMetricSource.Suggested;
+	metric.accountLifecycleMetricSource === OverviewMetricSource.Suggested;
 
 export const getDefaultOverviewMetrics = () =>
 	DEFAULT_OVERVIEW_METRIC_KEYS.map(
 		(key): IOverviewMetricDefinition => ({
+			accountLifecycleMetricSource: OverviewMetricSource.Suggested,
+			accountLifecycles: [],
 			description: '',
 			id: `suggested-${key}`,
 			key,
-			lifecycles: [],
 			name: '',
-			source: OverviewMetricSource.Suggested,
 		})
 	) as OverviewMetricSlots;
 
@@ -63,10 +64,17 @@ export const createOverviewMetricDraft = (): MetricFormValue => ({
 export const toOverviewMetricDraft = (
 	metric: OverviewMetricSlot
 ): MetricFormValue => {
-	const {description, filterMetadata, filterString, id, lifecycles, name} =
-		metric;
+	const {
+		accountLifecycles,
+		description,
+		filterMetadata,
+		filterString,
+		id,
+		name,
+	} = metric;
 
 	return {
+		accountLifecycles,
 		description,
 		draftKey: isOverviewMetricDefinition(metric)
 			? undefined
@@ -74,7 +82,6 @@ export const toOverviewMetricDraft = (
 		filterMetadata,
 		filterString,
 		id,
-		lifecycles,
 		name,
 	};
 };

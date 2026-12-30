@@ -8,6 +8,8 @@ export interface IOverviewMetricLifecycle {
 }
 
 export interface IOverviewMetricDefinition {
+	accountLifecycleMetricSource: OverviewMetricSource;
+	accountLifecycles: IOverviewMetricLifecycle[];
 	authorId?: string | null;
 	authorName?: string | null;
 	createDate?: number | null;
@@ -17,10 +19,8 @@ export interface IOverviewMetricDefinition {
 	filterString?: string;
 	id: string;
 	key?: OverviewMetricKey;
-	lifecycles: IOverviewMetricLifecycle[];
 	modifiedDate?: number | null;
 	name: string;
-	source: OverviewMetricSource;
 }
 
 export interface IOverviewMetricDraft {

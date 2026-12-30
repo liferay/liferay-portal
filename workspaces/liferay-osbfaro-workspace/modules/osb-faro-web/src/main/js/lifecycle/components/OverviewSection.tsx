@@ -40,7 +40,7 @@ const OverviewMetricCard: React.FC<IOverviewMetricCardProps> = ({
 	const failed = !loading && (error || !metricValue || metricValue.error);
 
 	const trend =
-		metric.source === OverviewMetricSource.Suggested
+		metric.accountLifecycleMetricSource === OverviewMetricSource.Suggested
 			? metricValue?.trend
 			: null;
 

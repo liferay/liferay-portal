@@ -17,7 +17,7 @@ import {
 } from 'lifecycle/utils/constants';
 
 export type MetricFormValue = IOverviewMetricDraft &
-	Partial<Pick<IOverviewMetricDefinition, 'lifecycles'>> & {
+	Partial<Pick<IOverviewMetricDefinition, 'accountLifecycles'>> & {
 		draftKey?: string;
 	};
 
@@ -53,8 +53,8 @@ export const copyMetric = (
 	existingNames: string[] = []
 ): MetricFormValue => ({
 	...metric,
+	accountLifecycles: undefined,
 	id: undefined,
-	lifecycles: undefined,
 	name: metric.name.trim()
 		? buildDuplicateLifecycleName(
 				metric.name,
@@ -68,7 +68,7 @@ export const getOtherLifecycles = (
 	metric: MetricFormValue,
 	lifecycleExternalReferenceCode?: string
 ): IOverviewMetricLifecycle[] =>
-	(metric.lifecycles ?? []).filter(
+	(metric.accountLifecycles ?? []).filter(
 		({externalReferenceCode}) =>
 			externalReferenceCode !== lifecycleExternalReferenceCode
 	);

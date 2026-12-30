@@ -30,8 +30,8 @@ export interface IOverviewMetricValue {
 }
 
 export enum OverviewMetricSource {
-	Custom = 'custom',
-	Suggested = 'suggested',
+	Custom = 'CUSTOM',
+	Suggested = 'SUGGESTED',
 }
 
 export type OverviewMetricKey =

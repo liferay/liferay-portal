@@ -5,7 +5,7 @@ import {IOverviewMetricValue, OverviewMetricSlots} from 'lifecycle/utils/types';
 import {OrderByDirections} from 'shared/util/constants';
 
 export interface ILifecycle {
-	accountLifecycleMetrics?: OverviewMetricSlots;
+	accountLifecycleMetricDefinitions?: OverviewMetricSlots;
 	authorName?: string | null;
 	defaultAccountLifecycle?: boolean;
 	description?: string;
@@ -177,7 +177,9 @@ export async function createLifecycle({
 	return sendRequest({
 		data: {
 			accountLifecycle: {
-				...(accountLifecycleMetrics && {accountLifecycleMetrics}),
+				...(accountLifecycleMetrics && {
+					accountLifecycleMetricDefinitions: accountLifecycleMetrics,
+				}),
 				accountLifecycleStages: stages,
 				description,
 				name,
@@ -234,7 +236,7 @@ export async function updateLifecycleOverviewMetrics({
 		path: `contacts/${groupId}/account-lifecycle/${lifecycleId}`,
 	});
 
-	return lifecycle.accountLifecycleMetrics!;
+	return lifecycle.accountLifecycleMetricDefinitions!;
 }
 
 export async function deleteLifecycle({

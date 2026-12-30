@@ -34,7 +34,9 @@ const OverviewMetricsRouteEditor: React.FC<
 
 	const editor = useOverviewMetricsEditor({
 		card: getOverviewMetricCardIndex(card),
-		slots: lifecycle.accountLifecycleMetrics ?? getDefaultOverviewMetrics(),
+		slots:
+			lifecycle.accountLifecycleMetricDefinitions ??
+			getDefaultOverviewMetrics(),
 	});
 
 	useEffect(() => {

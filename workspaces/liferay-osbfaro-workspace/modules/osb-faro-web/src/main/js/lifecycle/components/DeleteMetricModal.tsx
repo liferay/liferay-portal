@@ -41,10 +41,13 @@ const DeleteMetricModal: React.FC<IDeleteMetricModalProps> = ({
 	const replacement = replacementId
 		? candidates.find(({id}) => id === replacementId)
 		: candidates.find(
-				({source}) => source === OverviewMetricSource.Suggested
+				({accountLifecycleMetricSource}) =>
+					accountLifecycleMetricSource ===
+					OverviewMetricSource.Suggested
 			) ??
 			candidates.find(
-				({source}) => source === OverviewMetricSource.Custom
+				({accountLifecycleMetricSource}) =>
+					accountLifecycleMetricSource === OverviewMetricSource.Custom
 			);
 
 	const name = getOverviewMetricName(metric);

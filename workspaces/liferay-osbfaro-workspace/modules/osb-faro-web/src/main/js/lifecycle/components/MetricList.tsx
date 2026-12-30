@@ -21,7 +21,8 @@ interface IMetricTitleProps {
 }
 
 const MetricTitle: React.FC<IMetricTitleProps> = ({metric}) => {
-	const custom = metric.source === OverviewMetricSource.Custom;
+	const custom =
+		metric.accountLifecycleMetricSource === OverviewMetricSource.Custom;
 
 	return (
 		<div className="align-items-center d-flex">
@@ -48,13 +49,13 @@ interface IMetricOptionProps {
 }
 
 const getMetricSourceText = ({
-	metric: {authorName, createDate, source},
+	metric: {accountLifecycleMetricSource, authorName, createDate},
 	timeZoneId,
 }: {
 	metric: IOverviewMetricDefinition;
 	timeZoneId: string;
 }) => {
-	if (source === OverviewMetricSource.Suggested) {
+	if (accountLifecycleMetricSource === OverviewMetricSource.Suggested) {
 		return Liferay.Language.get('provided-by-liferay');
 	}
 
@@ -131,7 +132,8 @@ const MetricOption: React.FC<IMetricOptionProps> = ({
 				)}
 			</ClayList.ItemField>
 
-			{metric.source === OverviewMetricSource.Custom && (
+			{metric.accountLifecycleMetricSource ===
+				OverviewMetricSource.Custom && (
 				<ClayList.ItemField
 					onClick={(event) => event.stopPropagation()}
 					onKeyDown={(event) => event.stopPropagation()}

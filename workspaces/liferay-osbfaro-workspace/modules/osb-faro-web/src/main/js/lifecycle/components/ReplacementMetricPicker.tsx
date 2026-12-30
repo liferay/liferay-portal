@@ -32,13 +32,16 @@ const ReplacementMetricPicker: React.FC<IReplacementMetricPickerProps> = ({
 		{
 			header: Liferay.Language.get('suggested'),
 			items: metrics.filter(
-				({source}) => source === OverviewMetricSource.Suggested
+				({accountLifecycleMetricSource}) =>
+					accountLifecycleMetricSource ===
+					OverviewMetricSource.Suggested
 			),
 		},
 		{
 			header: Liferay.Language.get('custom-metrics'),
 			items: metrics.filter(
-				({source}) => source === OverviewMetricSource.Custom
+				({accountLifecycleMetricSource}) =>
+					accountLifecycleMetricSource === OverviewMetricSource.Custom
 			),
 		},
 	]

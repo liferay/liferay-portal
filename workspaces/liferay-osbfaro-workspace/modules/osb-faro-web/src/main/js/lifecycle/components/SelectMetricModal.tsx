@@ -46,10 +46,12 @@ const SelectMetricModal: React.FC<ISelectMetricModalProps> = ({
 
 		return [
 			...sorted.filter(
-				({source}) => source !== OverviewMetricSource.Custom
+				({accountLifecycleMetricSource}) =>
+					accountLifecycleMetricSource !== OverviewMetricSource.Custom
 			),
 			...sorted.filter(
-				({source}) => source === OverviewMetricSource.Custom
+				({accountLifecycleMetricSource}) =>
+					accountLifecycleMetricSource === OverviewMetricSource.Custom
 			),
 		];
 	}, [metrics]);
