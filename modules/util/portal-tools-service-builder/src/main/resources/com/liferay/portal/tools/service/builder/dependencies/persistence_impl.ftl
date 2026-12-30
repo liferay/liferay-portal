@@ -887,11 +887,23 @@ public class ${entity.name}PersistenceImpl extends BasePersistenceImpl<${entity.
 
 		<#if entity.hasEntityColumn("externalReferenceCode")>
 			if (Validator.isNull(${entity.variableName}.getExternalReferenceCode())) {
-				<#if entity.hasUuid()>
-					${entity.variableName}.setExternalReferenceCode(${entity.variableName}.getUuid());
-				<#else>
-					${entity.variableName}.setExternalReferenceCode(String.valueOf(${entity.variableName}.getPrimaryKey()));
+				String externalReferenceCode = null;
+
+				<#if serviceBuilder.isVersionGTE_7_3_0()>
+					if (!isNew) {
+						externalReferenceCode = ${entity.variableName}ModelImpl.getColumnOriginalValue("externalReferenceCode");
+					}
 				</#if>
+
+				if (Validator.isNull(externalReferenceCode)) {
+					<#if entity.hasUuid()>
+						externalReferenceCode = ${entity.variableName}.getUuid();
+					<#else>
+						externalReferenceCode = String.valueOf(${entity.variableName}.getPrimaryKey());
+					</#if>
+				}
+
+				${entity.variableName}.setExternalReferenceCode(externalReferenceCode);
 			}
 			else {
 				<#if serviceBuilder.isVersionGTE_7_3_0()>
