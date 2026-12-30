@@ -119,19 +119,20 @@ public class ProductNavigationProductMenuHelperImplTest {
 	private void _testIsShowProductMenuWithCMSGroup() {
 		ThemeDisplay themeDisplay = Mockito.mock(ThemeDisplay.class);
 
-		Group group = Mockito.mock(Group.class);
 		Layout layout = Mockito.mock(Layout.class);
-
-		Mockito.when(
-			group.isCMS()
-		).thenReturn(
-			true
-		);
 
 		Mockito.when(
 			themeDisplay.getLayout()
 		).thenReturn(
 			layout
+		);
+
+		Group group = Mockito.mock(Group.class);
+
+		Mockito.when(
+			group.isCMS()
+		).thenReturn(
+			true
 		);
 
 		Mockito.when(
