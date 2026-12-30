@@ -94,12 +94,11 @@ public class TestOpenSearchConnectionManager
 	private void _addTestConnection() {
 		addOpenSearchConnection(
 			new OpenSearchConnection.Builder(
+				REMOTE_TEST_CONNECTION
 			).active(
 				true
 			).authenticationEnabled(
 				false
-			).connectionId(
-				REMOTE_TEST_CONNECTION
 			).httpSSLEnabled(
 				false
 			).networkHostAddresses(

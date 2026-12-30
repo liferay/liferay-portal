@@ -6,6 +6,7 @@
 package com.liferay.portal.search.opensearch2.internal.connection;
 
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import com.sun.net.httpserver.Headers;
@@ -134,6 +135,7 @@ public class OpenSearchConnectionContentCompressionTest {
 
 		OpenSearchConnection.Builder openSearchConnectionBuilder =
 			new OpenSearchConnection.Builder(
+				RandomTestUtil.randomString()
 			).compressionEnabled(
 				compressionEnabled
 			);

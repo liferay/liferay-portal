@@ -51,16 +51,14 @@ public class ConnectionIdConfigurationFieldOptionsProviderTest {
 		).thenReturn(
 			Arrays.asList(
 				new OpenSearchConnection.Builder(
+					connectionId
 				).active(
 					true
-				).connectionId(
-					connectionId
 				).build(),
 				new OpenSearchConnection.Builder(
+					RandomTestUtil.randomString()
 				).active(
 					false
-				).connectionId(
-					RandomTestUtil.randomString()
 				).build())
 		);
 

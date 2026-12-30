@@ -98,64 +98,6 @@ public class OpenSearchConnectionManagerTest {
 	}
 
 	@Test
-	public void testAddConnectionNoConnectionIdAndIsActive() {
-		OpenSearchConnection openSearchConnection = Mockito.mock(
-			OpenSearchConnection.class);
-
-		Mockito.when(
-			openSearchConnection.getConnectionId()
-		).thenReturn(
-			null
-		);
-
-		Mockito.when(
-			openSearchConnection.isActive()
-		).thenReturn(
-			true
-		);
-
-		_openSearchConnectionManagerImpl.addOpenSearchConnection(
-			openSearchConnection);
-
-		Mockito.verify(
-			openSearchConnection, Mockito.never()
-		).isActive();
-
-		Mockito.verify(
-			openSearchConnection, Mockito.never()
-		).connect();
-	}
-
-	@Test
-	public void testAddConnectionNoConnectionIdAndIsNotActive() {
-		OpenSearchConnection openSearchConnection = Mockito.mock(
-			OpenSearchConnection.class);
-
-		Mockito.when(
-			openSearchConnection.getConnectionId()
-		).thenReturn(
-			null
-		);
-
-		Mockito.when(
-			openSearchConnection.isActive()
-		).thenReturn(
-			false
-		);
-
-		_openSearchConnectionManagerImpl.addOpenSearchConnection(
-			openSearchConnection);
-
-		Mockito.verify(
-			openSearchConnection, Mockito.never()
-		).isActive();
-
-		Mockito.verify(
-			openSearchConnection, Mockito.never()
-		).connect();
-	}
-
-	@Test
 	public void testAddConnectionWithConnectionIdAndIsActive() {
 		OpenSearchConnection openSearchConnection = Mockito.mock(
 			OpenSearchConnection.class);

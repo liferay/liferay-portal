@@ -245,20 +245,11 @@ public class OpenSearchConnectionManagerImpl
 	protected void addOpenSearchConnection(
 		OpenSearchConnection openSearchConnection) {
 
-		String connectionId = openSearchConnection.getConnectionId();
-
-		if (connectionId == null) {
-			if (_log.isWarnEnabled()) {
-				_log.warn("Skipping connection because connection ID is null");
-			}
-
-			return;
-		}
-
 		_connect(openSearchConnection);
 
 		OpenSearchConnection previousOpenSearchConnection =
-			_openSearchConnections.put(connectionId, openSearchConnection);
+			_openSearchConnections.put(
+				openSearchConnection.getConnectionId(), openSearchConnection);
 
 		if (previousOpenSearchConnection != null) {
 			previousOpenSearchConnection.close();
@@ -392,14 +383,13 @@ public class OpenSearchConnectionManagerImpl
 				OpenSearchConnectionConfiguration.class, properties);
 
 		return new OpenSearchConnection.Builder(
+			openSearchConnectionConfiguration.connectionId()
 		).active(
 			openSearchConnectionConfiguration.active()
 		).authenticationEnabled(
 			openSearchConnectionConfiguration.authenticationEnabled()
 		).compressionEnabled(
 			openSearchConnectionConfiguration.compressionEnabled()
-		).connectionId(
-			openSearchConnectionConfiguration.connectionId()
 		).httpSSLEnabled(
 			openSearchConnectionConfiguration.httpSSLEnabled()
 		).maxConnections(

@@ -60,7 +60,6 @@ public class OpenSearchConnectionTest {
 
 		OpenSearchConnection openSearchConnection =
 			new OpenSearchConnection.Builder(
-			).connectionId(
 				connectionId
 			).build();
 
@@ -105,6 +104,7 @@ public class OpenSearchConnectionTest {
 
 	private final OpenSearchConnection _openSearchConnection =
 		new OpenSearchConnection.Builder(
+			RandomTestUtil.randomString()
 		).networkHostAddresses(
 			new String[] {"http://localhost:9200"}
 		).build();

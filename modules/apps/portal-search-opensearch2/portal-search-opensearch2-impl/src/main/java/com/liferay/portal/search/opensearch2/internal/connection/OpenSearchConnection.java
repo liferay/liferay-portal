@@ -8,6 +8,7 @@ package com.liferay.portal.search.opensearch2.internal.connection;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.io.InputStream;
 
@@ -118,6 +119,14 @@ public class OpenSearchConnection {
 
 	public static class Builder {
 
+		public Builder(String connectionId) {
+			if (Validator.isBlank(connectionId)) {
+				throw new IllegalArgumentException("Connection ID is blank");
+			}
+
+			_openSearchConnection._connectionId = connectionId;
+		}
+
 		public Builder active(boolean active) {
 			_openSearchConnection._active = active;
 
@@ -137,12 +146,6 @@ public class OpenSearchConnection {
 
 		public Builder compressionEnabled(boolean compressionEnabled) {
 			_openSearchConnection._compressionEnabled = compressionEnabled;
-
-			return this;
-		}
-
-		public Builder connectionId(String connectionId) {
-			_openSearchConnection._connectionId = connectionId;
 
 			return this;
 		}
