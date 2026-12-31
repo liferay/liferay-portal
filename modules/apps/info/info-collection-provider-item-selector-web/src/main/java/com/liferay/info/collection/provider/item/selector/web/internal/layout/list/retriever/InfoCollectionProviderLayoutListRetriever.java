@@ -14,12 +14,7 @@ import com.liferay.info.collection.provider.InfoCollectionProvider;
 import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
 import com.liferay.info.collection.provider.RepeatableFieldInfoItemCollectionProvider;
 import com.liferay.info.filter.InfoFilter;
-import com.liferay.info.item.ClassPKInfoItemIdentifier;
-import com.liferay.info.item.InfoItemFieldValues;
-import com.liferay.info.item.InfoItemIdentifier;
-import com.liferay.info.item.InfoItemReference;
 import com.liferay.info.item.InfoItemServiceRegistry;
-import com.liferay.info.item.provider.InfoItemFieldValuesProvider;
 import com.liferay.info.list.provider.item.selector.criterion.InfoListProviderItemSelectorReturnType;
 import com.liferay.info.pagination.InfoPage;
 import com.liferay.info.pagination.Pagination;
@@ -29,7 +24,9 @@ import com.liferay.layout.list.retriever.LayoutListRetriever;
 import com.liferay.layout.list.retriever.LayoutListRetrieverContext;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.model.ClassedModel;
+import com.liferay.portal.kernel.model.ResourcedModel;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.util.GetterUtil;
 
 import java.util.Collections;
 import java.util.List;
@@ -178,44 +175,29 @@ public class InfoCollectionProviderLayoutListRetriever
 			return (AssetEntry)contextObject;
 		}
 
-		if (!(contextObject instanceof ClassedModel)) {
+		if (!(contextObject instanceof ClassedModel classedModel)) {
 			return null;
 		}
-
-		InfoItemFieldValuesProvider<Object> infoItemFieldValuesProvider =
-			_infoItemServiceRegistry.getFirstInfoItemService(
-				InfoItemFieldValuesProvider.class,
-				_getModelClassName(contextObject));
-
-		InfoItemFieldValues infoItemFieldValues =
-			infoItemFieldValuesProvider.getInfoItemFieldValues(contextObject);
-
-		InfoItemReference infoItemReference =
-			infoItemFieldValues.getInfoItemReference();
-
-		InfoItemIdentifier infoItemIdentifier =
-			infoItemReference.getInfoItemIdentifier();
-
-		if (!(infoItemIdentifier instanceof ClassPKInfoItemIdentifier)) {
-			return null;
-		}
-
-		ClassPKInfoItemIdentifier classPKInfoItemIdentifier =
-			(ClassPKInfoItemIdentifier)infoItemIdentifier;
 
 		String className = _infoSearchClassMapperRegistry.getSearchClassName(
-			infoItemReference.getClassName());
+			_getModelClassName(classedModel));
 
 		return _assetEntryLocalService.fetchEntry(
-			className, classPKInfoItemIdentifier.getClassPK());
+			className, _getClassPK(classedModel));
 	}
 
-	private String _getModelClassName(Object contextObject) {
-		if (contextObject instanceof FileEntry) {
-			return FileEntry.class.getName();
+	private long _getClassPK(ClassedModel classedModel) {
+		if (classedModel instanceof ResourcedModel resourcedModel) {
+			return resourcedModel.getResourcePrimKey();
 		}
 
-		ClassedModel classedModel = (ClassedModel)contextObject;
+		return GetterUtil.getLong(classedModel.getPrimaryKeyObj());
+	}
+
+	private String _getModelClassName(ClassedModel classedModel) {
+		if (classedModel instanceof FileEntry) {
+			return FileEntry.class.getName();
+		}
 
 		return classedModel.getModelClassName();
 	}
