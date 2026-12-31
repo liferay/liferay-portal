@@ -15,7 +15,7 @@ function main {
 	fi
 
 	_REMOTE=origin
-	_VERDICTS_FILE="${PWD}/build/pr/wording.json"
+	_VERDICTS_FILE=${PWD}/build/pr/wording.json
 
 	_set_up_blocked_word_patterns
 
@@ -42,7 +42,7 @@ function main {
 	then
 		_scan "${@}"
 	else
-		_exit_with_error "Usage: wording_gate.sh create|edit|list|push|reword|scan"
+		_exit_with_error "Usage: wording_gate.sh {create | edit | list | push | reword | scan}"
 	fi
 }
 
@@ -68,12 +68,12 @@ function _check_pull_request_text {
 
 	local blocked=0
 
-	if [[ -n ${1} ]]
+	if [[ ! -z ${1} ]]
 	then
 		_check_text "The PR title" "${1}" || blocked=1
 	fi
 
-	if [[ -n ${2} ]]
+	if [[ ! -z ${2} ]]
 	then
 		_check_text "The PR body" "${2}" || blocked=1
 	fi
@@ -182,24 +182,25 @@ function _edit {
 
 	if [ ${#} -ne 1 ] ||
 	   [[ ! ${1} =~ ^[0-9]+$ ]] ||
-	   [[ -z ${repo} ]] ||
-	   [[ -z ${body_file} && -z ${title_file} ]]
+	   [[ -z ${body_file} &&
+	      -z ${title_file} ]] ||
+	   [[ -z ${repo} ]]
 	then
-		_exit_with_error "Usage: wording_gate.sh edit [--body-file <file>] [--title-file <file>] --repo <org/repo> <number>"
+		_exit_with_error "Usage: wording_gate.sh edit [--body-file <file>] --repo <org/repo> [--title-file <file>] <number>"
 	fi
 
 	_check_pull_request_text "${title_file}" "${body_file}"
 
 	local edit_arguments=()
 
-	if [[ -n ${body_file} ]]
+	if [[ ! -z ${body_file} ]]
 	then
 		edit_arguments+=(--body-file "${body_file}")
 	fi
 
 	edit_arguments+=(--repo "${repo}")
 
-	if [[ -n ${title_file} ]]
+	if [[ ! -z ${title_file} ]]
 	then
 		local title
 
@@ -219,7 +220,7 @@ function _edit {
 }
 
 function _exit_blocked {
-	_exit_with_error "Clear each block above, and then run this again"
+	_exit_with_error "Clear each block above and then run this again"
 }
 
 function _exit_with_error {
@@ -337,8 +338,8 @@ function _has_line {
 }
 
 function _is_outside_gate {
-	if [[ -n $(_get_remote liferay/liferay-portal-ee) ]] &&
-	   git merge-base HEAD master-private &> /dev/null
+	if [[ ! -z $(_get_remote liferay/liferay-portal-ee) ]] &&
+	   git merge-base HEAD master-private > /dev/null 2>&1
 	then
 		echo "The wording gate checks nothing on a branch from \"master-private\""
 
@@ -349,7 +350,8 @@ function _is_outside_gate {
 }
 
 function _list {
-	if _set_up_commits && [ ${#_COMMITS[@]} -eq 0 ]
+	if _set_up_commits &&
+	   [ ${#_COMMITS[@]} -eq 0 ]
 	then
 		echo "The branch adds no commit that ${_REMOTE} lacks"
 	fi
@@ -361,7 +363,7 @@ function _list {
 		local blocked_words=$(_get_message "${commit}" | _find_blocked_words)
 		local line="commit $(git rev-parse --short "${commit}") $(_get_message_hash "${commit}")"
 
-		if [[ -n ${blocked_words} ]]
+		if [[ ! -z ${blocked_words} ]]
 		then
 			line="${line} blocked: ${blocked_words}"
 		fi
@@ -386,7 +388,7 @@ function _list_file {
 	local blocked_words=$(_get_scanned_text "${2}" | _find_blocked_words)
 	local line="${1} $(_get_text_hash "${2}")"
 
-	if [[ -n ${blocked_words} ]]
+	if [[ ! -z ${blocked_words} ]]
 	then
 		line="${line} blocked: ${blocked_words}"
 	fi
@@ -436,7 +438,7 @@ function _push {
 function _report {
 	local blocked=0
 
-	if [[ -n ${2} ]]
+	if [[ ! -z ${2} ]]
 	then
 		echo "Blocked: ${1} holds ${2}"
 
@@ -455,10 +457,11 @@ function _report {
 		blocked=1
 	elif [[ ${3} == note ]]
 	then
-		echo "Blocked: ${1} is noted, and the developer has not chosen to keep it"
+		echo "Blocked: ${1} is noted and the developer has not chosen to keep it"
 
 		blocked=1
-	elif [[ ${3} != accepted ]] && [[ ${3} != none ]]
+	elif [[ ${3} != accepted ]] &&
+		 [[ ${3} != none ]]
 	then
 		echo "Blocked: ${1} has the unknown verdict ${3}"
 
@@ -471,19 +474,20 @@ function _report {
 function _restore_head {
 	if [[ -d $(git rev-parse --git-path rebase-merge) ]]
 	then
-		git rebase --abort &> /dev/null
+		git rebase --abort > /dev/null 2>&1
 	fi
 
 	git reset --keep --quiet "${1}"
 }
 
 function _reword {
-	if [ ${#} -eq 0 ] || [ $((${#} % 2)) -ne 0 ]
+	if [ ${#} -eq 0 ] ||
+	   [ $((${#} % 2)) -ne 0 ]
 	then
-		_exit_with_error "Usage: wording_gate.sh reword <commit> <message file> [<commit> <message file> ...]"
+		_exit_with_error "Usage: wording_gate.sh reword <commit> <message-file> [<commit> <message-file> ...]"
 	fi
 
-	if [[ -n $(git status --porcelain) ]]
+	if [[ ! -z $(git status --porcelain) ]]
 	then
 		_exit_with_error "Unable to reword with changes in the working tree. Commit or remove them first."
 	fi
@@ -505,9 +509,9 @@ function _reword {
 				--list "${_REMOTE}/*" \
 				--remotes)
 
-		if [[ -n ${remote_branches} ]]
+		if [[ ! -z ${remote_branches} ]]
 		then
-			_exit_with_error "Unable to reword ${1}, since it is already on ${_REMOTE}, so its message is public and stays as it is"
+			_exit_with_error "Unable to reword ${1}, since its message is already public on ${_REMOTE}"
 		fi
 
 		if ! _has_line "$(printf "%s\n" "${_COMMITS[@]}")" "${commit}"
@@ -524,7 +528,7 @@ function _reword {
 
 		local blocked_words=$(_find_blocked_words < "${message_file}")
 
-		if [[ -n ${blocked_words} ]]
+		if [[ ! -z ${blocked_words} ]]
 		then
 			_exit_with_error "Unable to use the new message for ${1}, since it holds ${blocked_words}"
 		fi
@@ -549,7 +553,7 @@ function _reword {
 		done
 	done
 
-	if [[ -n $(git rev-list --merges "${oldest_commit}^..HEAD") ]]
+	if [[ ! -z $(git rev-list --merges "${oldest_commit}^..HEAD") ]]
 	then
 		_exit_with_error "Unable to reword across the merge commits after ${oldest_commit}, so reword those commits by hand"
 	fi
@@ -579,7 +583,7 @@ function _reword {
 	then
 		_restore_head "${old_head}"
 
-		_exit_with_error "Unable to rebase the new messages in, so the branch is back at ${old_head}"
+		_exit_with_error "Unable to apply the new messages with a rebase, so the branch is back at ${old_head}"
 	fi
 
 	local new_commits=($(git rev-list --reverse "${oldest_commit}^..HEAD"))
@@ -636,7 +640,7 @@ function _scan {
 
 		local blocked_words=$(_get_scanned_text "${path}" | _find_blocked_words)
 
-		if [[ -n ${blocked_words} ]]
+		if [[ ! -z ${blocked_words} ]]
 		then
 			echo "Blocked: ${file} holds ${blocked_words}"
 
@@ -696,7 +700,7 @@ function _set_up_excluded_commits {
 	local forward_repository=brianchandotcom/liferay-portal
 	local repository=liferay/liferay-portal
 
-	if [[ -n $(_get_remote liferay/liferay-portal-ee) ]]
+	if [[ ! -z $(_get_remote liferay/liferay-portal-ee) ]]
 	then
 		if [[ $(_get_remote liferay/liferay-portal-ee upstream) == upstream ]] ||
 		   [[ -z $(_get_remote liferay/liferay-portal) ]]
@@ -708,7 +712,7 @@ function _set_up_excluded_commits {
 
 	local remote
 
-	if git remote get-url upstream &> /dev/null
+	if git remote get-url upstream > /dev/null 2>&1
 	then
 		remote=upstream
 	else
@@ -721,7 +725,7 @@ function _set_up_excluded_commits {
 	then
 		echo "No remote points at ${repository}, so the commits are taken against the local \"master\"" >&2
 	else
-		master_ref="refs/remotes/${remote}/master"
+		master_ref=refs/remotes/${remote}/master
 
 		if ! git fetch \
 				--no-tags \
