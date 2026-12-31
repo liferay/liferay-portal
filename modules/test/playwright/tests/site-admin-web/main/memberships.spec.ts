@@ -792,7 +792,7 @@ test('Allow Manual Membership Management toggle controls product menu visibility
 	site,
 	siteSettingsPage,
 }) => {
-	await page.goto(`/group${site.friendlyUrlPath}/~/control_panel/manage`);
+	await siteSettingsPage.goto(site.friendlyUrlPath);
 
 	await membershipsPage.productMenuPage.openProductMenuIfClosed();
 	await membershipsPage.productMenuPage.peopleButton.click();
@@ -811,13 +811,16 @@ test('Allow Manual Membership Management toggle controls product menu visibility
 
 	await siteSettingsPage.saveConfiguration();
 
-	await page.goto(`/group${site.friendlyUrlPath}/~/control_panel/manage`);
+	await siteSettingsPage.goto(site.friendlyUrlPath);
 
 	await membershipsPage.productMenuPage.openProductMenuIfClosed();
-	await membershipsPage.productMenuPage.peopleButton.click();
 
 	await expect(
-		membershipsPage.productMenuPage.membershipsButton
+		membershipsPage.productMenuPage.configurationButton
+	).toBeVisible();
+
+	await expect(
+		membershipsPage.productMenuPage.peopleButton
 	).not.toBeVisible();
 });
 
