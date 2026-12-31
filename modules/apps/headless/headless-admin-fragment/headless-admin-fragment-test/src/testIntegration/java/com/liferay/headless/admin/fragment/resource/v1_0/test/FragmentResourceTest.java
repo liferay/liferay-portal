@@ -2285,7 +2285,7 @@ public class FragmentResourceTest extends BaseFragmentResourceTestCase {
 			LogEntry logEntry = logEntries.get(0);
 
 			Assert.assertEquals(
-				"Unable to find the fragment collection of the fragment " + 
+				"Unable to find the fragment collection of the fragment " +
 					"entry " + fragmentEntry.getFragmentEntryKey(),
 				logEntry.getMessage());
 			Assert.assertEquals(LoggerTestUtil.WARN, logEntry.getPriority());
