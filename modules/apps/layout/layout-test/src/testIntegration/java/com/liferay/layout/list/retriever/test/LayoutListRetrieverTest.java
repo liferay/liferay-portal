@@ -221,26 +221,17 @@ public class LayoutListRetrieverTest {
 				_group.getGroupId(), TestPropsValues.getUserId(),
 				new String[] {"tag1", "tag2"}));
 
-		DefaultLayoutListRetrieverContext layoutListRetrieverContext =
-			new DefaultLayoutListRetrieverContext();
+		_testAssetRelatedInfoItemCollectionProviderLayoutListRetriever(
+			fileEntry, keyListObjectReference, layoutListRetriever);
 
-		layoutListRetrieverContext.setContextObject(fileEntry);
-		layoutListRetrieverContext.setScopeGroupId(_group.getGroupId());
-
-		InfoPage<?> infoPage = layoutListRetriever.getInfoPage(
-			keyListObjectReference, layoutListRetrieverContext);
-
-		List<Object> list = (List<Object>)infoPage.getPageItems();
-
-		AssetTag assetTag1 = (AssetTag)list.get(0);
-
-		Assert.assertEquals("tag1", assetTag1.getName());
-
-		AssetTag assetTag2 = (AssetTag)list.get(1);
-
-		Assert.assertEquals("tag2", assetTag2.getName());
-
-		Assert.assertEquals(list.toString(), 2, list.size());
+		_testAssetRelatedInfoItemCollectionProviderLayoutListRetriever(
+			JournalTestUtil.addArticle(
+				_group.getGroupId(),
+				JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+				ServiceContextTestUtil.getServiceContext(
+					_group.getGroupId(), TestPropsValues.getUserId(),
+					new String[] {"tag1", "tag2"})),
+			keyListObjectReference, layoutListRetriever);
 
 		serviceRegistration.unregister();
 	}
@@ -306,6 +297,33 @@ public class LayoutListRetrieverTest {
 
 		Assert.assertEquals(
 			list.toString(), resourcePrimKeys.length, list.size());
+	}
+
+	private void _testAssetRelatedInfoItemCollectionProviderLayoutListRetriever(
+			Object contextObject, KeyListObjectReference keyListObjectReference,
+			LayoutListRetriever<?, KeyListObjectReference> layoutListRetriever)
+		throws Exception {
+
+		DefaultLayoutListRetrieverContext layoutListRetrieverContext =
+			new DefaultLayoutListRetrieverContext();
+
+		layoutListRetrieverContext.setContextObject(contextObject);
+		layoutListRetrieverContext.setScopeGroupId(_group.getGroupId());
+
+		InfoPage<?> infoPage = layoutListRetriever.getInfoPage(
+			keyListObjectReference, layoutListRetrieverContext);
+
+		List<Object> list = (List<Object>)infoPage.getPageItems();
+
+		AssetTag assetTag1 = (AssetTag)list.get(0);
+
+		Assert.assertEquals("tag1", assetTag1.getName());
+
+		AssetTag assetTag2 = (AssetTag)list.get(1);
+
+		Assert.assertEquals("tag2", assetTag2.getName());
+
+		Assert.assertEquals(list.toString(), 2, list.size());
 	}
 
 	@Inject
