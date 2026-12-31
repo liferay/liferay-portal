@@ -737,20 +737,15 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 	}
 
 	private void _testGetObjectFieldOptionsWithoutTranslation() {
-		ObjectField objectField = Mockito.mock(ObjectField.class);
+		Mockito.when(
+			language.isAvailableLocale(LocaleUtil.SPAIN)
+		).thenReturn(
+			true
+		);
+
+		long listTypeDefinitionId = RandomTestUtil.randomLong();
 
 		ListTypeEntry listTypeEntry = Mockito.mock(ListTypeEntry.class);
-
-		String name = RandomTestUtil.randomString();
-
-		Map<Locale, String> nameMap = Collections.singletonMap(
-			LocaleUtil.SPAIN, name);
-
-		Mockito.when(
-			listTypeEntry.getNameMap()
-		).thenReturn(
-			nameMap
-		);
 
 		Mockito.when(
 			listTypeEntry.getDefaultLanguageId()
@@ -766,7 +761,16 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 			key
 		);
 
-		long listTypeDefinitionId = RandomTestUtil.randomLong();
+		String name = RandomTestUtil.randomString();
+
+		Map<Locale, String> nameMap = Collections.singletonMap(
+			LocaleUtil.SPAIN, name);
+
+		Mockito.when(
+			listTypeEntry.getNameMap()
+		).thenReturn(
+			nameMap
+		);
 
 		Mockito.when(
 			_listTypeEntryLocalService.getListTypeEntries(
@@ -776,16 +780,12 @@ public class SelectDDMFormFieldTemplateContextContributorTest
 			Collections.singletonList(listTypeEntry)
 		);
 
+		ObjectField objectField = Mockito.mock(ObjectField.class);
+
 		Mockito.when(
 			objectField.getListTypeDefinitionId()
 		).thenReturn(
 			listTypeDefinitionId
-		);
-
-		Mockito.when(
-			language.isAvailableLocale(LocaleUtil.SPAIN)
-		).thenReturn(
-			true
 		);
 
 		Assert.assertEquals(
