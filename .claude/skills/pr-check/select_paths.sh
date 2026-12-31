@@ -5,7 +5,7 @@ function main {
 
 	if ! git rev-parse --quiet --verify "${1}^{commit}" > /dev/null
 	then
-		_exit_with_error "Unable to resolve the merge base \"${1}\""
+		_exit_with_error "Unable to resolve the merge base \"${1}\"."
 	fi
 
 	local regex
@@ -16,7 +16,7 @@ function main {
 
 	if [[ -z ${regex} ]]
 	then
-		_exit_with_error "Unable to find a \"## Match\" section in ${2}"
+		_exit_with_error "Unable to find a \"## Match\" section in ${2}."
 	fi
 
 	local exclude=$(echo "${regex}" | sed -e "s/^.* &! //p" -n)
@@ -32,7 +32,7 @@ function main {
 
 	if [[ $(type -t "_get_${folder_name}_paths") != function ]]
 	then
-		_exit_with_error "Unable to select paths for a validation in the ${folder_name} folder"
+		_exit_with_error "Unable to select paths for a validation in the ${folder_name} folder."
 	fi
 
 	git diff --name-only --no-renames "${1}...HEAD" | \
@@ -59,7 +59,7 @@ function _get_portal_paths {
 function _get_workspaces_paths {
 	if [[ -z ${2} ]]
 	then
-		_exit_with_error "Unable to select paths for ${1} without a workspace name"
+		_exit_with_error "Unable to select paths for ${1} without a workspace name."
 	fi
 
 	local owned_paths_regex="^workspaces/${2}/"
@@ -81,7 +81,7 @@ function _get_workspaces_paths {
 
 		if [[ -z ${names} ]]
 		then
-			_exit_with_error "Unable to find an \"--exclude\" pattern in workspaces/refresh_other_workspaces.sh"
+			_exit_with_error "Unable to find an \"--exclude\" pattern in workspaces/refresh_other_workspaces.sh."
 		fi
 
 		owned_paths_regex="^workspaces/${2}/(.*/)?(${names})(/|$)"

@@ -34,7 +34,7 @@ function main {
 
 	if [[ -z ${branch} ]] || [[ ${branch} == ${base_branch} ]]
 	then
-		_exit_with_error "\"pr-check\" runs on a feature branch, and \"HEAD\" is ${branch:-detached}"
+		_exit_with_error "\"pr-check\" runs on a feature branch, and \"HEAD\" is ${branch:-detached}."
 	fi
 
 	if [[ ! -z $(git status --porcelain) ]]
@@ -64,11 +64,11 @@ function main {
 			_exit_with_error "No remote points at ${repository}, and the branch is not rebased on local ${base_branch}. Rebase it first."
 		fi
 
-		echo "No remote points at ${repository}, so the branch was not checked against the latest ${base_branch}"
+		echo "No remote points at ${repository}, so the branch was not checked against the latest ${base_branch}."
 	else
 		if ! git fetch --quiet "${remote}" "${base_branch}"
 		then
-			_exit_with_error "Unable to fetch ${base_branch} from ${remote}"
+			_exit_with_error "Unable to fetch ${base_branch} from ${remote}."
 		fi
 
 		local worktree
@@ -98,7 +98,7 @@ function main {
 			then
 				forward_tip=$(git rev-parse FETCH_HEAD)
 			else
-				echo "Unable to fetch ${forward_target}, so the branch was not checked against the forward target"
+				echo "Unable to fetch ${forward_target}, so the branch was not checked against the forward target."
 			fi
 		fi
 
@@ -107,12 +107,12 @@ function main {
 		then
 			base_ref=${forward_tip}
 
-			echo "The branch sits on ${forward_target}, so the diff is taken against ${forward_tip} and the pull request goes to ${forward_target}"
+			echo "The branch sits on ${forward_target}, so the diff is taken against ${forward_tip} and the pull request goes to ${forward_target}."
 		fi
 
 		if ! git merge-base HEAD "${base_ref}" > /dev/null
 		then
-			_exit_with_error "The branch shares no history with ${base_ref}, so it cannot be rebased onto it"
+			_exit_with_error "The branch shares no history with ${base_ref}, so it cannot be rebased onto it."
 		fi
 
 		local added_commits
@@ -134,7 +134,7 @@ function main {
 			then
 				git rebase --abort > /dev/null 2>&1
 
-				_exit_with_error "Unable to rebase onto ${base_ref}"
+				_exit_with_error "Unable to rebase onto ${base_ref}."
 			fi
 
 			echo "Rebasing onto ${base_ref} conflicts in these files, and the rebase is still in progress:" >&2
@@ -168,7 +168,7 @@ function main {
 				exit 1
 			elif [ ${exit_code} -ne 0 ]
 			then
-				echo "Unable to check whether \"ci:forward\" can merge the branch"
+				echo "Unable to check whether \"ci:forward\" can merge the branch."
 			fi
 		fi
 	fi
@@ -177,7 +177,7 @@ function main {
 
 	if ! skill_hash=$(bash "${skill_dir}/hash_skill.sh" "${skill_dir}")
 	then
-		_exit_with_error "Unable to hash the \"pr-check\" skill in ${skill_dir}"
+		_exit_with_error "Unable to hash the \"pr-check\" skill in ${skill_dir}."
 	fi
 
 	if [[ -z ${remote} ]] ||
@@ -203,7 +203,7 @@ function main {
 
 	if [[ -z $(git diff --name-only --no-renames "${merge_base}...HEAD") ]]
 	then
-		_exit_with_error "The branch changes no files, so there is nothing to check"
+		_exit_with_error "The branch changes no files, so there is nothing to check."
 	fi
 
 	local hidden_files
@@ -238,7 +238,7 @@ function main {
 		then
 			if ! rsync --archive --exclude="*.lock" --ignore-existing "${build_cache_dir}/" "${shared_gradle_cache}/"
 			then
-				_exit_with_error "Unable to copy ${build_cache_dir} to ${shared_gradle_cache}"
+				_exit_with_error "Unable to copy ${build_cache_dir} to ${shared_gradle_cache}."
 			fi
 
 			rm -fr "${build_cache_dir}"
@@ -246,7 +246,7 @@ function main {
 
 		ln -fns "${shared_gradle_cache}" "${build_cache_dir}"
 
-		echo "Using ${shared_gradle_cache} as the shared Gradle build cache"
+		echo "Using ${shared_gradle_cache} as the shared Gradle build cache."
 	fi
 
 	mkdir -p build/pr-check
@@ -263,7 +263,7 @@ function main {
 
 	if ! git log --first-parent --format="commit %h%n%B" --no-merges --no-show-signature --reverse "${merge_base}..HEAD"
 	then
-		echo "Unable to read the commit messages"
+		echo "Unable to read the commit messages."
 	fi
 
 	echo "BASE_BRANCH=${base_branch}"

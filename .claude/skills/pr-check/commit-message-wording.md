@@ -4,7 +4,7 @@ The wording check under **Preconditions** in [SKILL.md](SKILL.md) follows these 
 
 ## Check
 
-[set_up_branch.sh](set_up_branch.sh) prints the message of every commit the branch itself adds, title and body, leaving out merges and the commits a merge brings in. When it prints `Unable to read the commit messages`, warn the developer that the commit messages went unchecked, and continue.
+[set_up_branch.sh](set_up_branch.sh) prints the message of every commit the branch itself adds, title and body, leaving out merges and the commits a merge brings in. When it prints `Unable to read the commit messages.`, warn the developer that the commit messages went unchecked, and continue.
 
 Read each message as a whole, since a neutral title can carry a body that is not. A message is flagged when any part of it describes:
 

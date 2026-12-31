@@ -74,7 +74,7 @@ then
 	exit 1
 elif [[ "${SUBREPO_NAME}" ]] && [[ "${PATTERN}" || "${OPTION_ALL}" ]]
 then
-	error "Bad usage. Specifiying SUBREPO_NAME cannot be used together with -a or -p."
+	error "Bad usage. SUBREPO_NAME cannot be used together with -a or -p."
 elif [[ "${PATTERN}" ]] && [[ "${OPTION_ALL}" ]]
 then
 	error "Bad usage. The -a option cannot be combined with -p."
@@ -96,7 +96,7 @@ fi
 
 if [[ ! -e ../../../liferay-portal-ee ]]
 then
-	error "liferay-portal-ee does not exist at ../../../liferay-portal-ee"
+	error "liferay-portal-ee does not exist at ../../../liferay-portal-ee."
 fi
 
 if [[ -z "${GITHUB_API_TOKEN}" ]]
@@ -147,7 +147,7 @@ then
 
 	if [[ -z "$(echo "${ALL_GITREPOS[@]}" | grep '[a-zA-Z]')" ]]
 	then
-		error "Failed to find a valid .gitrepo file for ${SUBREPO_NAME}."
+		error "Unable to find a valid .gitrepo file for ${SUBREPO_NAME}."
 	fi
 else
 	ALL_GITREPOS=()
@@ -169,9 +169,9 @@ else
 	then
 		if [[ "${PATTERN}" ]]
 		then
-			error "No subrepos found matching the specified filter."
+			error "No subrepos were found matching the specified filter."
 		else
-			error "No subrepos found."
+			error "No subrepos were found."
 		fi
 	fi
 fi
@@ -197,7 +197,7 @@ do
 	fi
 done
 
-info "Configuring ${#GITREPOS[@]} GitHub repositories..."
+info "Configuring ${#GITREPOS[@]} GitHub repositories."
 info
 
 LEGACY_WEBHOOK_URL="http://webhook.liferay.com"
@@ -229,7 +229,7 @@ do
 
 	if [[ -z "${REPO_NAME}" ]]
 	then
-		warn "Failed to get remote name from ${REPO_PATH}:${BRANCH_NAME}:${GITREPO_PATH}"
+		warn "Unable to get the remote name from ${REPO_PATH}:${BRANCH_NAME}:${GITREPO_PATH}."
 
 		continue
 	fi
@@ -250,13 +250,13 @@ do
 
 		if [[ -z "$(echo "${OUTPUT}" | grep "\"${REPO_NAME}\"")" ]]
 		then
-			info "Creating repo at liferay/${REPO_NAME}"
+			info "Creating the repo at liferay/${REPO_NAME}."
 
 			OUTPUT="$(curl -d "{\"name\": \"${REPO_NAME}\"${PRIVATE_CREATE_PARAMETERS}}" -H "Authorization: token ${GITHUB_API_TOKEN}" -L -s "https://api.github.com/orgs/liferay/repos" -X POST 2>&1)"
 
 			if [[ -z "$(echo "${OUTPUT}" | grep full_name)" ]]
 			then
-				warn "Unable to create repo at liferay/${REPO_NAME}"
+				warn "Unable to create the repo at liferay/${REPO_NAME}."
 
 				warn "${OUTPUT}"
 
@@ -271,7 +271,7 @@ do
 
 		if [[ -z "$(echo "${OUTPUT}" | grep '\[')" ]] || [[ -z "$(echo "${OUTPUT}" | grep '\]')" ]]
 		then
-			warn "Unable to get branches at liferay/${REPO_NAME}"
+			warn "Unable to get the branches at liferay/${REPO_NAME}."
 
 			warn "${OUTPUT}"
 
@@ -284,7 +284,7 @@ do
 
 			if [[ -z "$(echo "${PROTECTED_JSON}" | grep '\[')" ]] || [[ -z "$(echo "${PROTECTED_JSON}" | grep '\]')" ]]
 			then
-				warn "Unable to get protected branches at liferay/${REPO_NAME}"
+				warn "Unable to get the protected branches at liferay/${REPO_NAME}."
 
 				warn "${PROTECTED_JSON}"
 
@@ -310,13 +310,13 @@ master-private
 
 				if [[ "$(echo "${PROTECTED_BRANCHES}" | grep "^${BRANCH}\$")" ]] && [[ -z "$(echo "${PROTECTED_JSON}" | grep "\"name\":.*\"${BRANCH}\"")" ]]
 				then
-					info "Protecting branch ${BRANCH} at liferay/${REPO_NAME}"
+					info "Protecting branch ${BRANCH} at liferay/${REPO_NAME}."
 
 					OUTPUT="$(curl -d "{\"enforce_admins\":false,\"required_pull_request_reviews\":null,\"required_status_checks\":null,\"restrictions\":null}" -H "Accept: application/vnd.github.v3+json" -H "Authorization: token ${GITHUB_API_TOKEN}" -L -s "https://api.github.com/repos/liferay/${REPO_NAME}/branches/${BRANCH}/protection" -X PUT 2>&1)"
 
 					if [[ -z "$(echo "${OUTPUT}" | grep '"url"')" ]]
 					then
-						warn "Unable to protect branch ${BRANCH} at liferay/${REPO_NAME}"
+						warn "Unable to protect branch ${BRANCH} at liferay/${REPO_NAME}."
 
 						warn "${OUTPUT}"
 					fi
@@ -327,7 +327,7 @@ master-private
 
 			if [[ -z "$(echo "${OUTPUT}" | grep '"default_branch"')" ]]
 			then
-				warn "Unable to get \"default_branch\" at liferay/${REPO_NAME}"
+				warn "Unable to get \"default_branch\" at liferay/${REPO_NAME}."
 
 				warn "${OUTPUT}"
 
@@ -338,7 +338,7 @@ master-private
 
 			if [[ -z "${CURRENT_DEFAULT_BRANCH}" ]]
 			then
-				warn "Unable to parse default branch at liferay/${REPO_NAME}"
+				warn "Unable to parse the default branch at liferay/${REPO_NAME}."
 
 				continue
 			fi
@@ -361,13 +361,13 @@ master-private
 
 			if [[ "${CORRECT_DEFAULT_BRANCH}" ]] && [[ "${CURRENT_DEFAULT_BRANCH}" != "${CORRECT_DEFAULT_BRANCH}" ]]
 			then
-				info "Configuring default branch at liferay/${REPO_NAME}"
+				info "Configuring the default branch at liferay/${REPO_NAME}."
 
 				OUTPUT="$(curl -d "{\"name\": \"${REPO_NAME}\",\"default_branch\": \"${CORRECT_DEFAULT_BRANCH}\"}" -H "Authorization: token ${GITHUB_API_TOKEN}" -L -s "https://api.github.com/repos/liferay/${REPO_NAME}" -X PATCH 2>&1)"
 
 				if [[ -z "$(echo "${OUTPUT}" | grep "\"default_branch\":.*\"${CORRECT_DEFAULT_BRANCH}\"")" ]]
 				then
-					warn "Unable to change default branch to ${CORRECT_DEFAULT_BRANCH} at liferay/${REPO_NAME}"
+					warn "Unable to change the default branch to ${CORRECT_DEFAULT_BRANCH} at liferay/${REPO_NAME}."
 
 					warn "${OUTPUT}"
 				fi
@@ -388,7 +388,7 @@ master-private
 
 		if [[ -z "$(echo "${OUTPUT}" | grep "\"name\":.*\"${REPO_NAME}\"")" ]]
 		then
-			warn "Unable to configure merging at liferay/${REPO_NAME}"
+			warn "Unable to configure merging at liferay/${REPO_NAME}."
 
 			warn "${OUTPUT}"
 
@@ -412,7 +412,7 @@ master-private
 
 		if [[ -z "$(echo "${OUTPUT}" | grep '\[')" ]] || [[ -z "$(echo "${OUTPUT}" | grep '\]')" ]]
 		then
-			warn "Unable to get webhooks at liferay/${REPO_NAME}"
+			warn "Unable to get the webhooks at liferay/${REPO_NAME}."
 
 			warn "${OUTPUT}"
 
@@ -431,7 +431,7 @@ master-private
 
 		if [[ "${LEGACY_HOOK_JSON}" ]] && [[ -z "${LEGACY_HOOK_ID}" ]]
 		then
-			warn "Unable to parse webhook ID at liferay/${REPO_NAME}"
+			warn "Unable to parse the webhook ID at liferay/${REPO_NAME}."
 
 			continue
 		fi
@@ -440,7 +440,7 @@ master-private
 		then
 			if [[ "${LEGACY_HOOK_ID}" ]]
 			then
-				info "Removing duplicate webhook at liferay/${REPO_NAME}"
+				info "Removing the duplicate webhook at liferay/${REPO_NAME}."
 
 				HTTP_CODE="$( \
 					curl \
@@ -454,7 +454,7 @@ master-private
 
 				if [[ "${HTTP_CODE}" != "204" ]]
 				then
-					warn "Unable to remove duplicate webhook at liferay/${REPO_NAME}"
+					warn "Unable to remove the duplicate webhook at liferay/${REPO_NAME}."
 
 					warn "${HTTP_CODE}"
 
@@ -463,7 +463,7 @@ master-private
 			fi
 		elif [[ "${LEGACY_HOOK_ID}" ]]
 		then
-			info "Updating webhook at liferay/${REPO_NAME}"
+			info "Updating the webhook at liferay/${REPO_NAME}."
 
 			OUTPUT="$( \
 				curl \
@@ -476,14 +476,14 @@ master-private
 
 			if [[ -z "$(echo "${OUTPUT}" | grep "\"url\": *\"${WEBHOOK_URL}\"")" ]]
 			then
-				warn "Unable to update webhook at liferay/${REPO_NAME}"
+				warn "Unable to update the webhook at liferay/${REPO_NAME}."
 
 				warn "${OUTPUT}"
 
 				continue
 			fi
 		else
-			info "Creating webhook at liferay/${REPO_NAME}"
+			info "Creating the webhook at liferay/${REPO_NAME}."
 
 			OUTPUT="$( \
 				curl \
@@ -496,7 +496,7 @@ master-private
 
 			if [[ -z "$(echo "${OUTPUT}" | grep "\"url\": *\"${WEBHOOK_URL}\"")" ]]
 			then
-				warn "Unable to create webhook at liferay/${REPO_NAME}"
+				warn "Unable to create the webhook at liferay/${REPO_NAME}."
 
 				warn "${OUTPUT}"
 

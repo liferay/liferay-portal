@@ -9,7 +9,7 @@ function main {
 
 	if ! git rev-parse --quiet --verify "${1}^{commit}" > /dev/null
 	then
-		echo "Unable to resolve the merge base \"${1}\"" >&2
+		echo "Unable to resolve the merge base \"${1}\"." >&2
 
 		exit 1
 	fi

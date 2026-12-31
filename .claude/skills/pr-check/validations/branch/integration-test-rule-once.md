@@ -19,7 +19,7 @@ This check is static and needs no build. It walks each changed test file that de
 - A rule field is a field of the top level class annotated `@ClassRule` or `@Rule`, with each annotation on its own line as Source Formatter lays it out. Its line is the first line of the declaration after the annotations.
 - A rule field applies `LiferayIntegrationTestRule` when its initializer names that class anywhere.
 - A rule field adds a chained rule when its initializer is `<Rule>.INSTANCE` or `new <Rule>(...)`, or a `new AggregateTestRule(...)` that passes one of them as its own argument, also through a nested `AggregateTestRule`. A rule named inside another argument, such as in a `skipTestRule` call in the body of an anonymous `LiferayIntegrationTestRule` subclass, does not count.
-- The chained rules are the `testRules.add(<Rule>.INSTANCE)` lines of `portal-test/src/com/liferay/portal/test/rule/LiferayIntegrationTestRule.java` on the branch, so the list follows the chain. When the command finds none, it prints `Unable to read the rules that LiferayIntegrationTestRule chains`.
+- The chained rules are the `testRules.add(<Rule>.INSTANCE)` lines of `portal-test/src/com/liferay/portal/test/rule/LiferayIntegrationTestRule.java` on the branch, so the list follows the chain. When the command finds none, it prints `Unable to read the rules that LiferayIntegrationTestRule chains.`
 - The superclass is found by its name: through its import or its qualified name, else as `<Superclass>.java` in the same directory, else in the same package in another directory. A path outside the same directory comes from `git ls-files`. The walk goes on as far as files resolve, so a superclass outside the repository, such as a JUnit class, ends it.
 - A superclass rule field counts only when no class below it declares a rule field of the same name, which is how JUnit skips it.
 
@@ -337,7 +337,7 @@ CHAINED=$(
 
 if [[ -z ${CHAINED} ]]
 then
-	echo "Unable to read the rules that LiferayIntegrationTestRule chains" >&2
+	echo "Unable to read the rules that LiferayIntegrationTestRule chains." >&2
 fi
 
 FINDINGS=$(
@@ -395,7 +395,7 @@ Use `while read` rather than a `for` over an unquoted substitution, so a path ho
 
 When `${FINDINGS}` is empty and the command printed no error, no changed test class applies `LiferayIntegrationTestRule` twice or adds a rule it chains, so the validation passes.
 
-When `${FINDINGS}` is empty and the command printed `Unable to read the rules that LiferayIntegrationTestRule chains`, the chained rules went unchecked, so report **NOT VERIFIED** and quote that line.
+When `${FINDINGS}` is empty and the command printed `Unable to read the rules that LiferayIntegrationTestRule chains.`, the chained rules went unchecked, so report **NOT VERIFIED** and quote that line.
 
 Otherwise, the validation fails. Report the message below to the developer with one row for each finding, giving the path and the line as the finding prints them, and return it as the failure note.
 

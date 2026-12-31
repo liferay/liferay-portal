@@ -11,7 +11,7 @@ function main {
 	if [[ ! -r ${_SKILL_DIR}/scripts/blocked-words.txt ]] ||
 	   [[ ! -r ${PWD}/source-formatter.properties ]]
 	then
-		_exit_with_error "Unable to read ${_SKILL_DIR}/scripts/blocked-words.txt or ${PWD}/source-formatter.properties"
+		_exit_with_error "Unable to read ${_SKILL_DIR}/scripts/blocked-words.txt or ${PWD}/source-formatter.properties."
 	fi
 
 	_REMOTE=origin
@@ -87,7 +87,7 @@ function _check_pull_request_text {
 function _check_text {
 	if [[ ! -r ${2} ]]
 	then
-		_exit_with_error "Unable to read ${2}"
+		_exit_with_error "Unable to read ${2}."
 	fi
 
 	local blocked_words=$(_get_scanned_text "${2}" | _find_blocked_words)
@@ -106,7 +106,7 @@ function _create {
 	do
 		if [ ${#} -lt 2 ]
 		then
-			_exit_with_error "Unable to read a value for ${1}"
+			_exit_with_error "Unable to read a value for ${1}."
 		elif [[ ${1} == --base ]]
 		then
 			base=${2}
@@ -123,7 +123,7 @@ function _create {
 		then
 			title_file=$(_get_path "${2}")
 		else
-			_exit_with_error "Unable to use the argument ${1}"
+			_exit_with_error "Unable to use the argument ${1}."
 		fi
 
 		shift 2
@@ -174,7 +174,7 @@ function _edit {
 		then
 			title_file=$(_get_path "${2}")
 		else
-			_exit_with_error "Unable to use the argument ${1}"
+			_exit_with_error "Unable to use the argument ${1}."
 		fi
 
 		shift 2
@@ -183,7 +183,7 @@ function _edit {
 	if [ ${#} -ne 1 ] ||
 	   [[ ! ${1} =~ ^[0-9]+$ ]] ||
 	   [[ -z ${body_file} &&
-	      -z ${title_file} ]] ||
+		  -z ${title_file} ]] ||
 	   [[ -z ${repo} ]]
 	then
 		_exit_with_error "Usage: wording_gate.sh edit [--body-file <file>] --repo <org/repo> [--title-file <file>] <number>"
@@ -220,7 +220,7 @@ function _edit {
 }
 
 function _exit_blocked {
-	_exit_with_error "Clear each block above and then run this again"
+	_exit_with_error "Clear each block above and then run this again."
 }
 
 function _exit_with_error {
@@ -314,7 +314,7 @@ function _get_title {
 
 	if [[ ${title} == *$'\n'* ]]
 	then
-		_exit_with_error "Unable to use ${1} as the title, since it holds more than one line"
+		_exit_with_error "Unable to use ${1} as the title, since it holds more than one line."
 	fi
 
 	echo "${title}"
@@ -330,7 +330,7 @@ function _get_verdict {
 		--arg hash "${1}" \
 		--raw-output \
 		'.[$hash].verdict // empty' \
-		"${_VERDICTS_FILE}" || echo "Unable to read ${_VERDICTS_FILE}" >&2
+		"${_VERDICTS_FILE}" || echo "Unable to read ${_VERDICTS_FILE}." >&2
 }
 
 function _has_line {
@@ -341,7 +341,7 @@ function _is_outside_gate {
 	if [[ ! -z $(_get_remote liferay/liferay-portal-ee) ]] &&
 	   git merge-base HEAD master-private > /dev/null 2>&1
 	then
-		echo "The wording gate checks nothing on a branch from \"master-private\""
+		echo "The wording gate checks nothing on a branch from \"master-private\"."
 
 		return 0
 	fi
@@ -353,7 +353,7 @@ function _list {
 	if _set_up_commits &&
 	   [ ${#_COMMITS[@]} -eq 0 ]
 	then
-		echo "The branch adds no commit that ${_REMOTE} lacks"
+		echo "The branch adds no commit that ${_REMOTE} lacks."
 	fi
 
 	local commit
@@ -414,14 +414,14 @@ function _push {
 		then
 			if [ ${#} -lt 2 ]
 			then
-				_exit_with_error "Unable to read a value for ${1}"
+				_exit_with_error "Unable to read a value for ${1}."
 			fi
 
 			_REMOTE=${2}
 
 			shift 2
 		else
-			_exit_with_error "Unable to use the argument ${1}"
+			_exit_with_error "Unable to use the argument ${1}."
 		fi
 	done
 
@@ -440,30 +440,30 @@ function _report {
 
 	if [[ ! -z ${2} ]]
 	then
-		echo "Blocked: ${1} holds ${2}"
+		echo "Blocked: ${1} holds ${2}."
 
 		blocked=1
 	fi
 
 	if [[ -z ${3} ]]
 	then
-		echo "Blocked: ${1} has no verdict, since the wording check has not read it"
+		echo "Blocked: ${1} has no verdict, since the wording check has not read it."
 
 		blocked=1
 	elif [[ ${3} == flag ]]
 	then
-		echo "Blocked: ${1} is flagged"
+		echo "Blocked: ${1} is flagged."
 
 		blocked=1
 	elif [[ ${3} == note ]]
 	then
-		echo "Blocked: ${1} is noted and the developer has not chosen to keep it"
+		echo "Blocked: ${1} is noted and the developer has not chosen to keep it."
 
 		blocked=1
 	elif [[ ${3} != accepted ]] &&
 		 [[ ${3} != none ]]
 	then
-		echo "Blocked: ${1} has the unknown verdict ${3}"
+		echo "Blocked: ${1} has the unknown verdict ${3}."
 
 		blocked=1
 	fi
@@ -501,7 +501,7 @@ function _reword {
 	do
 		local commit
 
-		commit=$(git rev-parse --verify "${1}^{commit}" 2> /dev/null) || _exit_with_error "Unable to find the commit ${1}"
+		commit=$(git rev-parse --verify "${1}^{commit}" 2> /dev/null) || _exit_with_error "Unable to find the commit ${1}."
 
 		local remote_branches=$( \
 			git branch \
@@ -511,26 +511,26 @@ function _reword {
 
 		if [[ ! -z ${remote_branches} ]]
 		then
-			_exit_with_error "Unable to reword ${1}, since its message is already public on ${_REMOTE}"
+			_exit_with_error "Unable to reword ${1}, since its message is already public on ${_REMOTE}."
 		fi
 
 		if ! _has_line "$(printf "%s\n" "${_COMMITS[@]}")" "${commit}"
 		then
-			_exit_with_error "Unable to reword ${1}, since the branch does not add it"
+			_exit_with_error "Unable to reword ${1}, since the branch does not add it."
 		fi
 
 		local message_file=$(_get_path "${2}")
 
 		if [[ ! -s ${message_file} ]]
 		then
-			_exit_with_error "Unable to read the message file ${2}"
+			_exit_with_error "Unable to read the message file ${2}."
 		fi
 
 		local blocked_words=$(_find_blocked_words < "${message_file}")
 
 		if [[ ! -z ${blocked_words} ]]
 		then
-			_exit_with_error "Unable to use the new message for ${1}, since it holds ${blocked_words}"
+			_exit_with_error "Unable to use the new message for ${1}, since it holds ${blocked_words}."
 		fi
 
 		message_files+=("${message_file}")
@@ -555,7 +555,7 @@ function _reword {
 
 	if [[ ! -z $(git rev-list --merges "${oldest_commit}^..HEAD") ]]
 	then
-		_exit_with_error "Unable to reword across the merge commits after ${oldest_commit}, so reword those commits by hand"
+		_exit_with_error "Unable to reword across the merge commits after ${oldest_commit}, so reword those commits by hand."
 	fi
 
 	local index
@@ -571,7 +571,7 @@ function _reword {
 		then
 			_restore_head "${old_head}"
 
-			_exit_with_error "Unable to commit the new message for ${target_commits[${index}]}, so the branch is back at ${old_head}"
+			_exit_with_error "Unable to commit the new message for ${target_commits[${index}]}, so the branch is back at ${old_head}."
 		fi
 	done
 
@@ -583,7 +583,7 @@ function _reword {
 	then
 		_restore_head "${old_head}"
 
-		_exit_with_error "Unable to apply the new messages with a rebase, so the branch is back at ${old_head}"
+		_exit_with_error "Unable to apply the new messages with a rebase, so the branch is back at ${old_head}."
 	fi
 
 	local new_commits=($(git rev-list --reverse "${oldest_commit}^..HEAD"))
@@ -593,7 +593,7 @@ function _reword {
 	then
 		_restore_head "${old_head}"
 
-		_exit_with_error "Unable to keep the number of commits, so the branch is back at ${old_head}"
+		_exit_with_error "Unable to keep the number of commits, so the branch is back at ${old_head}."
 	fi
 
 	for index in "${!old_commits[@]}"
@@ -613,7 +613,7 @@ function _reword {
 		then
 			_restore_head "${old_head}"
 
-			_exit_with_error "Unable to give ${old_commits[${index}]} its expected message, so the branch is back at ${old_head}"
+			_exit_with_error "Unable to give ${old_commits[${index}]} its expected message, so the branch is back at ${old_head}."
 		fi
 
 		echo "$(git rev-parse --short "${old_commits[${index}]}") -> $(git rev-parse --short "${new_commits[${index}]}")"
@@ -635,14 +635,14 @@ function _scan {
 
 		if [[ ! -r ${path} ]]
 		then
-			_exit_with_error "Unable to read ${file}"
+			_exit_with_error "Unable to read ${file}."
 		fi
 
 		local blocked_words=$(_get_scanned_text "${path}" | _find_blocked_words)
 
 		if [[ ! -z ${blocked_words} ]]
 		then
-			echo "Blocked: ${file} holds ${blocked_words}"
+			echo "Blocked: ${file} holds ${blocked_words}."
 
 			blocked=1
 		fi
@@ -668,7 +668,7 @@ function _set_up_blocked_word_patterns {
 }
 
 function _set_up_commits {
-	_BRANCH=$(git symbolic-ref --quiet --short HEAD) || _exit_with_error "Unable to find the branch, since \"HEAD\" is detached"
+	_BRANCH=$(git symbolic-ref --quiet --short HEAD) || _exit_with_error "Unable to find the branch, since \"HEAD\" is detached."
 
 	_COMMITS=()
 
@@ -689,7 +689,7 @@ function _set_up_commits {
 			HEAD \
 			--not \
 			"${_EXCLUDED_COMMITS[@]}" \
-			--remotes="${_REMOTE}") || _exit_with_error "Unable to list the commits the branch adds"
+			--remotes="${_REMOTE}") || _exit_with_error "Unable to list the commits the branch adds."
 
 	_COMMITS=(${commits})
 }
@@ -723,7 +723,7 @@ function _set_up_excluded_commits {
 
 	if [[ -z ${remote} ]]
 	then
-		echo "No remote points at ${repository}, so the commits are taken against the local \"master\"" >&2
+		echo "No remote points at ${repository}, so the commits are taken against the local \"master\"." >&2
 	else
 		master_ref=refs/remotes/${remote}/master
 
@@ -733,13 +733,13 @@ function _set_up_excluded_commits {
 				"${remote}" \
 				"+refs/heads/master:${master_ref}"
 		then
-			echo "Unable to fetch \"master\" from ${remote}, so the commits are taken against the \"master\" fetched last" >&2
+			echo "Unable to fetch \"master\" from ${remote}, so the commits are taken against the \"master\" fetched last." >&2
 		fi
 	fi
 
 	local master_commit
 
-	master_commit=$(git rev-parse --verify "${master_ref}^{commit}" 2> /dev/null) || _exit_with_error "Unable to find ${master_ref}"
+	master_commit=$(git rev-parse --verify "${master_ref}^{commit}" 2> /dev/null) || _exit_with_error "Unable to find ${master_ref}."
 
 	_EXCLUDED_COMMITS+=("${master_commit}")
 
@@ -753,7 +753,7 @@ function _set_up_excluded_commits {
 	then
 		_EXCLUDED_COMMITS+=("$(git rev-parse FETCH_HEAD)")
 	else
-		echo "Unable to fetch ${forward_repository}, so the list may hold commits that only it has" >&2
+		echo "Unable to fetch ${forward_repository}, so the list may hold commits that only it has." >&2
 	fi
 }
 

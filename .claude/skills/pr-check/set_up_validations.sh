@@ -9,7 +9,7 @@ function main {
 
 	if ! git rev-parse --quiet --verify "${1}^{commit}" > /dev/null
 	then
-		_exit_with_error "Unable to resolve the merge base \"${1}\""
+		_exit_with_error "Unable to resolve the merge base \"${1}\"."
 	fi
 
 	local skipped_validations_regex="/workspaces/source-format\.md$"
@@ -51,7 +51,7 @@ function main {
 
 	grep --invert-match "^-- " build/pr-check/selection.txt | sed -e "s#${skill_dir}/validations/##"
 
-	echo "$(grep --count "^-- " build/pr-check/selection.txt) validations were not selected"
+	echo "$(grep --count "^-- " build/pr-check/selection.txt) validations were not selected."
 
 	local unknown_preconditions
 
