@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
@@ -27,12 +28,15 @@ import java.util.Locale;
  */
 public class AssetCategoryTree {
 
-	public AssetCategoryTree(AssetVocabulary assetVocabulary, Locale locale) {
+	public AssetCategoryTree(
+		AssetCategoryLocalService assetCategoryLocalService,
+		AssetVocabulary assetVocabulary, Locale locale) {
+
+		_assetCategoryLocalService = assetCategoryLocalService;
 		_locale = locale;
 
 		_displayName = assetVocabulary.getTitle(locale);
 		_rootAssetCategoryNode = new AssetCategoryNode(0, StringPool.BLANK, 0);
-		_vocabularyCategories = assetVocabulary.getCategories();
 		_vocabularyId = assetVocabulary.getVocabularyId();
 	}
 
@@ -169,15 +173,17 @@ public class AssetCategoryTree {
 	}
 
 	private AssetCategory _getAssetCategory(long assetCategoryId) {
-		for (AssetCategory assetCategory : _vocabularyCategories) {
-			if ((assetCategory.getCategoryId() == assetCategoryId) &&
-				_hasViewPermission(assetCategory)) {
+		AssetCategory assetCategory =
+			_assetCategoryLocalService.fetchAssetCategory(assetCategoryId);
 
-				return assetCategory;
-			}
+		if ((assetCategory == null) ||
+			(assetCategory.getVocabularyId() != _vocabularyId) ||
+			!_hasViewPermission(assetCategory)) {
+
+			return null;
 		}
 
-		return null;
+		return assetCategory;
 	}
 
 	private String[] _getTreePathParts(AssetCategory assetCategory) {
@@ -203,10 +209,10 @@ public class AssetCategoryTree {
 		}
 	}
 
+	private final AssetCategoryLocalService _assetCategoryLocalService;
 	private final String _displayName;
 	private final Locale _locale;
 	private final AssetCategoryNode _rootAssetCategoryNode;
-	private final List<AssetCategory> _vocabularyCategories;
 	private final long _vocabularyId;
 
 }

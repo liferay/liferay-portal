@@ -323,7 +323,7 @@ public class FacetResponseProcessor {
 
 				if (assetCategoryTree == null) {
 					assetCategoryTree = new AssetCategoryTree(
-						assetVocabulary, locale);
+						_assetCategoryLocalService, assetVocabulary, locale);
 
 					assetCategoryTrees.put(
 						assetVocabularyId, assetCategoryTree);
