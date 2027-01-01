@@ -15,6 +15,7 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateCollectionLocalServiceUtil;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryServiceUtil;
 import com.liferay.layout.page.template.util.comparator.LayoutPageTemplateCollectionLayoutPageTemplateEntryCreateDateComparator;
+import com.liferay.layout.page.template.util.comparator.LayoutPageTemplateCollectionLayoutPageTemplateEntryModifiedDateComparator;
 import com.liferay.layout.page.template.util.comparator.LayoutPageTemplateCollectionLayoutPageTemplateEntryNameComparator;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
@@ -271,6 +272,11 @@ public class AssetDisplayPagesItemSelectorCustomViewDisplayContext {
 		if (orderByCol.equals("create-date")) {
 			orderByComparator =
 				LayoutPageTemplateCollectionLayoutPageTemplateEntryCreateDateComparator.
+					getInstance(orderByAsc);
+		}
+		else if (orderByCol.equals("modified-date")) {
+			orderByComparator =
+				LayoutPageTemplateCollectionLayoutPageTemplateEntryModifiedDateComparator.
 					getInstance(orderByAsc);
 		}
 		else if (orderByCol.equals("name")) {
