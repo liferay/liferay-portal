@@ -45,6 +45,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Image;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -60,6 +61,7 @@ import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.security.permission.ResourceActionsUtil;
 import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.ImageLocalService;
 import com.liferay.portal.kernel.service.PortalPreferencesLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.RoleLocalService;
@@ -178,10 +180,11 @@ public class JournalArticleServiceTest {
 	}
 
 	@Test
-	@TestInfo("LPD-121353")
+	@TestInfo({"LPD-119931", "LPD-121353"})
 	public void testAddArticleDefaultValues() throws Exception {
 		_testAddArticleDefaultValuesWithInvalidClassNameId();
 		_testAddArticleDefaultValuesWithSmallImageFileEntryWithoutViewPermission();
+		_testAddArticleDefaultValuesWithoutSmallImage();
 		_testAddArticleDefaultValuesWithoutUpdatePermission();
 	}
 
@@ -2517,7 +2520,7 @@ public class JournalArticleServiceTest {
 
 	private JournalArticle _addArticleDefaultValues(
 			long classNameId, long classPK, DDMStructure ddmStructure,
-			long smallImageId)
+			boolean smallImage, long smallImageId)
 		throws Exception {
 
 		return _journalArticleService.addArticleDefaultValues(
@@ -2527,8 +2530,7 @@ public class JournalArticleServiceTest {
 			).build(),
 			null, DDMStructureTestUtil.getSampleStructuredContent(),
 			ddmStructure.getStructureId(), null, null, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, true, 0, 0, 0, 0, 0, true, true, smallImageId > 0,
-			smallImageId,
+			0, 0, true, 0, 0, 0, 0, 0, true, true, smallImage, smallImageId,
 			JournalArticleConstants.SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA,
 			null, null,
 			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
@@ -2815,7 +2817,7 @@ public class JournalArticleServiceTest {
 			PrincipalException.class,
 			() -> _addArticleDefaultValues(
 				JournalArticleConstants.CLASS_NAME_ID_DEFAULT,
-				ddmStructure.getStructureId(), ddmStructure, 0));
+				ddmStructure.getStructureId(), ddmStructure, false, 0));
 
 		Assert.assertEquals(
 			1, JournalArticleTestUtil.getArticlesCount(_group.getGroupId()));
@@ -2839,7 +2841,7 @@ public class JournalArticleServiceTest {
 		_assertThrowsPrincipalExceptionWithoutViewPermission(
 			() -> _addArticleDefaultValues(
 				PortalUtil.getClassNameId(DDMStructure.class),
-				ddmStructure.getStructureId(), ddmStructure,
+				ddmStructure.getStructureId(), ddmStructure, true,
 				fileEntry.getFileEntryId()),
 			user);
 
@@ -2855,7 +2857,7 @@ public class JournalArticleServiceTest {
 
 			JournalArticle journalArticle = _addArticleDefaultValues(
 				PortalUtil.getClassNameId(DDMStructure.class),
-				ddmStructure.getStructureId(), ddmStructure,
+				ddmStructure.getStructureId(), ddmStructure, true,
 				fileEntry.getFileEntryId());
 
 			Assert.assertEquals(
@@ -2863,6 +2865,31 @@ public class JournalArticleServiceTest {
 
 			_journalArticleLocalService.deleteArticle(journalArticle);
 		}
+	}
+
+	private void _testAddArticleDefaultValuesWithoutSmallImage()
+		throws Exception {
+
+		byte[] bytes = RandomTestUtil.randomBytes();
+
+		_image = _imageLocalService.updateImage(
+			_group.getCompanyId(), RandomTestUtil.nextLong(), bytes,
+			RandomTestUtil.randomString(), RandomTestUtil.randomInt(),
+			RandomTestUtil.randomInt(), bytes.length);
+
+		DDMStructure ddmStructure = DDMStructureTestUtil.addStructure(
+			_group.getGroupId(), JournalArticle.class.getName());
+
+		JournalArticle journalArticle = _addArticleDefaultValues(
+			PortalUtil.getClassNameId(DDMStructure.class),
+			ddmStructure.getStructureId(), ddmStructure, false,
+			_image.getImageId());
+
+		Assert.assertNotNull(
+			_imageLocalService.fetchImage(_image.getImageId()));
+
+		_deleteArticleDefaultValues(
+			journalArticle.getArticleId(), ddmStructure.getStructureId());
 	}
 
 	private void _testAddArticleDefaultValuesWithoutUpdatePermission()
@@ -2875,7 +2902,7 @@ public class JournalArticleServiceTest {
 			ddmStructure,
 			() -> _addArticleDefaultValues(
 				PortalUtil.getClassNameId(DDMStructure.class),
-				ddmStructure.getStructureId(), ddmStructure, 0));
+				ddmStructure.getStructureId(), ddmStructure, false, 0));
 
 		Assert.assertEquals(
 			1, JournalArticleTestUtil.getArticlesCount(_group.getGroupId()));
@@ -3184,6 +3211,12 @@ public class JournalArticleServiceTest {
 
 	@DeleteAfterTestRun
 	private Group _group;
+
+	@DeleteAfterTestRun
+	private Image _image;
+
+	@Inject
+	private ImageLocalService _imageLocalService;
 
 	@Inject
 	private JournalArticleLocalService _journalArticleLocalService;
