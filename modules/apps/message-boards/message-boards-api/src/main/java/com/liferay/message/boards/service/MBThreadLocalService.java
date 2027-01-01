@@ -438,4 +438,4 @@ public interface MBThreadLocalService
 		throws E;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-92397199
+// LIFERAY-SERVICE-BUILDER-HASH:400442904
