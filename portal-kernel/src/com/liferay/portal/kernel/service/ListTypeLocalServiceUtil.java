@@ -348,16 +348,17 @@ public class ListTypeLocalServiceUtil {
 		return getService().updateListType(listType);
 	}
 
-	public static void validate(long listTypeId, long classNameId, String type)
+	public static void validate(
+			long companyId, long classNameId, String type, long listTypeId)
 		throws PortalException {
 
-		getService().validate(listTypeId, classNameId, type);
+		getService().validate(companyId, classNameId, type, listTypeId);
 	}
 
-	public static void validate(long listTypeId, String type)
+	public static void validate(long companyId, String type, long listTypeId)
 		throws PortalException {
 
-		getService().validate(listTypeId, type);
+		getService().validate(companyId, type, listTypeId);
 	}
 
 	public static ListTypeLocalService getService() {
@@ -371,4 +372,4 @@ public class ListTypeLocalServiceUtil {
 	private static volatile ListTypeLocalService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:567064924
+// LIFERAY-SERVICE-BUILDER-HASH:1302784512

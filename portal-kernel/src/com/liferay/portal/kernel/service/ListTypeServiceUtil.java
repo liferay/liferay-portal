@@ -64,18 +64,6 @@ public class ListTypeServiceUtil {
 		return getService().getOSGiServiceIdentifier();
 	}
 
-	public static void validate(long listTypeId, long classNameId, String type)
-		throws PortalException {
-
-		getService().validate(listTypeId, classNameId, type);
-	}
-
-	public static void validate(long listTypeId, String type)
-		throws PortalException {
-
-		getService().validate(listTypeId, type);
-	}
-
 	public static ListTypeService getService() {
 		return _service;
 	}
@@ -87,4 +75,4 @@ public class ListTypeServiceUtil {
 	private static volatile ListTypeService _service;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:1815735563
+// LIFERAY-SERVICE-BUILDER-HASH:477806615

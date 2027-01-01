@@ -65,10 +65,5 @@ public interface ListTypeService extends BaseService {
 	 */
 	public String getOSGiServiceIdentifier();
 
-	public void validate(long listTypeId, long classNameId, String type)
-		throws PortalException;
-
-	public void validate(long listTypeId, String type) throws PortalException;
-
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-321237371
+// LIFERAY-SERVICE-BUILDER-HASH:-1769900660

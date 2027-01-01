@@ -402,17 +402,19 @@ public class ListTypeLocalServiceWrapper
 	}
 
 	@Override
-	public void validate(long listTypeId, long classNameId, String type)
+	public void validate(
+			long companyId, long classNameId, String type, long listTypeId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
-		_listTypeLocalService.validate(listTypeId, classNameId, type);
+		_listTypeLocalService.validate(
+			companyId, classNameId, type, listTypeId);
 	}
 
 	@Override
-	public void validate(long listTypeId, String type)
+	public void validate(long companyId, String type, long listTypeId)
 		throws com.liferay.portal.kernel.exception.PortalException {
 
-		_listTypeLocalService.validate(listTypeId, type);
+		_listTypeLocalService.validate(companyId, type, listTypeId);
 	}
 
 	@Override
@@ -433,4 +435,4 @@ public class ListTypeLocalServiceWrapper
 	private ListTypeLocalService _listTypeLocalService;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:-912638968
+// LIFERAY-SERVICE-BUILDER-HASH:875422752

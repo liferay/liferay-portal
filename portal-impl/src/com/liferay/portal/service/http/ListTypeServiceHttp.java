@@ -228,79 +228,6 @@ public class ListTypeServiceHttp {
 		}
 	}
 
-	public static void validate(
-			HttpPrincipal httpPrincipal, long listTypeId, long classNameId,
-			String type)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		try {
-			MethodKey methodKey = new MethodKey(
-				ListTypeServiceUtil.class, "validate",
-				_validateParameterTypes5);
-
-			MethodHandler methodHandler = new MethodHandler(
-				methodKey, listTypeId, classNameId, type);
-
-			try {
-				TunnelUtil.invoke(httpPrincipal, methodHandler);
-			}
-			catch (Exception exception) {
-				if (exception instanceof
-						com.liferay.portal.kernel.exception.PortalException) {
-
-					throw (com.liferay.portal.kernel.exception.PortalException)
-						exception;
-				}
-
-				throw new com.liferay.portal.kernel.exception.SystemException(
-					exception);
-			}
-		}
-		catch (com.liferay.portal.kernel.exception.SystemException
-					systemException) {
-
-			_log.error(systemException, systemException);
-
-			throw systemException;
-		}
-	}
-
-	public static void validate(
-			HttpPrincipal httpPrincipal, long listTypeId, String type)
-		throws com.liferay.portal.kernel.exception.PortalException {
-
-		try {
-			MethodKey methodKey = new MethodKey(
-				ListTypeServiceUtil.class, "validate",
-				_validateParameterTypes6);
-
-			MethodHandler methodHandler = new MethodHandler(
-				methodKey, listTypeId, type);
-
-			try {
-				TunnelUtil.invoke(httpPrincipal, methodHandler);
-			}
-			catch (Exception exception) {
-				if (exception instanceof
-						com.liferay.portal.kernel.exception.PortalException) {
-
-					throw (com.liferay.portal.kernel.exception.PortalException)
-						exception;
-				}
-
-				throw new com.liferay.portal.kernel.exception.SystemException(
-					exception);
-			}
-		}
-		catch (com.liferay.portal.kernel.exception.SystemException
-					systemException) {
-
-			_log.error(systemException, systemException);
-
-			throw systemException;
-		}
-	}
-
 	private static Log _log = LogFactoryUtil.getLog(ListTypeServiceHttp.class);
 
 	private static final Class<?>[] _fetchListTypeParameterTypes0 =
@@ -316,12 +243,6 @@ public class ListTypeServiceHttp {
 	private static final Class<?>[] _getListTypesParameterTypes4 = new Class[] {
 		long.class, String.class
 	};
-	private static final Class<?>[] _validateParameterTypes5 = new Class[] {
-		long.class, long.class, String.class
-	};
-	private static final Class<?>[] _validateParameterTypes6 = new Class[] {
-		long.class, String.class
-	};
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:901028312
+// LIFERAY-SERVICE-BUILDER-HASH:-1460120643

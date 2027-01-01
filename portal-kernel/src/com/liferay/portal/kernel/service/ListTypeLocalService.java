@@ -307,11 +307,13 @@ public interface ListTypeLocalService
 	public ListType updateListType(ListType listType);
 
 	@CTAware(onProduction = true)
-	public void validate(long listTypeId, long classNameId, String type)
+	public void validate(
+			long companyId, long classNameId, String type, long listTypeId)
 		throws PortalException;
 
 	@CTAware(onProduction = true)
-	public void validate(long listTypeId, String type) throws PortalException;
+	public void validate(long companyId, String type, long listTypeId)
+		throws PortalException;
 
 }
-// LIFERAY-SERVICE-BUILDER-HASH:200992620
+// LIFERAY-SERVICE-BUILDER-HASH:-711514482
