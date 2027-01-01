@@ -10,16 +10,13 @@ import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.search.Summary;
 import com.liferay.portal.kernel.search.highlight.HighlightUtil;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HtmlParser;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.spi.model.result.contributor.ModelSummaryContributor;
 
-import java.util.HashSet;
 import java.util.Locale;
-import java.util.Set;
 
 /**
  * @author Vagner B.C
@@ -48,15 +45,6 @@ public class LayoutModelSummaryContributor implements ModelSummaryContributor {
 
 		snippet = document.get(
 			locale, Field.SNIPPET + StringPool.UNDERLINE + Field.CONTENT);
-
-		Set<String> highlights = new HashSet<>();
-
-		HighlightUtil.addSnippet(document, highlights, snippet, "temp");
-
-		content = HighlightUtil.highlight(
-			content, ArrayUtil.toStringArray(highlights),
-			HighlightUtil.HIGHLIGHT_TAG_OPEN,
-			HighlightUtil.HIGHLIGHT_TAG_CLOSE);
 
 		if (Validator.isBlank(snippet)) {
 			summary = new Summary(locale, _getTitle(document, locale), content);
