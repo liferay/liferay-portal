@@ -34,6 +34,7 @@ import com.liferay.portal.odata.entity.EntityModel;
 import com.liferay.portal.odata.filter.ExpressionConvert;
 import com.liferay.portal.odata.filter.FilterParser;
 import com.liferay.portal.odata.filter.FilterParserProvider;
+import com.liferay.portal.odata.filter.expression.ExpressionVisitException;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.rest.util.FilterUtil;
 import com.liferay.portal.search.searcher.SearchRequestBuilder;
@@ -90,6 +91,10 @@ public abstract class BaseCMSServlet extends HttpServlet {
 
 		User user = portal.getUser(httpServletRequest);
 
+		Filter filter = _toFilter(
+			ParamUtil.getString(httpServletRequest, "filter"),
+			user.getLocale());
+
 		String search = ParamUtil.getString(httpServletRequest, "search");
 
 		SearchRequestBuilder searchRequestBuilder =
@@ -98,10 +103,7 @@ public abstract class BaseCMSServlet extends HttpServlet {
 				true
 			).withSearchContext(
 				searchContext -> _populateSearchContext(
-					_toFilter(
-						ParamUtil.getString(httpServletRequest, "filter"),
-						user.getLocale()),
-					search, searchContext, user)
+					filter, search, searchContext, user)
 			);
 
 		if (!Validator.isBlank(search)) {
@@ -205,7 +207,13 @@ public abstract class BaseCMSServlet extends HttpServlet {
 		searchContext.setUserId(user.getUserId());
 	}
 
-	private Filter _toFilter(String filterString, Locale locale) {
+	private Filter _toFilter(String filterString, Locale locale)
+		throws PortalException {
+
+		if (Validator.isBlank(filterString)) {
+			return null;
+		}
+
 		try {
 			FilterParser filterParser = filterParserProvider.provide(
 				entityModel);
@@ -217,10 +225,9 @@ public abstract class BaseCMSServlet extends HttpServlet {
 			return expressionConvert.convert(
 				oDataFilter.getExpression(), locale, entityModel);
 		}
-		catch (Exception exception) {
-			_log.error("Invalid filter " + filterString, exception);
-
-			return null;
+		catch (ExpressionVisitException expressionVisitException) {
+			throw new PortalException(
+				"Invalid filter " + filterString, expressionVisitException);
 		}
 	}
 
