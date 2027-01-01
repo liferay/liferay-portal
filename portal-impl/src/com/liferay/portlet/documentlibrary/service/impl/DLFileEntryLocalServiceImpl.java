@@ -667,7 +667,7 @@ public class DLFileEntryLocalServiceImpl
 		InputStream sourceInputStream = _getInputStream(
 			sourceDLFileEntry, sourceDLFileVersion);
 
-		DLFileEntry targetDLFileEntry = addFileEntry(
+		DLFileEntry targetDLFileEntry = dlFileEntryLocalService.addFileEntry(
 			null, userId, groupId, repositoryId, targetFolderId, sourceFileName,
 			sourceDLFileEntry.getMimeType(), sourceTitle, sourceTitle,
 			sourceDLFileEntry.getDescription(), null,
