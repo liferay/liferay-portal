@@ -5,6 +5,7 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.document.library.kernel.exception.NoSuchFileException;
 import com.liferay.document.library.kernel.store.Store;
 import com.liferay.document.library.kernel.util.DLValidatorUtil;
 import com.liferay.petra.io.unsync.UnsyncByteArrayInputStream;
@@ -83,15 +84,16 @@ public class ImageLocalServiceImpl extends ImageLocalServiceBaseImpl {
 
 		String fileName = _getFileName(imageId, type);
 
-		if (store.hasFile(
-				companyId, _REPOSITORY_ID, fileName, Store.VERSION_DEFAULT)) {
-
+		try {
 			return store.getFileAsStream(
-				companyId, _REPOSITORY_ID, fileName, StringPool.BLANK);
+				companyId, _REPOSITORY_ID, fileName, Store.VERSION_DEFAULT);
 		}
-
-		if (_log.isDebugEnabled()) {
-			_log.debug("Get image " + imageId + " from the default company");
+		catch (NoSuchFileException noSuchFileException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"Get image " + imageId + " from the default company",
+					noSuchFileException);
+			}
 		}
 
 		return store.getFileAsStream(
