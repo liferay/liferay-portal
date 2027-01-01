@@ -68,6 +68,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.GroupModel;
 import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
@@ -125,6 +126,7 @@ import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.service.ContactLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ImageLocalService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.service.MembershipRequestLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.PasswordPolicyLocalService;
@@ -1247,6 +1249,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			companyId, userId, autoPassword, password1, password2,
 			autoScreenName, screenName, emailAddress, ldapServerId, firstName,
 			middleName, lastName, organizationIds, locale);
+
+		_validateListTypes(companyId, prefixListTypeId, suffixListTypeId);
 
 		if (Validator.isNull(password1)) {
 			if (!autoPassword) {
@@ -4894,6 +4898,8 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 				autoScreenName, screenName, emailAddress, -1, firstName,
 				middleName, lastName, null, locale);
 
+			_validateListTypes(companyId, prefixListTypeId, suffixListTypeId);
+
 			if (!autoPassword &&
 				(Validator.isNull(password1) || Validator.isNull(password2))) {
 
@@ -5582,6 +5588,9 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 			lastName, smsSn, locale);
 
 		User user = userPersistence.findByPrimaryKey(userId);
+
+		_validateListTypes(
+			user.getCompanyId(), prefixListTypeId, suffixListTypeId);
 
 		Company company = _companyPersistence.findByPrimaryKey(
 			user.getCompanyId());
@@ -7801,6 +7810,21 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 		return userLocalService.updateUser(user);
 	}
 
+	private void _validateListTypes(
+			long companyId, long prefixListTypeId, long suffixListTypeId)
+		throws PortalException {
+
+		if (prefixListTypeId > 0) {
+			_listTypeLocalService.validate(
+				companyId, ListTypeConstants.CONTACT_PREFIX, prefixListTypeId);
+		}
+
+		if (suffixListTypeId > 0) {
+			_listTypeLocalService.validate(
+				companyId, ListTypeConstants.CONTACT_SUFFIX, suffixListTypeId);
+		}
+	}
+
 	private static final String _PASSWORDS_ENCRYPTION_ALGORITHM =
 		GetterUtil.getString(
 			PropsUtil.get(PropsKeys.PASSWORDS_ENCRYPTION_ALGORITHM));
@@ -7855,6 +7879,9 @@ public class UserLocalServiceImpl extends UserLocalServiceBaseImpl {
 
 	@BeanReference(type = LayoutPersistence.class)
 	private LayoutPersistence _layoutPersistence;
+
+	@BeanReference(type = ListTypeLocalService.class)
+	private ListTypeLocalService _listTypeLocalService;
 
 	@BeanReference(type = MembershipRequestLocalService.class)
 	private MembershipRequestLocalService _membershipRequestLocalService;

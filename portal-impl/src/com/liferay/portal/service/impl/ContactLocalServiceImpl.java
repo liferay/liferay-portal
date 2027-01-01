@@ -11,12 +11,14 @@ import com.liferay.portal.kernel.exception.ContactClassNameException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.model.Contact;
+import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.Indexable;
 import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.AddressLocalService;
 import com.liferay.portal.kernel.service.EmailAddressLocalService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.service.PhoneLocalService;
 import com.liferay.portal.kernel.service.WebsiteLocalService;
 import com.liferay.portal.kernel.service.persistence.UserPersistence;
@@ -68,6 +70,8 @@ public class ContactLocalServiceImpl extends ContactLocalServiceBaseImpl {
 
 		validate(className, classPK);
 		validateBirthday(birthday);
+		_validateListTypes(
+			user.getCompanyId(), prefixListTypeId, suffixListTypeId);
 
 		long contactId = counterLocalService.increment();
 
@@ -182,6 +186,9 @@ public class ContactLocalServiceImpl extends ContactLocalServiceBaseImpl {
 
 		Contact contact = contactPersistence.findByPrimaryKey(contactId);
 
+		_validateListTypes(
+			contact.getCompanyId(), prefixListTypeId, suffixListTypeId);
+
 		contact.setEmailAddress(emailAddress);
 		contact.setFirstName(firstName);
 		contact.setMiddleName(middleName);
@@ -218,11 +225,29 @@ public class ContactLocalServiceImpl extends ContactLocalServiceBaseImpl {
 		}
 	}
 
+	private void _validateListTypes(
+			long companyId, long prefixListTypeId, long suffixListTypeId)
+		throws PortalException {
+
+		if (prefixListTypeId > 0) {
+			_listTypeLocalService.validate(
+				companyId, ListTypeConstants.CONTACT_PREFIX, prefixListTypeId);
+		}
+
+		if (suffixListTypeId > 0) {
+			_listTypeLocalService.validate(
+				companyId, ListTypeConstants.CONTACT_SUFFIX, suffixListTypeId);
+		}
+	}
+
 	@BeanReference(type = AddressLocalService.class)
 	private AddressLocalService _addressLocalService;
 
 	@BeanReference(type = EmailAddressLocalService.class)
 	private EmailAddressLocalService _emailAddressLocalService;
+
+	@BeanReference(type = ListTypeLocalService.class)
+	private ListTypeLocalService _listTypeLocalService;
 
 	@BeanReference(type = PhoneLocalService.class)
 	private PhoneLocalService _phoneLocalService;
