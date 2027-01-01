@@ -26,6 +26,10 @@ public class MBMessageModelListener extends BaseModelListener<MBMessage> {
 	public void onAfterRemove(MBMessage mbMessage)
 		throws ModelListenerException {
 
+		if (!mbMessage.isDiscussion()) {
+			return;
+		}
+
 		try {
 			_subscriptionLocalService.deleteSubscriptions(
 				mbMessage.getCompanyId(), Comment.class.getName(),
