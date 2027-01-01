@@ -25,13 +25,6 @@ public class BaseOrderValidatorExceptionMapper
 	extends BaseExceptionMapper<CommerceOrderValidatorException> {
 
 	@Override
-	public Response toResponse(
-		CommerceOrderValidatorException commerceOrderValidatorException) {
-
-		return super.toResponse(commerceOrderValidatorException);
-	}
-
-	@Override
 	protected Problem getProblem(
 		CommerceOrderValidatorException commerceOrderValidatorException) {
 
