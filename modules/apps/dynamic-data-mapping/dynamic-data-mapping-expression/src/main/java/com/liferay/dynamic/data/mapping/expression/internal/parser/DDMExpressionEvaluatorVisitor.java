@@ -242,13 +242,10 @@ public class DDMExpressionEvaluatorVisitor
 			if ((parameterTypes.length == 1) &&
 				(parameterTypes[0] == new Object[0].getClass())) {
 
-				Class<? extends Object> functionParameterClass =
-					functionParameters[0].getClass();
-
 				if ((functionParameters.length == 1) &&
-					functionParameterClass.isArray()) {
+					(functionParameters[0] instanceof Object[] objects)) {
 
-					functionParameters = (Object[])functionParameters[0];
+					functionParameters = objects;
 				}
 
 				return method.invoke(
