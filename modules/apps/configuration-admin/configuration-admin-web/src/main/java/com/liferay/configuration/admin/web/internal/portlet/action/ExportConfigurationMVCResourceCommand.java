@@ -91,15 +91,12 @@ public class ExportConfigurationMVCResourceCommand
 	}
 
 	protected Dictionary<String, Object> getProperties(
-			Serializable companyId, String factoryPid, String languageId,
-			String pid, Scope scope, Serializable scopePK)
+			Serializable companyId,
+			Map<String, ConfigurationModel> configurationModels,
+			String factoryPid, String pid, Scope scope, Serializable scopePK)
 		throws Exception {
 
 		Dictionary<String, Object> properties = new HashMapDictionary<>();
-
-		Map<String, ConfigurationModel> configurationModels =
-			_configurationModelRetriever.getConfigurationModels(
-				languageId, scope, scopePK);
 
 		ConfigurationModel configurationModel = configurationModels.get(pid);
 
@@ -169,8 +166,6 @@ public class ExportConfigurationMVCResourceCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		String languageId = themeDisplay.getLanguageId();
-
 		ZipWriter zipWriter = new ZipWriter();
 
 		ConfigurationScopeDisplayContext configurationScopeDisplayContext =
@@ -205,8 +200,8 @@ public class ExportConfigurationMVCResourceCommand
 						curFileName,
 						ConfigurationExporter.getPropertiesAsBytes(
 							getProperties(
-								themeDisplay.getCompanyId(), curFactoryPid,
-								languageId, curPid,
+								themeDisplay.getCompanyId(),
+								configurationModels, curFactoryPid, curPid,
 								configurationScopeDisplayContext.getScope(),
 								configurationScopeDisplayContext.
 									getScopePK())));
@@ -221,8 +216,8 @@ public class ExportConfigurationMVCResourceCommand
 					curFileName,
 					ConfigurationExporter.getPropertiesAsBytes(
 						getProperties(
-							themeDisplay.getCompanyId(), curFactoryPid,
-							languageId, curPid,
+							themeDisplay.getCompanyId(), configurationModels,
+							curFactoryPid, curPid,
 							configurationScopeDisplayContext.getScope(),
 							configurationScopeDisplayContext.getScopePK())));
 			}
@@ -255,8 +250,6 @@ public class ExportConfigurationMVCResourceCommand
 
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
-
-		String languageId = themeDisplay.getLanguageId();
 
 		ZipWriter zipWriter = new ZipWriter();
 
@@ -291,8 +284,9 @@ public class ExportConfigurationMVCResourceCommand
 				curFileName,
 				ConfigurationExporter.getPropertiesAsBytes(
 					getProperties(
-						themeDisplay.getCompanyId(), factoryPid, languageId,
-						curPid, configurationScopeDisplayContext.getScope(),
+						themeDisplay.getCompanyId(), configurationModels,
+						factoryPid, curPid,
+						configurationScopeDisplayContext.getScope(),
 						configurationScopeDisplayContext.getScopePK())));
 		}
 
@@ -316,8 +310,6 @@ public class ExportConfigurationMVCResourceCommand
 		ThemeDisplay themeDisplay = (ThemeDisplay)resourceRequest.getAttribute(
 			WebKeys.THEME_DISPLAY);
 
-		String languageId = themeDisplay.getLanguageId();
-
 		String fileName = _getFileName(factoryPid, pid);
 
 		ConfigurationScopeDisplayContext configurationScopeDisplayContext =
@@ -327,7 +319,12 @@ public class ExportConfigurationMVCResourceCommand
 			resourceRequest, resourceResponse, fileName,
 			ConfigurationExporter.getPropertiesAsBytes(
 				getProperties(
-					themeDisplay.getCompanyId(), factoryPid, languageId, pid,
+					themeDisplay.getCompanyId(),
+					_configurationModelRetriever.getConfigurationModels(
+						themeDisplay.getLanguageId(),
+						configurationScopeDisplayContext.getScope(),
+						configurationScopeDisplayContext.getScopePK()),
+					factoryPid, pid,
 					configurationScopeDisplayContext.getScope(),
 					configurationScopeDisplayContext.getScopePK())),
 			ContentTypes.TEXT_XML_UTF8);
