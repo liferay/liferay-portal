@@ -170,7 +170,8 @@ public class EmailAddressLocalServiceImpl
 		}
 
 		_listTypeLocalService.validate(
-			listTypeId, classNameId, ListTypeConstants.EMAIL_ADDRESS);
+			companyId, classNameId, ListTypeConstants.EMAIL_ADDRESS,
+			listTypeId);
 
 		validate(emailAddressId, companyId, classNameId, classPK, primary);
 	}

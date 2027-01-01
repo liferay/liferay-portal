@@ -9,7 +9,9 @@ import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.OrgLabor;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.service.ListTypeLocalService;
+import com.liferay.portal.kernel.service.persistence.OrganizationPersistence;
 import com.liferay.portal.service.base.OrgLaborLocalServiceBaseImpl;
 
 import java.util.List;
@@ -27,7 +29,10 @@ public class OrgLaborLocalServiceImpl extends OrgLaborLocalServiceBaseImpl {
 			int satOpen, int satClose)
 		throws PortalException {
 
-		validate(listTypeId);
+		Organization organization = _organizationPersistence.findByPrimaryKey(
+			organizationId);
+
+		_validate(organization.getCompanyId(), listTypeId);
 
 		long orgLaborId = counterLocalService.increment();
 
@@ -66,9 +71,9 @@ public class OrgLaborLocalServiceImpl extends OrgLaborLocalServiceBaseImpl {
 			int satOpen, int satClose)
 		throws PortalException {
 
-		validate(listTypeId);
-
 		OrgLabor orgLabor = orgLaborPersistence.findByPrimaryKey(orgLaborId);
+
+		_validate(orgLabor.getCompanyId(), listTypeId);
 
 		orgLabor.setListTypeId(listTypeId);
 		orgLabor.setSunOpen(sunOpen);
@@ -89,12 +94,17 @@ public class OrgLaborLocalServiceImpl extends OrgLaborLocalServiceBaseImpl {
 		return orgLaborPersistence.update(orgLabor);
 	}
 
-	protected void validate(long listTypeId) throws PortalException {
+	private void _validate(long companyId, long listTypeId)
+		throws PortalException {
+
 		_listTypeLocalService.validate(
-			listTypeId, ListTypeConstants.ORGANIZATION_SERVICE);
+			companyId, ListTypeConstants.ORGANIZATION_SERVICE, listTypeId);
 	}
 
 	@BeanReference(type = ListTypeLocalService.class)
 	private ListTypeLocalService _listTypeLocalService;
+
+	@BeanReference(type = OrganizationPersistence.class)
+	private OrganizationPersistence _organizationPersistence;
 
 }

@@ -508,7 +508,7 @@ public class AddressLocalServiceImpl extends AddressLocalServiceBaseImpl {
 				Organization.class))) {
 
 			_listTypeLocalService.validate(
-				listTypeId, classNameId, ListTypeConstants.ADDRESS);
+				companyId, classNameId, ListTypeConstants.ADDRESS, listTypeId);
 		}
 
 		validate(addressId, companyId, classNameId, classPK, mailing, primary);

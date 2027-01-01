@@ -159,7 +159,7 @@ public class WebsiteLocalServiceImpl extends WebsiteLocalServiceBaseImpl {
 		}
 
 		_listTypeLocalService.validate(
-			listTypeId, classNameId, ListTypeConstants.WEBSITE);
+			companyId, classNameId, ListTypeConstants.WEBSITE, listTypeId);
 
 		validate(websiteId, companyId, classNameId, classPK, primary);
 	}

@@ -178,7 +178,7 @@ public class PhoneLocalServiceImpl extends PhoneLocalServiceBaseImpl {
 				Organization.class))) {
 
 			_listTypeLocalService.validate(
-				listTypeId, classNameId, ListTypeConstants.PHONE);
+				companyId, classNameId, ListTypeConstants.PHONE, listTypeId);
 		}
 
 		validate(phoneId, companyId, classNameId, classPK, primary);

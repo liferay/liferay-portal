@@ -2477,7 +2477,7 @@ public class OrganizationLocalServiceImpl
 		}
 
 		_listTypeLocalService.validate(
-			statusListTypeId, ListTypeConstants.ORGANIZATION_STATUS);
+			companyId, ListTypeConstants.ORGANIZATION_STATUS, statusListTypeId);
 
 		maxLength = ModelHintsUtil.getMaxLength(
 			Organization.class.getName(), "comments");

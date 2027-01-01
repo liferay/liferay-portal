@@ -5,12 +5,14 @@
 
 package com.liferay.portal.service.impl;
 
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.bean.BeanReference;
 import com.liferay.portal.kernel.change.tracking.CTAware;
 import com.liferay.portal.kernel.exception.NoSuchListTypeException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.model.ClassName;
 import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.service.base.ListTypeLocalServiceBaseImpl;
 
@@ -81,17 +83,20 @@ public class ListTypeLocalServiceImpl extends ListTypeLocalServiceBaseImpl {
 
 	@CTAware(onProduction = true)
 	@Override
-	public void validate(long listTypeId, long classNameId, String type)
+	public void validate(
+			long companyId, long classNameId, String type, long listTypeId)
 		throws PortalException {
 
 		ClassName className = _classNameLocalService.getClassName(classNameId);
 
-		validate(listTypeId, className.getValue() + type);
+		validate(companyId, className.getValue() + type, listTypeId);
 	}
 
 	@CTAware(onProduction = true)
 	@Override
-	public void validate(long listTypeId, String type) throws PortalException {
+	public void validate(long companyId, String type, long listTypeId)
+		throws PortalException {
+
 		ListType listType = listTypePersistence.fetchByPrimaryKey(listTypeId);
 
 		if ((listType == null) || !Objects.equals(listType.getType(), type)) {
@@ -101,6 +106,14 @@ public class ListTypeLocalServiceImpl extends ListTypeLocalServiceBaseImpl {
 			noSuchListTypeException.setType(type);
 
 			throw noSuchListTypeException;
+		}
+
+		if (companyId != listType.getCompanyId()) {
+			throw new PrincipalException(
+				StringBundler.concat(
+					"List type ", listTypeId, " belongs to company ",
+					listType.getCompanyId(), " instead of company ",
+					companyId));
 		}
 	}
 
