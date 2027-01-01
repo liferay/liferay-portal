@@ -101,6 +101,8 @@ public class ContentCoverageResourceImpl
 				true
 			).query(
 				booleanQuery
+			).size(
+				0
 			).withSearchContext(
 				searchContext -> searchContext.setAttribute(
 					Field.STATUS, WorkflowConstants.STATUS_ANY)
