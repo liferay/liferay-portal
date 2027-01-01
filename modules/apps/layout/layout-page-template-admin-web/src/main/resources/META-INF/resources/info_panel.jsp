@@ -127,7 +127,7 @@ Format dateTimeFormat = FastDateFormatFactoryUtil.getDateTime(DateFormat.MEDIUM,
 				</p>
 
 				<p class="sidebar-dd text-secondary">
-					<liferay-ui:message arguments="<%= new Object[] {dateTimeFormat.format(layoutPageTemplateEntry.getModifiedDate()), displayPageTemplateInfoPanelDisplayContext.getUserName(layoutPageTemplateEntry.getStatusByUserId())} %>" key="x-by-x" translateArguments="<%= false %>" />
+					<liferay-ui:message arguments="<%= new Object[] {dateTimeFormat.format(layoutPageTemplateEntry.getModifiedDate()), displayPageTemplateInfoPanelDisplayContext.getStatusByUserName(layoutPageTemplateEntry)} %>" key="x-by-x" translateArguments="<%= false %>" />
 				</p>
 			</div>
 		</div>

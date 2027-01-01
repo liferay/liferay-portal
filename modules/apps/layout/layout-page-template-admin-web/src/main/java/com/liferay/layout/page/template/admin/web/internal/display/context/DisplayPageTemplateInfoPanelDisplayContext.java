@@ -167,6 +167,20 @@ public class DisplayPageTemplateInfoPanelDisplayContext {
 			LiferayWindowState.POP_UP.toString(), null, _httpServletRequest);
 	}
 
+	public String getStatusByUserName(
+		LayoutPageTemplateEntry layoutPageTemplateEntry) {
+
+		User user = UserLocalServiceUtil.fetchUser(
+			layoutPageTemplateEntry.getStatusByUserId());
+
+		if (user == null) {
+			return HtmlUtil.escape(
+				layoutPageTemplateEntry.getStatusByUserName());
+		}
+
+		return HtmlUtil.escape(user.getFullName());
+	}
+
 	public String getSubtypeLabel(
 		LayoutPageTemplateEntry layoutPageTemplateEntry) {
 
@@ -208,12 +222,6 @@ public class DisplayPageTemplateInfoPanelDisplayContext {
 			infoItemDetailsProvider.getInfoItemClassDetails();
 
 		return infoItemClassDetails.getLabel(_themeDisplay.getLocale());
-	}
-
-	public String getUserName(long userId) {
-		User user = UserLocalServiceUtil.fetchUser(userId);
-
-		return HtmlUtil.escape(user.getFullName());
 	}
 
 	private final HttpServletRequest _httpServletRequest;
