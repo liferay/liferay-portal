@@ -202,6 +202,15 @@ public class DDMExpressionImplTest {
 	}
 
 	@Test
+	public void testFunctionWithSingleParameter() throws Exception {
+		DDMExpressionImpl<BigDecimal> ddmExpressionImpl =
+			new DDMExpressionImpl<>(
+				_ddmExpressionFunctionRegistry, "multiply(2)");
+
+		Assert.assertEquals(new BigDecimal(2), ddmExpressionImpl.evaluate());
+	}
+
+	@Test
 	public void testFunctions() throws Exception {
 		DDMExpressionImpl<BigDecimal> ddmExpressionImpl =
 			new DDMExpressionImpl<>(
