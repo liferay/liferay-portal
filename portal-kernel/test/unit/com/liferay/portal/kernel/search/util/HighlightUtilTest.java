@@ -6,20 +6,13 @@
 package com.liferay.portal.kernel.search.util;
 
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.search.Document;
 import com.liferay.portal.kernel.search.highlight.HighlightUtil;
-import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Test;
-
-import org.mockito.Mockito;
 
 /**
  * @author Tibor Lipusz
@@ -27,11 +20,6 @@ import org.mockito.Mockito;
  * @author Bryan Engler
  */
 public class HighlightUtilTest {
-
-	@Test
-	public void testAddSnippet() {
-		assertAddSnippet("<liferay-hl>Hello World</liferay-hl>", "Hello World");
-	}
 
 	@Test
 	public void testHighlight() {
@@ -122,25 +110,6 @@ public class HighlightUtilTest {
 
 		assertHighlight("Hello   ", "Hello   ");
 		assertHighlight("   Hello", "   Hello");
-	}
-
-	protected void assertAddSnippet(String snippet, String fieldValue) {
-		Document document = Mockito.mock(Document.class);
-
-		Set<String> queryTerms = new HashSet<>();
-
-		String snippetFieldName = RandomTestUtil.randomString();
-
-		HighlightUtil.addSnippet(
-			document, queryTerms, snippet, snippetFieldName);
-
-		Assert.assertEquals(Collections.singleton(fieldValue), queryTerms);
-
-		Mockito.verify(
-			document
-		).addText(
-			"snippet_".concat(snippetFieldName), fieldValue
-		);
 	}
 
 	protected void assertHighlight(

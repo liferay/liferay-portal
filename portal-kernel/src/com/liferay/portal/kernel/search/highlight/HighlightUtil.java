@@ -7,13 +7,9 @@ package com.liferay.portal.kernel.search.highlight;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.search.Document;
-import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -29,27 +25,6 @@ public class HighlightUtil {
 	public static final String[] HIGHLIGHTS = {
 		"<span class=\"highlight mark\">", "</span>"
 	};
-
-	public static void addSnippet(
-		Document document, Set<String> queryTerms, String snippet,
-		String snippetFieldName) {
-
-		if (!snippet.equals(StringPool.BLANK)) {
-			Matcher matcher = _pattern.matcher(snippet);
-
-			while (matcher.find()) {
-				queryTerms.add(matcher.group(1));
-			}
-
-			snippet = StringUtil.removeSubstring(snippet, HIGHLIGHT_TAG_OPEN);
-			snippet = StringUtil.removeSubstring(snippet, HIGHLIGHT_TAG_CLOSE);
-		}
-
-		document.addText(
-			StringBundler.concat(
-				Field.SNIPPET, StringPool.UNDERLINE, snippetFieldName),
-			snippet);
-	}
 
 	public static String highlight(String s, String[] queryTerms) {
 		return highlight(s, queryTerms, HIGHLIGHTS[0], HIGHLIGHTS[1]);
@@ -91,8 +66,5 @@ public class HighlightUtil {
 	}
 
 	private static final String _REGEXP_WORD_BOUNDARY = "\\b";
-
-	private static final Pattern _pattern = Pattern.compile(
-		HIGHLIGHT_TAG_OPEN + "(.*?)" + HIGHLIGHT_TAG_CLOSE);
 
 }
