@@ -444,13 +444,16 @@ public class JournalArticleStagedModelDataHandler
 					JournalArticleConstants.
 						SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA) {
 
-				FileEntry fileEntry = _dlAppLocalService.getFileEntry(
+				FileEntry fileEntry = _dlAppLocalService.fetchFileEntry(
 					article.getSmallImageId());
 
-				if (fileEntry != null) {
+				if ((fileEntry != null) && !fileEntry.isInTrash()) {
 					StagedModelDataHandlerUtil.exportReferenceStagedModel(
 						portletDataContext, article, fileEntry,
 						PortletDataContext.REFERENCE_TYPE_DEPENDENCY);
+				}
+				else {
+					_removeSmallImage(article);
 				}
 			}
 			else if ((article.getSmallImageSource() ==
@@ -487,16 +490,7 @@ public class JournalArticleStagedModelDataHandler
 						smallImagePath, smallImage.getTextObj());
 				}
 				else {
-					if (_log.isWarnEnabled()) {
-						_log.warn(
-							StringBundler.concat(
-								"Unable to export small image ",
-								article.getSmallImageId(), " to article ",
-								article.getArticleId()));
-					}
-
-					article.setSmallImage(false);
-					article.setSmallImageId(0);
+					_removeSmallImage(article);
 				}
 			}
 		}
@@ -1606,6 +1600,18 @@ public class JournalArticleStagedModelDataHandler
 		}
 
 		return false;
+	}
+
+	private void _removeSmallImage(JournalArticle article) {
+		if (_log.isWarnEnabled()) {
+			_log.warn(
+				StringBundler.concat(
+					"Unable to export small image ", article.getSmallImageId(),
+					" to article ", article.getArticleId()));
+		}
+
+		article.setSmallImage(false);
+		article.setSmallImageId(0);
 	}
 
 	private void _renameDLFolder(
