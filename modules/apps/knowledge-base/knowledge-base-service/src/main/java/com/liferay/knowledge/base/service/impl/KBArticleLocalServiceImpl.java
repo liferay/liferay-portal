@@ -435,9 +435,7 @@ public class KBArticleLocalServiceImpl extends KBArticleLocalServiceBaseImpl {
 		KBArticle kbArticle = getLatestKBArticle(
 			resourcePrimKey, WorkflowConstants.STATUS_ANY);
 
-		return kbArticleLocalService.deleteKBArticle(
-			PrincipalThreadLocal.getUserId(), kbArticle.getResourcePrimKey(),
-			kbArticle.getVersion());
+		return kbArticleLocalService.deleteKBArticle(kbArticle);
 	}
 
 	@Override
