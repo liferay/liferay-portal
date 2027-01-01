@@ -3466,9 +3466,13 @@ public class JournalArticleLocalServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		JournalArticle latestArticle = getLatestArticle(groupId, articleId);
+		JournalArticleModelValidator journalArticleModelValidator =
+			_getJournalArticleModelValidator();
 
-		_getModelValidator().validateJournalFolder(groupId, newFolderId);
+		journalArticleModelValidator.validateJournalFolder(
+			groupId, newFolderId);
+
+		JournalArticle latestArticle = getLatestArticle(groupId, articleId);
 
 		validateDDMStructureId(
 			groupId, newFolderId, latestArticle.getDDMStructureId());
@@ -6796,14 +6800,20 @@ public class JournalArticleLocalServiceImpl
 			byte[] smallImageBytes, ServiceContext serviceContext)
 		throws PortalException {
 
-		_getModelValidator().validate(
+		JournalArticleModelValidator journalArticleModelValidator =
+			_getJournalArticleModelValidator();
+
+		journalArticleModelValidator.validate(
 			companyId, groupId, classNameId, titleMap, content, ddmStructureId,
 			ddmTemplateKey, displayDate, expirationDate, smallImage,
 			smallImageURL, smallImageFile, smallImageBytes, serviceContext);
 	}
 
 	protected void validate(String articleId) throws PortalException {
-		_getModelValidator().validate(articleId);
+		JournalArticleModelValidator journalArticleModelValidator =
+			_getJournalArticleModelValidator();
+
+		journalArticleModelValidator.validate(articleId);
 	}
 
 	protected void validate(
@@ -6816,7 +6826,10 @@ public class JournalArticleLocalServiceImpl
 			ServiceContext serviceContext)
 		throws PortalException {
 
-		_getModelValidator().validate(
+		JournalArticleModelValidator journalArticleModelValidator =
+			_getJournalArticleModelValidator();
+
+		journalArticleModelValidator.validate(
 			externalReferenceCode, companyId, groupId, classNameId, articleId,
 			autoArticleId, version, titleMap, content, ddmStructureId,
 			ddmTemplateKey, displayDate, expirationDate, smallImage,
@@ -6824,14 +6837,20 @@ public class JournalArticleLocalServiceImpl
 	}
 
 	protected void validateContent(String content) throws PortalException {
-		_getModelValidator().validateContent(content);
+		JournalArticleModelValidator journalArticleModelValidator =
+			_getJournalArticleModelValidator();
+
+		journalArticleModelValidator.validateContent(content);
 	}
 
 	protected void validateDDMStructureId(
 			long groupId, long folderId, long ddmStructureId)
 		throws PortalException {
 
-		_getModelValidator().validateDDMStructureId(
+		JournalArticleModelValidator journalArticleModelValidator =
+			_getJournalArticleModelValidator();
+
+		journalArticleModelValidator.validateDDMStructureId(
 			groupId, folderId, ddmStructureId);
 	}
 
@@ -6842,7 +6861,10 @@ public class JournalArticleLocalServiceImpl
 			String content)
 		throws PortalException {
 
-		_getModelValidator().validateReferences(
+		JournalArticleModelValidator journalArticleModelValidator =
+			_getJournalArticleModelValidator();
+
+		journalArticleModelValidator.validateReferences(
 			groupId, folderId, ddmStructureId, ddmTemplateKey, smallImage,
 			smallImageURL, smallImageBytes, smallImageId, smallImageSource,
 			content);
@@ -7581,6 +7603,13 @@ public class JournalArticleLocalServiceImpl
 		return folderName;
 	}
 
+	private JournalArticleModelValidator _getJournalArticleModelValidator() {
+		ModelValidator<JournalArticle> modelValidator =
+			ModelValidatorRegistryUtil.getModelValidator(JournalArticle.class);
+
+		return (JournalArticleModelValidator)modelValidator;
+	}
+
 	private Map<Locale, String> _getLocalizedBodyMap(
 		String emailType,
 		JournalGroupServiceConfiguration journalGroupServiceConfiguration) {
@@ -7716,13 +7745,6 @@ public class JournalArticleLocalServiceImpl
 
 		return _localization.getMap(
 			journalGroupServiceConfiguration.emailArticleUpdatedSubject());
-	}
-
-	private JournalArticleModelValidator _getModelValidator() {
-		ModelValidator<JournalArticle> modelValidator =
-			ModelValidatorRegistryUtil.getModelValidator(JournalArticle.class);
-
-		return (JournalArticleModelValidator)modelValidator;
 	}
 
 	private int _getNotificationType(String emailType) {
