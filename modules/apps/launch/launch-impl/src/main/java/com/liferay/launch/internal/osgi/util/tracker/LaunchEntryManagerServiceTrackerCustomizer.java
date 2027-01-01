@@ -8,6 +8,7 @@ package com.liferay.launch.internal.osgi.util.tracker;
 import com.liferay.launch.entry.manager.LaunchEntryManager;
 import com.liferay.launch.internal.util.LaunchUtil;
 import com.liferay.object.model.ObjectDefinition;
+import com.liferay.object.model.ObjectEntry;
 import com.liferay.object.petra.sql.dsl.DynamicObjectDefinitionTable;
 import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.service.ObjectEntryLocalService;
@@ -151,7 +152,10 @@ public class LaunchEntryManagerServiceTrackerCustomizer
 
 		@Override
 		public void onAfterRemove(T baseModel) throws ModelListenerException {
-			if (baseModel == null) {
+			if ((baseModel == null) ||
+				((baseModel instanceof ObjectEntry) &&
+				 !_className.equals(baseModel.getModelClassName()))) {
+
 				return;
 			}
 
