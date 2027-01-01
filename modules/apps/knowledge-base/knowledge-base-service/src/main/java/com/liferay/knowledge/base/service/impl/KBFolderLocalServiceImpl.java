@@ -73,7 +73,13 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 		Date date = new Date();
 
 		_validateName(groupId, parentResourcePrimKey, name);
-		_validateParent(parentResourceClassNameId, parentResourcePrimKey);
+
+		KBFolder parentKBFolder = _validateParent(
+			parentResourceClassNameId, parentResourcePrimKey);
+
+		if (parentKBFolder != null) {
+			_validateParentGroup(groupId, parentKBFolder);
+		}
 
 		long kbFolderId = counterLocalService.increment();
 
@@ -656,12 +662,7 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 	private void _validateParent(KBFolder kbFolder, KBFolder parentKBFolder)
 		throws PortalException {
 
-		if (kbFolder.getGroupId() != parentKBFolder.getGroupId()) {
-			throw new NoSuchFolderException(
-				String.format(
-					"No KB folder with KB folder ID %s found in group %s",
-					parentKBFolder.getKbFolderId(), kbFolder.getGroupId()));
-		}
+		_validateParentGroup(kbFolder.getGroupId(), parentKBFolder);
 
 		List<Long> ancestorKBFolderIds =
 			parentKBFolder.getAncestorKBFolderIds();
@@ -704,6 +705,17 @@ public class KBFolderLocalServiceImpl extends KBFolderLocalServiceBaseImpl {
 		}
 
 		return parentKBFolder;
+	}
+
+	private void _validateParentGroup(long groupId, KBFolder parentKBFolder)
+		throws PortalException {
+
+		if (groupId != parentKBFolder.getGroupId()) {
+			throw new NoSuchFolderException(
+				String.format(
+					"No KB folder with KB folder ID %s found in group %s",
+					parentKBFolder.getKbFolderId(), groupId));
+		}
 	}
 
 	@Reference
