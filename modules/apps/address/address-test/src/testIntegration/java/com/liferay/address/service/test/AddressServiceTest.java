@@ -10,6 +10,9 @@ import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Address;
 import com.liferay.portal.kernel.model.Contact;
+import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.model.ListTypeConstants;
+import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -18,8 +21,12 @@ import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.service.AddressService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
 import com.liferay.portal.kernel.test.context.ContextUserReplace;
+import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
+import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.RoleTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
@@ -43,6 +50,31 @@ public class AddressServiceTest {
 	@Rule
 	public static final LiferayIntegrationTestRule liferayIntegrationTestRule =
 		new LiferayIntegrationTestRule();
+
+	@Test
+	public void testAddAddressWithDifferentCompany() throws Exception {
+		_listType = _listTypeLocalService.addListType(
+			RandomTestUtil.nextLong(), RandomTestUtil.randomString(),
+			ListTypeConstants.ORGANIZATION_ADDRESS);
+		_organization = OrganizationTestUtil.addOrganization();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
+
+			_addressService.addAddress(
+				null, Organization.class.getName(),
+				_organization.getOrganizationId(), 0, _listType.getListTypeId(),
+				0, RandomTestUtil.randomString(), null, false, null, false,
+				RandomTestUtil.randomString(), null, null, null, null, null,
+				new ServiceContext());
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
+	}
 
 	@Test
 	public void testGetOrAddEmptyAddress() throws Exception {
@@ -94,7 +126,43 @@ public class AddressServiceTest {
 		}
 	}
 
+	@Test
+	public void testUpdateAddressWithDifferentCompany() throws Exception {
+		_listType = _listTypeLocalService.addListType(
+			RandomTestUtil.nextLong(), RandomTestUtil.randomString(),
+			ListTypeConstants.ORGANIZATION_ADDRESS);
+
+		_organization = OrganizationTestUtil.addOrganization();
+
+		Address address = OrganizationTestUtil.addAddress(_organization);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
+
+			_addressService.updateAddress(
+				address.getExternalReferenceCode(), address.getAddressId(), 0,
+				_listType.getListTypeId(), 0, address.getCity(), null, false,
+				null, false, address.getStreet1(), null, null, null, null,
+				null);
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
+	}
+
 	@Inject
 	private AddressService _addressService;
+
+	@DeleteAfterTestRun
+	private ListType _listType;
+
+	@Inject
+	private ListTypeLocalService _listTypeLocalService;
+
+	@DeleteAfterTestRun
+	private Organization _organization;
 
 }

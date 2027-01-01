@@ -10,6 +10,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.petra.lang.SafeCloseable;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.NoSuchListTypeException;
 import com.liferay.portal.kernel.exception.UserPasswordException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -18,6 +19,8 @@ import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.EmailAddress;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
@@ -34,6 +37,7 @@ import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionCheckerFactoryUtil;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
@@ -257,6 +261,8 @@ public class UserServiceTest {
 
 			Assert.assertNotNull(_userLocalService.fetchUser(user.getUserId()));
 		}
+
+		_testAddUserWithDifferentCompany();
 	}
 
 	@Test
@@ -569,6 +575,29 @@ public class UserServiceTest {
 	}
 
 	@Test
+	public void testUpdateIncompleteUserWithDifferentCompany()
+		throws Exception {
+
+		ListType prefixListType = _addListType(
+			ListTypeConstants.CONTACT_PREFIX);
+		ListType suffixListType = _addListType(
+			ListTypeConstants.CONTACT_SUFFIX);
+
+		User user = _userLocalService.updateStatus(
+			UserTestUtil.addUser(), WorkflowConstants.STATUS_INCOMPLETE,
+			new ServiceContext());
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
+
+			_testUpdateIncompleteUserWithDifferentCompany(
+				user, 0, suffixListType.getListTypeId());
+			_testUpdateIncompleteUserWithDifferentCompany(
+				user, prefixListType.getListTypeId(), 0);
+		}
+	}
+
+	@Test
 	public void testUpdateOrganizationsWithoutPermission() throws Exception {
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -639,6 +668,14 @@ public class UserServiceTest {
 				_userLocalService.hasOrganizationUser(
 					organization.getOrganizationId(), user2.getUserId()));
 		}
+
+		_testUpdateUserWithDifferentCompany();
+		_testUpdateUserWithDifferentListType();
+	}
+
+	private ListType _addListType(String type) {
+		return _listTypeLocalService.addListType(
+			RandomTestUtil.nextLong(), RandomTestUtil.randomString(), type);
 	}
 
 	private User _addUser(ServiceContext serviceContext) throws Exception {
@@ -660,6 +697,41 @@ public class UserServiceTest {
 		}
 
 		throw new AssertionError("User " + userId + " is not a group user");
+	}
+
+	private void _testAddUserWithDifferentCompany() throws Exception {
+		ListType prefixListType = _addListType(
+			ListTypeConstants.CONTACT_PREFIX);
+		ListType suffixListType = _addListType(
+			ListTypeConstants.CONTACT_SUFFIX);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
+
+			_testAddUserWithDifferentCompany(0, suffixListType.getListTypeId());
+			_testAddUserWithDifferentCompany(prefixListType.getListTypeId(), 0);
+		}
+	}
+
+	private void _testAddUserWithDifferentCompany(
+			long prefixListTypeId, long suffixListTypeId)
+		throws Exception {
+
+		try {
+			_userService.addUser(
+				TestPropsValues.getCompanyId(), true, null, null, true, null,
+				RandomTestUtil.randomString() + "@example.com",
+				LocaleUtil.getDefault(), RandomTestUtil.randomString(), null,
+				RandomTestUtil.randomString(), prefixListTypeId,
+				suffixListTypeId, true, Calendar.JANUARY, 1, 1970, null, null,
+				null, null, null, false, new ServiceContext());
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
 	}
 
 	private void _testGetGroupUsersWithoutViewPermission(
@@ -686,6 +758,94 @@ public class UserServiceTest {
 		Assert.assertTrue(jsonObject.isNull("loginDate"));
 		Assert.assertEquals(StringPool.BLANK, jsonObject.getString("loginIP"));
 		Assert.assertEquals(StringPool.BLANK, jsonObject.getString("openId"));
+	}
+
+	private void _testUpdateIncompleteUserWithDifferentCompany(
+			User user, long prefixListTypeId, long suffixListTypeId)
+		throws Exception {
+
+		try {
+			_userService.updateIncompleteUser(
+				user.getCompanyId(), true, null, null, false,
+				user.getScreenName(), user.getEmailAddress(), user.getLocale(),
+				user.getFirstName(), null, user.getLastName(), prefixListTypeId,
+				suffixListTypeId, true, Calendar.JANUARY, 1, 1970, null, true,
+				false, new ServiceContext());
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
+	}
+
+	private void _testUpdateUserWithDifferentCompany() throws Exception {
+		ListType prefixListType = _addListType(
+			ListTypeConstants.CONTACT_PREFIX);
+		ListType suffixListType = _addListType(
+			ListTypeConstants.CONTACT_SUFFIX);
+
+		User user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
+
+			_testUpdateUserWithDifferentCompany(
+				user, 0, suffixListType.getListTypeId());
+			_testUpdateUserWithDifferentCompany(
+				user, prefixListType.getListTypeId(), 0);
+		}
+	}
+
+	private void _testUpdateUserWithDifferentCompany(
+			User user, long prefixListTypeId, long suffixListTypeId)
+		throws Exception {
+
+		try {
+			_userService.updateUser(
+				user.getUserId(), null, null, null, false, null, null,
+				user.getScreenName(), user.getEmailAddress(), false, null,
+				user.getLanguageId(), user.getTimeZoneId(), user.getGreeting(),
+				null, user.getFirstName(), null, user.getLastName(),
+				prefixListTypeId, suffixListTypeId, true, Calendar.JANUARY, 1,
+				1970, null, null, null, null, null, null, null, null, null,
+				null, null, null, null, null, null, null, new ServiceContext());
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
+	}
+
+	private void _testUpdateUserWithDifferentListType() throws Exception {
+		User user = UserTestUtil.addUser();
+
+		ListType listType = _listTypeLocalService.addListType(
+			user.getCompanyId(), RandomTestUtil.randomString(),
+			ListTypeConstants.CONTACT_SUFFIX);
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				TestPropsValues.getUser())) {
+
+			_userService.updateUser(
+				user.getUserId(), null, null, null, false, null, null,
+				user.getScreenName(), user.getEmailAddress(), false, null,
+				user.getLanguageId(), user.getTimeZoneId(), user.getGreeting(),
+				null, user.getFirstName(), null, user.getLastName(),
+				listType.getListTypeId(), 0, true, Calendar.JANUARY, 1, 1970,
+				null, null, null, null, null, null, null, null, null, null,
+				null, null, null, null, null, null, new ServiceContext());
+
+			Assert.fail();
+		}
+		catch (NoSuchListTypeException noSuchListTypeException) {
+			Assert.assertEquals(
+				ListTypeConstants.CONTACT_PREFIX,
+				noSuchListTypeException.getType());
+		}
 	}
 
 	private User _updateUser(
@@ -717,6 +877,9 @@ public class UserServiceTest {
 
 	@Inject
 	private CompanyLocalService _companyLocalService;
+
+	@Inject
+	private ListTypeLocalService _listTypeLocalService;
 
 	@Inject
 	private OrganizationLocalService _organizationLocalService;

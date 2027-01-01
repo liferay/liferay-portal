@@ -13,6 +13,8 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.lazy.referencing.LazyReferencingThreadLocal;
 import com.liferay.portal.kernel.model.Contact;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ListType;
+import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -23,6 +25,7 @@ import com.liferay.portal.kernel.model.role.RoleConstants;
 import com.liferay.portal.kernel.security.auth.PrincipalException;
 import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.ListTypeLocalService;
 import com.liferay.portal.kernel.service.OrganizationLocalService;
 import com.liferay.portal.kernel.service.OrganizationService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
@@ -48,6 +51,7 @@ import com.liferay.portal.test.rule.LiferayIntegrationTestRule;
 import com.liferay.portal.test.rule.PermissionCheckerMethodTestRule;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.After;
@@ -140,6 +144,32 @@ public class OrganizationServiceTest {
 	}
 
 	@Test
+	public void testAddOrUpdateOrganizationWithDifferentCompany()
+		throws Exception {
+
+		_listType = _listTypeLocalService.addListType(
+			RandomTestUtil.nextLong(), RandomTestUtil.randomString(),
+			ListTypeConstants.ORGANIZATION_STATUS);
+
+		try {
+			_organizations.add(
+				_organizationService.addOrUpdateOrganization(
+					RandomTestUtil.randomString(),
+					OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID,
+					RandomTestUtil.randomString(),
+					OrganizationConstants.TYPE_ORGANIZATION, 0, 0,
+					_listType.getListTypeId(), null, false, null, false, null,
+					null, null, null, null, null));
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
+	}
+
+	@Test
 	public void testAddOrganizationUserByEmailAddress() throws Exception {
 		Group group = GroupTestUtil.addGroup();
 
@@ -226,6 +256,46 @@ public class OrganizationServiceTest {
 					organization.getOrganizationId(), user1.getUserId()));
 			Assert.assertEquals(
 				user1, _userService.getUserById(user1.getUserId()));
+		}
+	}
+
+	@Test
+	public void testAddOrganizationWithDifferentCompany() throws Exception {
+		_listType = _listTypeLocalService.addListType(
+			RandomTestUtil.nextLong(), RandomTestUtil.randomString(),
+			ListTypeConstants.ORGANIZATION_STATUS);
+
+		try {
+			_organizations.add(
+				_organizationService.addOrganization(
+					null, OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID,
+					RandomTestUtil.randomString(),
+					OrganizationConstants.TYPE_ORGANIZATION, 0, 0,
+					_listType.getListTypeId(), null, false, null));
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
+
+		try {
+			_organizations.add(
+				_organizationService.addOrganization(
+					null, OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID,
+					RandomTestUtil.randomString(),
+					OrganizationConstants.TYPE_ORGANIZATION, 0, 0,
+					_listType.getListTypeId(), null, false,
+					Collections.emptyList(), Collections.emptyList(),
+					Collections.emptyList(), Collections.emptyList(),
+					Collections.emptyList(), null));
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
 		}
 	}
 
@@ -641,6 +711,47 @@ public class OrganizationServiceTest {
 		}
 	}
 
+	@Test
+	public void testUpdateOrganizationWithDifferentCompany() throws Exception {
+		_listType = _listTypeLocalService.addListType(
+			RandomTestUtil.nextLong(), RandomTestUtil.randomString(),
+			ListTypeConstants.ORGANIZATION_STATUS);
+
+		Organization organization = OrganizationTestUtil.addOrganization();
+
+		_organizations.add(organization);
+
+		try {
+			_organizationService.updateOrganization(
+				organization.getExternalReferenceCode(),
+				organization.getOrganizationId(),
+				organization.getParentOrganizationId(), organization.getName(),
+				organization.getType(), 0, 0, _listType.getListTypeId(), null,
+				false, null);
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
+
+		try {
+			_organizationService.updateOrganization(
+				organization.getExternalReferenceCode(),
+				organization.getOrganizationId(),
+				organization.getParentOrganizationId(), organization.getName(),
+				organization.getType(), 0, 0, _listType.getListTypeId(), null,
+				false, null, false, null, null, null, null, null, null);
+
+			Assert.fail();
+		}
+		catch (PrincipalException principalException) {
+			Assert.assertSame(
+				PrincipalException.class, principalException.getClass());
+		}
+	}
+
 	private User _addUser() throws Exception {
 		Role role = RoleTestUtil.addRole(RoleConstants.TYPE_REGULAR);
 
@@ -688,6 +799,12 @@ public class OrganizationServiceTest {
 
 	@Inject
 	private GroupLocalService _groupLocalService;
+
+	@DeleteAfterTestRun
+	private ListType _listType;
+
+	@Inject
+	private ListTypeLocalService _listTypeLocalService;
 
 	@Inject
 	private OrganizationLocalService _organizationLocalService;
