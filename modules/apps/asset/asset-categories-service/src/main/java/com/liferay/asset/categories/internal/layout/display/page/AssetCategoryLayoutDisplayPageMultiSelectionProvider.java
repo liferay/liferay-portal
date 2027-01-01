@@ -213,9 +213,7 @@ public class AssetCategoryLayoutDisplayPageMultiSelectionProvider
 			return 0L;
 		}
 
-		categoryIds.sort(Collections.reverseOrder());
-
-		return categoryIds.get(0);
+		return categoryIds.getLast();
 	}
 
 	private List<Long> _getOrderedVocabularyIds(ThemeDisplay themeDisplay) {
