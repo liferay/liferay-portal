@@ -31,27 +31,22 @@ public class LayoutModelSummaryContributor implements ModelSummaryContributor {
 	public Summary getSummary(
 		Document document, Locale locale, String snippet) {
 
-		Summary summary = null;
-
-		String content = document.get(locale, Field.CONTENT);
-
-		content = StringUtil.replace(
-			content, _HIGHLIGHT_TAGS, _ESCAPE_SAFE_HIGHLIGHTS);
-
-		content = _htmlParser.extractText(content);
-
-		content = StringUtil.replace(
-			content, _ESCAPE_SAFE_HIGHLIGHTS, _HIGHLIGHT_TAGS);
-
 		snippet = document.get(
 			locale, Field.SNIPPET + StringPool.UNDERLINE + Field.CONTENT);
 
 		if (Validator.isBlank(snippet)) {
-			summary = new Summary(locale, _getTitle(document, locale), content);
+			snippet = StringUtil.replace(
+				document.get(locale, Field.CONTENT), _HIGHLIGHT_TAGS,
+				_ESCAPE_SAFE_HIGHLIGHTS);
+
+			snippet = _htmlParser.extractText(snippet);
+
+			snippet = StringUtil.replace(
+				snippet, _ESCAPE_SAFE_HIGHLIGHTS, _HIGHLIGHT_TAGS);
 		}
-		else {
-			summary = new Summary(locale, _getTitle(document, locale), snippet);
-		}
+
+		Summary summary = new Summary(
+			locale, _getTitle(document, locale), snippet);
 
 		summary.setMaxContentLength(200);
 
