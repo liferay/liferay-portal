@@ -11,8 +11,11 @@ import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
 import com.liferay.asset.display.page.service.AssetDisplayPageEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.model.DLFolder;
+import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalService;
 import com.liferay.document.library.kernel.service.DLFolderLocalService;
+import com.liferay.document.library.kernel.service.DLTrashLocalService;
 import com.liferay.document.library.test.util.DLTestUtil;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializer;
 import com.liferay.dynamic.data.mapping.io.DDMFormDeserializerDeserializeRequest;
@@ -424,6 +427,27 @@ public class JournalArticleStagedModelDataHandlerTest
 		_publishArticle(journalArticle);
 
 		Assert.assertNull(_fetchLiveAssetDisplayPageEntry(journalArticle));
+	}
+
+	@Test
+	public void testArticleWithDeletedSmallImage() throws Exception {
+		FileEntry fileEntry = _dlAppLocalService.addFileEntry(
+			null, TestPropsValues.getUserId(), stagingGroup.getGroupId(),
+			DLFolderConstants.DEFAULT_PARENT_FOLDER_ID,
+			RandomTestUtil.randomString(), ContentTypes.TEXT_PLAIN,
+			RandomTestUtil.randomBytes(), null, null, null,
+			ServiceContextTestUtil.getServiceContext(
+				stagingGroup.getGroupId()));
+
+		_dlTrashLocalService.moveFileEntryToTrash(
+			TestPropsValues.getUserId(), fileEntry.getRepositoryId(),
+			fileEntry.getFileEntryId());
+
+		_testArticleWithDeletedSmallImage(fileEntry.getFileEntryId());
+
+		_dlAppLocalService.deleteFileEntry(fileEntry.getFileEntryId());
+
+		_testArticleWithDeletedSmallImage(fileEntry.getFileEntryId());
 	}
 
 	@Test
@@ -1408,6 +1432,31 @@ public class JournalArticleStagedModelDataHandlerTest
 		}
 	}
 
+	private void _testArticleWithDeletedSmallImage(long smallImageId)
+		throws Exception {
+
+		JournalArticle journalArticle = JournalTestUtil.addArticle(
+			stagingGroup.getGroupId(),
+			JournalFolderConstants.DEFAULT_PARENT_FOLDER_ID);
+
+		journalArticle.setSmallImage(true);
+		journalArticle.setSmallImageId(smallImageId);
+		journalArticle.setSmallImageSource(
+			JournalArticleConstants.SMALL_IMAGE_SOURCE_DOCUMENTS_AND_MEDIA);
+
+		journalArticle = _journalArticleLocalService.updateJournalArticle(
+			journalArticle);
+
+		exportImportStagedModel(journalArticle);
+
+		JournalArticle importedJournalArticle =
+			_journalArticleLocalService.fetchJournalArticleByUuidAndGroupId(
+				journalArticle.getUuid(), liveGroup.getGroupId());
+
+		Assert.assertFalse(importedJournalArticle.isSmallImage());
+		Assert.assertEquals(0, importedJournalArticle.getSmallImageId());
+	}
+
 	private void _validateDDMStructureId(
 			JournalArticle importedJournalArticle,
 			JournalArticle stagedJournalArticle)
@@ -1441,10 +1490,16 @@ public class JournalArticleStagedModelDataHandlerTest
 	private DDMStructureLocalService _ddmStructureLocalService;
 
 	@Inject
+	private DLAppLocalService _dlAppLocalService;
+
+	@Inject
 	private DLFileEntryLocalService _dlFileEntryLocalService;
 
 	@Inject
 	private DLFolderLocalService _dlFolderLocalService;
+
+	@Inject
+	private DLTrashLocalService _dlTrashLocalService;
 
 	@Inject
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
