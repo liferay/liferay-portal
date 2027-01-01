@@ -184,14 +184,14 @@ public class DLFileEntryTypeLocalServiceImpl
 	public void cascadeFileEntryTypes(long userId, DLFolder dlFolder)
 		throws PortalException {
 
-		long[] groupIds = PortalUtil.getCurrentAndAncestorSiteGroupIds(
-			dlFolder.getGroupId());
-
-		List<DLFileEntryType> dlFileEntryTypes = getFolderFileEntryTypes(
-			groupIds, dlFolder.getFolderId(), true);
-
 		long defaultFileEntryTypeId = getDefaultFileEntryTypeId(
 			dlFolder.getFolderId());
+
+		List<DLFileEntryType> dlFileEntryTypes =
+			dlFileEntryTypeLocalService.getFolderFileEntryTypes(
+				PortalUtil.getCurrentAndAncestorSiteGroupIds(
+					dlFolder.getGroupId()),
+				dlFolder.getFolderId(), true);
 
 		ServiceContext serviceContext = new ServiceContext();
 
@@ -470,9 +470,10 @@ public class DLFileEntryTypeLocalServiceImpl
 			groupId = dlFolder.getGroupId();
 		}
 
-		List<DLFileEntryType> dlFileEntryTypes = getFolderFileEntryTypes(
-			PortalUtil.getCurrentAndAncestorSiteGroupIds(groupId), folderId,
-			true);
+		List<DLFileEntryType> dlFileEntryTypes =
+			dlFileEntryTypeLocalService.getFolderFileEntryTypes(
+				PortalUtil.getCurrentAndAncestorSiteGroupIds(groupId), folderId,
+				true);
 
 		List<Long> fileEntryTypeIds = getFileEntryTypeIds(dlFileEntryTypes);
 
