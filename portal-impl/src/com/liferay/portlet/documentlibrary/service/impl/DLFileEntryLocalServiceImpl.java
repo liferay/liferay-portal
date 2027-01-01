@@ -647,22 +647,18 @@ public class DLFileEntryLocalServiceImpl
 
 		DLFileEntry sourceDLFileEntry = getFileEntry(sourceFileEntryId);
 
-		String sourceFileName = "A";
-
-		if (!Validator.isBlank(fileName)) {
-			sourceFileName = fileName;
-		}
-
-		String sourceExtension = sourceDLFileEntry.getExtension();
-
-		if (Validator.isNotNull(sourceExtension)) {
-			sourceFileName = StringBundler.concat(
-				sourceFileName, StringPool.PERIOD, sourceExtension);
-		}
-
+		String sourceFileName = sourceDLFileEntry.getFileName();
 		String sourceTitle = sourceDLFileEntry.getTitle();
 
 		if (!Validator.isBlank(fileName)) {
+			sourceFileName = fileName;
+
+			String sourceExtension = sourceDLFileEntry.getExtension();
+
+			if (Validator.isNotNull(sourceExtension)) {
+				sourceFileName = fileName + StringPool.PERIOD + sourceExtension;
+			}
+
 			sourceTitle = fileName;
 		}
 
