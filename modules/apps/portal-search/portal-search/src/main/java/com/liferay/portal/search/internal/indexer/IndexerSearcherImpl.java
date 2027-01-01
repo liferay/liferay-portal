@@ -100,7 +100,7 @@ public class IndexerSearcherImpl<T extends BaseModel<?>>
 			PermissionThreadLocal.getPermissionChecker();
 
 		if ((permissionChecker != null) &&
-			_indexerPermissionPostFilter.isPermissionAware()) {
+			_isUseSearchResultPermissionFilter()) {
 
 			Hits hits = search(searchContext);
 
