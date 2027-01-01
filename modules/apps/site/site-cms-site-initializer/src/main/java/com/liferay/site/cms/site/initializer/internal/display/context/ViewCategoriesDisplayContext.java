@@ -77,8 +77,7 @@ public class ViewCategoriesDisplayContext {
 	public String getCategoriesByCategoryIdAPIURL() {
 		return StringBundler.concat(
 			"/o/headless-admin-taxonomy/v1.0/taxonomy-categories/",
-			getCategoryId(),
-			"/taxonomy-categories?nestedFields=taxonomyCategoryUsageCount");
+			getCategoryId(), "/taxonomy-categories");
 	}
 
 	public String getCategoriesByVocabularyIdAPIURL() {
