@@ -113,13 +113,6 @@ public class RandomAccessInputStream extends InputStream {
 		_pointer = position;
 	}
 
-	@Override
-	protected void finalize() throws Throwable {
-		super.finalize();
-
-		close();
-	}
-
 	protected long readUntil(long position) throws IOException {
 		if (position < _length) {
 			return position;
