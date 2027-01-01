@@ -58,8 +58,10 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -910,6 +912,16 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 	}
 
 	private void _checkPermission(WikiPage page) throws PortalException {
+		_checkPermission(page, new HashSet<>());
+	}
+
+	private void _checkPermission(WikiPage page, Set<String> titles)
+		throws PortalException {
+
+		if (!titles.add(page.getTitle())) {
+			return;
+		}
+
 		for (WikiPage childPage :
 				wikiPagePersistence.findByN_P(
 					page.getNodeId(), page.getTitle())) {
@@ -917,7 +929,7 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 			_wikiPageModelResourcePermission.check(
 				getPermissionChecker(), childPage, ActionKeys.DELETE);
 
-			_checkPermission(childPage);
+			_checkPermission(childPage, titles);
 		}
 
 		for (WikiPage redirectorPage :
@@ -927,7 +939,7 @@ public class WikiPageServiceImpl extends WikiPageServiceBaseImpl {
 			_wikiPageModelResourcePermission.check(
 				getPermissionChecker(), redirectorPage, ActionKeys.DELETE);
 
-			_checkPermission(redirectorPage);
+			_checkPermission(redirectorPage, titles);
 		}
 	}
 
