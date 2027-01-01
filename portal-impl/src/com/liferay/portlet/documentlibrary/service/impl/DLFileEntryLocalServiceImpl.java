@@ -685,7 +685,8 @@ public class DLFileEntryLocalServiceImpl
 
 		copyFileEntryMetadata(
 			sourceDLFileVersion.getCompanyId(),
-			sourceDLFileVersion.getFileEntryTypeId(), sourceFileEntryId,
+			sourceDLFileVersion.getFileEntryTypeId(),
+			targetDLFileEntry.getFileEntryId(),
 			sourceDLFileVersion.getFileVersionId(),
 			targetDLFileVersion.getFileVersionId(), serviceContext);
 
