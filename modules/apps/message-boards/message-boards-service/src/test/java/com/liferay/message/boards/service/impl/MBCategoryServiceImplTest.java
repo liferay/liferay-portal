@@ -44,11 +44,9 @@ public class MBCategoryServiceImplTest {
 		ReflectionTestUtil.setFieldValue(
 			_mbCategoryServiceImpl, "_categoryModelResourcePermission",
 			_categoryModelResourcePermission);
-
 		ReflectionTestUtil.setFieldValue(
 			_mbCategoryServiceImpl, "mbCategoryLocalService",
 			_mbCategoryLocalService);
-
 		ReflectionTestUtil.setFieldValue(
 			_mbCategoryServiceImpl, "mbCategoryPersistence",
 			_mbCategoryPersistence);

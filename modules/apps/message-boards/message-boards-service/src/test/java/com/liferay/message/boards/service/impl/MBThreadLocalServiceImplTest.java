@@ -40,6 +40,16 @@ public class MBThreadLocalServiceImplTest {
 
 	@Before
 	public void setUp() throws Exception {
+		ReflectionTestUtil.setFieldValue(
+			_mbThreadLocalServiceImpl, "_mbCategoryPersistence",
+			_mbCategoryPersistence);
+		ReflectionTestUtil.setFieldValue(
+			_mbThreadLocalServiceImpl, "_mbMessagePersistence",
+			Mockito.mock(MBMessagePersistence.class));
+		ReflectionTestUtil.setFieldValue(
+			_mbThreadLocalServiceImpl, "mbThreadPersistence",
+			_mbThreadPersistence);
+
 		_mbThread.setThreadId(RandomTestUtil.randomLong());
 		_mbThread.setGroupId(RandomTestUtil.randomLong());
 
@@ -54,17 +64,6 @@ public class MBThreadLocalServiceImplTest {
 		).thenReturn(
 			_mbThread
 		);
-
-		ReflectionTestUtil.setFieldValue(
-			_mbThreadLocalServiceImpl, "mbThreadPersistence",
-			_mbThreadPersistence);
-
-		ReflectionTestUtil.setFieldValue(
-			_mbThreadLocalServiceImpl, "_mbCategoryPersistence",
-			_mbCategoryPersistence);
-		ReflectionTestUtil.setFieldValue(
-			_mbThreadLocalServiceImpl, "_mbMessagePersistence",
-			Mockito.mock(MBMessagePersistence.class));
 	}
 
 	@Test
