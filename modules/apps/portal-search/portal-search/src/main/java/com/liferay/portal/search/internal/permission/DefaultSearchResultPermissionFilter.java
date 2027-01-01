@@ -45,6 +45,7 @@ import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.kernel.util.Tuple;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.search.configuration.DefaultSearchResultPermissionFilterConfiguration;
+import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.facet.nested.NestedFacet;
 import com.liferay.portal.search.hits.SearchHit;
 import com.liferay.portal.search.hits.SearchHits;
@@ -250,6 +251,22 @@ public class DefaultSearchResultPermissionFilter
 		return set.toArray(new String[0]);
 	}
 
+	private int _getSkippedDocsCount(SearchContext searchContext, int start) {
+		if (!_permissionChecker.isCompanyAdmin() ||
+			(_permissionChecker.getCompanyId() !=
+				searchContext.getCompanyId()) ||
+			GetterUtil.getBoolean(
+				searchContext.getAttribute(
+					SearchContextAttributes.
+						ATTRIBUTE_KEY_FALLBACK_TO_LAST_PAGE),
+				true)) {
+
+			return 0;
+		}
+
+		return start;
+	}
+
 	private Boolean _hasCompanyScopeViewPermission(String className) {
 		try {
 			ResourcePermissionLocalService resourcePermissionLocalService =
@@ -448,10 +465,13 @@ public class DefaultSearchResultPermissionFilter
 			int originalHitsSize = 0;
 			int recalculatedHitsSize = 0;
 			int searchesExecuted = 0;
+
+			int skippedDocsCount = _getSkippedDocsCount(searchContext, start);
+
 			SlidingWindowHelper slidingWindowHelper = new SlidingWindowHelper(
-				start, end);
-			int slidingWindowStart = 0;
-			int totalDocsNeededCount = end;
+				start - skippedDocsCount, end - skippedDocsCount);
+			int slidingWindowStart = skippedDocsCount;
+			int totalDocsNeededCount = end - skippedDocsCount;
 
 			StopWatch slidingWindowStopWatch = new StopWatch();
 
@@ -553,7 +573,7 @@ public class DefaultSearchResultPermissionFilter
 						slidingWindowStopWatch, totalDocsNeededCount)) {
 
 					_updateHits(
-						hits, hitsStart, recalculatedHitsSize,
+						hits, hitsStart, recalculatedHitsSize, skippedDocsCount,
 						slidingWindowHelper, slidingWindowStopWatch,
 						totalDocsNeededCount);
 
@@ -748,7 +768,7 @@ public class DefaultSearchResultPermissionFilter
 
 		private void _updateHits(
 			Hits hits, long hitsStart, int recalculatedHitsSize,
-			SlidingWindowHelper slidingWindowHelper,
+			int skippedDocsCount, SlidingWindowHelper slidingWindowHelper,
 			StopWatch slidingWindowStopWatch, int totalDocsNeededCount) {
 
 			Tuple documentsAndScoresTuple =
@@ -768,7 +788,7 @@ public class DefaultSearchResultPermissionFilter
 			if (_timeLimitReached(slidingWindowStopWatch) &&
 				(slidingWindowHelper.getTotalDocs() < totalDocsNeededCount)) {
 
-				size = slidingWindowHelper.getTotalDocs();
+				size = skippedDocsCount + slidingWindowHelper.getTotalDocs();
 			}
 
 			hits.setLength(size);

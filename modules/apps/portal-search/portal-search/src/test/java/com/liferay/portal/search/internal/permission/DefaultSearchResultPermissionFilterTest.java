@@ -23,6 +23,7 @@ import com.liferay.portal.kernel.service.ResourcePermissionLocalService;
 import com.liferay.portal.kernel.service.ResourcePermissionLocalServiceUtil;
 import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.search.configuration.DefaultSearchResultPermissionFilterConfiguration;
+import com.liferay.portal.search.constants.SearchContextAttributes;
 import com.liferay.portal.search.hits.SearchHitBuilder;
 import com.liferay.portal.search.hits.SearchHits;
 import com.liferay.portal.search.hits.SearchHitsBuilder;
@@ -32,7 +33,10 @@ import com.liferay.portal.search.searcher.SearchRequestBuilder;
 import com.liferay.portal.search.searcher.SearchResponse;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.function.Function;
 
 import org.junit.Assert;
@@ -51,6 +55,19 @@ public class DefaultSearchResultPermissionFilterTest {
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@Test
+	public void testSearchCompanyAdmin() {
+		Mockito.when(
+			_permissionChecker.isCompanyAdmin()
+		).thenReturn(
+			true
+		);
+
+		_testSearchCompanyAdmin(_USER_GROUP_ID + 1, 0, false);
+		_testSearchCompanyAdmin(_USER_GROUP_ID, 0, true);
+		_testSearchCompanyAdmin(_USER_GROUP_ID, 2, false);
+	}
 
 	@Test
 	public void testSearchGroupAdmin() {
@@ -512,6 +529,58 @@ public class DefaultSearchResultPermissionFilterTest {
 			).totalHitsRelation(
 				totalHitsRelation
 			).build());
+	}
+
+	private void _testSearchCompanyAdmin(
+		long companyId, int expectedSlidingWindowStart,
+		boolean fallbackToLastPage) {
+
+		_groupAdmin = false;
+		_permissionFilteredSearchResultAccurateCountThreshold = 0;
+
+		SearchContext searchContext = _getSearchContext(2, 4);
+
+		searchContext.setAttribute(
+			SearchContextAttributes.ATTRIBUTE_KEY_FALLBACK_TO_LAST_PAGE,
+			fallbackToLastPage);
+		searchContext.setCompanyId(companyId);
+
+		List<Integer> slidingWindowStarts = new ArrayList<>();
+
+		Mockito.when(
+			_searchFunction.apply(searchContext)
+		).thenAnswer(
+			invocationOnMock -> {
+				slidingWindowStarts.add(searchContext.getStart());
+
+				Document[] documents = Arrays.copyOfRange(
+					_documents, searchContext.getStart(),
+					searchContext.getEnd());
+
+				Hits hits = new HitsImpl();
+
+				hits.setDocs(documents);
+				hits.setLength(_documents.length);
+				hits.setScores(new float[documents.length]);
+
+				return hits;
+			}
+		);
+
+		DefaultSearchResultPermissionFilter
+			defaultSearchResultPermissionFilter =
+				_getDefaultSearchResultPermissionFilter();
+
+		Hits hits = defaultSearchResultPermissionFilter.search(searchContext);
+
+		Assert.assertArrayEquals(
+			new Document[] {_documents[2], _documents[3]}, hits.getDocs());
+		Assert.assertEquals(
+			hits.toString(), _documents.length, hits.getLength());
+
+		Assert.assertEquals(
+			Collections.singletonList(expectedSlidingWindowStart),
+			slidingWindowStarts);
 	}
 
 	private static final int _PRIVATE_DOCUMENTS = 1;
