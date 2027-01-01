@@ -45,16 +45,4 @@ public class ListTypeServiceImpl extends ListTypeServiceBaseImpl {
 		return listTypeLocalService.getListTypes(companyId, type);
 	}
 
-	@Override
-	public void validate(long listTypeId, long classNameId, String type)
-		throws PortalException {
-
-		listTypeLocalService.validate(listTypeId, classNameId, type);
-	}
-
-	@Override
-	public void validate(long listTypeId, String type) throws PortalException {
-		listTypeLocalService.validate(listTypeId, type);
-	}
-
 }
