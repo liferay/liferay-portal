@@ -29,8 +29,6 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.license.util.App;
 import com.liferay.portal.kernel.license.util.EntitlementManagerUtil;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.service.GroupLocalService;
@@ -190,19 +188,14 @@ public abstract class BaseSectionDisplayContext {
 		).put(
 			"cmsGroupId",
 			() -> {
-				try {
-					Group group = groupLocalService.getGroup(
-						themeDisplay.getCompanyId(), GroupConstants.CMS);
+				Group group = groupLocalService.fetchGroup(
+					themeDisplay.getCompanyId(), GroupConstants.CMS);
 
-					return GetterUtil.getLong(group.getGroupId());
-				}
-				catch (PortalException portalException) {
-					if (_log.isDebugEnabled()) {
-						_log.debug(portalException);
-					}
+				if (group == null) {
+					return null;
 				}
 
-				return null;
+				return group.getGroupId();
 			}
 		).put(
 			"collaboratorURLs",
@@ -383,9 +376,6 @@ public abstract class BaseSectionDisplayContext {
 
 		return objectEntryFolder.getExternalReferenceCode();
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		BaseSectionDisplayContext.class);
 
 	private final DLConfiguration _dlConfiguration;
 	private final ObjectDefinitionService _objectDefinitionService;
