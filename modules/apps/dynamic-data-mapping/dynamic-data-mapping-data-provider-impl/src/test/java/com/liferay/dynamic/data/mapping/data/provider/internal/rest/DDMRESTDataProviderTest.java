@@ -150,7 +150,7 @@ public class DDMRESTDataProviderTest {
 		Mockito.when(
 			ddmRESTDataProviderSettings.url()
 		).thenReturn(
-			"http://" + hostName
+			"http://" + hostName + "?q=a%26b%20c+d&r=e=="
 		);
 
 		Mockito.when(
@@ -239,6 +239,12 @@ public class DDMRESTDataProviderTest {
 		Assert.assertEquals(hostName, properties.get("hostName"));
 		Assert.assertEquals(resolvedPassword, properties.get("password"));
 		Assert.assertEquals(Boolean.FALSE, properties.get("redirectsEnabled"));
+
+		Mockito.verify(
+			jsonWebServiceClient
+		).doGet(
+			"http://" + hostName, "q", "a&b c+d", "r", "e=="
+		);
 	}
 
 	@Test
