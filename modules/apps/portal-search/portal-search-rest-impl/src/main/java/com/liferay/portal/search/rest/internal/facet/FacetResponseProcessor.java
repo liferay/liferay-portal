@@ -425,8 +425,7 @@ public class FacetResponseProcessor {
 				if (!assetCategoryTrees.isEmpty()) {
 					termsMap.put(
 						facetConfiguration.getAggregationName(),
-						_toAssetCategoryTrees(
-							facetConfiguration, locale, termCollectors));
+						assetCategoryTrees);
 				}
 			}
 			else {
