@@ -346,6 +346,22 @@ public class JournalArticleModelValidator
 				" for folder ", folderId));
 	}
 
+	public void validateJournalFolder(long groupId, long folderId)
+		throws PortalException {
+
+		if (folderId == 0) {
+			return;
+		}
+
+		JournalFolder journalFolder = _journalFolderLocalService.getFolder(
+			folderId);
+
+		if (journalFolder.getGroupId() != groupId) {
+			throw new InvalidFolderException(
+				journalFolder, InvalidFolderException.INVALID_GROUP);
+		}
+	}
+
 	@Override
 	public ModelValidationResults validateModel(JournalArticle article) {
 		String ddmTemplateKey = article.getDDMTemplateKey();
@@ -449,15 +465,7 @@ public class JournalArticleModelValidator
 			String content)
 		throws PortalException {
 
-		if (folderId != 0) {
-			JournalFolder folder = _journalFolderLocalService.getFolder(
-				folderId);
-
-			if (folder.getGroupId() != groupId) {
-				throw new InvalidFolderException(
-					folder, InvalidFolderException.INVALID_GROUP);
-			}
-		}
+		validateJournalFolder(groupId, folderId);
 
 		_ddmStructureLocalService.getDDMStructure(ddmStructureId);
 

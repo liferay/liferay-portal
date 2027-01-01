@@ -3468,6 +3468,8 @@ public class JournalArticleLocalServiceImpl
 
 		JournalArticle latestArticle = getLatestArticle(groupId, articleId);
 
+		_getModelValidator().validateJournalFolder(groupId, newFolderId);
+
 		validateDDMStructureId(
 			groupId, newFolderId, latestArticle.getDDMStructureId());
 
