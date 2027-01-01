@@ -6,16 +6,22 @@
 package com.liferay.asset.tags.admin.web.internal.display.context;
 
 import com.liferay.asset.kernel.model.AssetTag;
+import com.liferay.asset.kernel.service.AssetTagLocalServiceUtil;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemList;
+import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.PortletURLUtil;
+import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
+import com.liferay.portal.kernel.search.BaseModelSearchResult;
+import com.liferay.portal.kernel.search.Sort;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletRenderResponse;
 import com.liferay.portal.kernel.test.portlet.MockLiferayPortletURL;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -26,6 +32,7 @@ import jakarta.portlet.RenderRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.After;
@@ -35,6 +42,7 @@ import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
@@ -67,6 +75,80 @@ public class AssetTagsDisplayContextTest {
 	public void testGetAssetTagActionDropdownItems() throws Exception {
 		_testGetAssetTagActionDropdownItemsInLiveGroup();
 		_testGetAssetTagActionDropdownItemsInStagingGroup();
+	}
+
+	@Test
+	public void testGetTagsSearchContainer() throws Exception {
+		MockHttpServletRequest mockHttpServletRequest =
+			new MockHttpServletRequest();
+
+		long scopeGroupId = RandomTestUtil.randomLong();
+
+		ThemeDisplay themeDisplay = Mockito.mock(ThemeDisplay.class);
+
+		Mockito.when(
+			themeDisplay.getScopeGroupId()
+		).thenReturn(
+			scopeGroupId
+		);
+
+		mockHttpServletRequest.setAttribute(
+			WebKeys.THEME_DISPLAY, themeDisplay);
+
+		String keywords = RandomTestUtil.randomString();
+
+		mockHttpServletRequest.setParameter("keywords", keywords);
+
+		try (MockedStatic<AssetTagLocalServiceUtil>
+				assetTagLocalServiceUtilMockedStatic = Mockito.mockStatic(
+					AssetTagLocalServiceUtil.class);
+			MockedStatic<SearchOrderByUtil> searchOrderByUtilMockedStatic =
+				Mockito.mockStatic(SearchOrderByUtil.class)) {
+
+			searchOrderByUtilMockedStatic.when(
+				() -> SearchOrderByUtil.getOrderByCol(
+					Mockito.any(HttpServletRequest.class), Mockito.anyString(),
+					Mockito.anyString())
+			).thenReturn(
+				"name"
+			);
+
+			searchOrderByUtilMockedStatic.when(
+				() -> SearchOrderByUtil.getOrderByType(
+					Mockito.any(HttpServletRequest.class), Mockito.anyString(),
+					Mockito.anyString())
+			).thenReturn(
+				"desc"
+			);
+
+			ArgumentCaptor<Sort> argumentCaptor = ArgumentCaptor.forClass(
+				Sort.class);
+
+			assetTagLocalServiceUtilMockedStatic.when(
+				() -> AssetTagLocalServiceUtil.searchTags(
+					Mockito.eq(new long[] {scopeGroupId}), Mockito.eq(keywords),
+					Mockito.anyInt(), Mockito.anyInt(),
+					argumentCaptor.capture())
+			).thenReturn(
+				new BaseModelSearchResult<AssetTag>(Collections.emptyList(), 0)
+			);
+
+			AssetTagsDisplayContext assetTagsDisplayContext =
+				new AssetTagsDisplayContext(
+					mockHttpServletRequest, Mockito.mock(RenderRequest.class),
+					new MockLiferayPortletRenderResponse());
+
+			SearchContainer<AssetTag> tagsSearchContainer =
+				assetTagsDisplayContext.getTagsSearchContainer();
+
+			Assert.assertEquals("name", tagsSearchContainer.getOrderByCol());
+			Assert.assertEquals("desc", tagsSearchContainer.getOrderByType());
+
+			Sort sort = argumentCaptor.getValue();
+
+			Assert.assertEquals("name_String_sortable", sort.getFieldName());
+			Assert.assertTrue(sort.isReverse());
+		}
 	}
 
 	private void _assertDropdownItem(
@@ -212,11 +294,10 @@ public class AssetTagsDisplayContextTest {
 			assetTagActionDropdownItems.size());
 	}
 
-	private static final MockedStatic<StagingGroupHelperUtil>
-		_stagingGroupHelperUtilMockedStatic = Mockito.mockStatic(
-			StagingGroupHelperUtil.class);
-
 	private final Language _language = Mockito.mock(Language.class);
 	private MockedStatic<PortletURLUtil> _portletURLUtilMockedStatic;
+	private final MockedStatic<StagingGroupHelperUtil>
+		_stagingGroupHelperUtilMockedStatic = Mockito.mockStatic(
+			StagingGroupHelperUtil.class);
 
 }
