@@ -193,6 +193,8 @@ Run the validations in the order below. The order is dependency-driven: drift fi
 
 1. [Permission Check Coverage](validations/branch/permission-check-coverage.md) (static)
 
+1. [Group ID Constant](validations/branch/group-id-constant.md) (static)
+
 1. [Full Portal Build](validations/portal/full-portal-build.md)
 
 1. [Per-Module Compile](validations/portal/per-module-compile.md)
