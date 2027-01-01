@@ -1,6 +1,6 @@
 # Group ID Constant
 
-Flags a `CompanyConstants.SYSTEM` that the branch adds where the value is a group ID. `CompanyConstants.SYSTEM` stands for the system scope where a company ID is expected. A group ID is compared with and written as `GroupConstants.DEFAULT_PARENT_GROUP_ID`. Both constants are 0, so the replacement changes nothing at run time, and the code then names the kind of ID it holds.
+Flags a `CompanyConstants.SYSTEM` that the branch adds where the value is a group ID. `CompanyConstants.SYSTEM` stands for the system scope where a company ID is expected. A group ID is compared with and written as `GroupConstants.DEFAULT_PARENT_GROUP_ID`. The replacement changes nothing at run time because both constants are 0. It makes the code name the kind of ID that it holds.
 
 ## Source Formatter Candidate
 
@@ -24,9 +24,9 @@ This check is static and needs no build. It reads each changed file the branch k
 - `compared with a group ID`: A group ID is on the other side of `==` or `!=`, or is another argument of the same `assertEquals` call.
 - `listed as a group ID`: It is an element of an array initializer that has a group ID as another element or that is assigned to a list of group IDs, or it is an argument of `ArrayUtil.append` or `ArrayUtil.contains` whose first argument is a list of group IDs. The last name of such a list is `groupIds` or ends with `GroupIds`.
 - `value of a group ID key`: It is the argument right after the string `"groupId"` or a string that ends with `GroupId`.
-- `argument <position> of <call>`: It is an argument of any other method or constructor, and the parameter at that position, counted from 1, is a group ID or a list of group IDs. The command leaves out a call whose name says company, such as `setCompanyId`, and the argument right after the string `"companyId"` or a string that ends with `CompanyId`.
+- `argument <position> of <call>`: It is an argument of any other method or constructor, and the parameter at that position, counted from 1, is a group ID or a list of group IDs. The command leaves out a call whose name refers to a company, such as `setCompanyId`, and the argument right after the string `"companyId"` or a string that ends with `CompanyId`.
 
-To read the name of a parameter, the command looks for the declarations of the method with the same number of parameters. It looks in the changed file for a call without a receiver, in `<Class>.java` for a constructor or a static call, and in the file named after the variable for any other call, such as `GroupLocalService.java` for `_groupLocalService`. It prints nothing when no declaration takes a group ID at that position. It adds ` (judge)` to the line when only some of them do, or when it finds no declaration.
+To read the name of a parameter, the command looks for the declarations of the method with the same number of parameters. It reads the changed file when the call has no receiver and `<Class>.java` when the call is a constructor or a static call. For any other call, it reads the file named after the variable, such as `GroupLocalService.java` for `_groupLocalService`. It prints nothing when no declaration takes a group ID at that position. It adds ` (judge)` to the line when only some of them do or when it finds no declaration.
 
 Each finding prints as `<path>:<line>: <place>`.
 
@@ -292,7 +292,7 @@ Otherwise, judge each line:
 When no line is a finding, the validation passes. Otherwise, the validation fails. Replace the constant with `GroupConstants.DEFAULT_PARENT_GROUP_ID`, import `com.liferay.portal.kernel.model.GroupConstants`, and remove the import of `CompanyConstants` when nothing else in the file uses it. Report the message below to the developer with one row for each finding and return it as the failure note.
 
 ```markdown
-**`CompanyConstants.SYSTEM` is used as a group ID.** It stands for the system scope where a company ID is expected, so use `GroupConstants.DEFAULT_PARENT_GROUP_ID` for a group ID. Both constants are 0, so nothing changes at run time. For additional questions, use #t-core-infrastructure on Slack.
+**`CompanyConstants.SYSTEM` is used as a group ID.** It stands for the system scope where a company ID is expected, so use `GroupConstants.DEFAULT_PARENT_GROUP_ID` for a group ID. Nothing changes at run time because both constants are 0. For additional questions, use #t-core-infrastructure on Slack.
 
 | File | Line | Place | Fix |
 | --- | --- | --- | --- |
