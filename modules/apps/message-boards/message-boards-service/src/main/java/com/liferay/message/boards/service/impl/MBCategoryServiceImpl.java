@@ -6,6 +6,7 @@
 package com.liferay.message.boards.service.impl;
 
 import com.liferay.message.boards.constants.MBCategoryConstants;
+import com.liferay.message.boards.exception.NoSuchCategoryException;
 import com.liferay.message.boards.model.MBCategory;
 import com.liferay.message.boards.service.base.MBCategoryServiceBaseImpl;
 import com.liferay.portal.aop.AopService;
@@ -45,10 +46,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 			String description, ServiceContext serviceContext)
 		throws PortalException {
 
-		ModelResourcePermissionUtil.check(
-			_categoryModelResourcePermission, getPermissionChecker(),
-			serviceContext.getScopeGroupId(), parentCategoryId,
-			ActionKeys.ADD_CATEGORY);
+		_checkParentMBCategory(
+			serviceContext.getScopeGroupId(), parentCategoryId);
 
 		return mbCategoryLocalService.addCategory(
 			externalReferenceCode, getUserId(), parentCategoryId, name,
@@ -67,10 +66,8 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 			boolean allowAnonymousEmail, ServiceContext serviceContext)
 		throws PortalException {
 
-		ModelResourcePermissionUtil.check(
-			_categoryModelResourcePermission, getPermissionChecker(),
-			serviceContext.getScopeGroupId(), parentCategoryId,
-			ActionKeys.ADD_CATEGORY);
+		_checkParentMBCategory(
+			serviceContext.getScopeGroupId(), parentCategoryId);
 
 		return mbCategoryLocalService.addCategory(
 			externalReferenceCode, getUserId(), parentCategoryId, name,
@@ -608,6 +605,28 @@ public class MBCategoryServiceImpl extends MBCategoryServiceBaseImpl {
 			outServerName, outServerPort, outUseSSL, outUserName, outPassword,
 			mailingListActive, allowAnonymousEmail, mergeWithParentCategory,
 			serviceContext);
+	}
+
+	private void _checkParentMBCategory(long groupId, long parentCategoryId)
+		throws PortalException {
+
+		ModelResourcePermissionUtil.check(
+			_categoryModelResourcePermission, getPermissionChecker(), groupId,
+			parentCategoryId, ActionKeys.ADD_CATEGORY);
+
+		if (parentCategoryId ==
+				MBCategoryConstants.DEFAULT_PARENT_CATEGORY_ID) {
+
+			return;
+		}
+
+		MBCategory parentCategory = mbCategoryPersistence.findByPrimaryKey(
+			parentCategoryId);
+
+		if (parentCategory.getGroupId() != groupId) {
+			throw new NoSuchCategoryException(
+				"{categoryId=" + parentCategoryId + "}");
+		}
 	}
 
 	@Reference(
