@@ -41,8 +41,8 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.portlet.PortalPreferences;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactory;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
@@ -236,7 +236,9 @@ public class FragmentCollectionManager {
 	public long[] getGroupIds(long companyId, long companyGroupId, long groupId)
 		throws PortalException {
 
-		long[] groupIds = {companyGroupId, groupId, CompanyConstants.SYSTEM};
+		long[] groupIds = {
+			companyGroupId, groupId, GroupConstants.DEFAULT_PARENT_GROUP_ID
+		};
 
 		if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-57283")) {
 			return groupIds;

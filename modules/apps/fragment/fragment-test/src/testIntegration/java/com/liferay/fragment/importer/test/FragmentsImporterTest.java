@@ -31,8 +31,8 @@ import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -259,14 +259,15 @@ public class FragmentsImporterTest {
 	public void testImportFragmentEntriesSystem() throws Exception {
 		List<FragmentCollection> fragmentCollections =
 			_fragmentCollectionLocalService.getFragmentCollections(
-				CompanyConstants.SYSTEM, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+				GroupConstants.DEFAULT_PARENT_GROUP_ID, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS);
 
 		long initialFragmentCollectionsCount = fragmentCollections.size();
 
 		List<FragmentsImporterResultEntry> fragmentsImporterResultEntries =
 			_fragmentsImporter.importFragmentEntries(
-				_user.getUserId(), CompanyConstants.SYSTEM, 0, _file,
-				FragmentsImportStrategy.DO_NOT_OVERWRITE, false);
+				_user.getUserId(), GroupConstants.DEFAULT_PARENT_GROUP_ID, 0,
+				_file, FragmentsImportStrategy.DO_NOT_OVERWRITE, false);
 
 		_assertFragmentsImporterResultEntries(
 			ListUtil.filter(
@@ -281,7 +282,8 @@ public class FragmentsImporterTest {
 
 		fragmentCollections =
 			_fragmentCollectionLocalService.getFragmentCollections(
-				CompanyConstants.SYSTEM, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+				GroupConstants.DEFAULT_PARENT_GROUP_ID, QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS);
 
 		FragmentCollection fragmentCollection = fragmentCollections.get(0);
 

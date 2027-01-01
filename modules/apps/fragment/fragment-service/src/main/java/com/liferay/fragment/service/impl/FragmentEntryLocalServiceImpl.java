@@ -56,8 +56,8 @@ import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ModelHintsUtil;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.model.ResourceConstants;
@@ -1311,7 +1311,7 @@ public class FragmentEntryLocalServiceImpl
 			return false;
 		}
 
-		if (groupId == CompanyConstants.SYSTEM) {
+		if (groupId == GroupConstants.DEFAULT_PARENT_GROUP_ID) {
 			Group group = _groupLocalService.getCompanyGroup(companyId);
 
 			groupId = group.getGroupId();

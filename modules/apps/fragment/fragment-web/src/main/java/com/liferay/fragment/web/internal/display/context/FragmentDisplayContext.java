@@ -41,8 +41,8 @@ import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.portlet.LiferayPortletURL;
 import com.liferay.portal.kernel.portlet.LiferayWindowState;
@@ -375,7 +375,8 @@ public class FragmentDisplayContext {
 				getFragmentCollectionId());
 
 		if ((fragmentCollection != null) &&
-			(fragmentCollection.getGroupId() != CompanyConstants.SYSTEM) &&
+			(fragmentCollection.getGroupId() !=
+				GroupConstants.DEFAULT_PARENT_GROUP_ID) &&
 			(fragmentCollection.getGroupId() !=
 				_themeDisplay.getCompanyGroupId()) &&
 			(fragmentCollection.getGroupId() !=
@@ -874,7 +875,8 @@ public class FragmentDisplayContext {
 	}
 
 	public boolean isLocked(FragmentCollection fragmentCollection) {
-		if ((fragmentCollection.getGroupId() != CompanyConstants.SYSTEM) &&
+		if ((fragmentCollection.getGroupId() !=
+				GroupConstants.DEFAULT_PARENT_GROUP_ID) &&
 			(fragmentCollection.getGroupId() !=
 				_themeDisplay.getScopeGroupId())) {
 
@@ -883,7 +885,8 @@ public class FragmentDisplayContext {
 
 		Group scopeGroup = _themeDisplay.getScopeGroup();
 
-		if ((fragmentCollection.getGroupId() == CompanyConstants.SYSTEM) &&
+		if ((fragmentCollection.getGroupId() ==
+				GroupConstants.DEFAULT_PARENT_GROUP_ID) &&
 			((_themeDisplay.getCompanyId() !=
 				PortalInstancePool.getDefaultCompanyId()) ||
 			 !scopeGroup.isCompany())) {

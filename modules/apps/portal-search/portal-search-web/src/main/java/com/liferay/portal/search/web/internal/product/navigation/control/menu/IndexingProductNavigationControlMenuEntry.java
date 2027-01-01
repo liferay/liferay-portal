@@ -7,7 +7,7 @@ package com.liferay.portal.search.web.internal.product.navigation.control.menu;
 
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.search.IndexWriterHelper;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.product.navigation.control.menu.BaseProductNavigationControlMenuEntry;
@@ -67,7 +67,7 @@ public class IndexingProductNavigationControlMenuEntry
 		throws PortalException {
 
 		int count = _indexWriterHelper.getReindexTaskCount(
-			CompanyConstants.SYSTEM, false);
+			GroupConstants.DEFAULT_PARENT_GROUP_ID, false);
 
 		if (count == 0) {
 			return false;

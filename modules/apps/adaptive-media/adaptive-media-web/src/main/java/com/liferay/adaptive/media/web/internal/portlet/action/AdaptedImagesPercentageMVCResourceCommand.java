@@ -15,7 +15,7 @@ import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.portlet.JSONPortletResponseUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCResourceCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCResourceCommand;
@@ -95,7 +95,7 @@ public class AdaptedImagesPercentageMVCResourceCommand
 	private boolean _isTaskInProgress(String entryUuid) {
 		List<BackgroundTask> backgroundTasks =
 			_backgroundTaskManager.getBackgroundTasks(
-				CompanyConstants.SYSTEM,
+				GroupConstants.DEFAULT_PARENT_GROUP_ID,
 				OptimizeImagesSingleConfigurationBackgroundTaskExecutor.class.
 					getName(),
 				BackgroundTaskConstants.STATUS_IN_PROGRESS);
@@ -114,7 +114,7 @@ public class AdaptedImagesPercentageMVCResourceCommand
 		}
 
 		backgroundTasks = _backgroundTaskManager.getBackgroundTasks(
-			CompanyConstants.SYSTEM,
+			GroupConstants.DEFAULT_PARENT_GROUP_ID,
 			OptimizeImagesAllConfigurationsBackgroundTaskExecutor.class.
 				getName(),
 			BackgroundTaskConstants.STATUS_IN_PROGRESS);

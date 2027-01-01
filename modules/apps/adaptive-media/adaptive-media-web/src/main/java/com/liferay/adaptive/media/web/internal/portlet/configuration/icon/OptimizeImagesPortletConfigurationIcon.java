@@ -12,7 +12,7 @@ import com.liferay.adaptive.media.web.internal.constants.AMPortletKeys;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskManager;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.portlet.configuration.icon.BasePortletConfigurationIcon;
 import com.liferay.portal.kernel.portlet.configuration.icon.PortletConfigurationIcon;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
@@ -107,7 +107,7 @@ public class OptimizeImagesPortletConfigurationIcon
 
 		int backgroundTasksCount =
 			_backgroundTaskManager.getBackgroundTasksCount(
-				CompanyConstants.SYSTEM,
+				GroupConstants.DEFAULT_PARENT_GROUP_ID,
 				OptimizeImagesAllConfigurationsBackgroundTaskExecutor.class.
 					getName(),
 				false);

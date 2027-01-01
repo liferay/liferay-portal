@@ -40,8 +40,8 @@ import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
@@ -295,7 +295,8 @@ public class EditStyleBookEntryDisplayContext {
 								fragmentCollectionContributor.
 									getFragmentCollectionKey()
 							).put(
-								"groupId", CompanyConstants.SYSTEM
+								"groupId",
+								GroupConstants.DEFAULT_PARENT_GROUP_ID
 							).put(
 								"name",
 								fragmentCollectionContributor.getName(
@@ -305,7 +306,7 @@ public class EditStyleBookEntryDisplayContext {
 								_getFragmentCollectionPreviewURL(
 									fragmentCollectionContributor.
 										getFragmentCollectionKey(),
-									CompanyConstants.SYSTEM)
+									GroupConstants.DEFAULT_PARENT_GROUP_ID)
 							),
 							JSONObject.class);
 				}

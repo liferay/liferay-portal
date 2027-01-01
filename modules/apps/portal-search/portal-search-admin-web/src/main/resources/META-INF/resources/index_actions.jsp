@@ -16,7 +16,7 @@ page import="com.liferay.portal.kernel.backgroundtask.display.BackgroundTaskDisp
 page import="com.liferay.portal.kernel.backgroundtask.display.BackgroundTaskDisplayFactoryUtil" %><%@
 page import="com.liferay.portal.kernel.json.JSONFactoryUtil" %><%@
 page import="com.liferay.portal.kernel.json.JSONObject" %><%@
-page import="com.liferay.portal.kernel.model.CompanyConstants" %><%@
+page import="com.liferay.portal.kernel.model.GroupConstants" %><%@
 page import="com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder" %><%@
 page import="com.liferay.portal.kernel.util.HashMapBuilder" %><%@
 page import="com.liferay.portal.kernel.util.ListUtil" %><%@
@@ -33,10 +33,10 @@ page import="java.util.Map" %>
 <%
 IndexActionsDisplayContext indexActionsDisplayContext = (IndexActionsDisplayContext)request.getAttribute(SearchAdminWebKeys.INDEX_ACTIONS_DISPLAY_CONTEXT);
 
-List<BackgroundTask> failedReindexBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(CompanyConstants.SYSTEM, new String[] {"com.liferay.portal.search.internal.background.task.ReindexIndexReindexerBackgroundTaskExecutor", "com.liferay.portal.search.internal.background.task.ReindexPortalBackgroundTaskExecutor", "com.liferay.portal.search.internal.background.task.ReindexSingleIndexerBackgroundTaskExecutor"}, BackgroundTaskConstants.STATUS_FAILED);
-List<BackgroundTask> indexReindexerBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(CompanyConstants.SYSTEM, "com.liferay.portal.search.internal.background.task.ReindexIndexReindexerBackgroundTaskExecutor", BackgroundTaskConstants.STATUS_IN_PROGRESS);
-List<BackgroundTask> reindexPortalBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(CompanyConstants.SYSTEM, "com.liferay.portal.search.internal.background.task.ReindexPortalBackgroundTaskExecutor", BackgroundTaskConstants.STATUS_IN_PROGRESS);
-List<BackgroundTask> reindexSingleBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(CompanyConstants.SYSTEM, "com.liferay.portal.search.internal.background.task.ReindexSingleIndexerBackgroundTaskExecutor", BackgroundTaskConstants.STATUS_IN_PROGRESS);
+List<BackgroundTask> failedReindexBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(GroupConstants.DEFAULT_PARENT_GROUP_ID, new String[] {"com.liferay.portal.search.internal.background.task.ReindexIndexReindexerBackgroundTaskExecutor", "com.liferay.portal.search.internal.background.task.ReindexPortalBackgroundTaskExecutor", "com.liferay.portal.search.internal.background.task.ReindexSingleIndexerBackgroundTaskExecutor"}, BackgroundTaskConstants.STATUS_FAILED);
+List<BackgroundTask> indexReindexerBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(GroupConstants.DEFAULT_PARENT_GROUP_ID, "com.liferay.portal.search.internal.background.task.ReindexIndexReindexerBackgroundTaskExecutor", BackgroundTaskConstants.STATUS_IN_PROGRESS);
+List<BackgroundTask> reindexPortalBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(GroupConstants.DEFAULT_PARENT_GROUP_ID, "com.liferay.portal.search.internal.background.task.ReindexPortalBackgroundTaskExecutor", BackgroundTaskConstants.STATUS_IN_PROGRESS);
+List<BackgroundTask> reindexSingleBackgroundTasks = BackgroundTaskManagerUtil.getBackgroundTasks(GroupConstants.DEFAULT_PARENT_GROUP_ID, "com.liferay.portal.search.internal.background.task.ReindexSingleIndexerBackgroundTaskExecutor", BackgroundTaskConstants.STATUS_IN_PROGRESS);
 
 JSONObject classNameToBackgroundTaskJSONObject = JSONFactoryUtil.createJSONObject();
 

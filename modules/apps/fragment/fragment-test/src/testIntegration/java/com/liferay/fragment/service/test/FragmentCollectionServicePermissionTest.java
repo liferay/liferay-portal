@@ -15,8 +15,8 @@ import com.liferay.fragment.test.util.FragmentTestUtil;
 import com.liferay.petra.function.UnsafeRunnable;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.Role;
 import com.liferay.portal.kernel.model.User;
@@ -197,10 +197,11 @@ public class FragmentCollectionServicePermissionTest {
 		Assert.assertThrows(
 			PrincipalException.MustHavePermission.class,
 			() -> _fragmentCollectionService.addFragmentCollection(
-				null, CompanyConstants.SYSTEM, RandomTestUtil.randomString(),
-				StringPool.BLANK,
+				null, GroupConstants.DEFAULT_PARENT_GROUP_ID,
+				RandomTestUtil.randomString(), StringPool.BLANK,
 				ServiceContextTestUtil.getServiceContext(
-					company.getCompanyId(), CompanyConstants.SYSTEM,
+					company.getCompanyId(),
+					GroupConstants.DEFAULT_PARENT_GROUP_ID,
 					companyAdminUser.getUserId())));
 
 		User user = TestPropsValues.getUser();
@@ -208,10 +209,10 @@ public class FragmentCollectionServicePermissionTest {
 		UserTestUtil.setUser(user);
 
 		_fragmentCollectionService.addFragmentCollection(
-			null, CompanyConstants.SYSTEM, RandomTestUtil.randomString(),
-			StringPool.BLANK,
+			null, GroupConstants.DEFAULT_PARENT_GROUP_ID,
+			RandomTestUtil.randomString(), StringPool.BLANK,
 			ServiceContextTestUtil.getServiceContext(
-				user.getCompanyId(), CompanyConstants.SYSTEM,
+				user.getCompanyId(), GroupConstants.DEFAULT_PARENT_GROUP_ID,
 				user.getUserId()));
 	}
 
@@ -231,10 +232,10 @@ public class FragmentCollectionServicePermissionTest {
 
 		FragmentCollection fragmentCollection =
 			_fragmentCollectionLocalService.addFragmentCollection(
-				null, user.getUserId(), CompanyConstants.SYSTEM,
+				null, user.getUserId(), GroupConstants.DEFAULT_PARENT_GROUP_ID,
 				RandomTestUtil.randomString(), StringPool.BLANK,
 				ServiceContextTestUtil.getServiceContext(
-					user.getCompanyId(), CompanyConstants.SYSTEM,
+					user.getCompanyId(), GroupConstants.DEFAULT_PARENT_GROUP_ID,
 					user.getUserId()));
 
 		Company company = CompanyTestUtil.addCompany();

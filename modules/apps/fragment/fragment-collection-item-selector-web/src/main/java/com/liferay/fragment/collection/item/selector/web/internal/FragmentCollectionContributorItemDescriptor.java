@@ -9,7 +9,7 @@ import com.liferay.fragment.contributor.FragmentCollectionContributor;
 import com.liferay.item.selector.ItemSelectorViewDescriptor;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 
 import java.util.Locale;
 
@@ -43,7 +43,7 @@ public class FragmentCollectionContributorItemDescriptor
 			"fragmentCollectionKey",
 			_fragmentCollectionContributor.getFragmentCollectionKey()
 		).put(
-			"groupId", CompanyConstants.SYSTEM
+			"groupId", GroupConstants.DEFAULT_PARENT_GROUP_ID
 		).put(
 			"name", _fragmentCollectionContributor.getName(_locale)
 		).toString();

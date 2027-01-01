@@ -32,7 +32,7 @@ import com.liferay.portal.aop.AopService;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.dao.orm.WildcardMode;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.RepositoryTable;
 import com.liferay.portal.kernel.model.ResourceConstants;
 import com.liferay.portal.kernel.model.SystemEventConstants;
@@ -589,7 +589,8 @@ public class FragmentCollectionLocalServiceImpl
 		long[] groupIds = {groupId};
 
 		if (includeSystem) {
-			groupIds = ArrayUtil.append(groupIds, CompanyConstants.SYSTEM);
+			groupIds = ArrayUtil.append(
+				groupIds, GroupConstants.DEFAULT_PARENT_GROUP_ID);
 		}
 
 		return groupIds;

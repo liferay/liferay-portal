@@ -12,8 +12,8 @@ import com.liferay.fragment.web.internal.util.FragmentPortletUtil;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.instance.PortalInstancePool;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.portlet.SearchOrderByUtil;
 import com.liferay.portal.kernel.portlet.url.builder.PortletURLBuilder;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -163,7 +163,8 @@ public class FragmentCollectionsDisplayContext {
 				PortalInstancePool.getDefaultCompanyId()) &&
 			scopeGroup.isCompany()) {
 
-			groupIds = ArrayUtil.append(groupIds, CompanyConstants.SYSTEM);
+			groupIds = ArrayUtil.append(
+				groupIds, GroupConstants.DEFAULT_PARENT_GROUP_ID);
 		}
 
 		return groupIds;

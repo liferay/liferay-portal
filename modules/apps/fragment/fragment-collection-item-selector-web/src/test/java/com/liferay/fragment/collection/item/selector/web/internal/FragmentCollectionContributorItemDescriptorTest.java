@@ -7,7 +7,7 @@ package com.liferay.fragment.collection.item.selector.web.internal;
 
 import com.liferay.fragment.contributor.FragmentCollectionContributor;
 import com.liferay.portal.kernel.json.JSONUtil;
-import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
@@ -88,7 +88,7 @@ public class FragmentCollectionContributorItemDescriptorTest {
 			JSONUtil.put(
 				"fragmentCollectionKey", _FRAGMENT_COLLECTION_KEY
 			).put(
-				"groupId", CompanyConstants.SYSTEM
+				"groupId", GroupConstants.DEFAULT_PARENT_GROUP_ID
 			).put(
 				"name", name
 			).toString(),

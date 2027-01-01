@@ -11,7 +11,7 @@ import com.liferay.portal.background.task.service.BackgroundTaskLocalService;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskExecutor;
 import com.liferay.portal.kernel.backgroundtask.BackgroundTaskResult;
 import com.liferay.portal.kernel.backgroundtask.constants.BackgroundTaskConstants;
-import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.UserConstants;
 import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
@@ -94,7 +94,7 @@ public class BackgroundTaskLocalServiceTest {
 					BackgroundTask backgroundTask =
 						_backgroundTaskLocalService.addBackgroundTask(
 							UserConstants.USER_ID_DEFAULT,
-							CompanyConstants.SYSTEM,
+							GroupConstants.DEFAULT_PARENT_GROUP_ID,
 							RandomTestUtil.randomString(), null,
 							backgroundTaskExecutorClass, null, null);
 

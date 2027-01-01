@@ -17,8 +17,8 @@ import com.liferay.object.service.ObjectDefinitionLocalService;
 import com.liferay.object.test.util.ObjectDefinitionTestUtil;
 import com.liferay.portal.kernel.feature.flag.constants.FeatureFlagConstants;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.service.CompanyLocalService;
@@ -97,7 +97,7 @@ public class FragmentCollectionManagerTest {
 			_testGetGroupIds(
 				new long[] {
 					_company.getGroupId(), _group.getGroupId(),
-					CompanyConstants.SYSTEM
+					GroupConstants.DEFAULT_PARENT_GROUP_ID
 				});
 		}
 
@@ -109,7 +109,7 @@ public class FragmentCollectionManagerTest {
 			_testGetGroupIds(
 				new long[] {
 					_company.getGroupId(), designLibraryDepotEntry.getGroupId(),
-					_group.getGroupId(), CompanyConstants.SYSTEM
+					_group.getGroupId(), GroupConstants.DEFAULT_PARENT_GROUP_ID
 				});
 		}
 	}
@@ -155,7 +155,8 @@ public class FragmentCollectionManagerTest {
 		_testGetScopeMap("site", _group);
 
 		Assert.assertNull(
-			_getScopeMap(CompanyConstants.SYSTEM, new HashMap<>()));
+			_getScopeMap(
+				GroupConstants.DEFAULT_PARENT_GROUP_ID, new HashMap<>()));
 	}
 
 	private DepotEntry _addDepotEntry(int type) throws Exception {

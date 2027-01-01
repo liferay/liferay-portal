@@ -39,7 +39,7 @@ import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Company;
-import com.liferay.portal.kernel.model.CompanyConstants;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Repository;
 import com.liferay.portal.kernel.portletfilerepository.PortletFileRepositoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
@@ -883,7 +883,7 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 				groupId, FragmentPortletKeys.FRAGMENT);
 
 		if (repository == null) {
-			if ((groupId == CompanyConstants.SYSTEM) &&
+			if ((groupId == GroupConstants.DEFAULT_PARENT_GROUP_ID) &&
 				Objects.equals(className, FragmentEntry.class.getName())) {
 
 				FragmentEntry fragmentEntry =
@@ -894,7 +894,7 @@ public class FragmentsImporterImpl implements FragmentsImporter {
 
 				groupId = company.getGroupId();
 			}
-			else if ((groupId == CompanyConstants.SYSTEM) &&
+			else if ((groupId == GroupConstants.DEFAULT_PARENT_GROUP_ID) &&
 					 Objects.equals(
 						 className, FragmentComposition.class.getName())) {
 

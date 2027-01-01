@@ -18,8 +18,8 @@ import com.liferay.fragment.web.internal.display.context.FragmentDisplayContext;
 import com.liferay.item.selector.ItemSelector;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.language.Language;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -127,7 +127,7 @@ public class FragmentPortlet extends MVCPortlet {
 		renderRequest.setAttribute(
 			FragmentWebKeys.SYSTEM_FRAGMENT_COLLECTIONS,
 			_fragmentCollectionLocalService.getFragmentCollections(
-				CompanyConstants.SYSTEM));
+				GroupConstants.DEFAULT_PARENT_GROUP_ID));
 		renderRequest.setAttribute(ItemSelector.class.getName(), _itemSelector);
 
 		super.doDispatch(renderRequest, renderResponse);
