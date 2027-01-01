@@ -109,6 +109,11 @@ public class InviteAccountUsersMVCActionCommand
 		catch (Exception exception) {
 			jsonObject.put("success", false);
 
+			hideDefaultErrorMessage(actionRequest);
+
+			JSONPortletResponseUtil.writeJSON(
+				actionRequest, actionResponse, jsonObject);
+
 			throw exception;
 		}
 
