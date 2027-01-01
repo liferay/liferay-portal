@@ -36,6 +36,10 @@ public class BulkActionEntityModel implements EntityModel {
 			new BooleanEntityField(
 				"rootDescendantNode", locale -> "rootDescendantNode"),
 			new CollectionEntityField(
+				new IntegerEntityField(
+					"cmpProjectObjectEntryIds",
+					locale -> "cmpProjectObjectEntryIds")),
+			new CollectionEntityField(
 				new IntegerEntityField("groupIds", locale -> Field.GROUP_ID)),
 			new CollectionEntityField(
 				new IntegerEntityField(
@@ -80,6 +84,7 @@ public class BulkActionEntityModel implements EntityModel {
 			new IntegerEntityField("scopeGroupId", locale -> "scopeGroupId"),
 			new IntegerEntityField("status", locale -> Field.STATUS),
 			new StringEntityField("cmsSection", locale -> "cms_section"),
+			new StringEntityField("extension", locale -> "extension"),
 			new StringEntityField("name", locale -> "name"),
 			new StringEntityField(
 				"objectDefinitionExternalReferenceCode",
