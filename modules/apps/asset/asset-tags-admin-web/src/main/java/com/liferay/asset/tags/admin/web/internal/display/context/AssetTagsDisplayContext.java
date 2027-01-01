@@ -257,22 +257,28 @@ public class AssetTagsDisplayContext {
 			_renderRequest, _renderResponse.createRenderURL(), null,
 			"there-are-no-tags");
 
+		String orderByCol = getOrderByCol();
+
+		tagsSearchContainer.setOrderByCol(orderByCol);
+
+		String orderByType = getOrderByType();
+
+		tagsSearchContainer.setOrderByType(orderByType);
+
 		String keywords = getKeywords();
 
 		if (Validator.isNotNull(keywords)) {
 			Sort sort = null;
 
-			String orderByCol = getOrderByCol();
-
 			if (orderByCol.equals("name")) {
-				sort = SortFactoryUtil.getSort(
-					AssetTag.class, Sort.STRING_TYPE, Field.NAME,
-					getOrderByType());
+				sort = new Sort(
+					Field.getSortableFieldName(Field.NAME + "_String"),
+					Sort.STRING_TYPE, !orderByType.equals("asc"));
 			}
 			else if (orderByCol.equals("usages")) {
 				sort = SortFactoryUtil.getSort(
 					AssetTag.class, Sort.INT_TYPE, "assetCount_Number",
-					getOrderByType());
+					orderByType);
 			}
 
 			tagsSearchContainer.setResultsAndTotal(
@@ -282,15 +288,9 @@ public class AssetTagsDisplayContext {
 					tagsSearchContainer.getEnd(), sort));
 		}
 		else {
-			String orderByCol = getOrderByCol();
-
-			tagsSearchContainer.setOrderByCol(orderByCol);
-
 			OrderByComparator<AssetTag> orderByComparator = null;
 
 			boolean orderByAsc = false;
-
-			String orderByType = getOrderByType();
 
 			if (orderByType.equals("asc")) {
 				orderByAsc = true;
@@ -305,7 +305,6 @@ public class AssetTagsDisplayContext {
 			}
 
 			tagsSearchContainer.setOrderByComparator(orderByComparator);
-			tagsSearchContainer.setOrderByType(orderByType);
 
 			long scopeGroupId = _themeDisplay.getScopeGroupId();
 
