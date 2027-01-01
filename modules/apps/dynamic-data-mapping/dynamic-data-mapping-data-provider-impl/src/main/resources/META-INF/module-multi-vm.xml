@@ -4,7 +4,7 @@
 	xsi:schemaLocation="http://www.ehcache.org/v3 https://www.ehcache.org/schema/ehcache-core-3.10.xsd"
 >
 	<cache
-		alias="com.liferay.dynamic.data.mapping.data.provider.rest.internal.DDMRESTDataProvider"
+		alias="com.liferay.dynamic.data.mapping.data.provider.internal.rest.DDMRESTDataProvider"
 	>
 		<key-type>java.io.Serializable</key-type>
 		<value-type>java.io.Serializable</value-type>
