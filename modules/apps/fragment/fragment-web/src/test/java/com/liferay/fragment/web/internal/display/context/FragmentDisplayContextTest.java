@@ -12,8 +12,8 @@ import com.liferay.fragment.model.FragmentEntry;
 import com.liferay.fragment.service.FragmentCollectionLocalServiceUtil;
 import com.liferay.fragment.validator.FragmentEntryValidator;
 import com.liferay.fragment.web.internal.security.permission.resource.FragmentPermission;
-import com.liferay.portal.kernel.model.CompanyConstants;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.security.permission.PermissionChecker;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
@@ -491,7 +491,7 @@ public class FragmentDisplayContextTest {
 		Mockito.when(
 			fragmentCollection.getGroupId()
 		).thenReturn(
-			CompanyConstants.SYSTEM
+			GroupConstants.DEFAULT_PARENT_GROUP_ID
 		);
 
 		long fragmentCollectionId = RandomTestUtil.randomLong();
