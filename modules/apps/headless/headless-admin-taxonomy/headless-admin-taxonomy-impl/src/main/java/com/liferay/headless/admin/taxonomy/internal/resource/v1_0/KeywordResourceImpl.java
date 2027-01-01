@@ -702,7 +702,10 @@ public class KeywordResourceImpl
 		}
 
 		assetTag = _assetTagService.updateTag(
-			externalReferenceCode, assetTag.getTagId(), keyword.getName(),
+			GetterUtil.getString(
+				externalReferenceCode, assetTag.getExternalReferenceCode()),
+			assetTag.getTagId(),
+			GetterUtil.getString(keyword.getName(), assetTag.getName()),
 			new ServiceContext());
 
 		Group group = _groupLocalService.getGroup(siteId);
