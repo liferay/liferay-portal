@@ -358,14 +358,14 @@ public class KeywordResourceImpl
 			keyword.getExternalReferenceCode(), keywordId, keyword.getName(),
 			null);
 
-		_assetTagGroupRelLocalService.setAssetTagGroupRels(
-			assetTag.getTagId(), assetLibraryGroupIds,
-			DepotConstants.TYPE_SPACE);
+		Group group = _groupLocalService.getGroup(assetTag.getGroupId());
 
-		if (keyword.getProjects() != null) {
-			Group group = _groupLocalService.getGroup(assetTag.getGroupId());
+		if (group.isCMS()) {
+			_assetTagGroupRelLocalService.setAssetTagGroupRels(
+				assetTag.getTagId(), assetLibraryGroupIds,
+				DepotConstants.TYPE_SPACE);
 
-			if (group.isCMS()) {
+			if (keyword.getProjects() != null) {
 				long[] projectGroupIds = TaxonomyGroupUtil.getProjectGroupIds(
 					assetTag.getCompanyId(), keyword.getProjects());
 
@@ -408,10 +408,12 @@ public class KeywordResourceImpl
 		_assetTagService.mergeTags(
 			ArrayUtil.toArray(fromKeywordIds), toKeywordId);
 
-		_assetTagGroupRelLocalService.setAssetTagGroupRels(
-			assetTag.getTagId(),
-			new long[] {GroupConstants.ANY_PARENT_GROUP_ID},
-			DepotConstants.TYPE_SPACE);
+		if (group.isCMS()) {
+			_assetTagGroupRelLocalService.setAssetTagGroupRels(
+				assetTag.getTagId(),
+				new long[] {GroupConstants.ANY_PARENT_GROUP_ID},
+				DepotConstants.TYPE_SPACE);
+		}
 
 		if (ArrayUtil.isNotEmpty(projectGroupIds)) {
 			_setProjectAssetTagGroupRels(assetTag.getTagId(), projectGroupIds);
