@@ -375,6 +375,21 @@ public class InlineSQLHelperImplTest {
 	}
 
 	@Test
+	public void testIsEnabledWithDifferentCompany() throws Exception {
+		_company = CompanyTestUtil.addCompany();
+
+		_setPermissionChecker();
+
+		_testIsEnabledWithDifferentCompany(_company.getCompanyId());
+
+		_user = UserTestUtil.addCompanyAdminUser(_company);
+
+		_setPermissionChecker();
+
+		_testIsEnabledWithDifferentCompany(TestPropsValues.getCompanyId());
+	}
+
+	@Test
 	public void testReplaceQuery() throws Exception {
 		_addGroupRole(_groupOne, RoleConstants.SITE_ADMINISTRATOR);
 		_addGroupRole(_groupTwo, RoleConstants.SITE_MEMBER);
@@ -598,6 +613,20 @@ public class InlineSQLHelperImplTest {
 	private void _setPermissionChecker() throws Exception {
 		PermissionThreadLocal.setPermissionChecker(
 			PermissionCheckerFactoryUtil.create(_user));
+	}
+
+	private void _testIsEnabledWithDifferentCompany(long companyId) {
+		try {
+			_inlineSQLHelper.isEnabled(companyId, 0);
+
+			Assert.fail();
+		}
+		catch (IllegalArgumentException illegalArgumentException) {
+			Assert.assertEquals(
+				"Permission queries across multiple portal instances are not " +
+					"supported",
+				illegalArgumentException.getMessage());
+		}
 	}
 
 	private static final String _CLASS_NAME =
