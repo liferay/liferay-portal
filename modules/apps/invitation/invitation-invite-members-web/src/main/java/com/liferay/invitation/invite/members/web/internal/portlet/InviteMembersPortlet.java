@@ -30,6 +30,7 @@ import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.service.UserNotificationEventLocalService;
 import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
+import com.liferay.portal.kernel.servlet.SessionErrors;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LinkedHashMapBuilder;
@@ -146,6 +147,8 @@ public class InviteMembersPortlet extends MVCPortlet {
 			if (_log.isWarnEnabled()) {
 				_log.warn(exception);
 			}
+
+			SessionErrors.add(actionRequest, exception.getClass());
 		}
 	}
 
