@@ -227,6 +227,8 @@ public class InlineSQLHelperImpl implements InlineSQLHelper {
 			if (permissionChecker.isCompanyAdmin(companyId)) {
 				return false;
 			}
+
+			_checkCompanyId(companyId, permissionChecker.getCompanyId());
 		}
 		else {
 			if (permissionChecker.isOmniadmin()) {
@@ -379,6 +381,14 @@ public class InlineSQLHelperImpl implements InlineSQLHelper {
 			(groupAdminResourcePermissionSB != null)) {
 
 			sb.append(") ");
+		}
+	}
+
+	private void _checkCompanyId(long companyId, long currentCompanyId) {
+		if (companyId != currentCompanyId) {
+			throw new IllegalArgumentException(
+				"Permission queries across multiple portal instances are not " +
+					"supported");
 		}
 	}
 
@@ -763,11 +773,7 @@ public class InlineSQLHelperImpl implements InlineSQLHelper {
 				long[] roleIds = _getRoleIds(groupId);
 
 				if (group != null) {
-					if (group.getCompanyId() != companyId) {
-						throw new IllegalArgumentException(
-							"Permission queries across multiple portal " +
-								"instances are not supported");
-					}
+					_checkCompanyId(group.getCompanyId(), companyId);
 
 					try {
 						if (_resourcePermissionLocalService.
