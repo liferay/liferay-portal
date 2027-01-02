@@ -459,15 +459,15 @@ public class DLFileEntryTypeLocalServiceImpl
 			DLFileEntry dlFileEntry, ServiceContext serviceContext)
 		throws PortalException {
 
-		long folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
 		long groupId = dlFileEntry.getGroupId();
+		long folderId = DLFolderConstants.DEFAULT_PARENT_FOLDER_ID;
 
 		DLFolder dlFolder = dlFolderPersistence.fetchByPrimaryKey(
 			dlFileEntry.getFolderId());
 
 		if (dlFolder != null) {
-			folderId = dlFolder.getFolderId();
 			groupId = dlFolder.getGroupId();
+			folderId = dlFolder.getFolderId();
 		}
 
 		List<DLFileEntryType> dlFileEntryTypes =
